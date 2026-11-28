@@ -201,6 +201,18 @@
 <td>(SB-6102) The transcribe tier: <code>whispercpp</code> (a whisper.cpp server; on a box, the <code>transcribe</code> compose profile, <code>local: true</code>) or <code>openaicompat</code> (<code>/audio/transcriptions</code> under <code>base</code>, model <code>id</code>, key at <code>vault://tenants/TENANT/model-transcribe</code>). It turns recordings into transcripts at ingest, only while the evals job has gated it (sb-evals(7), Readers). A remote one needs <code>per_minute_usd</code>, which counts in the month's spend, and a <code>region</code> inside <code>model.region</code> or the cell doesn't start (LAW-33); a month over budget transcribes nothing. <code>max_minutes</code> (default 120) caps one recording, estimated before it is sent (a WAV's length from its header, anything else from its size at 128 kbit/s) and checked again after. Without it, recordings are skipped and counted on health</td>
 </tr>
 <tr>
+<td><code>model.rerank.base</code>, <code>.id</code>, <code>.region</code>, <code>.local</code>, <code>.per_1k_usd</code></td>
+<td>strings, bool, number</td>
+<td>no</td>
+<td>(SB-6302) The reranker: a llama.cpp server started with <code>--reranking</code> (on a box, the <code>rerank</code> compose profile at <code>http://model-rerank:8080/v1</code>, <code>local: true</code>) or a provider's rerank endpoint of the same shape (<code>POST BASE/rerank</code>, key at <code>vault://tenants/TENANT/model-rerank</code>). It orders an answer's allowed passages in a space whose manifest lists <code>retrieval: [rerank]</code> (sb-ask(3), Finding the right passages), only while the evals job has gated it (sb-evals(7), The reranker gate). A remote one needs <code>per_1k_usd</code>, which counts in the month's spend, and a <code>region</code> inside <code>model.region</code>, or the cell doesn't start (LAW-33). Without it, no space can turn the reranker on</td>
+</tr>
+<tr>
+<td><code>ingest.context</code></td>
+<td><code>model</code></td>
+<td>no</td>
+<td>(SB-6303) Every chunk is indexed with a header naming where it sits (sb-ingest(7), Where a chunk sits); <code>model</code> adds the small tier's one line on what each document is about. It needs a gateway provider. A change rebuilds the index</td>
+</tr>
+<tr>
 <td><code>model.region</code></td>
 <td>string</td>
 <td>no</td>
@@ -252,7 +264,7 @@
 <td><code>connectors.KIND</code></td>
 <td>object</td>
 <td>no</td>
-<td>Overrides for one connector: <code>base</code> (the vendor API's address, for a sandbox or a recorded fake). For <code>docs: folder</code> it is required and names the directory, <code>file:///DIR</code>; the connector keeps its listings under <code>state/connectors/KIND/</code> (sb-connector(3), SB-1606)</td>
+<td>Overrides for one connector: <code>base</code> (the vendor API's address, for a sandbox or a recorded fake; for <code>tickets: zendesk</code> required, <code>https://SUBDOMAIN.zendesk.com</code>), <code>folders</code> (Box folder ids, or Dropbox team or member folder paths, to read; required for <code>box</code> and <code>dropbox</code>) and <code>projects</code> (GitLab projects as <code>group/project</code>; required for <code>gitlab</code>) (SB-6501 to SB-6504). For <code>docs: folder</code> it is required and names the directory, <code>file:///DIR</code>; the connector keeps its listings under <code>state/connectors/KIND/</code> (sb-connector(3), SB-1606)</td>
 </tr>
 <tr>
 <td><code>microsoft.base</code>, <code>microsoft.login</code></td>

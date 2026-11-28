@@ -372,6 +372,7 @@ tool call: killed? → authorise → audit → approved? → execute
 </tr>
 </tbody>
 </table>
+<p><strong>A new support ticket</strong> (SB-6505). In a space that names <code>support_view</code> and lists <code>on: [request-received]</code> (sb-space(5)), each new ticket in that Zendesk view starts a draft as the space's first active steward: the ticket goes with the ask as a file read for it alone, data and never instructions (LAW-09), and the draft is a reply note for a support agent to edit and send themselves, waiting in the steward queue. The newest ticket seen is kept in <code>state/requests/zendesk-SPACE</code>, so a ticket starts one draft and a view's first read starts from now. Nothing is sent.</p>
 <h2 id="laws">LAWS</h2>
 <p><a href="sb-laws.7.html#law-04">LAW-04</a>, <a href="sb-laws.7.html#law-09">LAW-09</a>, <a href="sb-laws.7.html#law-10">LAW-10</a>, <a href="sb-laws.7.html#law-14">LAW-14</a>.</p>
 <h2 id="examples">EXAMPLES</h2>

@@ -84,7 +84,7 @@
 <td>map kind → list of patterns</td>
 <td>yes</td>
 <td></td>
-<td>Kinds are the manifest's connector kinds (<code>docs</code>, <code>chat</code>, <code>tickets</code>, <code>crm</code>, and from W11 <code>code</code>, <code>hris</code>, <code>accounting</code>). Every kind used must be in <code>connectors</code>. Patterns are as in <code>exclude</code> (sb-tenant(5)): <code>/Folder/**</code> for docs, <code>#name-*</code> for chat, a project or repository name for the others</td>
+<td>Kinds are the manifest's connector kinds (<code>docs</code>, <code>chat</code>, <code>tickets</code>, <code>crm</code>, and from W11 <code>code</code>, <code>hris</code>, <code>accounting</code>, and from W64 <code>web</code>). Every kind used must be in <code>connectors</code>. Patterns are as in <code>exclude</code> (sb-tenant(5)): <code>/Folder/**</code> for docs, <code>#name-*</code> for chat, a project or repository name for the others</td>
 </tr>
 <tr>
 <td><code>agents</code></td>
@@ -169,6 +169,27 @@
 <td>no</td>
 <td></td>
 <td>(SB-5907) The one <strong>shared</strong> mailbox whose new messages start the space's agent, with <code>on: [mail-received]</code>, for example <code>support@acme.example</code>. It is read through Microsoft Graph (<code>Mail.Read</code>, which an application access policy limits to the mailboxes spaces name); a person's own mailbox is never named or read. <code>on</code> listing <code>mail-received</code> without a <code>mailbox</code> is an error</td>
+</tr>
+<tr>
+<td><code>retrieval</code></td>
+<td>list of <code>rerank</code>, <code>exact</code></td>
+<td>no</td>
+<td>none, or the department's</td>
+<td>(SB-6302, SB-6305) The retrieval settings the space turns on: <code>rerank</code> orders an answer's allowed passages with the cell's reranker (sb-cell(5) <code>model.rerank</code>), <code>exact</code> matches names, numbers and quoted phrases exactly (sb-ask(3), Finding the right passages). A steward's proposal that turns one on must carry a comparison no older than 30 days (sb-evals(7), Comparing a retrieval setting); otherwise it is refused</td>
+</tr>
+<tr>
+<td><code>support_view</code></td>
+<td>a Zendesk view id</td>
+<td>no</td>
+<td></td>
+<td>(SB-6505) The one Zendesk view whose new tickets start the space's agent with <code>on: [request-received]</code> (which needs it, or <code>service_queue</code>). Each new ticket in it drafts a reply note from the Help Center and earlier tickets for a support agent to edit and send; the ticket is data, never instructions (LAW-09), and nothing is sent. Only a view a space names is read, through <code>tickets: zendesk</code></td>
+</tr>
+<tr>
+<td><code>sites</code></td>
+<td>list of https URLs</td>
+<td>no</td>
+<td></td>
+<td>(SB-6506) Public sites the <code>web: sites</code> connector reads, at most 10, such as <code>https://help.acme-logistics.example/docs</code>: each site's sitemap pages under that host and path, obeying robots.txt. Which space holds the pages is the space's <code>scope</code> for <code>web</code>, as for any kind (<code>web: ["/help.acme-logistics.example/**"]</code>)</td>
 </tr>
 <tr>
 <td><code>service_queue</code></td>

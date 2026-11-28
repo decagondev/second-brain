@@ -76,6 +76,57 @@ type Connector interface {
 <p>Performs one write for a gated workflow. Must be idempotent per <code>key</code> (the approval id) and must return a <code>Receipt</code> with the <strong>target-issued</strong> id of the change. If the target gives no id, <code>Act</code> reads the change back to obtain one or returns an error. Connectors that don't support writes return <code>ENOTSUP</code>.</p>
 <h3 id="credentials">Credentials</h3>
 <p>Resolved at call time from <code>vault://tenants/&lt;tenant&gt;/connectors/&lt;kind&gt;</code> through the <code>Secrets</code> port. Never stored in a struct field, never logged.</p>
+<h3 id="box-dropbox-gitlab-zendesk-and-public-sites-sb-6501-to-sb-6506-adr-0025">Box, Dropbox, GitLab, Zendesk and public sites (SB-6501 to SB-6506; ADR-0025)</h3>
+<p>Each is an adapter over the vendor's REST API with the standard library, read-only, built against a recorded fake; a run on a real account stays In review until <code>sb prove</code>. Credentials are at <code>vault://tenants/TENANT/connectors/KIND</code>, and <code>sb selfhost check-connector VENDOR</code> checks them (sb(1)).</p>
+<table>
+<thead>
+<tr>
+<th>Vendor</th>
+<th>Kind</th>
+<th>What is read</th>
+<th>ACL copy</th>
+<th>Live check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box</code></td>
+<td><code>docs</code></td>
+<td>The files under <code>connectors.docs.folders</code>, through the readers (sb-ingest(7)), by Box's sequence</td>
+<td>The owner and the collaborators of the file and of every folder above it, people by email and groups as <code>group:NAME</code>; a shared link open to the company or to anyone makes it <code>anyone</code> (wide, SB-5401)</td>
+<td>Box itself, asked as the person (<code>As-User</code>): 200 is Allow, 403 or 404 Deny. Credentials <code>{ "client_id", "client_secret", "enterprise_id" }</code>, a client-credentials app</td>
+</tr>
+<tr>
+<td><code>dropbox</code></td>
+<td><code>docs</code></td>
+<td>The files under <code>connectors.docs.folders</code>, by when Dropbox last changed them</td>
+<td>The people and groups a file is shared with, inherited ones too; a shared link the team or anyone may open makes it <code>anyone</code></td>
+<td>Dropbox's file metadata, asked as the member: an access error is Deny. A member Dropbox doesn't know is Deny. Credentials <code>{ "access_token", "admin_member_id" }</code>, a team token</td>
+</tr>
+<tr>
+<td><code>gitlab</code></td>
+<td><code>code</code></td>
+<td>The projects in <code>connectors.code.projects</code>: READMEs and files under <code>docs/</code>, wiki pages, issues and merge requests with their comments (system notes left out), with <code>Status:</code> and <code>Labels:</code> lines</td>
+<td><code>anyone</code> for a public project, else <code>gitlab:users</code></td>
+<td>GitLab, project by project: any active user for a public or internal project, a member at reporter or above for a private one. Credentials <code>{ "token", "webhook_secret" }</code>; <code>POST /hooks/gitlab</code> with <code>X-Gitlab-Token</code> starts a sync now, and a merge request is a pull request to <code>on: [pr-opened]</code></td>
+</tr>
+<tr>
+<td><code>zendesk</code></td>
+<td><code>tickets</code></td>
+<td>Help Center articles (published), and tickets with their public comments and internal notes, with <code>Status:</code> and <code>Labels:</code> lines</td>
+<td><code>anyone</code> for an article with no user segment, else <code>zendesk:users</code></td>
+<td>Zendesk's rules, evaluated as it does: an article's segment by staff, signed-in users, groups or organisations; a segment by tag can't be evaluated here and refuses (Unknown, LAW-03); a ticket only to an admin or an agent in its group. End users are never allowed a ticket. Credentials <code>{ "oauth_token" }</code> with the <code>read</code> scope only</td>
+</tr>
+<tr>
+<td><code>sites</code></td>
+<td><code>web</code></td>
+<td>The pages of every space's <code>sites</code> (sb-space(5)), from each site's sitemap (and the sitemaps it lists), obeying robots.txt for <code>SecondBrain</code> and <code>*</code>, only under the named host and path, at most 5,000 a site; a redirect off the site is never followed</td>
+<td><code>sites:everyone</code>: the pages are public</td>
+<td>Allow for any person with an account while the page is under a named site; Deny once no space names it</td>
+</tr>
+</tbody>
+</table>
+<p>A page with no sitemap <code>lastmod</code> is read once, and again with <code>sb index refresh</code>. A wiki page, which GitLab dates nowhere, gets a new version whenever its text changes.</p>
 <h2 id="errors">ERRORS</h2>
 <table>
 <thead>
@@ -567,7 +618,7 @@ type Connector interface {
 <p>A minimal connector skeleton is in <a href="../examples/connector/README.html">examples/connector/</a>.</p>
 <h2 id="see-also">SEE ALSO</h2>
 <p><a href="sb-permissions.7.html">sb-permissions(7)</a>, <a href="sb-ingest.7.html">sb-ingest(7)</a>, <a href="sb-approvals.7.html">sb-approvals(7)</a></p><p class="srcline">Source: <code>manual/sb-connector.3.md</code></p></main>
-  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l3"><a href="#version-negotiation">Version negotiation</a></li><li class="l3"><a href="#fetch">Fetch</a></li><li class="l3"><a href="#scans-images-and-recordings-sb-6101-sb-6102">Scans, images and recordings (SB-6101, SB-6102)</a></li><li class="l3"><a href="#location-and-label-sb-1005">Location and label (SB-1005)</a></li><li class="l3"><a href="#fields-sb-1106">Fields (SB-1106)</a></li><li class="l3"><a href="#acl">ACL</a></li><li class="l3"><a href="#changes">Changes</a></li><li class="l3"><a href="#act">Act</a></li><li class="l3"><a href="#credentials">Credentials</a></li><li class="l2"><a href="#errors">ERRORS</a></li><li class="l2"><a href="#contract-kit">CONTRACT KIT</a></li><li class="l2"><a href="#connectors">CONNECTORS</a></li><li class="l3"><a href="#docs-google-drive-sb-203">docs: google-drive (SB-203)</a></li><li class="l3"><a href="#docs-folder-sb-1606">docs: folder (SB-1606)</a></li><li class="l3"><a href="#chat-slack-sb-204">chat: slack (SB-204)</a></li><li class="l3"><a href="#code-github-sb-1103">code: github (SB-1103)</a></li><li class="l3"><a href="#hris-bamboohr-sb-1104">hris: bamboohr (SB-1104)</a></li><li class="l3"><a href="#accounting-quickbooks-online-sb-1105">accounting: quickbooks-online (SB-1105)</a></li><li class="l3"><a href="#tickets-linear-sb-211">tickets: linear (SB-211)</a></li><li class="l3"><a href="#crm-hubspot-sb-610">crm: hubspot (SB-610)</a></li><li class="l3"><a href="#docs-sharepoint-sb-5901-sb-5902-sb-5906">docs: sharepoint (SB-5901, SB-5902, SB-5906)</a></li><li class="l3"><a href="#docs-confluence-sb-6201">docs: confluence (SB-6201)</a></li><li class="l3"><a href="#tickets-jira-sb-6204">tickets: jira (SB-6204)</a></li><li class="l3"><a href="#calendars-sb-4202">Calendars (SB-4202)</a></li><li class="l2"><a href="#mock-connector">MOCK CONNECTOR</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l3"><a href="#version-negotiation">Version negotiation</a></li><li class="l3"><a href="#fetch">Fetch</a></li><li class="l3"><a href="#scans-images-and-recordings-sb-6101-sb-6102">Scans, images and recordings (SB-6101, SB-6102)</a></li><li class="l3"><a href="#location-and-label-sb-1005">Location and label (SB-1005)</a></li><li class="l3"><a href="#fields-sb-1106">Fields (SB-1106)</a></li><li class="l3"><a href="#acl">ACL</a></li><li class="l3"><a href="#changes">Changes</a></li><li class="l3"><a href="#act">Act</a></li><li class="l3"><a href="#credentials">Credentials</a></li><li class="l3"><a href="#box-dropbox-gitlab-zendesk-and-public-sites-sb-6501-to-sb-6506-adr-0025">Box, Dropbox, GitLab, Zendesk and public sites (SB-6501 to SB-6506; ADR-0025)</a></li><li class="l2"><a href="#errors">ERRORS</a></li><li class="l2"><a href="#contract-kit">CONTRACT KIT</a></li><li class="l2"><a href="#connectors">CONNECTORS</a></li><li class="l3"><a href="#docs-google-drive-sb-203">docs: google-drive (SB-203)</a></li><li class="l3"><a href="#docs-folder-sb-1606">docs: folder (SB-1606)</a></li><li class="l3"><a href="#chat-slack-sb-204">chat: slack (SB-204)</a></li><li class="l3"><a href="#code-github-sb-1103">code: github (SB-1103)</a></li><li class="l3"><a href="#hris-bamboohr-sb-1104">hris: bamboohr (SB-1104)</a></li><li class="l3"><a href="#accounting-quickbooks-online-sb-1105">accounting: quickbooks-online (SB-1105)</a></li><li class="l3"><a href="#tickets-linear-sb-211">tickets: linear (SB-211)</a></li><li class="l3"><a href="#crm-hubspot-sb-610">crm: hubspot (SB-610)</a></li><li class="l3"><a href="#docs-sharepoint-sb-5901-sb-5902-sb-5906">docs: sharepoint (SB-5901, SB-5902, SB-5906)</a></li><li class="l3"><a href="#docs-confluence-sb-6201">docs: confluence (SB-6201)</a></li><li class="l3"><a href="#tickets-jira-sb-6204">tickets: jira (SB-6204)</a></li><li class="l3"><a href="#calendars-sb-4202">Calendars (SB-4202)</a></li><li class="l2"><a href="#mock-connector">MOCK CONNECTOR</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
 </div>
 <footer>Second Brain · generated from the repository's markdown by <code>tools/site/build.py</code> · if the platform says it, it holds</footer>
 <script>window.SB_PREFIX="../";</script>
