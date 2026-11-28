@@ -55,6 +55,9 @@ func (a Agent) passagesOnly(ctx context.Context, chunks []ports.Chunk) []Result 
 // and the passages instead.
 func (a Agent) composeOrPassages(ctx context.Context, compose func() ([]answer.Claim, error), chunks []ports.Chunk, resp *Response) ([]answer.Claim, error) {
 	claims, err := compose()
+	if err != nil && ctx.Err() != nil { // SB-6402: the asker stopped it, not the model
+		return nil, ErrStopped
+	}
 	if err == nil || !modelDown(err) {
 		return claims, err
 	}

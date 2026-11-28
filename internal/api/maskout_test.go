@@ -55,3 +55,25 @@ func TestMaskOutMiddleware(t *testing.T) {
 		}
 	}
 }
+
+// SB-6401: a stream isn't held whole: each event's data is masked as it is written and
+// flushed, and the masks are counted.
+func TestMaskOutStreams(t *testing.T) {
+	key := "AKIA" + strings.Repeat("Q7", 8)
+	flushed := 0
+	h := MaskOut(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = w.Write([]byte("event: step\ndata: {\"step\":\"sources\",\"sources\":[{\"lines\":\"key " + key + "\"}]}\n\n"))
+		w.(http.Flusher).Flush()
+		flushed++
+		_, _ = w.Write([]byte("event: answer\ndata: {\"trace\":\"tr_1\"}\n\n"))
+	}), func(_ *http.Request, n int) { flushed += 10 * n })
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("POST", "/v1/ask", nil)
+	req.Header.Set("Accept", "text/event-stream")
+	h.ServeHTTP(rec, req)
+	b := rec.Body.String()
+	if strings.Contains(b, key) || !strings.Contains(b, "event: step\ndata: {") || !strings.Contains(b, "event: answer\ndata: {\"trace\":\"tr_1\"}\n\n") || !rec.Flushed || flushed != 11 {
+		t.Fatalf("%q flushed=%v %d", b, rec.Flushed, flushed)
+	}
+}

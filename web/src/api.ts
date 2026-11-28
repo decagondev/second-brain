@@ -1,3 +1,6 @@
+import { readEvents } from "./stream";
+import type { SourceCard, Step } from "./stream";
+export type { SourceCard, Step } from "./stream";
 import { pageName } from "./Marked";
 // Types and calls for sb-ask(3). Clients ignore fields they don't know (sb-api(3)).
 
@@ -160,6 +163,8 @@ export interface AskResponse {
   earlier_dropped?: number;
   // Quoted phrases no source the asker can open says (SB-6305).
   not_found?: string[];
+  // The allowed document the question names, shown first (SB-6404).
+  document?: SourceCard;
   see_also?: SeeAlso[];
   // The stewards' verified answer to a question like this one (SB-3601).
   pinned?: Pinned;
@@ -352,6 +357,8 @@ export async function ask(
   choice?: string,
   steer?: Steer,
   fresh?: boolean,
+  onStep?: (s: Step) => void, // SB-6401: the steps while the answer is written
+  signal?: AbortSignal, // SB-6402: Stop
 ): Promise<AskResponse> {
   const body: Record<string, string | string[] | boolean | AskFile> = {
     question,
@@ -376,16 +383,35 @@ export async function ask(
     res = await f(url, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      headers: onStep ? { "Content-Type": "application/json", Accept: "text/event-stream" } : { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal,
     });
-  } catch {
+  } catch (e) {
+    if (signal?.aborted) throw new AskStopped();
+    void e;
     throw new AskError({
       code: "EUNAVAIL",
       message: "Answers are unavailable right now.",
       trace: "",
       remedy: "Try again in a minute.",
     });
+  }
+  if (onStep && res.ok && res.body && (res.headers.get("Content-Type") ?? "").includes("text/event-stream")) {
+    let answer: AskResponse | undefined;
+    let failed: ApiError | undefined;
+    try {
+      await readEvents(res.body, (event, data) => {
+        if (event === "step") onStep(data as Step);
+        else if (event === "answer") answer = data as AskResponse;
+        else if (event === "error") failed = (data as { error?: ApiError }).error;
+      });
+    } catch {
+      if (signal?.aborted) throw new AskStopped();
+    }
+    if (signal?.aborted) throw new AskStopped();
+    if (answer) return answer;
+    throw new AskError(failed ?? { code: "EUNAVAIL", message: "Answers are unavailable right now.", trace: "", remedy: "Try again in a minute." });
   }
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
@@ -400,6 +426,26 @@ export async function ask(
     );
   }
   return data as AskResponse;
+}
+
+// AskStopped is an ask its asker stopped (SB-6402).
+export class AskStopped extends Error {
+  constructor() {
+    super("stopped");
+  }
+}
+
+// Suggestions as you type (SB-6403): titles the caller can open, no trace.
+export interface TypedSuggestion {
+  title: string;
+  cite: string;
+  document: string;
+}
+
+export async function suggest(q: string, f: Fetch = fetch, space?: string, signal?: AbortSignal): Promise<TypedSuggestion[]> {
+  const url = `/v1/suggest?q=${encodeURIComponent(q)}${space ? `&${spaceQuery(space)}` : ""}`;
+  const d = await call<{ items?: TypedSuggestion[] }>(url, { signal }, f);
+  return Array.isArray(d.items) ? d.items : [];
 }
 
 // A claim is shown as cited only if it has at least one citation and isn't marked

@@ -133,6 +133,10 @@ List endpoints return `{ "items": [...], "next": "<cursor>" }`. Pass `?cursor=` 
 
 Every response carries `X-SB-Trace: tr_…` and `X-SB-Release: rel_…`.
 
+### Streams (SB-6401)
+
+`POST /v1/ask` with `Accept: text/event-stream` answers with server-sent events (sb-ask(3), Streaming): `event: step` for each step, then one `event: answer` with the usual body, or one `event: error`. Each event's data is one JSON object on one line. Closing the stream stops the answer. No other endpoint streams.
+
 ## ERRORS
 
 See [sb-errors(7)](sb-errors.7.md).
@@ -140,6 +144,7 @@ See [sb-errors(7)](sb-errors.7.md).
 ## LAWS
 
 [LAW-02](sb-laws.7.md#law-02), [LAW-12](sb-laws.7.md#law-12).
+
 
 ## SEE ALSO
 

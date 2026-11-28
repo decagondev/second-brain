@@ -26,9 +26,9 @@ describe("sharper answers", () => {
     render(<TestQuestions space="ops" fetcher={f} />);
     fireEvent.click(screen.getByRole("button", { name: "Show test questions" }));
     await screen.findByText(/When does the night shift start\?/);
-    fireEvent.click(screen.getAllByRole("button", { name: "Keep" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Keep" })[0]!);
     await waitFor(() => expect(calls.some((c) => c.url === "/v1/spaces/ops/test-questions/rq_1" && c.body === '{"keep":true}')).toBe(true));
-    fireEvent.click(screen.getAllByRole("button", { name: "Discard" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Discard" })[0]!);
     await waitFor(() => expect(screen.queryByText(/Who signs off overtime\?/)).toBeNull());
     expect(calls.some((c) => c.url === "/v1/spaces/ops/test-questions/rq_2" && c.body === '{"keep":false}')).toBe(true);
   });

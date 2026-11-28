@@ -13,7 +13,7 @@ summary: "A question that is really 'where's the travel policy' still waits for 
 | Manual | [`sb-ask(3)`](../../manual/sb-ask.3.md), [`sb-api(3)`](../../manual/sb-api.3.md) |
 | Laws | LAW-01 |
 | Depends on | SB-6305, SB-6401, SB-3004 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,22 @@ A question that is really "where's the travel policy" still waits for a model.
 
 ## Acceptance criteria
 
-- [ ] When the question is mostly a document's title, the response first shows that document card (title, owner, last reviewed, space), and the stream sends it at once
-- [ ] **Ask about it** scopes the next question to the document; the answer still follows unless stopped
-- [ ] A title the person can't open shows nothing
+- [x] When the question is mostly a document's title, the response first shows that document card (title, owner, last reviewed, space), and the stream sends it at once
+- [x] **Ask about it** scopes the next question to the document; the answer still follows unless stopped
+- [x] A title the person can't open shows nothing
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Title match
-- [ ] Document card
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Title match
+- [x] Document card
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
-Not started.
+2026-11-28: built. `Agent.documentCard` over the allowed chunks, `Response.Document`, the `document` step, and the web UI's `DocumentCard` with **Ask about it**. Tested in TestStepsSourcesAndStop.
 
 ## Definition of done
 

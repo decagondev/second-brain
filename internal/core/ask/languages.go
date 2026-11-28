@@ -34,7 +34,7 @@ func withTranslated(ctx context.Context, into *[]string) context.Context {
 // one language, no model, or a translation that fails (the question is still searched as
 // asked). A translation that reads like an instruction is dropped (LAW-09).
 func (a Agent) translations(ctx context.Context, q string, terms []Term) []string {
-	if len(a.Languages) < 2 || utf8.RuneCountInString(q) > 2000 {
+	if len(a.Languages) < 2 || utf8.RuneCountInString(q) > 2000 || noVector(ctx) { // SB-6403: typing makes no model call
 		return nil
 	}
 	m := a.Model

@@ -14,6 +14,7 @@ import (
 	"example.com/second-brain/internal/core/audit"
 	"example.com/second-brain/internal/core/costs"
 	"example.com/second-brain/internal/core/features"
+	"example.com/second-brain/internal/core/health"
 	"example.com/second-brain/internal/core/ingest"
 	"example.com/second-brain/internal/core/inventory"
 	"example.com/second-brain/internal/core/kill"
@@ -120,8 +121,10 @@ type Admin struct {
 	HoldFeature func(ctx context.Context, s tenancy.Scope, name string, hold bool) error
 	// Compare runs and keeps a retrieval comparison (SB-6307), and Compared is the latest
 	// kept one of a space and setting; nil is EUNAVAIL.
-	Compare  func(ctx context.Context, s tenancy.Scope, space, with string) (ask.Comparison, error)
-	Compared func(space, with string) (ask.Comparison, bool)
+	Compare func(ctx context.Context, s tenancy.Scope, space, with string) (ask.Comparison, error)
+	// AnswerTime is where answer time goes, part by part (SB-6406); nil is EUNAVAIL.
+	AnswerTime func(ctx context.Context) (*health.AnswerParts, error)
+	Compared   func(space, with string) (ask.Comparison, bool)
 	// AIUsage is the AI command centre (SB-5001); nil is EUNAVAIL.
 	AIUsage func(ctx context.Context) (ask.AIUsage, error)
 	// AIClients are the AI tools that reach the brain, counted (SB-6006); nil is none.
@@ -175,7 +178,8 @@ func (h Admin) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/admin/subjects/export", h.guard(h.export))
 	mux.HandleFunc("GET /v1/admin/retention/plan", h.guard(h.plan))
 	mux.HandleFunc("GET /v1/admin/index/scopes", h.guard(h.scopes))
-	h.registerRecall(mux) // SB-6307
+	h.registerRecall(mux)                                              // SB-6307
+	mux.HandleFunc("GET /v1/admin/answer-time", h.guard(h.answerTime)) // SB-6406
 	mux.HandleFunc("GET /v1/admin/index/leftovers", h.guard(h.leftovers))
 	mux.HandleFunc("POST /v1/admin/index/prune", h.guard(h.prune))
 	mux.HandleFunc("POST /v1/admin/index/refresh", h.guard(h.refresh))
@@ -596,6 +600,20 @@ func (h Admin) scopes(w http.ResponseWriter, r *http.Request, _ tenancy.Scope) {
 		rows = []route.PatternCount{}
 	}
 	h.ok(w, map[string]any{"patterns": rows})
+}
+
+// answerTime is where answer time goes, part by part (SB-6406): counts only.
+func (h Admin) answerTime(w http.ResponseWriter, r *http.Request, _ tenancy.Scope) {
+	if h.AnswerTime == nil {
+		h.fail(w, errs.New(errs.EUNAVAIL, "Answer time can't be read in this cell."))
+		return
+	}
+	p, err := h.AnswerTime(r.Context())
+	if err != nil {
+		h.fail(w, errs.New(errs.EUNAVAIL, "Answer time can't be read right now."))
+		return
+	}
+	h.ok(w, p)
 }
 
 // leftovers lists the index's leftovers by cite (SB-2905); it changes nothing.

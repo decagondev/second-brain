@@ -149,6 +149,8 @@ type Element struct {
 // Replies the app sends (no content, no names).
 const (
 	MsgLooking = "Looking that up…"
+	// MsgWriting replaces MsgLooking once the sources are checked (SB-6401): a count only.
+	MsgWriting = "Found %d sources you can open. Writing the answer…"
 	MsgNoMatch = "I can't match your Slack account to your company sign-in, so I can't answer. Ask your admin to check your email in the directory."
 	MsgUsage   = "Ask a question: /ask What is our refund approval limit?"
 	// MsgNotMember answers a /ask in a space's channel from someone outside the space.
@@ -225,6 +227,7 @@ func (a *App) command(w http.ResponseWriter, r *http.Request) {
 	a.run(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), AnswerTimeout)
 		defer cancel()
+		ctx = ask.WithProgress(ctx, a.progress(responseURL)) // SB-6401: one edit in place, then the answer
 		_ = a.post(ctx, responseURL, a.WithNotice(ctx, a.answer(ctx, user, form.Get("channel_name"), question)))
 	})
 }
@@ -516,6 +519,22 @@ func (a *App) run(f func()) {
 		return
 	}
 	go f()
+}
+
+// progress edits the asker's "Looking that up…" in place once, when the sources are
+// checked, with how many there are (SB-6401). The answer replaces it in turn; nothing of
+// the answer is in it (LAW-34), and Slack's response_url is used twice at most.
+func (a *App) progress(responseURL string) func(ask.Step) {
+	done := false
+	return func(st ask.Step) {
+		if done || st.Step != ask.StepSources || st.Count == 0 {
+			return
+		}
+		done = true
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = a.post(ctx, responseURL, Message{ResponseType: "ephemeral", ReplaceOriginal: true, Text: fmt.Sprintf(MsgWriting, st.Count)})
+	}
 }
 
 func (a *App) post(ctx context.Context, responseURL string, m Message) error {

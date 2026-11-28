@@ -261,7 +261,8 @@ func (a Agent) retrieve(ctx context.Context, s tenancy.Scope, q string, sources 
 			*into = tr
 		}
 	}
-	if a.Embedder != nil {
+	query.Prefix = noVector(ctx)             // SB-6403: typing, so the last word is a prefix
+	if a.Embedder != nil && !noVector(ctx) { // SB-6403: typing needs no embedding
 		vs, err := a.Embedder.Embed(ctx, []string{wide})
 		if err != nil || len(vs) != 1 {
 			return retrieve.Result{}, nil, fmt.Errorf("%w: embedder", ErrUnavailable)
@@ -272,6 +273,7 @@ func (a Agent) retrieve(ctx context.Context, s tenancy.Scope, q string, sources 
 	if len(emails) > 0 {
 		who.Email = emails[0]
 	}
+	step(ctx, Step{Step: StepSearching, Count: a.sourceCount(sources)}) // SB-6401
 	res, err := retrieve.ContextUpTo(ctx, s, who, emails, a.Index, a.Auth, query, budget)
 	if err != nil {
 		return retrieve.Result{}, nil, fmt.Errorf("%w: index: %v", ErrUnavailable, err)

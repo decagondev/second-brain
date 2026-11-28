@@ -187,6 +187,22 @@ func WithReorder(ctx context.Context, f Reorder) context.Context {
 	return context.WithValue(ctx, reorderKey{}, f)
 }
 
+// MarkChecking is the mark a retrieval makes when its live check starts (SB-6401).
+const MarkChecking = "checking"
+
+type markKey struct{}
+
+// WithMark has each retrieval under ctx call f as it reaches a step (MarkChecking).
+func WithMark(ctx context.Context, f func(ctx context.Context, name string)) context.Context {
+	return context.WithValue(ctx, markKey{}, f)
+}
+
+func mark(ctx context.Context, name string) {
+	if f, ok := ctx.Value(markKey{}).(func(context.Context, string)); ok && f != nil {
+		f(ctx, name)
+	}
+}
+
 // sameChunks says a and b hold the same chunks, in any order.
 func sameChunks(a, b []ports.Chunk) bool {
 	if len(a) != len(b) {
@@ -301,6 +317,7 @@ func contextUpTo(ctx context.Context, s tenancy.Scope, user ports.UserRef, email
 			return Result{}, err
 		}
 	}
+	mark(ctx, MarkChecking) // SB-6401
 	res, err := Allowed(ctx, s, user, a, chunks, len(chunks))
 	if err != nil {
 		return Result{}, err

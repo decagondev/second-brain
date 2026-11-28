@@ -59,6 +59,7 @@ func (a Agent) withRerank(ctx context.Context, s tenancy.Scope, q string, into *
 		for i, c := range pool {
 			texts[i] = c.Title + "\n" + c.Text
 		}
+		step(ctx, Step{Step: StepReranking})
 		rctx, cancel := context.WithTimeout(ctx, RerankTimeout)
 		defer cancel()
 		scores, err := a.Reranker.Rerank(rctx, q, texts)

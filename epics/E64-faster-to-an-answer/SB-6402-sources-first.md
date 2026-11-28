@@ -13,7 +13,7 @@ summary: "People can't read anything while the answer is written, and can't stop
 | Manual | [`sb-api(3)`](../../manual/sb-api.3.md), [`sb-ask(3)`](../../manual/sb-ask.3.md) |
 | Laws | LAW-01, LAW-26 |
 | Depends on | SB-6401, SB-5603 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,23 @@ People can't read anything while the answer is written, and can't stop one they 
 
 ## Acceptance criteria
 
-- [ ] As soon as the permission check passes, the stream sends the authorised passages (title, owner, first lines) and the web UI shows them
-- [ ] **Stop**, or closing the stream, cancels the model call; the tally records what was spent and the trace is marked stopped
-- [ ] A stopped answer is never reused or saved
+- [x] As soon as the permission check passes, the stream sends the authorised passages (title, owner, first lines) and the web UI shows them
+- [x] **Stop**, or closing the stream, cancels the model call; the tally records what was spent and the trace is marked stopped
+- [x] A stopped answer is never reused or saved
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Sources event
-- [ ] Cancel through the context
-- [ ] Web UI Stop
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Sources event
+- [x] Cancel through the context
+- [x] Web UI Stop
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
-Not started.
+2026-11-28: built. The `sources` step carries the allowed passages as `SourceCard`s; **Stop** aborts the stream (`AskStopped`), `composeOrPassages` returns `ErrStopped` when the asker's context ended, and the trace is kept with `Stopped` and no claims, outside the conversation and reuse. Tested in TestStepsSourcesAndStop and faster.test.tsx.
 
 ## Definition of done
 

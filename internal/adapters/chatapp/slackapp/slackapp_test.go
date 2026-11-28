@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -40,12 +41,18 @@ func (u users) UsersByEmail(_ context.Context, t, email string) ([]ports.User, e
 }
 
 type agent struct {
-	asked  []string // scope user ids
-	spaces []string // scope spaces
-	err    error
+	asked   []string // scope user ids
+	spaces  []string // scope spaces
+	err     error
+	sources int // steps to report: a sources step of this many (SB-6401)
 }
 
-func (a *agent) Ask(_ context.Context, s tenancy.Scope, r ask.Request) (ask.Response, error) {
+func (a *agent) Ask(ctx context.Context, s tenancy.Scope, r ask.Request) (ask.Response, error) {
+	if a.sources > 0 {
+		ask.ReportStep(ctx, ask.Step{Step: ask.StepSearching, Count: 2})
+		ask.ReportStep(ctx, ask.Step{Step: ask.StepSources, Count: a.sources})
+		ask.ReportStep(ctx, ask.Step{Step: ask.StepSources, Count: a.sources})
+	}
 	a.asked = append(a.asked, s.User())
 	a.spaces = append(a.spaces, s.Space())
 	if a.err != nil {
@@ -261,5 +268,23 @@ func TestWebEmail(t *testing.T) {
 func TestErrTextLimited(t *testing.T) {
 	if got := ErrText(&ask.RateError{Wait: 41500 * time.Millisecond}); !strings.Contains(got, "Wait 42 seconds") {
 		t.Fatalf("%q", got)
+	}
+}
+
+// SB-6401: once the sources are checked, the asker's "Looking that up…" is edited once with
+// their count, then replaced by the answer; nothing of the answer comes before it.
+func TestProgressEditsOnceInPlace(t *testing.T) {
+	ag := &agent{sources: 3}
+	a, posted := newApp(directory, ag)
+	send(a, "/chat/slack/commands", command("UALICE", "refund limit?"), now, "")
+	if len(*posted) != 2 {
+		t.Fatalf("posted %d", len(*posted))
+	}
+	first, last := (*posted)[0], (*posted)[1]
+	if first.Text != fmt.Sprintf(MsgWriting, 3) || !first.ReplaceOriginal || first.ResponseType != "ephemeral" {
+		t.Fatalf("progress %+v", first)
+	}
+	if !strings.Contains(last.Text, "Limit is 500") {
+		t.Fatalf("answer %+v", last)
 	}
 }

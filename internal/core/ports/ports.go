@@ -469,6 +469,8 @@ type Query struct {
 	Also []string
 	// Docs are the only documents to keep, as KIND:ID (SB-3004); empty means all.
 	Docs []string
+	// Prefix matches the query's last word as the start of a word (SB-6403, typing).
+	Prefix bool
 	// Exact are identifiers and phrases to match exactly in chunk text or titles, ignoring
 	// case, in a lane of their own (SB-6305); empty is none.
 	Exact []string

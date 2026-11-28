@@ -268,6 +268,9 @@ func (c *Cell) Health(ctx context.Context, now time.Time) (health.Report, error)
 		}
 		r.AnswerTime = health.AnswerFrom(wa, ba)
 	}
+	if parts, err := c.answerParts(ctx, now, r.AnswerTime != nil && r.AnswerTime.Warning); err == nil { // SB-6406
+		r.AnswerParts = parts
+	}
 	r.Unstewarded = c.Unstewarded(ctx)
 	r.Recall = c.recallHealth() // SB-6306
 	return r, nil

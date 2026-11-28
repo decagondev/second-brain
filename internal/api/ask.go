@@ -151,6 +151,10 @@ func (h Ask) ask(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, "", errs.New(errs.EINVAL, "The request body must be JSON with a question."))
 		return
 	}
+	if wantsStream(r) { // SB-6401
+		h.streamAsk(w, r, s, req)
+		return
+	}
 	resp, err := h.Agent.Ask(r.Context(), s, req)
 	var over *ask.RateError
 	if errors.As(err, &over) {

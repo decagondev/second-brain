@@ -19,6 +19,14 @@ func MaskOut(next http.Handler, masked func(r *http.Request, n int)) http.Handle
 			next.ServeHTTP(w, r)
 			return
 		}
+		if wantsStream(r) { // SB-6401: each event masked as it goes
+			next.ServeHTTP(streamMasker{w: w, masked: func(n int) {
+				if masked != nil {
+					masked(r, n)
+				}
+			}}, r)
+			return
+		}
 		rec := &maskWriter{w: w, header: http.Header{}}
 		next.ServeHTTP(rec, r)
 		body, n := maskBody(rec.header.Get("Content-Type"), rec.buf.Bytes())

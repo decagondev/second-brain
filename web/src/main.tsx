@@ -19,12 +19,17 @@ const share = /^\/q\/(sh_[0-9a-f]{32})$/.exec(window.location.pathname)?.[1];
 // A shared conversation, /c/sh_… (SB-5804): each answer checked as the reader.
 const sharedConversation = /^\/c\/(sh_[0-9a-f]{32})$/.exec(window.location.pathname)?.[1];
 setLang(initialLang());
+// On your phone (SB-6405): the service worker keeps only the app's own files.
+if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+  void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+}
+const shared = params.get("share_url") ?? params.get("share_text") ?? undefined; // the share target
 if (root) {
   createRoot(root).render(
     <StrictMode>
       <Localised
         render={() =>
-          sharedConversation ? <SharedConversation id={sharedConversation} /> : action ? <ApproverView id={action} /> : admin ? <AdminConsole /> : steward && steward !== "me" ? <StewardView space={steward} /> : <App share={share} tab={steward === "me" ? "questions" : (params.get("tab") ?? undefined)} q={params.get("q") ?? undefined} space={params.get("space") ?? undefined} pause={params.get("pause") ?? undefined} />
+          sharedConversation ? <SharedConversation id={sharedConversation} /> : action ? <ApproverView id={action} /> : admin ? <AdminConsole /> : steward && steward !== "me" ? <StewardView space={steward} /> : <App share={share} tab={steward === "me" ? "questions" : (params.get("tab") ?? undefined)} q={params.get("q") ?? undefined} space={params.get("space") ?? undefined} pause={params.get("pause") ?? undefined} sharedLink={shared} />
         }
       />
     </StrictMode>,

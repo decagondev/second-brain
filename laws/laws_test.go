@@ -628,3 +628,7 @@ func TestLAW32_ALabelNeverDrops(t *testing.T) {
 func TestLAW01_TheRerankerReadsOnlyWhatTheAskerCanOpen(t *testing.T) {
 	Check(t, "LAW-01", runs, func(r *rand.Rand) error { return law01Rerank(r, RealRerankAgent) })
 }
+
+func TestLAW34_NothingShowsBeforeItsChecked(t *testing.T) {
+	Check(t, "LAW-34", runs, func(r *rand.Rand) error { return law34(r, RealStreamAgent) })
+}

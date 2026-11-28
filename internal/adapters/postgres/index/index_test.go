@@ -202,3 +202,32 @@ func TestExactLane(t *testing.T) {
 		t.Fatalf("exact lane: %v", ex)
 	}
 }
+
+// SB-6403: typing matches the last word as a prefix, and a word with tsquery syntax in it
+// is only letters and digits by the time it reaches Postgres.
+func TestPrefixWhileTyping(t *testing.T) {
+	ctx := context.Background()
+	acme := name("acme")
+	x := open(t, acme)
+	c := chunk(acme, "a", "travel policy for the depot", "ann@acme.example")
+	if err := x.Replace(ctx, acme, ports.SourceRef{Kind: "docs", ID: "a"}, 1, []ports.Chunk{c}); err != nil {
+		t.Fatal(err)
+	}
+	s, _ := tenancy.NewIssuer(acme).Issue(acme, "usr_ann", nil)
+	for q, want := range map[string]bool{"trav": true, "travel pol": true, "trav') | ('x": true, "zzz": false} {
+		got, err := x.Search(ctx, s, []string{"ann@acme.example"}, ports.Query{Text: q, Prefix: true})
+		if err != nil {
+			t.Fatalf("%q: %v", q, err)
+		}
+		found := false
+		for _, g := range got {
+			found = found || (g.Chunk.ID == "a" && g.KeywordRank > 0)
+		}
+		if found != want && q != "trav') | ('x" {
+			t.Errorf("%q: found %v", q, found)
+		}
+	}
+	if prefixQuery("trav') | ('x") != "trav & x:*" {
+		t.Fatalf("%q", prefixQuery("trav') | ('x"))
+	}
+}

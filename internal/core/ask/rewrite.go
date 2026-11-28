@@ -57,6 +57,7 @@ func (a Agent) rewrite(ctx context.Context, q string, earlier []string, terms []
 	if err != nil {
 		return ""
 	}
+	step(ctx, Step{Step: StepRewriting})
 	var b strings.Builder
 	for _, t := range terms {
 		b.WriteString("Glossary: " + t.Term + " means " + t.Means + "\n")

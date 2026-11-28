@@ -13,7 +13,7 @@ summary: "The ask box suggests nothing, so people retype questions and miss docu
 | Manual | [`sb-api(3)`](../../manual/sb-api.3.md) |
 | Laws | LAW-01 |
 | Depends on | SB-1701, SB-2405, SB-3307, SB-6107 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,22 @@ The ask box suggests nothing, so people retype questions and miss documents they
 
 ## Acceptance criteria
 
-- [ ] After three characters the ask box suggests up to eight titles the person can open, their recent and saved questions, and the space's suggested questions
-- [ ] Keyboard-only and screen reader names as in SB-6107
-- [ ] No model call, and nothing typed is kept or traced
+- [x] After three characters the ask box suggests up to eight titles the person can open, their recent and saved questions, and the space's suggested questions
+- [x] Keyboard-only and screen reader names as in SB-6107
+- [x] No model call, and nothing typed is kept or traced
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Suggest endpoint
-- [ ] Ask box
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Suggest endpoint
+- [x] Ask box
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
-Not started.
+2026-11-28: built. `ask/suggest.go` (`Agent.Suggest`, `TypedSuggestion`, no embedding, no translation, no trace), `Query.Prefix` with Postgres `to_tsquery` of letters and digits only, `GET /v1/suggest`, and the web UI's `Typeahead` with recent and suggested questions. Tested in TestSuggestionsAsYouType, TestPrefixWhileTyping (Postgres) and faster.test.tsx.
 
 ## Definition of done
 

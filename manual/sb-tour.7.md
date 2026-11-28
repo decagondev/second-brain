@@ -119,6 +119,9 @@ Within 10 seconds, nothing new starts ([sb-kill-switches(7)](sb-kill-switches.7.
 
 You never upgrade. New releases pass the eval gate, roll through rings and reach `stable`; no tenant is ever more than one release behind ([sb-release(7)](sb-release.7.md)).
 
+
+**On your phone** (SB-6405). Open the cell's address on a phone and add it to the home screen; share a link to it from another app to save it or ask about it (sb-ask(3), On your phone).
+
 ## SEE ALSO
 
 [sb-onboarding(7)](sb-onboarding.7.md) for the full day 0 to 90 runbook. [Architecture overview](../docs/architecture/00-overview.md) for how it works.

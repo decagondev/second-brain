@@ -197,6 +197,8 @@ type Response struct {
 	// EarlierDropped is how many earlier questions of the conversation the model didn't
 	// read: only the last MaxEarlier are sent (SB-2901).
 	EarlierDropped int `json:"earlier_dropped"`
+	// Document is the allowed document the question names, shown first (SB-6404).
+	Document *SourceCard `json:"document,omitempty"`
 	// NotFound are the question's quoted phrases no passage the asker can open contains
 	// (SB-6305); the model isn't called when there are any.
 	NotFound []string `json:"not_found,omitempty"`
@@ -318,6 +320,11 @@ type Trace struct {
 	// Reranked is reranked when the reranker ordered the context, kept_fused when it was on
 	// and failed (SB-6302), "" when it was off.
 	Reranked string `json:",omitempty"`
+	// Times are the milliseconds of each part of the answer (SB-6406), by TimeParts.
+	Times map[string]int `json:",omitempty"`
+	// Stopped is an answer the asker stopped before it was written (SB-6402): it has no
+	// claims, and is never reused.
+	Stopped bool `json:",omitempty"`
 	// Client is where the ask came from: web, chat, mcp or token (SB-5305), and Tool the AI
 	// tool its token was made for (SB-6006), "" for none.
 	Client string `json:",omitempty"`
@@ -368,6 +375,8 @@ var (
 	// ErrPending is a scheduled step whose model call went to a batch this tick: it runs
 	// again on a later tick and gets the result then (SB-5701). Never a person's ask.
 	ErrPending = errors.New("ask: batch pending")
+	// ErrStopped is an answer its asker stopped (SB-6402): the model call was cancelled.
+	ErrStopped = errors.New("ask: stopped by the asker")
 )
 
 // Agent is the ask agent for one cell.
@@ -582,6 +591,8 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 	ctx, sk := withSkips(ctx)           // SB-5101: its suspect passages
 	ctx, hd := withWideHeld(ctx)        // SB-5402: documents shared too widely
 	ctx, mu := gateway.WithUsed(ctx)    // SB-5601: whether the fallback model answered
+	ctx, steps := withSteps(ctx, a.Now) // SB-6401, SB-6406: the steps, shown and timed
+	ctx = retrieve.WithMark(ctx, func(c context.Context, name string) { step(c, Step{Step: name}) })
 	q, docs, err := validate(req)
 	if err != nil {
 		return Response{}, err
@@ -665,7 +676,8 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 		res.Context = retrieve.PerDocument(res.Context, MaxPerDocument)
 	}
 	a.whoAnswers(ctx, s, q, req, dept, probe, &resp)
-	res.Context = a.screenIn(ctx, s.Space(), res.Context) // SB-5101: before the model and the table
+	res.Context = a.screenIn(ctx, s.Space(), res.Context)  // SB-5101: before the model and the table
+	a.showSources(ctx, q, dept == nil, res.Context, &resp) // SB-6402, SB-6404
 	if len(res.Context) == 0 {
 		n := NoticeNoSources
 		if res.Refused > 0 {
@@ -674,6 +686,11 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 		resp.Notice = &n
 		resp.Answer.Claims = []answer.Claim{{Text: NothingToCite, Cites: []answer.Cite{}, Uncited: true}}
 	} else if err := a.answerFrom(ctx, s, req, q, dept, &tc, terms, trace, sent, rk, &res, &resp); err != nil {
+		if errors.Is(err, ErrStopped) && !probe && !keepsNothing(ctx) { // SB-6402: kept as stopped, never reused
+			resp.Answer.Claims = []answer.Claim{}
+			return Response{}, a.keepStopped(ctx, Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions,
+				CostUSD: tally.USD(), Feature: feature, Client: tenancy.ClientOf(ctx), Stopped: true, Times: steps.done()})
+		}
 		return Response{}, err
 	}
 	if a.Indexing != nil {
@@ -695,13 +712,13 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 	}
 	inTok, cachedTok := tally.Tokens() // SB-5706
 	if probe {
-		t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked}
+		t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked, Times: steps.done()}
 		if err := a.Store.PutTrace(ctx, t); err != nil {
 			return Response{}, fmt.Errorf("%w: traces: %v", ErrUnavailable, err)
 		}
 		return resp, nil
 	}
-	t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Turn: turn, Files: files, FlaggedFiles: flaggedFiles, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked,
+	t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Turn: turn, Files: files, FlaggedFiles: flaggedFiles, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked, Times: steps.done(),
 		Collection: req.Collection, Documents: docs, Kept: keep, Dropped: drop, Read: readSet(res.Context), Saved: tally.Saved()} // SB-5501, SB-5603, SB-5606
 	if err := a.keep(ctx, s, conv, q+choice, t); err != nil { // the conversation keeps the choice with the question
 		return Response{}, err
@@ -794,6 +811,7 @@ func (a Agent) composeWith(ctx context.Context, prompt, lead, trace, q string, e
 	// SB-5605: the system prompt is the stable part (the prompt, language, length and skill),
 	// cached where the provider can; the asker's material is only ever in the messages.
 	notePrefix(ctx, map[string]string{PrefixPrompt: p.Text, PrefixLanguage: LanguageLine(languageOf(ctx)), PrefixLength: shortLine(ctx), PrefixSkill: skillLine(ctx)}) // SB-5706
+	step(ctx, Step{Step: StepWriting})
 	out, err := a.Model.Complete(ctx, ports.ModelRequest{System: p.Text + LanguageLine(languageOf(ctx)) + shortLine(ctx) + skillLine(ctx), Messages: msgs, JSON: true, User: a.user(ctx), Space: spaceOf(ctx),
 		CacheSystem: true, Batch: batchOf(ctx)})
 	if err != nil {
@@ -808,6 +826,7 @@ func (a Agent) composeWith(ctx context.Context, prompt, lead, trace, q string, e
 		}
 		return nil, fmt.Errorf("%w: model: %v", ErrUnavailable, err)
 	}
+	step(ctx, Step{Step: StepCheckingCites})
 	res := answer.Compose(out.Text, actx, nil)
 	byCite := map[string]ports.Chunk{}
 	for _, ch := range chunks {

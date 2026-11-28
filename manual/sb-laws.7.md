@@ -30,6 +30,7 @@ LAW-27 a consultation is the asker's own    LAW-28 an agent's writing says so
 LAW-29 a rhythm only drafts                  LAW-30 a brief about a person is theirs to read
 LAW-31 lent access lasts one run             LAW-32 a label never drops
 LAW-33 a model call stays in its region
+LAW-34 nothing shows before it's checked
 ```
 
 ## DESCRIPTION
@@ -246,6 +247,12 @@ Anything built from a labelled document carries the highest label among what it 
 With sb-cell(5) `model.region` set, no model call of any tier (main, small, deep or fallback), batched or not, goes to a provider that declares another region or none (SB-5705). The gateway refuses the call before it leaves, as unavailable, so an ask shows the passages the asker can open instead of an answer from elsewhere (LAW-03: a provider with no region is unknown, and unknown means refuse). A model on the cell's own machine is in its region. A remote embedder outside the region stops the cell from starting, since ingest has nothing else to fall back on. The health report's `model.regions` and the inventory list each provider's region.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW33_AModelCallStaysInItsRegion`: random regions for a primary and a fallback, random failures, gates and batchable calls, through the real gateways and fallback; SB-5705) · Selftest (`TestSelfRegionBlindGatewayIsCaught`: a gateway that ignores the region goes red).
+
+### LAW-34: Nothing shows before it's checked {#law-34}
+
+While an answer is written, the asker sees only what can't mislead them: the steps' names (`rewriting`, `searching`, `checking`, `reranking`, `writing`, `checking_cites`), counts, and the sources every check allowed, with their titles, owners and first lines, and a document the question names (SB-6401, SB-6402, SB-6404). The answer's text reaches them only whole, after its citation check, exactly as without the stream (LAW-14): no claim, draft or partial sentence is ever sent first, and a stopped answer sends none. A source shown while the answer is written takes every check first (LAW-01), and every event is masked on its way out like any response (LAW-07). The chat apps edit their reply once, with a count, and then post the checked answer.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW34_NothingShowsBeforeItsChecked`: random worlds and questions through the real ask agent, its steps collected as a stream sends them; SB-6401) · Selftest (`TestSelfSourcesBeforeTheCheckAreCaught`: sources shown before the live check go red) · Unit (`TestStepsSourcesAndStop`, `TestMaskOutStreams`, `TestProgressEditsOnceInPlace`).
 
 ### External review (SB-612)
 

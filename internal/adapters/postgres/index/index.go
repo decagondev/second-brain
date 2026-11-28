@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -369,6 +370,12 @@ func (x Index) Search(ctx context.Context, s tenancy.Scope, tokens []string, q p
 		// chunk matches a query worded another way; 'simple' keeps exact words matching.
 		tsq := "plainto_tsquery('simple', $3)"
 		args := []any{x.Tenant, tokens, q.Text, limit}
+		if q.Prefix { // SB-6403: typing, so the words so far, the last as a prefix
+			if pq := prefixQuery(q.Text); pq != "" {
+				args[2] = pq
+				tsq = "to_tsquery('simple', $3)"
+			}
+		}
 		configs := x.configs()
 		for _, cf := range configs {
 			tsq += " || plainto_tsquery('" + cf + "', $3)"
@@ -406,6 +413,17 @@ func (x Index) Search(ctx context.Context, s tenancy.Scope, tokens []string, q p
 		out = append(out, *byID[id])
 	}
 	return out, nil
+}
+
+// prefixQuery is text as a tsquery of its words, the last one a prefix: "travel pol" is
+// "travel & pol:*". Only letters and digits survive, so nothing else reaches the parser.
+func prefixQuery(text string) string {
+	words := strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+	if len(words) == 0 {
+		return ""
+	}
+	words[len(words)-1] += ":*"
+	return strings.Join(words, " & ")
 }
 
 // likeEscape escapes LIKE's wildcards and its escape character in s.

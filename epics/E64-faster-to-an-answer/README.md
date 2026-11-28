@@ -25,10 +25,10 @@ Planned 2026-11-28 after W61, with the user. The concept is in [25-sharper-faste
 
 ## Exit gate
 
-- [ ] A streamed ask ends with the same response as without the stream, and no event before the cite check carries answer text (LAW-34 green)
-- [ ] Stop ends the model call and a stopped answer is never reused
-- [ ] Suggestions and document cards show only what the person can open; the phone app's cache holds no API response
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A streamed ask ends with the same response as without the stream, and no event before the cite check carries answer text (LAW-34 green)
+- [x] Stop ends the model call and a stopped answer is never reused
+- [x] Suggestions and document cards show only what the person can open; the phone app's cache holds no API response
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

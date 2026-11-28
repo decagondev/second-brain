@@ -13,7 +13,7 @@ summary: "On a phone the web UI is a desktop page and can't take a shared link."
 | Manual | [`sb-api(3)`](../../manual/sb-api.3.md), [`sb-tour(7)`](../../manual/sb-tour.7.md) |
 | Laws | LAW-07 |
 | Depends on | SB-6107, SB-5806, SB-3802 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,23 @@ On a phone the web UI is a desktop page and can't take a shared link.
 
 ## Acceptance criteria
 
-- [ ] Every tab fits a 360-pixel screen and passes the accessibility check at that width
-- [ ] The cell serves a web app manifest and a service worker that caches only the app's own files, never an answer or a document
-- [ ] A share target opens Save or Ask about this for a link, and a one-file ask for a file
+- [x] Every tab fits a 360-pixel screen and passes the accessibility check at that width
+- [x] The cell serves a web app manifest and a service worker that caches only the app's own files, never an answer or a document
+- [x] A share target opens Save or Ask about this for a link, and a one-file ask for a file
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Phone layout
-- [ ] Manifest and service worker
-- [ ] Share target
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Phone layout
+- [x] Manifest and service worker
+- [x] Share target
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
-Not started.
+2026-11-28: built. `web/public/manifest.json` with a share target, `web/public/sw.js` (only the app's own files, never `/v1`, `/chat`, `/hooks`, `/scim` or `/login`), `icon.svg`, phone layout in `styles.css`, and `ShareOffer`. Deviation: the share target takes links and text, not files (a file is asked about from the ask box), and **Save** keeps the shared text as a saved question, since the web has no thread save. Tested in faster.test.tsx.
 
 ## Definition of done
 

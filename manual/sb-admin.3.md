@@ -15,6 +15,7 @@ sb-admin — manifest diffs, kill switches, audit and usage
 ```http
 GET  /v1/admin/health
 POST /v1/admin/retrieval/compare
+GET  /v1/admin/answer-time
 GET  /v1/admin/retrieval/compare?space=NAME&with=SETTING
 GET  /v1/admin/feedback?rating=down[&reviewed=true]
 POST /v1/admin/feedback/TRACE/reviewed
@@ -190,6 +191,10 @@ Roles are Cedar policies, not code: the base policy permits `admin` on the tenan
 ### Retrieval comparisons (SB-6307)
 
 **`POST /v1/admin/retrieval/compare`** `{ "space": "NAME", "with": "rerank" | "exact" }`, for the `operator` role, runs the space's kept test questions without and with the setting (sb-evals(7), Comparing a retrieval setting) and answers `{ "id": "cmp_…", "space", "with", "at", "by", "before": { "cases", "at_5", "at_10", "p95_ms", "skipped"? }, "after": {…}, "cost_per_answer_usd" }`. The cell keeps the latest per space and setting, which **`GET /v1/admin/retrieval/compare?space=NAME&with=SETTING`** returns, and writes a `kind: config` audit row, `compared`. A space with no kept test questions, a setting the cell can't run (`rerank` without `model.rerank`) or an unknown one is `EINVAL`. A steward's proposal (Proposals, above) whose `retrieval` turns a setting on needs one no older than 30 days; it is refused with `EINVAL` otherwise, and once made carries `"compared": [{ "id", "with", "cases", "at_5_before", "at_5_after", "at_10_before", "at_10_after", "cost_per_answer_usd" }]`, never a question. **Health** (`GET /v1/admin/health`) carries `"recall": [{ "space", "cases", "at_5", "at_10", "at_5_before", "warning" }]` for each space with kept test questions (SB-6306), and `/metrics` a `recall:SPACE` check.
+
+### Where the time goes (SB-6406)
+
+Every answer's trace keeps the milliseconds of each part: `rewrite`, `search`, `check` (the live permission check), `rerank`, `model`, `cite_check` and `compose` (everything else). **Health** carries `"answer_parts": { "parts": [{ "part", "p95_ms", "p95_ms_before" }], "grew_most"? }`, the 95th percentile of each part this week and the week before; `grew_most` names the part that grew most, given only when answer time warns (SB-3205). The weekly report adds that part on the answer-time line. **`GET /v1/admin/answer-time`**, for the `operator` role, answers the same. Counts only: never a question, an answer or a person. A stopped answer isn't counted.
 
 ### Access reviews (SB-1202)
 

@@ -291,6 +291,8 @@ type ContextPanel struct {
 	Rewritten string `json:"rewritten,omitempty"`
 	// Reranked says whether the reranker ordered the context (SB-6302).
 	Reranked string `json:"reranked,omitempty"`
+	// Times are the milliseconds of each part of the answer (SB-6406).
+	Times map[string]int `json:"times,omitempty"`
 }
 
 // Context is the panel of trace id's answer, for whoever may read the trace; the memory
@@ -302,7 +304,7 @@ func (a Agent) Context(ctx context.Context, s tenancy.Scope, id string) (Context
 	}
 	out := ContextPanel{HowMade: HowMade{Trace: t.ID, Agent: t.Response.Agent, Release: t.Response.Release, Skill: t.Response.Skill, Tier: t.Tier},
 		Memory: []MemoryLine{}, Documents: []HowSource{}, Kept: []HowSource{}, Dropped: []HowSource{},
-		Collection: t.Collection, EarlierDropped: t.Response.EarlierDropped, Skipped: t.Response.Skipped, Held: t.Response.Held, Reranked: t.Reranked}
+		Collection: t.Collection, EarlierDropped: t.Response.EarlierDropped, Skipped: t.Response.Skipped, Held: t.Response.Held, Reranked: t.Reranked, Times: t.Times}
 	if t.User == s.User() {
 		out.Translated = t.Translated
 		out.Rewritten = t.Rewritten

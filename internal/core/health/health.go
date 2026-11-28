@@ -119,6 +119,8 @@ type Report struct {
 	Unstewarded *Unstewarded `json:"spaces_unstewarded,omitempty"`
 	// AnswerTime is seconds per answer, this week and the week before (SB-3205).
 	AnswerTime *AnswerTime `json:"answer_time,omitempty"`
+	// AnswerParts is where answer time goes, part by part (SB-6406); counts only.
+	AnswerParts *AnswerParts `json:"answer_parts,omitempty"`
 	// Model is the main model's fallback: gated, switched until a time, and whether no
 	// model could answer the last call (SB-5601, SB-5602).
 	Model *gateway.State `json:"model,omitempty"`
@@ -316,4 +318,48 @@ func Build(ctx context.Context, runs schedule.Runs, syncs Syncs, kinds []string,
 	sort.SliceStable(r.Jobs, func(a, b int) bool { return r.Jobs[a].Overdue && !r.Jobs[b].Overdue })
 	sort.SliceStable(r.Connectors, func(a, b int) bool { return r.Connectors[a].Stale && !r.Connectors[b].Stale })
 	return r, nil
+}
+
+// Where the time goes (SB-6406): the 95th percentile of each part of an answer's time this
+// week and the week before, and, when answer time warns, the part that grew most.
+
+// PartTime is one part's 95th percentile in milliseconds, this week and the week before.
+type PartTime struct {
+	Part        string `json:"part"`
+	P95Ms       int    `json:"p95_ms"`
+	P95MsBefore int    `json:"p95_ms_before"`
+}
+
+// AnswerParts is health's and the report's breakdown of answer time.
+type AnswerParts struct {
+	Parts   []PartTime `json:"parts"`
+	Slowest string     `json:"grew_most,omitempty"`
+}
+
+// AnswerPartsFrom is the breakdown from each answer's part times, this week and the week
+// before, in the order parts names them; nil with no timed answer. grew names the part that
+// grew most, given only when answer time warns.
+func AnswerPartsFrom(parts []string, week, before []map[string]int, warn bool) *AnswerParts {
+	if len(week)+len(before) == 0 {
+		return nil
+	}
+	of := func(ts []map[string]int, p string) []int {
+		var xs []int
+		for _, t := range ts {
+			if v, ok := t[p]; ok {
+				xs = append(xs, v)
+			}
+		}
+		return xs
+	}
+	out := &AnswerParts{Parts: []PartTime{}}
+	most := 0
+	for _, p := range parts {
+		now, was := P95(of(week, p)), P95(of(before, p))
+		out.Parts = append(out.Parts, PartTime{Part: p, P95Ms: now, P95MsBefore: was})
+		if warn && now-was > most {
+			most, out.Slowest = now-was, p
+		}
+	}
+	return out
 }

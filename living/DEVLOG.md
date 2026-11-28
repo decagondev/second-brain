@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-28 W63: Faster to an Answer
+
+**Wave/slice:** W63 / S63.1 and S63.2 (SB-6401 to SB-6406) · **Status:** Done
+
+**What:** `POST /v1/ask` with `Accept: text/event-stream` streams an answer's steps (rewriting, searching, checking, reranking, sources, document, writing, checking cites) and then the checked answer, whole; the web UI shows them with the allowed passages and **Stop**, which cancels the model call and keeps a stopped trace. A question that is a document's title shows that document first. The ask box suggests titles the person can open, from the keyword index alone, with their own recent and suggested questions. The web UI fits a phone, installs from a manifest with a service worker that keeps only the app's own files, and takes a shared link or text. Every answer's trace keeps the time of each part, and health, the report and `GET /v1/admin/answer-time` name the part that grew. Slack edits its reply once with the count of sources.
+
+**Why this way:** Streaming the answer's text would show claims the citation check then removes, so the stream sends only what can't mislead: step names, counts and sources that passed every check, which LAW-34 now holds. Timing rides on the same steps, so one mechanism shows progress and finds the slow part. Typing never embeds, translates or traces, so suggestions cost nothing and keep nothing.
+
+**Learned:** `MaskOut` holds a response whole to mask it, so a stream needs its own writer that masks each event and flushes. A helper that reports a step for a fake agent must go through the stepper, or a nested context hides it. The folder connector titles documents by file name, so title suggestions match file names there.
+
+**Laws:** LAW-34 (new: nothing shows before it's checked, with a self-test), LAW-01, LAW-07, LAW-14, LAW-26. Every law test is green except LAW-23, as before.
+
 ## 2026-11-28 W62: Sharper Answers
 
 **Wave/slice:** W62 / S62.1 and S62.2 (SB-6301 to SB-6307) · **Status:** Done

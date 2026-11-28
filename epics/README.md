@@ -67,7 +67,7 @@ summary: Epics, waves, slices and tickets.
 | W60 Every Format, Every Language | 7 | 0 | 0 | Planned 2026-11-27 with the user (E61), built: read scans and images, recordings become transcripts, ask in one language, find another, a glossary in every language, translate a cited passage, Spanish, Italian and Dutch, usable by everyone ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
 | W61 Reach Confluence and Jira | 5 | 2 | 0 | Planned 2026-11-27 with the user (E62), built: Confluence, Atlassian groups and people, check the Atlassian setup, Jira, Jira as work events, start on a service request, draft a Jira issue. In review: SB-6201, SB-6204 (a real site) ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
 | W62 Sharper Answers | 7 | 0 | 0 | Planned 2026-11-28 with the user (E63), built: follow-ups that keep their subject, A reranker, Chunks that know where they sit, Keyword search in each language, Exact names and numbers, Test questions from your own documents, Compare before you turn it on ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
-| W63 Faster to an Answer | 0 | 0 | 6 | Planned 2026-11-28 with the user (E64): see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
+| W63 Faster to an Answer | 6 | 0 | 0 | Planned 2026-11-28 with the user (E64), built: see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W64 Reach Support and Files | 0 | 0 | 7 | Planned 2026-11-28 with the user (E65): box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1109,12 +1109,12 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-6401](E64-faster-to-an-answer/SB-6401-see-it-working.md) | S63.1 | E64 | See it working | Open |
-| [SB-6402](E64-faster-to-an-answer/SB-6402-sources-first.md) | S63.1 | E64 | Sources first, and Stop | Open |
-| [SB-6403](E64-faster-to-an-answer/SB-6403-typeahead.md) | S63.1 | E64 | Suggestions as you type | Open |
-| [SB-6404](E64-faster-to-an-answer/SB-6404-instant-documents.md) | S63.2 | E64 | Instant document answers | Open |
-| [SB-6405](E64-faster-to-an-answer/SB-6405-on-your-phone.md) | S63.2 | E64 | On your phone | Open |
-| [SB-6406](E64-faster-to-an-answer/SB-6406-where-time-goes.md) | S63.2 | E64 | Where the time goes | Open |
+| [SB-6401](E64-faster-to-an-answer/SB-6401-see-it-working.md) | S63.1 | E64 | See it working | Done |
+| [SB-6402](E64-faster-to-an-answer/SB-6402-sources-first.md) | S63.1 | E64 | Sources first, and Stop | Done |
+| [SB-6403](E64-faster-to-an-answer/SB-6403-typeahead.md) | S63.1 | E64 | Suggestions as you type | Done |
+| [SB-6404](E64-faster-to-an-answer/SB-6404-instant-documents.md) | S63.2 | E64 | Instant document answers | Done |
+| [SB-6405](E64-faster-to-an-answer/SB-6405-on-your-phone.md) | S63.2 | E64 | On your phone | Done |
+| [SB-6406](E64-faster-to-an-answer/SB-6406-where-time-goes.md) | S63.2 | E64 | Where the time goes | Done |
 
 ### W64 Reach Support and Files
 

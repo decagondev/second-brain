@@ -779,7 +779,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		NewID: newID, Now: time.Now}, Release: c.Release, NewID: newID}.Register(mux) // SB-4304
 	api.Questions{Service: stewards, Release: c.Release, NewID: newID, Reviews: c.Traces, TryTrigger: c.tryTrigger, LendAs: c.ScopeAs, LastSensitive: c.lastSensitive, Poster: c.chatPoster(), Channels: c.spaceChannels,
 		ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays }}.Register(mux)
-	api.Knowledge{Search: agent, Release: c.Release, NewID: newID,
+	api.Knowledge{Search: agent, Suggest: agent.Suggest, Release: c.Release, NewID: newID, // SB-6403
 		Start: func(ctx context.Context, s tenancy.Scope) (ask.StartResponse, error) {
 			return agent.StartHere(ctx, s, m.Effective(strings.TrimPrefix(s.Space(), "spc_")).StartHere)
 		},
@@ -811,7 +811,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		AgentReach:  c.AgentReach, Sensitive: c.SensitiveMap, // SB-5406, SB-5407
 		AgentHistory: c.agentHistory, Restore: c.restore, // SB-5104
 		Rollouts: c.Rollouts, HoldFeature: c.holdAdmin, // SB-5106
-		Compare: c.compare, Compared: c.compared} // SB-6307
+		Compare: c.compare, Compared: c.compared, AnswerTime: c.AnswerTime} // SB-6307, SB-6406
 	admin.InFlight = c.inFlight(m) // SB-4806
 	admin.Register(mux)
 	api.Sessions{Revoker: revoker}.Register(mux)

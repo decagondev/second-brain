@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { DepartmentsView, HandoffView } from "./Departments";
-import { ask, AskError, BRANCH, docKey, fileToAsk, listSpaces, maxAbout, openShare, search, spaceName, suggestedQuestions } from "./api";
-import type { About, ApiError, AskFile, AskResponse, Fetch, SearchResult, SharedQuestion, Space, Steer } from "./api";
+import { ask, AskError, AskStopped, BRANCH, docKey, fileToAsk, listSpaces, maxAbout, openShare, saveQuestion, search, spaceName, suggestedQuestions } from "./api";
+import type { About, ApiError, AskFile, AskResponse, Fetch, SearchResult, SharedQuestion, SourceCard, Space, Steer, Step } from "./api";
+import { DocumentCard, ShareOffer, StepsView, Typeahead } from "./Faster";
 import { AnswerView } from "./Answer";
 import { FeedbackBar } from "./Feedback";
 import { DraftPanel } from "./Draft";
@@ -42,6 +43,9 @@ interface Turn {
   // While the answer is written: search's allowed documents, shown first (SB-2304).
   pending?: boolean;
   sources?: SearchResult[];
+  // The steps of the answer as it is written, and an answer its asker stopped (SB-6401, SB-6402).
+  steps?: Step[];
+  stopped?: boolean;
 }
 
 // answered is a turn with an answer, not a clarifying question (SB-4901).
@@ -66,7 +70,9 @@ const searchable = new Set(["EUNAVAIL", "EBUDGET"]);
 // q is a search from the address bar (SB-3806): with tab documents, it runs at once.
 // space opens it in a space, from an inbox item's link (?space=finance; SB-4301).
 // pause, with space, offers Pause this agent here from a notice's link (SB-5107).
-export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pause }: { fetcher?: Fetch; share?: string; tab?: string; q?: string; space?: string; pause?: string }) {
+export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pause, sharedLink }: { fetcher?: Fetch; share?: string; tab?: string; q?: string; space?: string; pause?: string; sharedLink?: string }) {
+  const [sharedIn, setSharedIn] = useState(sharedLink); // SB-6405: a link or text shared to the app
+  const stopper = useRef<AbortController | null>(null); // SB-6402: Stop
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [conversation, setConversation] = useState<string>();
@@ -210,13 +216,20 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
       (s) => setTurns((ts) => ts.map((y) => (y.id === id && y.pending ? { ...y, sources: s.results } : y))),
       () => undefined,
     );
+    const ctl = new AbortController();
+    stopper.current = ctl;
+    const onStep = (st: Step) => setTurns((ts) => ts.map((y) => (y.id === id && y.pending ? { ...y, steps: [...(y.steps ?? []), st] } : y)));
     try {
-      const a = await ask(q, conv, fetcher, inSpace || undefined, lang(), about.map((d) => d.key), short, verified, file, agent, undefined, consult && inSpace.endsWith(BRANCH), true, choice, conv ? steers[conv] : undefined, fresh);
+      const a = await ask(q, conv, fetcher, inSpace || undefined, lang(), about.map((d) => d.key), short, verified, file, agent, undefined, consult && inSpace.endsWith(BRANCH), true, choice, conv ? steers[conv] : undefined, fresh, onStep, ctl.signal);
       setConversation(a.conversation);
       dropFile();
       settle({ id, question: q, answer: a });
       setQuestion("");
     } catch (err) {
+      if (err instanceof AskStopped) {
+        settle({ id, question: q, stopped: true });
+        return;
+      }
       const error = err instanceof AskError ? err.error : { code: "EUNAVAIL", message: t("Something went wrong."), trace: "", remedy: t("Try again.") };
       if (error.code === "EAUTH") forget(); // signed out: this browser forgets their questions
       settle({ id, question: q, error });
@@ -363,7 +376,13 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
           {turns.map((x) => (
             <div className="turn" key={x.id}>
               <h2 className="question">{x.question}</h2>
-              {x.pending && <SourcesFirst sources={x.sources} />}
+              {x.pending && (x.steps && x.steps.length > 0 ? (
+                <StepsView steps={x.steps} onStop={() => stopper.current?.abort()} onAbout={(c: SourceCard) => addAbout({ key: c.ask_about ?? docKey(c.cite), name: c.title || c.cite })} />
+              ) : (
+                <SourcesFirst sources={x.sources} />
+              ))}
+              {x.stopped && <p className="meta">{t("Stopped. Nothing was kept for this question.")}</p>}
+              {answered(x) && x.answer.document && <DocumentCard card={x.answer.document} onAbout={(c: SourceCard) => addAbout({ key: c.ask_about ?? docKey(c.cite), name: c.title || c.cite })} />}
               {x.answer?.clarify && <ClarifyView clarify={x.answer.clarify} busy={busy} onChoose={(c) => { setTurns((ts) => ts.filter((y) => y.id !== x.id)); void run(x.question, branch && space ? space + BRANCH : space, conversation, false, undefined, c); }} />}
               {answered(x) && <AnswerView answer={x.answer} fetcher={fetcher} onAbout={addAbout} onOwner={theirDocuments} question={x.question} space={space || undefined} onSuggest={(sp, ag) => void askThere(x.question, sp, ag)} onSteer={(d, k) => steerDoc(x.answer.conversation, d, k)} onFresh={() => void run(x.question, branch && space ? space + BRANCH : space, undefined, false, undefined, undefined, true)} />}
               {answered(x) && <DepartmentsView answer={x.answer} fetcher={fetcher} />}
@@ -468,6 +487,20 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
             </p>
           )}
           <LeftOff fetcher={fetcher} start={leftOffStart && turns.length === 0} />
+          {sharedIn && (
+            <ShareOffer
+              shared={sharedIn}
+              onAsk={() => {
+                setQuestion(sharedIn);
+                setSharedIn(undefined);
+                askBox.current?.focus();
+              }}
+              onSave={() => {
+                void saveQuestion(sharedIn, fetcher, space || undefined).then(() => setSharedIn(undefined), () => undefined);
+              }}
+              onDismiss={() => setSharedIn(undefined)}
+            />
+          )}
           <label htmlFor={inputId}>{t("Ask a question")}</label>
           <textarea
             id={inputId}
@@ -484,6 +517,19 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
                 e.currentTarget.form?.requestSubmit();
               }
             }}
+          />
+          <Typeahead
+            disabled={busy}
+            question={question}
+            space={space || undefined}
+            recent={recent}
+            suggested={suggested}
+            fetcher={fetcher}
+            onQuestion={(q) => {
+              setQuestion(q);
+              askBox.current?.focus();
+            }}
+            onDocument={(d) => addAbout({ key: d.document, name: d.title })}
           />
           <SkillHint
             space={space}

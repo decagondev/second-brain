@@ -36,11 +36,16 @@ type Knowledge struct {
 	Access  func(ctx context.Context, s tenancy.Scope, trace string) (ask.AccessResponse, error)
 	Release string
 	NewID   func(prefix string) string
+	// Suggest is what the person typed as titles they can open (SB-6403); nil doesn't mount it.
+	Suggest func(ctx context.Context, s tenancy.Scope, prefix string) ([]ask.TypedSuggestion, error)
 }
 
 // Register mounts the endpoints on mux.
 func (h Knowledge) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/search", h.search)
+	if h.Suggest != nil {
+		mux.HandleFunc("GET /v1/suggest", h.suggest) // SB-6403
+	}
 	if h.Start != nil {
 		mux.HandleFunc("GET /v1/start", h.start)
 	}
@@ -104,6 +109,21 @@ func (h Knowledge) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.out().ok(w, resp.Trace, resp)
+}
+
+// suggest is suggestions as you type (SB-6403): titles only, no trace, nothing kept.
+func (h Knowledge) suggest(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.scope(w, r)
+	if !ok {
+		return
+	}
+	items, err := h.Suggest(r.Context(), s, r.URL.Query().Get("q"))
+	if err != nil {
+		h.out().fail(w, "", mapErr(err))
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	h.out().ok(w, "", map[string][]ask.TypedSuggestion{"items": items})
 }
 
 func (h Knowledge) start(w http.ResponseWriter, r *http.Request) {

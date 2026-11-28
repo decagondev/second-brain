@@ -86,9 +86,11 @@ type Report struct {
 	Prompt *health.Prompt `json:"prompt,omitempty"`
 	// AnswerTime is seconds per answer this week and last (SB-3205).
 	AnswerTime *health.AnswerTime `json:"answer_time,omitempty"`
-	TokensIn   int                `json:"tokens_in"`
-	TokensOut  int                `json:"tokens_out"`
-	SpendUSD   float64            `json:"spend_usd"`
+	// AnswerParts is where answer time goes, part by part (SB-6406).
+	AnswerParts *health.AnswerParts `json:"answer_parts,omitempty"`
+	TokensIn    int                 `json:"tokens_in"`
+	TokensOut   int                 `json:"tokens_out"`
+	SpendUSD    float64             `json:"spend_usd"`
 }
 
 // WeekOf is the ISO week label and its Monday-to-Monday UTC bounds.
@@ -257,6 +259,7 @@ func Build(ctx context.Context, src Source, tenant string, from, to time.Time, p
 		}
 		r.AnswerTime = health.AnswerFrom(week, before)
 	}
+	r.AnswerParts = answerParts(ctx, src, tenant, from, to, r.AnswerTime != nil && r.AnswerTime.Warning) // SB-6406
 	if r.TokensIn, r.TokensOut, err = src.Tokens(ctx, tenant, from, to); err != nil {
 		return r, err
 	}
@@ -361,6 +364,13 @@ func (r Report) Markdown() string {
 		}
 		fmt.Fprintf(&b, "| Seconds per answer (95th percentile) | %.1f (last week %.1f%s) |\n", a.P95Seconds, a.P95SecondsBefore, slower)
 	}
+	if p := r.AnswerParts; p != nil && p.Slowest != "" { // SB-6406
+		for _, x := range p.Parts {
+			if x.Part == p.Slowest {
+				fmt.Fprintf(&b, "| Part of an answer that grew most | %s: %d ms (last week %d ms) |\n", x.Part, x.P95Ms, x.P95MsBefore)
+			}
+		}
+	}
 	if n := r.Notify; n != nil {
 		state := ""
 		if n.Error || n.Failed > 0 {
@@ -416,4 +426,24 @@ func withoutWelcomes(ts []ask.Trace) []ask.Trace {
 		}
 	}
 	return out
+}
+
+// answerParts is where answer time went this week and the week before (SB-6406); nil when
+// the traces can't be read or none was timed.
+func answerParts(ctx context.Context, src Source, tenant string, from, to time.Time, warn bool) *health.AnswerParts {
+	ts, err := src.Traces(ctx, tenant, from.AddDate(0, 0, -7), to)
+	if err != nil {
+		return nil
+	}
+	var week, before []map[string]int
+	for _, t := range ts {
+		switch {
+		case len(t.Times) == 0 || t.Stopped:
+		case t.At.Before(from):
+			before = append(before, t.Times)
+		default:
+			week = append(week, t.Times)
+		}
+	}
+	return health.AnswerPartsFrom(ask.TimeParts, week, before, warn)
 }
