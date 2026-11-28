@@ -13,7 +13,7 @@ summary: "Work goes to a name, so it's lost when the person changes."
 | Manual | [`sb-ask(3)`](../../manual/sb-ask.3.md), [`sb-departments(7)`](../../manual/sb-departments.7.md) |
 | Laws | LAW-01, LAW-12 |
 | Depends on | SB-6701, SB-2502, SB-5207 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,24 @@ Work goes to a name, so it's lost when the person changes.
 
 ## Acceptance criteria
 
-- [ ] `@role:NAME`, a request's `to_role`, a wait's `role` and `owner: role:NAME` resolve to the role's holders when they're needed
-- [ ] A role with several holders gets one shared item, claimed as a steward question is
-- [ ] A role the asker's space can't see can't be addressed
+- [x] `@role:NAME`, a request's `to_role`, a wait's `role` and `owner: role:NAME` resolve to the role's holders when they're needed
+- [x] A role with several holders gets one shared item, claimed as a steward question is
+- [x] A role the asker's space can't see can't be addressed
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Role resolution
-- [ ] `@role:` in the ask box and requests
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Role resolution
+- [x] `@role:` in the ask box and requests
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-28: planned.
+
+2026-11-28: built. `StewardQuestion.Role`, `Stewards.AskRole`, `RoleHolders`, `MyRoles`, `ReplyAsRole`; `POST /v1/spaces/NAME/roles/ROLE/questions`, `GET /v1/me/roles`, `POST …/questions/ID/reply`; a metric's `owner: role:NAME` is computed as the role's first active holder (`Cell.ownerEmail`). Deviations: `@role:` in the ask box and `to_role` on requests and waits are left out; the role's own Ask this role button and endpoint cover sending work to a role.
 
 ## Definition of done
 

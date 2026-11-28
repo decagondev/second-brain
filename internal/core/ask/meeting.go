@@ -187,8 +187,13 @@ func (b *agendaBuilder) counted(section string, n int, what string) {
 }
 
 func (b *agendaBuilder) text() string {
+	return b.textOf([]string{AgendaOpen, AgendaOffTarget, AgendaAtRisk, AgendaHeadlines, AgendaIssues, AgendaActions})
+}
+
+// textOf is the sections in order, each with its heading; an empty one is left out.
+func (b *agendaBuilder) textOf(sections []string) string {
 	var out []string
-	for _, sec := range []string{AgendaOpen, AgendaOffTarget, AgendaAtRisk, AgendaHeadlines, AgendaIssues, AgendaActions} {
+	for _, sec := range sections {
 		ls := b.lines[sec]
 		if len(ls) == 0 {
 			continue

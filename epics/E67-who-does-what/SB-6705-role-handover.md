@@ -13,7 +13,7 @@ summary: "A new holder starts a role with nothing, and the old holder's open wor
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md) |
 | Laws | LAW-12, LAW-30 |
 | Depends on | SB-6701, SB-1707 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,24 @@ A new holder starts a role with nothing, and the old holder's open work stays wi
 
 ## Acceptance criteria
 
-- [ ] When a role's holders change, the new holders get a drafted handover brief for the role
-- [ ] **Move open items** reassigns the role's runs, requests and obligations once the steward confirms
-- [ ] The brief holds nothing from the old holder's own questions or memory
+- [x] When a role's holders change, the new holders get a drafted handover brief for the role
+- [x] **Move open items** reassigns the role's runs, requests and obligations once the steward confirms
+- [x] The brief holds nothing from the old holder's own questions or memory
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Role handover brief
-- [ ] Move open items
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Role handover brief
+- [x] Move open items
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-28: planned.
+
+2026-11-28: built. The business tick keeps each role's active holders under `state/business`; on a change `Stewards.HandOver` drafts a brief by code in each new holder's own queue and offers the stewards `POST /v1/spaces/NAME/handovers/ID/move` (`MoveRoleWork`), which moves the role's open steps; the new holder is told (notify kind `business`).
 
 ## Definition of done
 

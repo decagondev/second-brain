@@ -48,6 +48,15 @@ type Action struct {
 	DoneAt *time.Time `json:"done_at,omitempty"`
 	// Waiting is an item waiting on another space (SB-4504).
 	Waiting *Wait `json:"waiting,omitempty"`
+	// A procedure's step (SB-6703): its run, step number, the step it comes after, the role
+	// it belongs to and the procedure's version; Note and Skipped are how its owner ended it.
+	Run     string `json:"run,omitempty"`
+	Step    int    `json:"step,omitempty"`
+	After   int    `json:"after,omitempty"`
+	Role    string `json:"role,omitempty"`
+	Version int    `json:"version,omitempty"`
+	Note    string `json:"note,omitempty"`
+	Skipped bool   `json:"skipped,omitempty"`
 }
 
 // ActionStore keeps confirmed action items.

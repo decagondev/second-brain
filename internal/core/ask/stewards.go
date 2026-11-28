@@ -95,6 +95,11 @@ type StewardQuestion struct {
 	Project *ProjectRef `json:"project,omitempty"`
 	// Issue marks an item on the team's issues list (SB-6605).
 	Issue *IssueMeta `json:"issue,omitempty"`
+	// Role marks a question sent to a role of its space (SB-6702), Handover a role that
+	// changed hands (SB-6705) and Offer a scheduled procedure's run to start (SB-6704).
+	Role     *RoleRef      `json:"role,omitempty"`
+	Handover *RoleHandover `json:"handover,omitempty"`
+	Offer    *RunOffer     `json:"offer,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -247,8 +252,12 @@ type StewardItem struct {
 	// Rhythm and Project mark a rhythm's step and a project's request (SB-4801, SB-4803).
 	Rhythm  *RhythmRef  `json:"rhythm,omitempty"`
 	Project *ProjectRef `json:"project,omitempty"`
-	// Issue marks an issue (SB-6605).
-	Issue *IssueMeta `json:"issue,omitempty"`
+	// Issue marks an issue (SB-6605); Role, Handover and Offer as on the question (SB-6702,
+	// SB-6704, SB-6705).
+	Issue    *IssueMeta    `json:"issue,omitempty"`
+	Role     *RoleRef      `json:"role,omitempty"`
+	Handover *RoleHandover `json:"handover,omitempty"`
+	Offer    *RunOffer     `json:"offer,omitempty"`
 }
 
 // SpaceKey is a space name as a record's space: spc_NAME, or company.
@@ -397,6 +406,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 			}
 		}
 		it.Draft, it.Request, it.Rhythm, it.Project, it.Issue = q.Draft, q.Request, q.Rhythm, q.Project, q.Issue
+		it.Role, it.Handover, it.Offer = q.Role, q.Handover, q.Offer
 		if it.Shared, it.SharedHidden, err = x.sharedView(ctx, s, q.Shared); err != nil {
 			return nil, err
 		}

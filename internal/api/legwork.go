@@ -23,6 +23,7 @@ type Legwork struct {
 
 // Register mounts the endpoints.
 func (h Legwork) Register(mux *http.ServeMux) {
+	h.registerRuns(mux) // SB-6703, SB-6704
 	mux.HandleFunc("POST /v1/research", h.plan)
 	mux.HandleFunc("GET /v1/research", h.list)
 	mux.HandleFunc("GET /v1/research/{id}", h.open)
@@ -302,7 +303,12 @@ func (h Legwork) done(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	a, err := h.Service.Done(r.Context(), s, r.PathValue("id"))
+	var end ask.StepEnd // SB-6703, SB-6706: an optional note, or a step skipped
+	if r.ContentLength > 0 && !decode(r, &end) {
+		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body, if any, must be JSON with a note or skipped."))
+		return
+	}
+	a, err := h.Service.DoneWith(r.Context(), s, r.PathValue("id"), end)
 	if err != nil {
 		h.fail(w, err)
 		return

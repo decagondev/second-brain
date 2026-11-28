@@ -70,6 +70,8 @@ type businessState struct {
 	Computed    map[string]string    `json:"computed"` // space -> ISO week
 	Agendas     map[string]agendaRec `json:"agendas"`
 	Transcripts map[string]bool      `json:"transcripts"`
+	// Roles are each role's active holders by email, space/role (SB-6705).
+	Roles map[string][]string `json:"roles"`
 }
 
 type agendaRec struct {
@@ -82,7 +84,7 @@ type agendaRec struct {
 func (c *Cell) businessPath() string { return filepath.Join(c.Config.State, "business", "state.json") }
 
 func (c *Cell) readBusiness() (businessState, error) {
-	st := businessState{Computed: map[string]string{}, Agendas: map[string]agendaRec{}, Transcripts: map[string]bool{}}
+	st := businessState{Computed: map[string]string{}, Agendas: map[string]agendaRec{}, Transcripts: map[string]bool{}, Roles: map[string][]string{}}
 	b, err := os.ReadFile(c.businessPath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return st, nil
@@ -102,6 +104,9 @@ func (c *Cell) readBusiness() (businessState, error) {
 	if st.Transcripts == nil {
 		st.Transcripts = map[string]bool{}
 	}
+	if st.Roles == nil {
+		st.Roles = map[string][]string{}
+	}
 	return st, nil
 }
 
@@ -116,6 +121,10 @@ func (c *Cell) RunBusiness(ctx context.Context, now time.Time) ([]notify.AgentAl
 	for _, name := range sortedSpaces(m) {
 		more, err := c.runWeek(ctx, m, name, now, &st)
 		if err != nil {
+			return nil, err
+		}
+		out = append(out, more...)
+		if more, err = c.whoDoes(ctx, m, name, now, &st); err != nil { // SB-6701 to SB-6707
 			return nil, err
 		}
 		out = append(out, more...)
@@ -211,7 +220,11 @@ func (c *Cell) computeMetrics(ctx context.Context, name string, now time.Time) e
 			continue
 		}
 		next[k] = was[k]
-		ids, err := c.activeByEmail(ctx, meta.Owner)
+		owner, err := c.ownerEmail(ctx, name, meta.Owner) // SB-6702: a role's first active holder
+		if err != nil {
+			return err
+		}
+		ids, err := c.activeByEmail(ctx, owner)
 		if err != nil {
 			return err
 		}

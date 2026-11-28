@@ -245,7 +245,12 @@ func (c *Cell) adminLines(ctx context.Context, m manifest.Tenant, from, to, now 
 	if err != nil {
 		return nil, err
 	}
-	out = append(out, c.rolloutLines(from, to)...) // SB-5106
+	out = append(out, c.rolloutLines(from, to)...)   // SB-5106
+	if n, err := c.vacantRoles(ctx, m); err != nil { // SB-6707
+		return nil, err
+	} else if n > 0 {
+		out = append(out, ask.AdminLine{Section: "Roles", Text: "roles with no holder now: " + strconv.Itoa(n), Link: "/?tab=answer"})
+	}
 	spend, err := c.monthSpend(ctx, m, now, nil)
 	if err != nil {
 		return nil, err

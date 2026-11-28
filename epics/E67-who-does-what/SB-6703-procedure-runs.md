@@ -13,7 +13,7 @@ summary: "A procedure can be read and summarised, but nobody can run it as a che
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md), [`sb-api(3)`](../../manual/sb-api.3.md) |
 | Laws | LAW-01, LAW-26 |
 | Depends on | SB-4203, SB-6702 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,24 @@ A procedure can be read and summarised, but nobody can run it as a checklist wit
 
 ## Acceptance criteria
 
-- [ ] A document with `type: procedure` and numbered steps can be started; each step becomes an action item for its role's holders, pinned to that version
-- [ ] A step marked `after: N` can't be ticked before step N, and each step may carry a note
-- [ ] `GET /v1/runs/ID` lists who did what and when
+- [x] A document with `type: procedure` and numbered steps can be started; each step becomes an action item for its role's holders, pinned to that version
+- [x] A step marked `after: N` can't be ticked before step N, and each step may carry a note
+- [x] `GET /v1/runs/ID` lists who did what and when
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] `ask.ParseProcedure` and runs
-- [ ] Steps as action items
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] `ask.ParseProcedure` and runs
+- [x] Steps as action items
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-28: planned.
+
+2026-11-28: built. `ask.ParseProcedure` (numbered steps with `[role:NAME]` and `(after: N)`), `Legwork.StartRun`, `ProcedureRun`, `DoneWith`; `Action.Run/Step/After/Role/Version/Note/Skipped`; `GET /v1/spaces/NAME/procedures`, `POST /v1/spaces/NAME/runs`, `GET /v1/spaces/NAME/runs/ID` (under the space, not `/v1/runs/ID`), `POST /v1/me/actions/ID/done` with an optional note or skip; web `ProceduresCard`.
 
 ## Definition of done
 

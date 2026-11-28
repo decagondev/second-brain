@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-28 W66: Who Does What
+
+**Wave/slice:** W66 / S66.1 and S66.2 (SB-6701 to SB-6707) · **Status:** Done
+
+**What:** A document with `type: role` is a seat with holders and a role it reports to; `GET /v1/spaces/NAME/roles` shows the chart, members ask a role and its holders reply, and a metric may be owned by `role:NAME`. A `type: procedure` with numbered steps is run as action items, each for its role's holder, in order, with notes and skips; a `schedule:` offers it to the stewards on the first working day of its period. When a role's holders change, the new holder gets a handover brief drafted by code and the stewards can move the open steps; a step skipped in 3 of 5 runs proposes an edit to the procedure's owner; a vacant role sends its work to the stewards and is counted in the admin's week.
+
+**Why this way:** Work kept on a name is lost when the person moves, so routing resolves a role's holders when work is needed, not when it was written. Steps reuse the action items people already tick, so there is no run store, and every brief and edit is drafted by code from what its reader can open, so no model writes about a person (LAW-30).
+
+**Learned:** A procedure's own `schedule:` was simpler than a new rhythm step kind, since rhythms count days from a start, not calendar periods. Two methods already held the obvious names (`Legwork.Run`, `StepDone`), so the new ones are `ProcedureRun` and `StepEnd`. A Bash heredoc with apostrophes in it silently wrote nothing; edit scripts belong in files.
+
+**Laws:** LAW-12, LAW-29, LAW-30, LAW-01, LAW-16. Every law test is green except LAW-23, as before.
+
 ## 2026-11-28 W65: Run the Week
 
 **Wave/slice:** W65 / S65.1 and S65.2 (SB-6601 to SB-6607) · **Status:** Done

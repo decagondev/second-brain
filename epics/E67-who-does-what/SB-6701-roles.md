@@ -13,7 +13,7 @@ summary: "The brain knows who owns documents, not who owns work, and nothing sur
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md), [`sb-api(3)`](../../manual/sb-api.3.md) |
 | Laws | LAW-01, LAW-12, LAW-24 |
 | Depends on | SB-3906 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,24 @@ The brain knows who owns documents, not who owns work, and nothing survives a pe
 
 ## Acceptance criteria
 
-- [ ] A document with `type: role` front matter (name, holders, reports_to, space and responsibilities) becomes a role
-- [ ] `GET /v1/spaces/NAME/roles` and the space's home show the chart; who's who lists roles first, and "who owns payroll?" cites the role
-- [ ] A holder not in the directory is flagged, not shown
+- [x] A document with `type: role` front matter (name, holders, reports_to, space and responsibilities) becomes a role
+- [x] `GET /v1/spaces/NAME/roles` and the space's home show the chart; who's who lists roles first, and "who owns payroll?" cites the role
+- [x] A holder not in the directory is flagged, not shown
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] `ask.ParseRole` and the chart
-- [ ] Who's who and answers
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] `ask.ParseRole` and the chart
+- [x] Who's who and answers
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-28: planned.
+
+2026-11-28: built. `ask.ParseRole` (`name`, else the file name; `holders`; `reports_to`), `Stewards.Roles` and `GET /v1/spaces/NAME/roles`: the chart nested by `reports_to`, holders checked as active people now with the unknown ones counted, responsibilities from the body's list for someone who can open it whole; web `RolesCard`. Tested in TestParseRole, TestNestRoles and TestWhoDoesWhatThroughARunningCell.
 
 ## Definition of done
 

@@ -70,7 +70,7 @@ summary: Epics, waves, slices and tickets.
 | W63 Faster to an Answer | 6 | 0 | 0 | Planned 2026-11-28 with the user (E64), built: see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W64 Reach Support and Files | 3 | 4 | 0 | Planned 2026-11-28 with the user (E65), built: Box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources. In review: SB-6501 to SB-6504 (a real account) ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W65 Run the Week | 7 | 0 | 0 | Planned 2026-11-28 with the user (E66), built: metrics, numbers from where they live, a scorecard per space, key results that move themselves, an issues list, the weekly team meeting, the meeting closes its own loop ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
-| W66 Who Does What | 0 | 0 | 7 | Planned 2026-11-28 with the user (E67): Roles and the accountability chart, Ask a role, Procedures you run, Procedures on a schedule, A role changes hands, Procedures that drift, Empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
+| W66 Who Does What | 7 | 0 | 0 | Planned 2026-11-28 with the user (E67), built: roles and the accountability chart, ask a role, procedures you run, procedures on a schedule, a role changes hands, procedures that drift, empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W67 Dates, Risks and Reports | 0 | 0 | 6 | Planned 2026-11-28 with the user (E68): Key dates from contracts, An obligations calendar, A vendor register, A risk register, The monthly business review, The update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1156,13 +1156,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-6701](E67-who-does-what/SB-6701-roles.md) | S66.1 | E67 | Roles and the accountability chart | Open |
-| [SB-6702](E67-who-does-what/SB-6702-ask-a-role.md) | S66.1 | E67 | Ask a role | Open |
-| [SB-6703](E67-who-does-what/SB-6703-procedure-runs.md) | S66.2 | E67 | Procedures you run | Open |
-| [SB-6704](E67-who-does-what/SB-6704-scheduled-procedures.md) | S66.2 | E67 | Procedures on a schedule | Open |
-| [SB-6705](E67-who-does-what/SB-6705-role-handover.md) | S66.2 | E67 | A role changes hands | Open |
-| [SB-6706](E67-who-does-what/SB-6706-procedure-drift.md) | S66.2 | E67 | Procedures that drift | Open |
-| [SB-6707](E67-who-does-what/SB-6707-empty-seats.md) | S66.2 | E67 | Empty seats | Open |
+| [SB-6701](E67-who-does-what/SB-6701-roles.md) | S66.1 | E67 | Roles and the accountability chart | Done |
+| [SB-6702](E67-who-does-what/SB-6702-ask-a-role.md) | S66.1 | E67 | Ask a role | Done |
+| [SB-6703](E67-who-does-what/SB-6703-procedure-runs.md) | S66.2 | E67 | Procedures you run | Done |
+| [SB-6704](E67-who-does-what/SB-6704-scheduled-procedures.md) | S66.2 | E67 | Procedures on a schedule | Done |
+| [SB-6705](E67-who-does-what/SB-6705-role-handover.md) | S66.2 | E67 | A role changes hands | Done |
+| [SB-6706](E67-who-does-what/SB-6706-procedure-drift.md) | S66.2 | E67 | Procedures that drift | Done |
+| [SB-6707](E67-who-does-what/SB-6707-empty-seats.md) | S66.2 | E67 | Empty seats | Done |
 
 ### W67 Dates, Risks and Reports
 

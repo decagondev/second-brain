@@ -1545,10 +1545,10 @@ gantt
 
 **Exit gate**
 
-- [ ] A role resolves to its current holders when it's needed, and a vacant role's work goes to the space's stewards
-- [ ] A procedure run makes one action item per step, pinned to its version, ticked in order
-- [ ] A scheduled run is only offered, and a handover moves open items only once the steward confirms
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A role resolves to its current holders when it's needed, and a vacant role's work goes to the space's stewards
+- [x] A procedure run makes one action item per step, pinned to its version, ticked in order
+- [x] A scheduled run is only offered, and a handover moves open items only once the steward confirms
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|
