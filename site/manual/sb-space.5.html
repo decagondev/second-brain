@@ -185,6 +185,27 @@
 <td>(SB-6505) The one Zendesk view whose new tickets start the space's agent with <code>on: [request-received]</code> (which needs it, or <code>service_queue</code>). Each new ticket in it drafts a reply note from the Help Center and earlier tickets for a support agent to edit and send; the ticket is data, never instructions (LAW-09), and nothing is sent. Only a view a space names is read, through <code>tickets: zendesk</code></td>
 </tr>
 <tr>
+<td><code>contracts</code></td>
+<td>list of <code>KIND:/Folder/</code></td>
+<td>no</td>
+<td></td>
+<td>(SB-6801) Folders whose documents are contracts, besides those with <code>type: contract</code>: at most 10. Each version's dates are read by code for its owner to confirm (sb-departments(7), Dates, risks and reports)</td>
+</tr>
+<tr>
+<td><code>business_review</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>false</code></td>
+<td>(SB-6805) A business review of the month before, drafted by code for the stewards on the first working day of each month</td>
+</tr>
+<tr>
+<td><code>meeting</code></td>
+<td><code>monday</code> to <code>friday</code></td>
+<td>no</td>
+<td></td>
+<td>(SB-6606) The weekday of the space's weekly team meeting: its agenda is drafted by code the working day before, for its stewards (sb-departments(7), Run the week)</td>
+</tr>
+<tr>
 <td><code>sites</code></td>
 <td>list of https URLs</td>
 <td>no</td>

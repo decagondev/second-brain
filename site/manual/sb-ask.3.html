@@ -818,6 +818,21 @@
 <td>The admin's week, each line with its source record (sb-admin(3), The admin's week). Turning it off stops only your own</td>
 </tr>
 <tr>
+<td><code>business</code></td>
+<td>(SB-6705, SB-6707) A role's new holder, once, that a handover brief waits in their questions; a space's stewards, once, when one of its roles has no holder</td>
+<td>"You now hold the role payroll-owner in ops…", "The role safety in ops has no holder now…". Never a document's words</td>
+</tr>
+<tr>
+<td><code>due</code></td>
+<td>(SB-6801, SB-6802) An owner: once when a contract's dates wait for them to confirm; 60, 30 and 7 days before an obligation's or a confirmed contract date; a parent space's stewards when an obligation is 5 working days overdue</td>
+<td>"VAT return in ops is due in 7 days, on 2026-12-08." A title and a date, never a document's words</td>
+</tr>
+<tr>
+<td><code>goal</code></td>
+<td>(SB-6604) A goal's owner, once a week, while one of its key results has been off target two periods running</td>
+<td>"One of your goals in ops is at risk: its key results have been off target two periods running." Never the goal or its numbers</td>
+</tr>
+<tr>
 <td><code>limit</code></td>
 <td>(SB-5003) A person at 80% of the tenant's personal limit, once a month</td>
 <td>"You have used 80% of your monthly AI limit. At 100% your own asks and research use the economy model until the month ends; anything you review keeps working", and a link to the Answer tab</td>
@@ -855,7 +870,7 @@
 </tr>
 <tr>
 <td><code>PUT /v1/me/notifications</code> <code>{ "off": [KIND…] }</code></td>
-<td>Replaces them. A kind that isn't one of <code>questions</code>, <code>replies</code>, <code>digest</code>, <code>watch</code>, <code>access</code>, <code>tokens</code>, <code>owned</code>, <code>welcome</code>, <code>policy</code>, <code>research</code>, <code>prep</code>, <code>action</code>, <code>incident</code>, <code>fix</code>, <code>checkin</code>, <code>agent</code>, <code>routine</code>, <code>limit</code>, <code>check</code>, <code>adminweek</code> or <code>widened</code> is <code>EINVAL</code>. Kept until the person changes them or is erased; never expired by retention</td>
+<td>Replaces them. A kind that isn't one of <code>questions</code>, <code>replies</code>, <code>digest</code>, <code>watch</code>, <code>access</code>, <code>tokens</code>, <code>owned</code>, <code>welcome</code>, <code>policy</code>, <code>research</code>, <code>prep</code>, <code>action</code>, <code>incident</code>, <code>fix</code>, <code>checkin</code>, <code>agent</code>, <code>routine</code>, <code>limit</code>, <code>check</code>, <code>adminweek</code>, <code>goal</code>, <code>due</code>, <code>business</code> or <code>widened</code> is <code>EINVAL</code>. Kept until the person changes them or is erased; never expired by retention</td>
 </tr>
 <tr>
 <td><code>PUT /v1/me/notifications</code> <code>{ "off": [...], "pause_days": N }</code></td>

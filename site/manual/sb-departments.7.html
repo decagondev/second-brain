@@ -172,6 +172,111 @@ finance · legal · it-security · operations · executive · custom
 <h3 id="quarterly-planning-sb-4805">Quarterly planning (SB-4805)</h3>
 <p>Fourteen days before a quarter ends, the jobs service starts each space's <code>quarterly-planning</code> rhythm once, unless the space's manifest replaces or drops it. Its day-0 step is a <code>goal-plan</code> draft in the space's steward queue, drafted as the space's first active steward: next quarter's proposed goals, one line for each of this quarter's goals of the space that isn't done (at most 10), marked <strong>carry over</strong>, or <strong>at risk</strong> when its last check-in said at risk or off track, each cited to the goal's document, then the space's requests this quarter counted by category. It is put together by code from the goals and queue the steward can open, not written by a model. The steward edits it and publishes each goal as usual (sb-spaces(7), Goals); a proposed goal starts nothing (LAW-16). A space with no goal to carry over gets no draft.</p>
 <p><code>GET /v1/spaces/NAME/planning</code>, for the space's stewards, rolls up the latest planning draft of the space and each of its teams: <code>{ "space", "quarter", "teams": [{ "space", "proposed": [{ "title", "cite", "why" }], "hidden" }], "overlaps": [{ "teams", "goals", "term" }] }</code>. A proposed goal is listed only when the steward can open its cite; the rest are counted in <code>hidden</code> (LAW-01). Two teams' proposed goals are flagged as a possible overlap when their titles share a glossary term of the space, or two words of four letters or more. An overlap is a flag for the stewards to talk about, never a merge.</p>
+<h3 id="run-the-week-sb-6601-to-sb-6607">Run the week (SB-6601 to SB-6607)</h3>
+<p>A team runs its week on a few numbers, a ranked list of what's wrong and one meeting. Each of them is a document the team already keeps, or an item in its stewards' queue: the brain never keeps a record of its own, and no model writes a number.</p>
+<p><strong>Metrics</strong> (SB-6601). A document whose front matter (sb-ingest(7)) says <code>type: metric</code> is a metric:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner</code></td>
+<td>the email of the person it is computed as</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>a number</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td><code>count</code>, <code>percent</code>, <code>currency</code> or <code>days</code></td>
+<td><code>count</code></td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td><code>up</code> (on target at or above it) or <code>down</code> (at or below it)</td>
+<td><code>up</code></td>
+</tr>
+<tr>
+<td><code>cadence</code></td>
+<td><code>weekly</code> or <code>monthly</code></td>
+<td><code>weekly</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>where the number lives, below</td>
+<td>required</td>
+</tr>
+</tbody>
+</table>
+<p>A metric with a missing or bad key is shown to nobody with a value: its owner sees it under <code>problems</code> on the scorecard, with each reason.</p>
+<p><strong>Numbers from where they live</strong> (SB-6602). Each Monday, on the notify job's first run of the ISO week, the brain computes each metric of a space <strong>as its owner</strong> (the one active person with its <code>owner</code> email; a metric with none keeps its old values), by code:</p>
+<table>
+<thead>
+<tr>
+<th><code>source</code></th>
+<th>Keys</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sheet</code></td>
+<td><code>sheet</code> (the sheet's path, or <code>KIND:PATH</code>), <code>column</code>, <code>op</code> (<code>sum</code>, <code>count</code>, <code>average</code>, <code>min</code>, <code>max</code>, <code>last</code>; default <code>sum</code>), <code>date_column</code>, <code>where</code> (<code>Column=value</code>), <code>sheet_name</code></td>
+<td>The table tool's operation (sb-ask(3), Numbers from tables) over the sheet's rows, which the owner must be able to open whole. With <code>date_column</code>, one value for each of the last 13 weeks (or months) from the rows dated in it, <code>YYYY-MM-DD</code>; without, one value for this week</td>
+</tr>
+<tr>
+<td><code>quickbooks</code></td>
+<td><code>line</code> (a report line, such as <code>Total Income</code>), <code>report</code> (default <code>ProfitAndLoss</code>), <code>connector</code> (default <code>accounting</code>)</td>
+<td>The line's value in each month's report the owner can open; always monthly</td>
+</tr>
+<tr>
+<td><code>hubspot</code></td>
+<td><code>object</code> (<code>deals</code> or <code>companies</code>), <code>op</code> (<code>count</code> or <code>sum</code>), <code>field</code> (a record line, such as <code>Amount</code>), <code>where</code> (<code>Stage=closedwon</code>), <code>connector</code> (default <code>crm</code>)</td>
+<td>Over the CRM records the metric's space holds that the owner can open</td>
+</tr>
+<tr>
+<td><code>tickets</code></td>
+<td><code>connector</code>, <code>label</code>, <code>status</code> (<code>open</code> or <code>closed</code>; default <code>open</code>)</td>
+<td>The count of the space's tickets with that label and status (the <code>Labels:</code> and <code>Status:</code> lines, sb-connector(3)) the owner can open</td>
+</tr>
+<tr>
+<td><code>brain</code></td>
+<td><code>measure</code>: <code>requests_overdue</code>, <code>questions_open</code>, <code>goals_at_risk</code> or <code>first_reply_days</code></td>
+<td>The space's own counts: open requests past due, open questions, goals at risk or off track, and the median working days to a first reply over the last 28 days</td>
+</tr>
+</tbody>
+</table>
+<p>The values are kept under <code>state/metrics/spc_NAME.json</code>: for each metric its last 13 periods and the documents (<code>KIND:ID</code>) its value was counted from. Numbers and ids only; never a document's words. An answer that cites a metric carries its newest value as a passage, "computed by code", and a claim citing a metric that states a number neither passage holds is dropped (LAW-14).</p>
+<p><strong>A scorecard per space</strong> (SB-6603). <code>GET /v1/spaces/NAME/scorecard</code>, for a member of the space, returns <code>{ "space", "metrics": [{ "cite", "title", "url"?, "space", "owner", "unit", "direction", "cadence", "target", "points": [{ "period", "value" }], "latest"?, "green"?, "red_twice"? }], "hidden", "problems": [{ "cite", "title", "reasons" }] }</code>: the space's metrics and those of its teams the member belongs to, the space's own first. A metric shows with its values only to someone the source allows, now, to open the metric <strong>and every document its value was counted from</strong>; anyone else gets it counted in <code>hidden</code>, never named or valued (LAW-35). <code>?format=csv</code> downloads what the person sees, one row a metric and period. The space's home (Answer tab) shows the scorecard, red where a metric is off target.</p>
+<p><strong>Key results</strong> (SB-6604). A goal may name up to 5 metrics as its key results: <code>key_results: Shipments=500, Open bugs=3</code>, each a metric's title (or the end of its source id) and its quarter target. The goals list shows each one's newest value and whether it meets the quarter target, as the person sees the metric (one they can't see is named as written, with <code>hidden: true</code> and no value). A goal whose key result has been red two periods running is <code>at_risk: true</code>, its owner is told once a week while it stays so (notify kind <code>goal</code>, sb-ask(3), Notifications), and its weekly check-in (SB-4207) quotes its key results.</p>
+<p><strong>The issues list</strong> (SB-6605). <code>POST /v1/spaces/NAME/issues { "text", "cites"? }</code>, by any member, puts an issue in the space's steward queue (with the cites they chose to share, each one they can open); <code>GET /v1/spaces/NAME/issues</code>, for its stewards, lists <code>{ "open": [...], "solved": [...] }</code>, ranked ones first, then newest, and the solved ones of the last 28 days; <code>PUT /v1/spaces/NAME/issues/ID { "rank": N }</code> ranks one (0 to 99), and <code>{ "solved": true, "decision": "KIND:ID or CITE" }</code> marks it solved with a decision the steward can open. A metric red two periods running and a goal at risk each propose one issue, once (again only 28 days after it was solved). An issue never climbs the tree and isn't nudged: it is the team's to work. Every change is audited.</p>
+<p><strong>The weekly team meeting</strong> (SB-6606). A space that names its meeting day (sb-space(5), <code>meeting</code>) gets an agenda the working day before, on the notify job's first run after 08:00 in the <code>digest</code> time zone, drafted by code as its first active steward, in their queue: <strong>Still open from last week</strong> (issues a transcript said were solved, to confirm), <strong>Metrics off target</strong>, <strong>Goals at risk</strong>, <strong>Headlines</strong> (decisions and published updates first seen since the last agenda), <strong>Issues</strong> (ranked) and <strong>Action items due</strong> by the meeting. Each line names its document or is counted ("and 2 metrics you can't open"), at most 7 a section. No model writes it, and nothing is sent: the steward edits it, replies and publishes it as a note under <code>notes/NAME/meetings/</code>.</p>
+<p><strong>The meeting closes its own loop</strong> (SB-6607). From the meeting day on, each transcript the space first saw in the week before the meeting or the two days after (a document of type <code>transcript</code>, or with "transcript" in its path) is read once, as the steward, against the open issues: an issue it seems to solve (a sentence that says decided, agreed, solved, fixed, resolved, closed or done and holds three in five of the issue's words) is marked <code>proposed</code>, with the transcript, for a steward to confirm with <code>PUT …/issues/ID</code>. Its decisions and action items are drafted as for any new transcript (SB-4006, SB-4203). The next agenda starts with what is proposed and unconfirmed.</p>
+<h3 id="who-does-what-sb-6701-to-sb-6707">Who does what (SB-6701 to SB-6707)</h3>
+<p>Work belongs to roles, not names, so it survives a person moving on. A role and a procedure are documents the team keeps; the brain reads them, routes work by them and never writes to them.</p>
+<p><strong>Roles and the accountability chart</strong> (SB-6701). A document whose front matter says <code>type: role</code> is a role of the spaces that hold it: <code>name</code> (1 to 40 lower case letters, digits and dashes; else the document's file name), <code>holders</code> (a comma separated list of emails) and <code>reports_to</code> (another role's name). The body's list items are what it is responsible for. <code>GET /v1/spaces/NAME/roles</code>, for a member, returns <code>{ "space", "roles": [{ "cite", "name", "title", "space", "reports_to"?, "holders", "unknown"?, "vacant"?, "responsibilities"?, "under"? }], "hidden", "vacant" }</code>: the space's roles and its teams' the member belongs to, each the member can open, nested under the role it reports to (at most 4 deep). <code>holders</code> are the ones who are one active person now; a holder the directory doesn't know is counted in <code>unknown</code>, never named (LAW-12). Responsibilities show only to someone who can open the whole role. An answer to "who owns payroll?" cites the role like any document.</p>
+<p><strong>Ask a role</strong> (SB-6702). <code>POST /v1/spaces/NAME/roles/ROLE/questions { "text", "cites"? }</code>, by a member who can open the role, puts the question in the space's queue, marked with the role, where its stewards see it. <code>GET /v1/me/roles</code> lists the roles the person holds now, in every space they are a member of, with the open questions sent to each, and <code>POST /v1/spaces/NAME/roles/ROLE/questions/ID/reply { "text", "cites"? }</code> answers one: only someone who holds the role now may, and only cites they can open are kept. Because holders are read when they are needed, a question follows the role when its holders change. A metric's <code>owner</code> may be <code>role:NAME</code> too: it is computed as the role's first active holder.</p>
+<p><strong>Procedures you run</strong> (SB-6703). A document whose front matter says <code>type: procedure</code> and whose body numbers its steps (<code>1. Export the ledger [role:payroll-owner]</code>, <code>2. Check the totals (after: 1)</code>, at most 30) can be started by any member who can open all of it: <code>GET /v1/spaces/NAME/procedures</code> lists them, and <code>POST /v1/spaces/NAME/runs { "doc": "KIND:ID" }</code> starts one. Each step becomes an action item (sb-ask(3), Action items) for the first active holder of the role it names, or for the person who started it, or, for a vacant role, for the space's first steward; the run keeps the procedure's version. <code>POST /v1/me/actions/ID/done</code> takes an optional <code>{ "note", "skipped" }</code>, and a step marked <code>(after: N)</code> can't be ended before step N (<code>EINVAL</code>). <code>GET /v1/spaces/NAME/runs/ID</code> shows who has each step and how it ended, to a member who can open the procedure.</p>
+<p><strong>Procedures on a schedule</strong> (SB-6704). A procedure with <code>schedule: weekly</code>, <code>monthly</code> or <code>quarterly</code> is offered to the space's stewards, in their queue, on the first working day of each week, month or quarter in the <code>digest</code> time zone, once a period. Nothing starts until a steward starts it: <code>POST /v1/spaces/NAME/runs { "offer": "qs_…" }</code> (LAW-29).</p>
+<p><strong>A role changes hands</strong> (SB-6705). The business tick keeps each role's active holders. When they change, each new holder gets a handover brief in their own queue (<code>/v1/spaces/me/questions</code>), drafted by code as them from what they can open: the role, the procedures with its steps, its open steps and questions, and the metrics it owns. Nothing of the old holder's own questions, inbox or memory is read (LAW-30). When someone also left the role, the stewards get an offer, and <code>POST /v1/spaces/NAME/handovers/ID/move</code> moves the role's open steps from the old holders to the first new one; audited.</p>
+<p><strong>Procedures that drift</strong> (SB-6706). A step skipped or ended with a note in 3 of a procedure's last 5 finished runs puts a suggested edit in the procedure's owner's queue (sb-ask(3), Suggested edits), once a version and step, with the counts and the last notes as evidence. Nothing is written to the procedure.</p>
+<p><strong>Empty seats</strong> (SB-6707). A role with no active holder (including one whose last holder was deprovisioned, at once, LAW-12) is <code>vacant</code> on the chart; its stewards are told once (notify kind <code>business</code>), its steps go to the space's first steward, questions to it wait in the stewards' queue as they always do, and the admin's week counts vacant roles.</p>
+<h3 id="dates-risks-and-reports-sb-6801-to-sb-6806">Dates, risks and reports (SB-6801 to SB-6806)</h3>
+<p>What costs money when it's missed has a date, an owner and a reminder; and once a month the leadership team gets one cited picture of the business. Every record is a document; every number is the code's; every draft waits for a person.</p>
+<p><strong>Key dates from contracts</strong> (SB-6801). A contract is a document with <code>type: contract</code>, or any document under a folder the space names in <code>contracts</code> (sb-space(5)). Once per version, the business tick reads it <strong>by code</strong>, as its owner (its owner at the source, one active person): the start, end and renewal dates (<code>YYYY-MM-DD</code>, <code>31 January 2027</code> or <code>January 31, 2027</code> after words such as effective, expires or renews), the notice deadline (its "N days' notice" before the renewal, else the end) and whether it renews automatically, each with the sentence it came from. No model reads it, and a date it can't read is left out. The dates wait in the owner's own queue (<code>/v1/spaces/me/questions</code>, marked <code>read_by: code</code>), the owner is told (notify kind <code>due</code>), and <code>POST /v1/me/dates/ID/confirm { "dates"?: { FIELD: "YYYY-MM-DD" or "" }, "auto_renew"? }</code> confirms them, correcting or dropping any; audited. <strong>Only confirmed dates remind anyone.</strong> A new version of the contract proposes again and marks the older proposal superseded.</p>
+<p><strong>An obligations calendar</strong> (SB-6802). A document with <code>type: obligation</code>, <code>due: YYYY-MM-DD</code>, <code>recurs</code> (<code>monthly</code>, <code>quarterly</code> or <code>yearly</code>, or none) and <code>owner</code> (an email or <code>role:NAME</code>) is an obligation. <code>GET /v1/spaces/NAME/calendar</code> (<code>?format=ics</code> for an iCalendar file), for a member, lists the space's obligations and confirmed contract dates in the next 90 days and the obligations overdue, each the member can open, the rest counted. <code>POST /v1/spaces/NAME/calendar/done { "doc": "KIND:ID" }</code> marks an obligation's current due date done (kept under <code>state/business</code>, dates only); a recurring one's next date follows. Owners are reminded 60, 30 and 7 days before each date, once each (notify kind <code>due</code>; an owner gone or a role vacant reminds the stewards); an obligation 5 working days overdue is told to the parent space's stewards (its own, with no parent).</p>
+<p><strong>A vendor register</strong> (SB-6803). A document with <code>type: vendor</code>, <code>owner</code>, <code>annual_cost</code>, <code>contract</code> (the contract's path, or <code>KIND:PATH</code>) and <code>data</code> (what it holds, such as <code>personal</code>) is a vendor. <code>GET /v1/spaces/NAME/vendors</code>, for a member, lists each the member can open with its owner, cost, its contract's confirmed dates (when they can open the contract) and, with a QuickBooks connector, the last 12 months of the profit and loss lines that name it, summed by code from the reports they can open. A vendor that holds personal data and names no contract is flagged, and its owner told once (notify kind <code>business</code>).</p>
+<p><strong>A risk register</strong> (SB-6804). A document with <code>type: risk</code>, <code>likelihood</code> and <code>impact</code> (each 1 to 5), <code>owner</code>, <code>mitigation</code> and <code>review_by</code> is a risk. <code>GET /v1/spaces/NAME/risks</code>, for a member, lists the space's risks and its teams' the member belongs to, highest likelihood times impact first, with counts by team; one they can't open is counted. A risk past <code>review_by</code> is told to its owner once. An incident review drafted in the space (SB-4604), an issue open 4 weeks and a metric off target 4 periods running each propose a risk to the stewards, once: a draft note with the risk's front matter to fill in, published under <code>notes/NAME/risks/</code>.</p>
+<p><strong>The monthly business review</strong> (SB-6805). A space with <code>business_review: true</code> (sb-space(5)) gets, on the first working day of each month after 08:00 in the <code>digest</code> time zone, a review of the month before, drafted by code as its first active steward across the company (so it covers the teams under it the steward belongs to): the scorecard, goals and key results, budget against actual (last month's profit and loss lines that a QuickBooks budget names, and the totals), the top 5 risks, the dates in the next 90 days, the month's decisions and the top open issues. Each line names its document; the highest label among them goes first (LAW-32); every number is the code's (LAW-14, LAW-35). It waits in the stewards' queue: a steward edits it, replies and publishes it under <code>notes/NAME/reviews/</code>, or downloads and prints it.</p>
+<p><strong>The update to everyone</strong> (SB-6806). <code>POST /v1/spaces/NAME/questions/ID/update</code>, by a steward, on a business review already published, drafts an update for the space's whole audience: each line kept only when <strong>every</strong> member (at most 1000) can open every document it came from now, checked as each of them; the rest, and lines that came from no document (issues), are left out and counted (<code>left_out</code>). It waits in the queue like the review, published under <code>notes/NAME/updates/</code>, and a confidential label still never goes to a chat channel (LAW-32): the steward posts it themselves (SB-5304). Nothing is sent by the brain.</p>
 <h2 id="laws">LAWS</h2>
 <p>LAW-29 A rhythm only drafts, and stops with its subject (<a href="sb-laws.7.html#law-29">sb-laws(7)</a>).</p>
 <p>LAW-20 Restricted stays home: the <code>restricted</code> default on <code>people</code>, <code>finance</code>, <code>legal</code> and <code>executive</code> is what keeps their content out of everyone else's company-wide answers (<a href="sb-spaces.7.html">sb-spaces(7)</a>).</p>
@@ -187,7 +292,7 @@ finance · legal · it-security · operations · executive · custom
 </code></pre>
 <h2 id="see-also">SEE ALSO</h2>
 <p><a href="sb-spaces.7.html">sb-spaces(7)</a>, <a href="sb-space.5.html">sb-space(5)</a>, <a href="sb-onboarding.7.html">sb-onboarding(7)</a>, <a href="../docs/08-department-brains.html">08 Department brains</a></p><p class="srcline">Source: <code>manual/sb-departments.7.md</code></p></main>
-  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l3"><a href="#the-catalogue">The catalogue</a></li><li class="l3"><a href="#the-four-practices">The four practices</a></li><li class="l3"><a href="#account-brief-sb-4605">Account brief (SB-4605)</a></li><li class="l3"><a href="#rhythms-sb-4801">Rhythms (SB-4801)</a></li><li class="l3"><a href="#quarterly-planning-sb-4805">Quarterly planning (SB-4805)</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l3"><a href="#the-catalogue">The catalogue</a></li><li class="l3"><a href="#the-four-practices">The four practices</a></li><li class="l3"><a href="#account-brief-sb-4605">Account brief (SB-4605)</a></li><li class="l3"><a href="#rhythms-sb-4801">Rhythms (SB-4801)</a></li><li class="l3"><a href="#quarterly-planning-sb-4805">Quarterly planning (SB-4805)</a></li><li class="l3"><a href="#run-the-week-sb-6601-to-sb-6607">Run the week (SB-6601 to SB-6607)</a></li><li class="l3"><a href="#who-does-what-sb-6701-to-sb-6707">Who does what (SB-6701 to SB-6707)</a></li><li class="l3"><a href="#dates-risks-and-reports-sb-6801-to-sb-6806">Dates, risks and reports (SB-6801 to SB-6806)</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
 </div>
 <footer>Second Brain · generated from the repository's markdown by <code>tools/site/build.py</code> · if the platform says it, it holds</footer>
 <script>window.SB_PREFIX="../";</script>
