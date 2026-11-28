@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-63 epics, 169 user stories and 471 tickets across 62 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+66 epics, 175 user stories and 491 tickets across 65 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -66,6 +66,9 @@ summary: Epics, waves, slices and tickets.
 | W59 Proven for Real | 6 | 0 | 0 | Planned 2026-11-27 with the user (E60), built: prove it on the real thing, fakes refreshed from a real sandbox, check the Microsoft 365 setup, a big tenant's first sync, reactions and direct questions in Mattermost, the AI tools that reach the brain ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
 | W60 Every Format, Every Language | 7 | 0 | 0 | Planned 2026-11-27 with the user (E61), built: read scans and images, recordings become transcripts, ask in one language, find another, a glossary in every language, translate a cited passage, Spanish, Italian and Dutch, usable by everyone ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
 | W61 Reach Confluence and Jira | 5 | 2 | 0 | Planned 2026-11-27 with the user (E62), built: Confluence, Atlassian groups and people, check the Atlassian setup, Jira, Jira as work events, start on a service request, draft a Jira issue. In review: SB-6201, SB-6204 (a real site) ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
+| W62 Sharper Answers | 0 | 0 | 7 | Planned 2026-11-28 with the user (E63): follow-ups that keep their subject, A reranker, Chunks that know where they sit, Keyword search in each language, Exact names and numbers, Test questions from your own documents, Compare before you turn it on ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
+| W63 Faster to an Answer | 0 | 0 | 6 | Planned 2026-11-28 with the user (E64): see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
+| W64 Reach Support and Files | 0 | 0 | 7 | Planned 2026-11-28 with the user (E65): box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -223,6 +226,12 @@ flowchart LR
   E59 --> E60
   E60 --> E61
   E61 --> E62
+  E63["E63 Sharper Answers"]
+  E64["E64 Faster to an Answer"]
+  E65["E65 Reach Support and Files"]
+  E62 --> E63
+  E63 --> E64
+  E64 --> E65
 ```
 
 ## Epics
@@ -292,6 +301,9 @@ flowchart LR
 | [E60 Proven for Real](E60-proven-for-real/README.md) | What is built against fakes can be proven on a real system in one run, with evidence a reviewer can trust, and the parts that lag (Mattermost, big tenants, AI tools acting for people) catch up. | W59 | 6 |
 | [E61 Every Format, Every Language](E61-every-format-every-language/README.md) | The brain reads what's in scans, images and recordings, finds an answer whatever language it's written in, and is usable by everyone, while text a model read is always marked as such. | W60 | 7 |
 | [E62 Reach Confluence and Jira](E62-reach-confluence-and-jira/README.md) | A team on Confluence and Jira gets the same brain as one on Google Drive and Linear, read-only, with Atlassian's own permissions behind every check. | W61 | 7 |
+| [E63 Sharper Answers](E63-sharper-answers/README.md) | The right passages reach the model more often, and the brain can show it does, on the company's own documents. | W62 | 7 |
+| [E64 Faster to an Answer](E64-faster-to-an-answer/README.md) | Nobody stares at a blank box: something useful shows at once, the answer follows as soon as it is checked, and an operator knows which step is slow. | W63 | 6 |
+| [E65 Reach Support and Files](E65-reach-support-and-files/README.md) | A company on Box or Dropbox, an engineering team on GitLab and a support team on Zendesk get the same brain as one on Google Drive and Linear, read-only, with each vendor's own permissions behind every check. | W64 | 7 |
 
 ## All tickets by wave
 
@@ -1080,3 +1092,38 @@ flowchart LR
 | [SB-6205](E62-reach-confluence-and-jira/SB-6205-jira-events.md) | S61.2 | E62 | Jira as work events | Done |
 | [SB-6206](E62-reach-confluence-and-jira/SB-6206-service-requests.md) | S61.2 | E62 | Start on a service request | Done |
 | [SB-6207](E62-reach-confluence-and-jira/SB-6207-draft-jira-issue.md) | S61.2 | E62 | Draft a Jira issue | Done |
+
+### W62 Sharper Answers
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-6301](E63-sharper-answers/SB-6301-follow-ups.md) | S62.1 | E63 | Follow-ups that keep their subject | Open |
+| [SB-6302](E63-sharper-answers/SB-6302-reranker.md) | S62.1 | E63 | A reranker | Open |
+| [SB-6303](E63-sharper-answers/SB-6303-chunk-context.md) | S62.1 | E63 | Chunks that know where they sit | Open |
+| [SB-6304](E63-sharper-answers/SB-6304-language-stemming.md) | S62.1 | E63 | Keyword search in each language | Open |
+| [SB-6305](E63-sharper-answers/SB-6305-exact-match.md) | S62.1 | E63 | Exact names and numbers | Open |
+| [SB-6306](E63-sharper-answers/SB-6306-test-questions.md) | S62.2 | E63 | Test questions from your own documents | Open |
+| [SB-6307](E63-sharper-answers/SB-6307-compare.md) | S62.2 | E63 | Compare before you turn it on | Open |
+
+### W63 Faster to an Answer
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-6401](E64-faster-to-an-answer/SB-6401-see-it-working.md) | S63.1 | E64 | See it working | Open |
+| [SB-6402](E64-faster-to-an-answer/SB-6402-sources-first.md) | S63.1 | E64 | Sources first, and Stop | Open |
+| [SB-6403](E64-faster-to-an-answer/SB-6403-typeahead.md) | S63.1 | E64 | Suggestions as you type | Open |
+| [SB-6404](E64-faster-to-an-answer/SB-6404-instant-documents.md) | S63.2 | E64 | Instant document answers | Open |
+| [SB-6405](E64-faster-to-an-answer/SB-6405-on-your-phone.md) | S63.2 | E64 | On your phone | Open |
+| [SB-6406](E64-faster-to-an-answer/SB-6406-where-time-goes.md) | S63.2 | E64 | Where the time goes | Open |
+
+### W64 Reach Support and Files
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-6501](E65-reach-support-and-files/SB-6501-box.md) | S64.1 | E65 | Box | Open |
+| [SB-6502](E65-reach-support-and-files/SB-6502-dropbox.md) | S64.1 | E65 | Dropbox | Open |
+| [SB-6503](E65-reach-support-and-files/SB-6503-gitlab.md) | S64.1 | E65 | GitLab | Open |
+| [SB-6504](E65-reach-support-and-files/SB-6504-zendesk.md) | S64.2 | E65 | Zendesk Help Center and tickets | Open |
+| [SB-6505](E65-reach-support-and-files/SB-6505-support-tickets.md) | S64.2 | E65 | Start on a support ticket | Open |
+| [SB-6506](E65-reach-support-and-files/SB-6506-public-sites.md) | S64.2 | E65 | The company's public sites | Open |
+| [SB-6507](E65-reach-support-and-files/SB-6507-check-connector.md) | S64.2 | E65 | Check and prove the new sources | Open |
