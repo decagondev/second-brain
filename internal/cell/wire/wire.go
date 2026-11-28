@@ -554,7 +554,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	}
 	agent := ask.Agent{Tenant: tenant, Release: c.Release, Index: c.Index, Embedder: c.Embedder, Auth: authz,
 		Model: model, Store: c.Traces, Emails: emails, Killed: c.Kill.AgentKilled("ask"), SpaceKilled: c.Kill.SpaceKilled,
-		NewID: newID, Now: time.Now, Metrics: c.askMeter(), Enabled: func(a string) bool { return contains(m.Agents, a) }, Audit: c.Audit,
+		NewID: newID, Now: time.Now, Metrics: c.askMeter(), Enabled: func(a string) bool { return contains(m.Agents, a) }, Audit: c.Audit, Scores: c.scores(), // SB-6602
 		Link: linker(authz.Connectors), Caretaker: ask.CaretakerOf(c.Traces, tenant),
 		SpaceOf: func(ctx context.Context, id string) (ports.Space, bool, error) {
 			return c.Spaces.Space(ctx, tenant, id)

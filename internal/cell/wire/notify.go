@@ -219,7 +219,7 @@ func (c *Cell) NotifyJob(send notify.Sender) notify.Job {
 		Research: c.Parts().Legwork.RunQueued, PrepDue: c.Parts().Legwork.PrepDue,
 		Incidents: c.newIncidents, RunIncident: c.runIncident, RunReview: c.runReview, Checkins: c.runCheckins, Routines: c.Parts().Legwork.RunRoutines,
 		Waits:        c.Parts().Stewards.OverdueWaits, // SB-4504
-		AgentAlerts:  c.agentAlerts,                   // SB-4701, SB-4703
+		AgentAlerts:  c.allAlerts,                     // SB-4701, SB-4703, SB-6601 on
 		SweepShadows: c.Parts().Stewards.SweepShadows, // SB-4704
 		SweepBatches: c.sweepBatches,                  // SB-5701
 		Mail:         c.inboundEvents,                 // SB-5907, SB-6206
@@ -582,4 +582,17 @@ func (c *Cell) tokenLister() api.TokenLister {
 		return lt
 	}
 	return nil
+}
+
+// allAlerts are the agents' owners' alerts and the business tick's notices (SB-6601 on).
+func (c *Cell) allAlerts(ctx context.Context, now time.Time) ([]notify.AgentAlert, error) {
+	out, err := c.agentAlerts(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	more, err := c.RunBusiness(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	return append(out, more...), nil
 }

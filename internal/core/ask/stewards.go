@@ -93,6 +93,8 @@ type StewardQuestion struct {
 	// a member or a lesson to publish (SB-4803, SB-4804).
 	Rhythm  *RhythmRef  `json:"rhythm,omitempty"`
 	Project *ProjectRef `json:"project,omitempty"`
+	// Issue marks an item on the team's issues list (SB-6605).
+	Issue *IssueMeta `json:"issue,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -245,6 +247,8 @@ type StewardItem struct {
 	// Rhythm and Project mark a rhythm's step and a project's request (SB-4801, SB-4803).
 	Rhythm  *RhythmRef  `json:"rhythm,omitempty"`
 	Project *ProjectRef `json:"project,omitempty"`
+	// Issue marks an issue (SB-6605).
+	Issue *IssueMeta `json:"issue,omitempty"`
 }
 
 // SpaceKey is a space name as a record's space: spc_NAME, or company.
@@ -392,7 +396,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 				it.Thread.Suggestions = nil
 			}
 		}
-		it.Draft, it.Request, it.Rhythm, it.Project = q.Draft, q.Request, q.Rhythm, q.Project
+		it.Draft, it.Request, it.Rhythm, it.Project, it.Issue = q.Draft, q.Request, q.Rhythm, q.Project, q.Issue
 		if it.Shared, it.SharedHidden, err = x.sharedView(ctx, s, q.Shared); err != nil {
 			return nil, err
 		}
@@ -674,13 +678,7 @@ func (x Stewards) Note(ctx context.Context, s tenancy.Scope, name, id string, re
 	if err != nil {
 		return NoteResult{}, fmt.Errorf("%w: directory: %v", ErrUnavailable, err)
 	}
-	path := "notes/" + name + "/" + id + ".md"
-	if q.Thread != nil && (q.Thread.Kind == DraftUpdate || q.Thread.Kind == DraftLeaderWeek) {
-		path = "notes/" + name + "/updates/" + id + ".md" // a status update (SB-4102)
-	}
-	if q.Thread != nil && q.Thread.Kind == DraftCheckin {
-		path = "notes/" + name + "/goals/" + id + ".md" // a goal's check-in (SB-4207)
-	}
+	path := notePath(name, id, q.Thread)
 	var was ports.Chunk
 	if republish {
 		if was, err = x.noteNow(ctx, path); err != nil {
@@ -920,4 +918,15 @@ func (x Stewards) emailsOf(ctx context.Context, users []string) string {
 		}
 	}
 	return strings.Join(out, ", ")
+}
+
+// notePath is where a reply is published as a note: a status update under updates/
+// (SB-4102), a check-in under goals/ (SB-4207), an agenda under meetings/ (SB-6606), and
+// the brain's business drafts under their own folders (SB-6705, SB-6805, SB-6806).
+func notePath(name, id string, t *SavedThread) string {
+	dir := ""
+	if t != nil {
+		dir = map[string]string{DraftUpdate: "updates/", DraftLeaderWeek: "updates/", DraftCheckin: "goals/", DraftMeeting: "meetings/"}[t.Kind]
+	}
+	return "notes/" + name + "/" + dir + id + ".md"
 }

@@ -34,6 +34,18 @@ const (
 
 func init() { Kinds[KindCheck], Kinds[KindAdminWeek] = true, true }
 
+// The kinds of the business notices (sb-ask(3), Notifications; SB-6604 on): a goal whose
+// key results are red two periods running, to its owner; a reminder of something due, to
+// its owner (SB-6802); a role, risk or procedure that needs its owner or stewards
+// (SB-6701 to SB-6804). Each names a title and a space, never a document's words.
+const (
+	KindGoal     = "goal"
+	KindDue      = "due"
+	KindBusiness = "business"
+)
+
+func init() { Kinds[KindGoal], Kinds[KindDue], Kinds[KindBusiness] = true, true, true }
+
 // agentAlerts tells each alert not yet sent, marking it once sent.
 func (j Job) agentAlerts(ctx context.Context, now time.Time) ([]outgoing, []func() error, error) {
 	if j.AgentAlerts == nil {
@@ -69,6 +81,8 @@ func (j Job) agentAlerts(ctx context.Context, now time.Time) ([]outgoing, []func
 					kind = KindCheck
 				case KindAdminWeek:
 					kind, tab = KindAdminWeek, "admin"
+				case KindGoal, KindDue, KindBusiness: // SB-6604, SB-6802
+					kind, tab = a.Kind, "answer"
 				}
 				out = append(out, outgoing{p, Message{Kind: kind, Text: a.Text, Link: j.tab(tab), Agent: a.Agent, Space: a.Space}})
 			}

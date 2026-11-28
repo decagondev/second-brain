@@ -76,6 +76,45 @@ Fourteen days before a quarter ends, the jobs service starts each space's `quart
 
 `GET /v1/spaces/NAME/planning`, for the space's stewards, rolls up the latest planning draft of the space and each of its teams: `{ "space", "quarter", "teams": [{ "space", "proposed": [{ "title", "cite", "why" }], "hidden" }], "overlaps": [{ "teams", "goals", "term" }] }`. A proposed goal is listed only when the steward can open its cite; the rest are counted in `hidden` (LAW-01). Two teams' proposed goals are flagged as a possible overlap when their titles share a glossary term of the space, or two words of four letters or more. An overlap is a flag for the stewards to talk about, never a merge.
 
+### Run the week (SB-6601 to SB-6607)
+
+A team runs its week on a few numbers, a ranked list of what's wrong and one meeting. Each of them is a document the team already keeps, or an item in its stewards' queue: the brain never keeps a record of its own, and no model writes a number.
+
+**Metrics** (SB-6601). A document whose front matter (sb-ingest(7)) says `type: metric` is a metric:
+
+| Key | Value | Default |
+|---|---|---|
+| `owner` | the email of the person it is computed as | required |
+| `target` | a number | required |
+| `unit` | `count`, `percent`, `currency` or `days` | `count` |
+| `direction` | `up` (on target at or above it) or `down` (at or below it) | `up` |
+| `cadence` | `weekly` or `monthly` | `weekly` |
+| `source` | where the number lives, below | required |
+
+A metric with a missing or bad key is shown to nobody with a value: its owner sees it under `problems` on the scorecard, with each reason.
+
+**Numbers from where they live** (SB-6602). Each Monday, on the notify job's first run of the ISO week, the brain computes each metric of a space **as its owner** (the one active person with its `owner` email; a metric with none keeps its old values), by code:
+
+| `source` | Keys | Value |
+|---|---|---|
+| `sheet` | `sheet` (the sheet's path, or `KIND:PATH`), `column`, `op` (`sum`, `count`, `average`, `min`, `max`, `last`; default `sum`), `date_column`, `where` (`Column=value`), `sheet_name` | The table tool's operation (sb-ask(3), Numbers from tables) over the sheet's rows, which the owner must be able to open whole. With `date_column`, one value for each of the last 13 weeks (or months) from the rows dated in it, `YYYY-MM-DD`; without, one value for this week |
+| `quickbooks` | `line` (a report line, such as `Total Income`), `report` (default `ProfitAndLoss`), `connector` (default `accounting`) | The line's value in each month's report the owner can open; always monthly |
+| `hubspot` | `object` (`deals` or `companies`), `op` (`count` or `sum`), `field` (a record line, such as `Amount`), `where` (`Stage=closedwon`), `connector` (default `crm`) | Over the CRM records the metric's space holds that the owner can open |
+| `tickets` | `connector`, `label`, `status` (`open` or `closed`; default `open`) | The count of the space's tickets with that label and status (the `Labels:` and `Status:` lines, sb-connector(3)) the owner can open |
+| `brain` | `measure`: `requests_overdue`, `questions_open`, `goals_at_risk` or `first_reply_days` | The space's own counts: open requests past due, open questions, goals at risk or off track, and the median working days to a first reply over the last 28 days |
+
+The values are kept under `state/metrics/spc_NAME.json`: for each metric its last 13 periods and the documents (`KIND:ID`) its value was counted from. Numbers and ids only; never a document's words. An answer that cites a metric carries its newest value as a passage, "computed by code", and a claim citing a metric that states a number neither passage holds is dropped (LAW-14).
+
+**A scorecard per space** (SB-6603). `GET /v1/spaces/NAME/scorecard`, for a member of the space, returns `{ "space", "metrics": [{ "cite", "title", "url"?, "space", "owner", "unit", "direction", "cadence", "target", "points": [{ "period", "value" }], "latest"?, "green"?, "red_twice"? }], "hidden", "problems": [{ "cite", "title", "reasons" }] }`: the space's metrics and those of its teams the member belongs to, the space's own first. A metric shows with its values only to someone the source allows, now, to open the metric **and every document its value was counted from**; anyone else gets it counted in `hidden`, never named or valued (LAW-35). `?format=csv` downloads what the person sees, one row a metric and period. The space's home (Answer tab) shows the scorecard, red where a metric is off target.
+
+**Key results** (SB-6604). A goal may name up to 5 metrics as its key results: `key_results: Shipments=500, Open bugs=3`, each a metric's title (or the end of its source id) and its quarter target. The goals list shows each one's newest value and whether it meets the quarter target, as the person sees the metric (one they can't see is named as written, with `hidden: true` and no value). A goal whose key result has been red two periods running is `at_risk: true`, its owner is told once a week while it stays so (notify kind `goal`, sb-ask(3), Notifications), and its weekly check-in (SB-4207) quotes its key results.
+
+**The issues list** (SB-6605). `POST /v1/spaces/NAME/issues { "text", "cites"? }`, by any member, puts an issue in the space's steward queue (with the cites they chose to share, each one they can open); `GET /v1/spaces/NAME/issues`, for its stewards, lists `{ "open": [...], "solved": [...] }`, ranked ones first, then newest, and the solved ones of the last 28 days; `PUT /v1/spaces/NAME/issues/ID { "rank": N }` ranks one (0 to 99), and `{ "solved": true, "decision": "KIND:ID or CITE" }` marks it solved with a decision the steward can open. A metric red two periods running and a goal at risk each propose one issue, once (again only 28 days after it was solved). An issue never climbs the tree and isn't nudged: it is the team's to work. Every change is audited.
+
+**The weekly team meeting** (SB-6606). A space that names its meeting day (sb-space(5), `meeting`) gets an agenda the working day before, on the notify job's first run after 08:00 in the `digest` time zone, drafted by code as its first active steward, in their queue: **Still open from last week** (issues a transcript said were solved, to confirm), **Metrics off target**, **Goals at risk**, **Headlines** (decisions and published updates first seen since the last agenda), **Issues** (ranked) and **Action items due** by the meeting. Each line names its document or is counted ("and 2 metrics you can't open"), at most 7 a section. No model writes it, and nothing is sent: the steward edits it, replies and publishes it as a note under `notes/NAME/meetings/`.
+
+**The meeting closes its own loop** (SB-6607). From the meeting day on, each transcript the space first saw in the week before the meeting or the two days after (a document of type `transcript`, or with "transcript" in its path) is read once, as the steward, against the open issues: an issue it seems to solve (a sentence that says decided, agreed, solved, fixed, resolved, closed or done and holds three in five of the issue's words) is marked `proposed`, with the transcript, for a steward to confirm with `PUT …/issues/ID`. Its decisions and action items are drafted as for any new transcript (SB-4006, SB-4203). The next agenda starts with what is proposed and unconfirmed.
+
 ## LAWS
 
 LAW-29 A rhythm only drafts, and stops with its subject ([sb-laws(7)](sb-laws.7.md#law-29)).

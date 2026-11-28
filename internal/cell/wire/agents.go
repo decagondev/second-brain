@@ -706,8 +706,14 @@ func (c *Cell) runCheckins(ctx context.Context) ([]notify.SilentGoal, error) {
 			if title == "" {
 				title = ch.SourceID
 			}
+			q := ask.CheckinQuestion(title)
+			if line, err := c.Parts().Stewards.KeyResultLine(ctx, s, name, goal); err != nil {
+				return nil, err
+			} else if line != "" { // SB-6604: the check-in quotes its key results, computed by code
+				q += " " + line
+			}
 			_, err = c.Parts().Stewards.AgentDraftFor(ctx, s, ask.DraftCheckin, "Check-in: "+title,
-				ask.Request{Question: ask.CheckinQuestion(title), Agent: ask.AgentCheckin}, goal)
+				ask.Request{Question: q, Agent: ask.AgentCheckin}, goal)
 			if err != nil && !errors.Is(err, ask.ErrInvalid) && !errors.Is(err, ask.ErrKilled) && !errors.Is(err, ask.ErrBudget) {
 				return nil, err
 			}

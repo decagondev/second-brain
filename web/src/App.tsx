@@ -14,6 +14,7 @@ import { RhythmsCard, ProjectsCard } from "./Rhythms";
 import { ClarifyView } from "./Clarify";
 import { StartHere, WhatChanged, WhosWho } from "./Start";
 import { Goals, PoliciesToRead, Requests, TeamUpdates } from "./Company";
+import { IssuesCard, RaiseIssue, ScorecardCard } from "./RunWeek";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
 import { SharedRoutines, SkillHint } from "./Shape";
 import { MyAITools, MySessions, SignOutEverywhere } from "./Session";
@@ -359,7 +360,10 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
       <div role="tabpanel" id={`${base}-panel-answer`} aria-labelledby={`${base}-tab-answer`} hidden={tab !== "answer"}>
         {/* A space's home (SB-4106): policies, goals, updates, requests and what changed, in that order; each hidden when empty. */}
         {space && turns.length === 0 && <PoliciesToRead space={space} fetcher={fetcher} />}
+        {space && turns.length === 0 && <ScorecardCard space={space.replace(BRANCH, "")} fetcher={fetcher} />}
         {space && turns.length === 0 && <Goals space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <IssuesCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <RaiseIssue space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <TeamUpdates space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <Requests space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <WaitsCard space={space} fetcher={fetcher} />}

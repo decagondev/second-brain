@@ -69,7 +69,7 @@ summary: Epics, waves, slices and tickets.
 | W62 Sharper Answers | 7 | 0 | 0 | Planned 2026-11-28 with the user (E63), built: follow-ups that keep their subject, A reranker, Chunks that know where they sit, Keyword search in each language, Exact names and numbers, Test questions from your own documents, Compare before you turn it on ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W63 Faster to an Answer | 6 | 0 | 0 | Planned 2026-11-28 with the user (E64), built: see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W64 Reach Support and Files | 3 | 4 | 0 | Planned 2026-11-28 with the user (E65), built: Box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources. In review: SB-6501 to SB-6504 (a real account) ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
-| W65 Run the Week | 0 | 0 | 7 | Planned 2026-11-28 with the user (E66): Metrics, Numbers from where they live, A scorecard per space, Key results that move themselves, An issues list, The weekly team meeting, The meeting closes its own loop ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
+| W65 Run the Week | 7 | 0 | 0 | Planned 2026-11-28 with the user (E66), built: metrics, numbers from where they live, a scorecard per space, key results that move themselves, an issues list, the weekly team meeting, the meeting closes its own loop ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W66 Who Does What | 0 | 0 | 7 | Planned 2026-11-28 with the user (E67): Roles and the accountability chart, Ask a role, Procedures you run, Procedures on a schedule, A role changes hands, Procedures that drift, Empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W67 Dates, Risks and Reports | 0 | 0 | 6 | Planned 2026-11-28 with the user (E68): Key dates from contracts, An obligations calendar, A vendor register, A risk register, The monthly business review, The update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1144,13 +1144,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-6601](E66-run-the-week/SB-6601-metrics.md) | S65.1 | E66 | Metrics | Open |
-| [SB-6602](E66-run-the-week/SB-6602-metric-sources.md) | S65.1 | E66 | Numbers from where they live | Open |
-| [SB-6603](E66-run-the-week/SB-6603-scorecard.md) | S65.1 | E66 | A scorecard per space | Open |
-| [SB-6604](E66-run-the-week/SB-6604-key-results.md) | S65.1 | E66 | Key results that move themselves | Open |
-| [SB-6605](E66-run-the-week/SB-6605-issues.md) | S65.2 | E66 | An issues list | Open |
-| [SB-6606](E66-run-the-week/SB-6606-team-meeting.md) | S65.2 | E66 | The weekly team meeting | Open |
-| [SB-6607](E66-run-the-week/SB-6607-meeting-loop.md) | S65.2 | E66 | The meeting closes its own loop | Open |
+| [SB-6601](E66-run-the-week/SB-6601-metrics.md) | S65.1 | E66 | Metrics | Done |
+| [SB-6602](E66-run-the-week/SB-6602-metric-sources.md) | S65.1 | E66 | Numbers from where they live | Done |
+| [SB-6603](E66-run-the-week/SB-6603-scorecard.md) | S65.1 | E66 | A scorecard per space | Done |
+| [SB-6604](E66-run-the-week/SB-6604-key-results.md) | S65.1 | E66 | Key results that move themselves | Done |
+| [SB-6605](E66-run-the-week/SB-6605-issues.md) | S65.2 | E66 | An issues list | Done |
+| [SB-6606](E66-run-the-week/SB-6606-team-meeting.md) | S65.2 | E66 | The weekly team meeting | Done |
+| [SB-6607](E66-run-the-week/SB-6607-meeting-loop.md) | S65.2 | E66 | The meeting closes its own loop | Done |
 
 ### W66 Who Does What
 

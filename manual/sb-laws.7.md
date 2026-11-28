@@ -31,6 +31,7 @@ LAW-29 a rhythm only drafts                  LAW-30 a brief about a person is th
 LAW-31 lent access lasts one run             LAW-32 a label never drops
 LAW-33 a model call stays in its region
 LAW-34 nothing shows before it's checked
+LAW-35 a number shows only to who could count it
 ```
 
 ## DESCRIPTION
@@ -253,6 +254,12 @@ With sb-cell(5) `model.region` set, no model call of any tier (main, small, deep
 While an answer is written, the asker sees only what can't mislead them: the steps' names (`rewriting`, `searching`, `checking`, `reranking`, `writing`, `checking_cites`), counts, and the sources every check allowed, with their titles, owners and first lines, and a document the question names (SB-6401, SB-6402, SB-6404). The answer's text reaches them only whole, after its citation check, exactly as without the stream (LAW-14): no claim, draft or partial sentence is ever sent first, and a stopped answer sends none. A source shown while the answer is written takes every check first (LAW-01), and every event is masked on its way out like any response (LAW-07). The chat apps edit their reply once, with a count, and then post the checked answer.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW34_NothingShowsBeforeItsChecked`: random worlds and questions through the real ask agent, its steps collected as a stream sends them; SB-6401) · Selftest (`TestSelfSourcesBeforeTheCheckAreCaught`: sources shown before the live check go red) · Unit (`TestStepsSourcesAndStop`, `TestMaskOutStreams`, `TestProgressEditsOnceInPlace`).
+
+### LAW-35: A number shows only to who could count it {#law-35}
+
+A metric's value (SB-6601 to SB-6604) reaches a person only when the source allows them, now, to open the metric and every document its value was counted from: on a scorecard, a key result, an agenda, a business review and an answer's passage. Anyone else sees the metric counted, never named or valued. The value is computed by code as the metric's owner, and what is kept of it is numbers and document ids only (LAW-07); a person changes a number by changing its source.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW35_ANumberShowsOnlyToWhoCouldCountIt`: random worlds of metrics whose values were counted from random documents, looked at by every user; SB-6603) · Selftest (`TestSelfAValueCountedFromClosedDocumentsIsCaught`: a scorecard that checks the metric but not what it was counted from goes red) · Cell (`TestRunTheWeekThroughARunningCell`).
 
 ### External review (SB-612)
 

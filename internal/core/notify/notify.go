@@ -154,7 +154,7 @@ func (p Prefs) Check() (Prefs, error) {
 	}
 	for _, k := range p.Off {
 		if !Kinds[k] {
-			return Prefs{}, fmt.Errorf("%w: %q (one of questions, replies, digest, watch, access, tokens, owned, welcome, policy, research, prep, action, incident, fix, checkin, agent, routine, limit, check, adminweek)", ErrKind, k)
+			return Prefs{}, fmt.Errorf("%w: %q (one of questions, replies, digest, watch, access, tokens, owned, welcome, policy, research, prep, action, incident, fix, checkin, agent, routine, limit, check, adminweek, goal, due, business)", ErrKind, k)
 		}
 		if !seen[k] {
 			seen[k] = true
@@ -608,7 +608,7 @@ func (j Job) reroute(ctx context.Context, now time.Time) (map[string]int, error)
 // nextUp is the queue a question goes to now, or "" for none: open, unclaimed, past
 // RerouteAfter working days for each step it has taken, with stewards in the next queue.
 func (j Job) nextUp(q ask.StewardQuestion, now time.Time) string {
-	if q.Space == "company" || ask.IsPerson(q.Space) || q.Also == "company" || q.Reply != nil || (q.Claim != nil && now.Before(q.Claim.Until)) {
+	if q.Space == "company" || ask.IsPerson(q.Space) || q.Also == "company" || q.Reply != nil || (q.Claim != nil && now.Before(q.Claim.Until)) || q.Issue != nil { // SB-6605: an issue is the team's
 		return ""
 	}
 	if ask.WorkingDays(q.At, now, j.Zone) < climbAfter(q)*(len(q.Up)+1) {

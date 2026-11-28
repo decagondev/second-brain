@@ -632,3 +632,7 @@ func TestLAW01_TheRerankerReadsOnlyWhatTheAskerCanOpen(t *testing.T) {
 func TestLAW34_NothingShowsBeforeItsChecked(t *testing.T) {
 	Check(t, "LAW-34", runs, func(r *rand.Rand) error { return law34(r, RealStreamAgent) })
 }
+
+func TestLAW35_ANumberShowsOnlyToWhoCouldCountIt(t *testing.T) {
+	Check(t, "LAW-35", runs, func(r *rand.Rand) error { return law35(r, RealMetricView) })
+}

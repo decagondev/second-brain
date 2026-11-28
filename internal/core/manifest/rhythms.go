@@ -159,6 +159,9 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "sites": // SB-6506
 		s.Sites = c.sitesOf(v, f)
 		return
+	case "meeting": // SB-6606
+		s.Meeting = c.oneOf(v, f, MeetingDays)
+		return
 	}
 	s.Rhythms = c.rhythms(v, f)
 }
@@ -192,6 +195,9 @@ func formatWays(sp Space, nl string) string {
 	}
 	if len(sp.Sites) > 0 { // SB-6506
 		out += fmt.Sprintf("    sites: %s%s", flowList(sp.Sites, true), nl)
+	}
+	if sp.Meeting != "" { // SB-6606
+		out += fmt.Sprintf("    meeting: %s%s", sp.Meeting, nl)
 	}
 	if sp.Onboarding != nil {
 		out += fmt.Sprintf("    onboarding: %t%s", *sp.Onboarding, nl)

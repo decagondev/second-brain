@@ -511,6 +511,9 @@ type Agent struct {
 	// Everyone are the tenant's active people, for who can see a document (SB-5404); nil
 	// counts no one.
 	Everyone func(ctx context.Context) ([]ports.UserRef, error)
+	// Scores keeps each space's metric values (SB-6601, SB-6602): an answer citing a metric
+	// carries its computed value; nil carries none.
+	Scores MetricStore
 }
 
 // Ask answers one question for the scope's user.
@@ -995,6 +998,11 @@ func (a Agent) answerFrom(ctx context.Context, s tenancy.Scope, req Request, q s
 			res.Context, resp.Table = append([]ports.Chunk{*ch}, res.Context...), tr
 		}
 	}
+	mp, err := a.metricPassages(ctx, s, res.Context) // SB-6601: a metric's value is code's, quoted
+	if err != nil {
+		return err
+	}
+	res.Context = append(mp, res.Context...)
 	a.goDeeper(ctx, s.Space(), tc, resp.Table != nil) // SB-5704: research, tables, consultations
 	ca := a
 	switch tc.tier {

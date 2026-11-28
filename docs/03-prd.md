@@ -1529,10 +1529,10 @@ gantt
 
 **Exit gate**
 
-- [ ] A metric's value is computed by code from its source, and a viewer who can't open the source sees it counted, never shown (LAW-35 green)
-- [ ] A red metric or a goal at risk proposes one issue, not one a week
-- [ ] The weekly agenda and what the meeting closed wait for the steward; nothing is sent
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A metric's value is computed by code from its source, and a viewer who can't open the source sees it counted, never shown (LAW-35 green)
+- [x] A red metric or a goal at risk proposes one issue, not one a week
+- [x] The weekly agenda and what the meeting closed wait for the steward; nothing is sent
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

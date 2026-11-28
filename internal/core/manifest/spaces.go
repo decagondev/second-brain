@@ -90,7 +90,13 @@ type Space struct {
 	// SupportView is the one Zendesk view whose new tickets start the space's agent with
 	// on: [request-received] (SB-6505); "" is none.
 	SupportView string `json:"support_view,omitempty"`
+	// Meeting is the weekday of the space's weekly team meeting, one of MeetingDays, whose
+	// agenda is drafted the working day before (SB-6606); "" is none.
+	Meeting string `json:"meeting,omitempty"`
 }
+
+// MeetingDays are the values of a space's meeting.
+var MeetingDays = []string{"monday", "tuesday", "wednesday", "thursday", "friday"}
 
 // RetrievalSettings are the values of a space's retrieval: the reranker (SB-6302) and the
 // exact lane for names and numbers (SB-6305).
@@ -331,7 +337,7 @@ const (
 
 var spaceName = regexp.MustCompile(spaceNameRe)
 
-var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view"}
+var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting"}
 
 var fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -451,7 +457,7 @@ func (c *checker) space(name string, n *node, p string) {
 			s.IncidentLabels = c.incidentLabels(v, f)
 		case "skills": // SB-4601
 			s.Skills, sn.skills = c.skills(v, f), v
-		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view": // SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506
+		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting": // SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506, SB-6606
 			c.rhythmField(k.value, v, f, &s)
 		case "review_after_days":
 			if s.ReviewAfterDays = c.intIn(v, f, MinRetentionDays, MaxRetentionDays); s.ReviewAfterDays == DefaultReviewAfterDays {

@@ -460,7 +460,7 @@ func tableCheck(claims []answer.Claim, chunks []ports.Chunk, tr *TableResult) ([
 	for _, c := range chunks {
 		k := c.Cite + "|" + strconv.Itoa(c.Start)
 		texts[k] = append(texts[k], c.Text)
-		if IsSheet(c) {
+		if IsSheet(c) || isMetricChunk(c) || strings.HasPrefix(c.ID, "metric_") { // SB-6601: a metric's number too
 			sheets[c.Cite] = true
 		}
 	}

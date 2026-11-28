@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-28 W65: Run the Week
+
+**Wave/slice:** W65 / S65.1 and S65.2 (SB-6601 to SB-6607) · **Status:** Done
+
+**What:** A document with `type: metric` is a metric with an owner, a target and a source; each week the business tick computes it as its owner, by code, from a sheet, QuickBooks report lines, CRM records, tickets or the brain's own counts, and keeps only numbers and the documents counted. `GET /v1/spaces/NAME/scorecard` shows each metric's last 13 periods against its target, a goal's `key_results` move with their metrics, a metric red twice or a goal at risk proposes an issue, members raise issues and stewards rank and solve them, and a space with `meeting: DAY` gets an agenda drafted by code the working day before, which the meeting's transcript reads back.
+
+**Why this way:** A business OS runs the week on a few numbers, a list of what's wrong and one meeting, and every piece already had a home here: the table tool for arithmetic, the steward queue for issues, notes for agendas. Keeping records as documents means no new store and no second truth, and computing as the owner but showing only to who could count it (LAW-35) keeps a scorecard from leaking a number someone couldn't compute themselves.
+
+**Learned:** `Agent.Metrics` was already the observability meter, so the store is `Agent.Scores`. A document that opens with front matter is titled by its file in the folder connector. A test that drives the tick with a chosen day still sees documents first seen at the real time, so the transcript window is the week before the meeting to two days after.
+
+**Laws:** LAW-35 (new: a number shows only to who could count it, with a self-test), LAW-01, LAW-07, LAW-14, LAW-29. Every law test is green except LAW-23, as before.
+
 ## 2026-11-28 W64: Reach Support and Files
 
 **Wave/slice:** W64 / S64.1 and S64.2 (SB-6501 to SB-6507) · **Status:** Done, SB-6501 to SB-6504 In review (a real account)

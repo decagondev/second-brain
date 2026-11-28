@@ -16,6 +16,9 @@ export interface GoalRow {
   status?: string;
   // No check-in published for three weeks (SB-4207).
   silent?: boolean;
+  // Key results: metrics against their quarter targets (SB-6604).
+  key_results?: { metric: string; target: number; latest?: number; met: boolean; hidden?: boolean }[];
+  at_risk?: boolean;
   goals?: GoalRow[];
 }
 
@@ -39,6 +42,17 @@ function GoalList({ goals }: { goals: GoalRow[] }) {
             {g.owner && ` · ${g.owner}`}
           </span>
           {g.silent && <span className="meta overdue"> · {t("No check-in for 3 weeks")}</span>}
+          {g.at_risk && <span className="meta overdue"> · {t("Key results off target")}</span>}
+          {g.key_results && g.key_results.length > 0 && (
+            <ul aria-label={t("Key results of {goal}", { goal: g.title })}>
+              {g.key_results.map((k) => (
+                <li key={k.metric}>
+                  {k.metric}: {k.hidden || k.latest === undefined ? t("no value you can see") : t("{latest} of {target}", { latest: String(k.latest), target: String(k.target) })}
+                  {k.met && <span className="meta"> · {t("met")}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
           {g.goals && g.goals.length > 0 && <GoalList goals={g.goals} />}
         </li>
       ))}

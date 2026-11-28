@@ -27,6 +27,8 @@ type GoalMeta struct {
 	Owner, Quarter, Status, Parent string
 	// Waiting is waiting_on, waiting_reason and waiting_until (SB-4504).
 	Waiting *Wait
+	// KeyResults are key_results: metrics with their quarter targets (SB-6604).
+	KeyResults []KeyResult
 }
 
 // frontMatter is the key: value lines of a document's front matter, keys lower case: the
@@ -64,7 +66,8 @@ func ParseGoal(text string) (GoalMeta, bool) {
 	if !strings.EqualFold(fm["type"], "goal") {
 		return GoalMeta{}, false
 	}
-	g := GoalMeta{Owner: strings.ToLower(fm["owner"]), Quarter: strings.ToUpper(fm["quarter"]), Status: strings.ToLower(fm["status"]), Parent: fm["parent_goal"], Waiting: goalWait(fm)}
+	g := GoalMeta{Owner: strings.ToLower(fm["owner"]), Quarter: strings.ToUpper(fm["quarter"]), Status: strings.ToLower(fm["status"]), Parent: fm["parent_goal"], Waiting: goalWait(fm),
+		KeyResults: keyResultsOf(fm["key_results"])}
 	if !quarterRe.MatchString(g.Quarter) {
 		g.Quarter = ""
 	}
@@ -92,10 +95,14 @@ type Goal struct {
 	// Silent is a goal with no check-in published for three weeks (SB-4207).
 	Silent bool `json:"silent,omitempty"`
 	// Waiting is the goal's wait on another space, from its front matter (SB-4504).
-	Waiting *Wait  `json:"waiting,omitempty"`
-	Goals   []Goal `json:"goals,omitempty"`
-	parent  string
-	key     string
+	Waiting *Wait `json:"waiting,omitempty"`
+	// KeyResults are its metrics against their quarter targets, and AtRisk a key result red
+	// two periods running (SB-6604).
+	KeyResults []KeyResult `json:"key_results,omitempty"`
+	AtRisk     bool        `json:"at_risk,omitempty"`
+	Goals      []Goal      `json:"goals,omitempty"`
+	parent     string
+	key        string
 }
 
 // GoalQuarter is one quarter's goals, the top of each tree.
@@ -156,6 +163,7 @@ func (x Stewards) Goals(ctx context.Context, s tenancy.Scope, name string) (Goal
 		return out, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	var goals []*Goal
+	metas := map[*Goal]GoalMeta{}
 	seen := map[string]bool{}
 	queues := map[string][]StewardQuestion{}
 	for _, c := range res.Context {
@@ -179,8 +187,12 @@ func (x Stewards) Goals(ctx context.Context, s tenancy.Scope, name string) (Goal
 			g.Silent = Silent(c.Seen, LastCheckin(queues[sp], k), x.Now())
 		}
 		goals = append(goals, g)
+		metas[g] = m
 	}
 	out.Hidden = len(cand) - len(goals)
+	if err := x.keyResults(ctx, s, name, goals, metas); err != nil {
+		return out, err
+	}
 	out.Quarters = nestGoals(goals)
 	return out, nil
 }
@@ -238,3 +250,60 @@ func nestGoals(goals []*Goal) []GoalQuarter {
 	}
 	return out
 }
+
+// keyResults fills each goal's key results from the scorecard the asker sees (SB-6604): a
+// key result whose metric they can't see is named, with no value (LAW-35).
+func (x Stewards) keyResults(ctx context.Context, s tenancy.Scope, name string, goals []*Goal, metas map[*Goal]GoalMeta) error {
+	var rows []MetricRow
+	loaded := false
+	for _, g := range goals {
+		krs := metas[g].KeyResults
+		if len(krs) == 0 {
+			continue
+		}
+		if !loaded {
+			sc, err := x.Scorecard(ctx, s, name)
+			if err != nil {
+				return err
+			}
+			rows, loaded = sc.Metrics, true
+		}
+		g.KeyResults = fillKeyResults(append([]KeyResult(nil), krs...), rows)
+		g.AtRisk = atRisk(g.KeyResults)
+	}
+	return nil
+}
+
+// KeyResultLine is goal (KIND:ID)'s key results as s sees them, as one line for its
+// check-in's question, "" for none (SB-6604).
+func (x Stewards) KeyResultLine(ctx context.Context, s tenancy.Scope, name, goal string) (string, error) {
+	gs, err := x.Goals(ctx, s, name)
+	if err != nil {
+		return "", err
+	}
+	for _, g := range flatGoals(gs.Quarters) {
+		if g.key == goal {
+			return keyResultLine(g.KeyResults), nil
+		}
+	}
+	return "", nil
+}
+
+// GoalsAtRisk are the goals of space name whose key results have been red two periods
+// running, as s (a steward) sees them, by KIND:ID with their owner and title (SB-6604).
+func (x Stewards) GoalsAtRisk(ctx context.Context, s tenancy.Scope, name string) ([]Goal, error) {
+	gs, err := x.Goals(ctx, s, name)
+	if err != nil {
+		return nil, err
+	}
+	var out []Goal
+	for _, g := range flatGoals(gs.Quarters) {
+		if g.AtRisk && g.Space == name {
+			out = append(out, g)
+		}
+	}
+	return out, nil
+}
+
+// Key is a goal's KIND:ID.
+func (g Goal) Key() string { return g.key }
