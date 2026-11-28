@@ -249,6 +249,7 @@ type RetrievalRow struct {
 	Title       string  `json:"title,omitempty"`
 	KeywordRank int     `json:"keyword_rank,omitempty"`
 	VectorRank  int     `json:"vector_rank,omitempty"`
+	ExactRank   int     `json:"exact_rank,omitempty"` // SB-6305: the lane that found it
 	Score       float64 `json:"score"`
 	// Why is kept, or why it was cut: budget, per_document, refused, retired, held, suspect.
 	Why string `json:"why"`
@@ -329,7 +330,7 @@ func (x Stewards) Retrieval(ctx context.Context, s tenancy.Scope, name, trace st
 			out.Hidden++ // the steward can't open it: counted, never named
 			continue
 		}
-		row := RetrievalRow{Rank: i + 1, Cite: c.Chunk.Cite, Title: c.Chunk.Title, KeywordRank: c.KeywordRank, VectorRank: c.VectorRank, Score: retrieve.Score(c)}
+		row := RetrievalRow{Rank: i + 1, Cite: c.Chunk.Cite, Title: c.Chunk.Title, KeywordRank: c.KeywordRank, VectorRank: c.VectorRank, ExactRank: c.ExactRank, Score: retrieve.Score(c)}
 		k := docKey(c.Chunk.Cite)
 		switch {
 		case !retiredOK[c.Chunk.ID]:

@@ -96,3 +96,21 @@ func PageAt(pages []int, start int) int {
 	}
 	return n
 }
+
+// sectionsIn is the section a chunk sits in and the headings inside it, joined with " / "
+// for its header (SB-6303): a chunk that starts before its first heading still names it.
+func sectionsIn(hs []heading, start, end int) string {
+	parts := []string{}
+	if s := sectionAt(hs, start); s != "" {
+		parts = append(parts, s)
+	}
+	for _, h := range hs {
+		if h.at > start && h.at < end && (len(parts) == 0 || parts[len(parts)-1] != h.text) {
+			parts = append(parts, h.text)
+		}
+		if len(parts) >= 3 {
+			break
+		}
+	}
+	return strings.Join(parts, " / ")
+}

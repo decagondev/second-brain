@@ -112,6 +112,17 @@ type Config struct {
 			PerMinuteUSD float64 `json:"per_minute_usd,omitempty"`
 			MaxMinutes   int     `json:"max_minutes,omitempty"`
 		} `json:"transcribe"`
+		// Rerank scores an answer's allowed passages (SB-6302): a llama.cpp server with
+		// --reranking (the rerank profile on a box, local) or a provider's rerank endpoint, its
+		// key at vault://tenants/TENANT/model-rerank, used only while gated and only in a space
+		// whose retrieval lists rerank. Empty is none.
+		Rerank struct {
+			Base     string  `json:"base"`
+			ID       string  `json:"id"`
+			Region   string  `json:"region,omitempty"`
+			Local    bool    `json:"local,omitempty"`
+			Per1KUSD float64 `json:"per_1k_usd,omitempty"`
+		} `json:"rerank"`
 		// Fallback is a second provider and model, used only while it passes the release's
 		// eval gate (sb-cell(5), model.fallback; SB-5601); its key is at
 		// vault://tenants/TENANT/model-fallback. Empty is none.
@@ -197,6 +208,12 @@ type Config struct {
 	Sync struct {
 		MaxPerMinute int `json:"max_per_minute,omitempty"`
 	} `json:"sync"`
+	// Ingest says how chunks are indexed (SB-6303): Context "model" adds a line on what each
+	// document is about, written once per version by the small tier, to every chunk's
+	// header; "" is the header alone. A change rebuilds the index.
+	Ingest struct {
+		Context string `json:"context,omitempty"`
+	} `json:"ingest"`
 	Alerts struct {
 		Webhook string `json:"webhook"`
 		// ReportWebhook is where the weekly report is posted; "" is Webhook (SB-1608).
@@ -511,6 +528,15 @@ func (c Config) checkModel() error {
 	}
 	if err := c.checkReaders(); err != nil {
 		return err
+	}
+	if err := c.checkRerank(); err != nil { // SB-6302
+		return err
+	}
+	if x := c.Ingest.Context; x != "" && x != "model" { // SB-6303
+		return fmt.Errorf("%w: ingest.context %q is not model; leave it out for the header alone", ErrConfig, x)
+	}
+	if c.Ingest.Context == "model" && c.Model.Provider == "extractive" {
+		return fmt.Errorf("%w: ingest.context: model needs a gateway provider", ErrConfig)
 	}
 	return c.checkDeep()
 }

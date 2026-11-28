@@ -84,6 +84,12 @@ type Transcriber interface {
 	Transcribe(ctx context.Context, p Part) (segs []Segment, minutes float64, err error)
 }
 
+// Reranker scores passages against a query (SB-6302): one relevance score per passage, in
+// the passages' order, higher is more relevant. It reads only passages the asker may open.
+type Reranker interface {
+	Rerank(ctx context.Context, query string, passages []string) ([]float64, error)
+}
+
 // Field is one field a structured connector can return (sb-connector(3), Fields).
 type Field struct {
 	Name      string
@@ -396,6 +402,12 @@ type Chunk struct {
 	// scan or an image, SB-6101) or transcribe (a recording, SB-6102); "" for the source's
 	// own text. It is the AI mark of what a model read (LAW-28).
 	ReadBy string
+	// Context is the chunk's header (SB-6303): its document's title, location, section and
+	// date, embedded and keyword-indexed with Text but never cited or shown.
+	Context string
+	// Lang is the language the chunk's text was told to be in, one of en, de, fr, es, it or
+	// nl, or "" when it wasn't clear (SB-6304): its keywords are stemmed in it.
+	Lang string
 }
 
 // Embedder turns chunk texts into vectors (SB-206). Model names the embedding model.
@@ -457,12 +469,17 @@ type Query struct {
 	Also []string
 	// Docs are the only documents to keep, as KIND:ID (SB-3004); empty means all.
 	Docs []string
+	// Exact are identifiers and phrases to match exactly in chunk text or titles, ignoring
+	// case, in a lane of their own (SB-6305); empty is none.
+	Exact []string
 }
 
 // Candidate is a retrieved chunk with its rank in each ranking (0 = not ranked there).
 type Candidate struct {
 	Chunk                   Chunk
 	VectorRank, KeywordRank int
+	// ExactRank is the chunk's rank in the exact lane (SB-6305), 0 when it wasn't there.
+	ExactRank int
 }
 
 // Retriever searches one tenant's index (SB-301). The prefilter is applied inside the

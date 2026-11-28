@@ -82,6 +82,10 @@ export function ContextView({
               {p.kept.length > 0 && <p className="meta">{t("Kept: {docs}", { docs: p.kept.map((d) => d.title || d.cite).join(", ") })}</p>}
               {p.dropped.length > 0 && <p className="meta">{t("Dropped: {docs}", { docs: p.dropped.map((d) => d.title || d.cite).join(", ") })}</p>}
               {p.memory.length > 0 && <p className="meta">{t("Your memory: {lines}", { lines: p.memory.map((m) => m.text).join("; ") })}</p>}
+              {p.rewritten && <p className="meta">{t("Also searched as: {q}", { q: p.rewritten })}</p>}
+              {(p.translated ?? []).length > 0 && <p className="meta">{t("Also searched in other languages: {qs}", { qs: (p.translated ?? []).join("; ") })}</p>}
+              {p.reranked === "reranked" && <p className="meta">{t("Sources ordered by the reranker")}</p>}
+              {p.reranked === "kept_fused" && <p className="meta">{t("The reranker couldn't answer, so the usual order was kept")}</p>}
               <p className="meta">
                 {t("Earlier questions read: {kept}, left out: {dropped}", { kept: p.earlier_kept, dropped: p.earlier_dropped })}
                 {p.tier ? ` · ${t("Model: {tier}", { tier: p.tier })}` : ""}

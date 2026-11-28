@@ -60,6 +60,42 @@ type Stewards struct {
 	SharedCount SharedCounter
 	// Feature says a feature is on for a user (SB-5106); nil is on for everyone.
 	Feature func(ctx context.Context, user, name string) bool
+	// Compared is the latest kept retrieval comparison of a space and setting (SB-6307): a
+	// proposal that turns a retrieval setting on needs one no older than ask.CompareMaxAge.
+	// nil refuses every such proposal.
+	Compared func(space, with string) (ask.Comparison, bool)
+}
+
+// comparedFor checks a proposal that turns retrieval settings on in space name carries a
+// recent comparison of each (rule 20; SB-6307), and returns them.
+func (h Stewards) comparedFor(cur, next manifest.Tenant, name string) ([]proposals.CompareMark, *errs.Error) {
+	was := cur.Effective(name).Retrieval
+	var out []proposals.CompareMark
+	for _, st := range next.Effective(name).Retrieval {
+		if containsStr(was, st) {
+			continue
+		}
+		var cmp ask.Comparison
+		found := false
+		if h.Compared != nil {
+			cmp, found = h.Compared(name, st)
+		}
+		if !found || h.Now().Sub(cmp.At) > ask.CompareMaxAge {
+			return nil, errs.New(errs.EINVAL, "Turning on retrieval %s needs a comparison first: an operator runs sb retrieval compare --space %s --with %s.", st, name, st)
+		}
+		out = append(out, proposals.CompareMark{ID: cmp.ID, With: st, At5Before: cmp.Before.At5, At5After: cmp.After.At5,
+			At10Before: cmp.Before.At10, At10After: cmp.After.At10, Cases: cmp.After.Cases, CostPerAnswerUSD: cmp.CostPerAnswerUSD})
+	}
+	return out, nil
+}
+
+func containsStr(xs []string, x string) bool {
+	for _, y := range xs {
+		if y == x {
+			return true
+		}
+	}
+	return false
 }
 
 // Register mounts the endpoints.
@@ -237,8 +273,13 @@ func (h Stewards) submit(w http.ResponseWriter, r *http.Request, s tenancy.Scope
 		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"code": "EMANIFEST", "message": manifest.Count(len(ds)), "errors": ds, "remedy": errs.Remedy(errs.EMANIFEST)}})
 		return
 	}
+	compared, cerr := h.comparedFor(cur, next, name) // SB-6307, rule 20
+	if cerr != nil {
+		fail(w, cerr)
+		return
+	}
 	p := proposals.Proposal{ID: h.NewID("prop_"), Space: name, Requester: s.User(), Base: proposals.Hash(cur), Hash: proposals.Hash(next),
-		Manifest: string(manifest.Format(next)), Diff: manifest.Diff(cur, next), State: proposals.Open, At: h.Now().UTC()}
+		Manifest: string(manifest.Format(next)), Diff: manifest.Diff(cur, next), State: proposals.Open, At: h.Now().UTC(), Compared: compared}
 	if _, err := h.Audit.Write(r.Context(), audit.Event{Actor: s.User(), Kind: "config", Subject: p.ID, State: "proposed",
 		PayloadSHA256: release.SHA256([]byte(p.Manifest)), Reason: "steward proposal for space " + name, Space: "spc_" + name}); err != nil {
 		fail(w, errs.New(errs.EUNAVAIL, "The proposal couldn't be audited, so it wasn't made."))
@@ -249,7 +290,11 @@ func (h Stewards) submit(w http.ResponseWriter, r *http.Request, s tenancy.Scope
 		return
 	}
 	pl, _ := plan.Make(next, plan.Desired(cur), true)
-	writeJSON(w, map[string]any{"id": p.ID, "space": name, "base": p.Base, "hash": p.Hash, "diff": p.Diff, "plan": pl.Text()})
+	out := map[string]any{"id": p.ID, "space": name, "base": p.Base, "hash": p.Hash, "diff": p.Diff, "plan": pl.Text()}
+	if len(compared) > 0 {
+		out["compared"] = compared
+	}
+	writeJSON(w, out)
 }
 
 // scenarioVersion is space name as manifest t makes it, for a scenario (SB-4904).

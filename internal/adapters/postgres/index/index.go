@@ -25,6 +25,9 @@ type Index struct {
 	Pool   *pgxpool.Pool
 	Tenant string
 	Dim    int // embedding dimensions
+	// Languages are the cell's languages (sb-cell(5) languages): a query's keywords are
+	// also stemmed in each (SB-6304). Empty is English.
+	Languages []string
 }
 
 var (
@@ -92,6 +95,15 @@ func (x Index) Migrate(ctx context.Context) error {
 		`ALTER TABLE ` + sc + `.chunks ADD COLUMN IF NOT EXISTS edited_by text NOT NULL DEFAULT ''`,
 		`ALTER TABLE ` + sc + `.chunks ADD COLUMN IF NOT EXISTS page int NOT NULL DEFAULT 0`,      // SB-5205
 		`ALTER TABLE ` + sc + `.chunks ADD COLUMN IF NOT EXISTS read_by text NOT NULL DEFAULT ''`, // SB-6101: what a model read
+		// Where a chunk sits and its language (SB-6303, SB-6304): the keywords are the header's
+		// and the text's, stemmed in the chunk's language, so tsv is written with the row, no
+		// longer generated; an older index is converted in place.
+		`ALTER TABLE ` + sc + `.chunks ADD COLUMN IF NOT EXISTS context text NOT NULL DEFAULT ''`,
+		`ALTER TABLE ` + sc + `.chunks ADD COLUMN IF NOT EXISTS lang text NOT NULL DEFAULT ''`,
+		`DO $$ BEGIN IF (SELECT attgenerated FROM pg_attribute WHERE attrelid = '` + sc + `.chunks'::regclass AND attname = 'tsv') = 's' THEN
+			ALTER TABLE ` + sc + `.chunks ALTER COLUMN tsv DROP EXPRESSION;
+			UPDATE ` + sc + `.chunks SET tsv = to_tsvector('simple', context || ' ' || body);
+		END IF; END $$`,
 		// A different embedder (SB-1710): the index is derived, so vectors of another size
 		// are dropped with their chunks and the column resized; the ingest service resyncs.
 		`DO $$ BEGIN IF (SELECT atttypmod FROM pg_attribute WHERE attrelid = '` + sc + `.chunks'::regclass AND attname = 'embedding') <> ` + strconv.Itoa(x.Dim) + ` THEN
@@ -108,6 +120,36 @@ func (x Index) Migrate(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// textConfigs are the Postgres text search configurations of the languages a chunk may be
+// told to be in (ingest.Languages; SB-6304).
+var textConfigs = map[string]string{"en": "english", "de": "german", "fr": "french", "es": "spanish", "it": "italian", "nl": "dutch"}
+
+// TextConfig is the configuration a chunk of language lang is stemmed with: simple for "".
+func TextConfig(lang string) string {
+	if c, ok := textConfigs[lang]; ok {
+		return c
+	}
+	return "simple"
+}
+
+// configs are the stemming configurations a query is also searched with: those of the
+// cell's languages (sb-cell(5) languages), English alone when it names none.
+func (x Index) configs() []string {
+	langs := x.Languages
+	if len(langs) == 0 {
+		langs = []string{"en"}
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, l := range langs {
+		if c, ok := textConfigs[l]; ok && !seen[c] {
+			seen[c] = true
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func vec(v []float32) *string {
@@ -167,9 +209,10 @@ func (x Index) Replace(ctx context.Context, tenant string, ref ports.SourceRef, 
 				return ErrOtherTenant
 			}
 			if _, err := tx.Exec(ctx, `INSERT INTO `+sc+`.chunks (id, tenant, cite, kind, source_id, version, span_start, span_end,
-				body, sha256, flags, acl, release, embedding, label, spaces, routing, owner, title, seen, location, rebuilt, text_sha256, review_by, section, line_start, line_end, generated_by, approved_by, edited, asked_by, edited_by, page, read_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::vector,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34)`,
+				body, sha256, flags, acl, release, embedding, label, spaces, routing, owner, title, seen, location, rebuilt, text_sha256, review_by, section, line_start, line_end, generated_by, approved_by, edited, asked_by, edited_by, page, read_by, context, lang, tsv) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::vector,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,
+				to_tsvector('simple', $35 || ' ' || $9) || to_tsvector($37::regconfig, $35 || ' ' || $9))`,
 				c.ID, c.Tenant, c.Cite, c.Kind, c.SourceID, c.Version, c.Start, c.End, c.Text, c.ContentSHA256,
-				nonNil(c.Flags), nonNil(c.ACLPrefilter), c.Release, vec(c.Vector), c.Label, nonNil(c.Spaces), c.Routing, c.Owner, c.Title, seen, c.Location, c.Rebuilt, c.TextSHA256, optTime(c.ReviewBy), c.Section, c.Lines[0], c.Lines[1], c.GeneratedBy, c.ApprovedBy, c.Edited, c.AskedBy, c.EditedBy, c.Page, c.ReadBy); err != nil {
+				nonNil(c.Flags), nonNil(c.ACLPrefilter), c.Release, vec(c.Vector), c.Label, nonNil(c.Spaces), c.Routing, c.Owner, c.Title, seen, c.Location, c.Rebuilt, c.TextSHA256, optTime(c.ReviewBy), c.Section, c.Lines[0], c.Lines[1], c.GeneratedBy, c.ApprovedBy, c.Edited, c.AskedBy, c.EditedBy, c.Page, c.ReadBy, c.Context, c.Lang, TextConfig(c.Lang)); err != nil {
 				return err
 			}
 		}
@@ -322,15 +365,39 @@ func (x Index) Search(ctx context.Context, s tenancy.Scope, tokens []string, q p
 	}
 	if strings.TrimSpace(q.Text) != "" {
 		// The query, or any of its glossary meanings as a phrase (SB-2203); placeholders only.
+		// Each is also stemmed in every language the cell names (SB-6304), so a stemmed
+		// chunk matches a query worded another way; 'simple' keeps exact words matching.
 		tsq := "plainto_tsquery('simple', $3)"
 		args := []any{x.Tenant, tokens, q.Text, limit}
+		configs := x.configs()
+		for _, cf := range configs {
+			tsq += " || plainto_tsquery('" + cf + "', $3)"
+		}
 		for _, also := range q.Also {
 			args = append(args, also)
-			tsq += " || phraseto_tsquery('simple', $" + strconv.Itoa(len(args)) + ")"
+			n := strconv.Itoa(len(args))
+			tsq += " || phraseto_tsquery('simple', $" + n + ")"
+			for _, cf := range configs {
+				tsq += " || phraseto_tsquery('" + cf + "', $" + n + ")"
+			}
 		}
 		if err := collect(`SELECT `+cols+` FROM `+sc+`.chunks WHERE tenant = $1 AND acl && $2 AND tsv @@ (`+tsq+`)
 			ORDER BY ts_rank(tsv, (`+tsq+`)) DESC, id LIMIT $4`, args,
 			func(c *ports.Candidate, r int) { c.KeywordRank = r }); err != nil {
+			return nil, err
+		}
+	}
+	if len(q.Exact) > 0 { // SB-6305: the exact lane, every term a placeholder
+		args := []any{x.Tenant, tokens, limit}
+		var ors []string
+		for _, e := range q.Exact {
+			args = append(args, "%"+likeEscape(e)+"%")
+			n := strconv.Itoa(len(args))
+			ors = append(ors, "body ILIKE $"+n+" ESCAPE '\\' OR title ILIKE $"+n+" ESCAPE '\\'")
+		}
+		if err := collect(`SELECT `+cols+` FROM `+sc+`.chunks WHERE tenant = $1 AND acl && $2 AND (`+strings.Join(ors, " OR ")+`)
+			ORDER BY id LIMIT $3`, args,
+			func(c *ports.Candidate, r int) { c.ExactRank = r }); err != nil {
 			return nil, err
 		}
 	}
@@ -339,6 +406,11 @@ func (x Index) Search(ctx context.Context, s tenancy.Scope, tokens []string, q p
 		out = append(out, *byID[id])
 	}
 	return out, nil
+}
+
+// likeEscape escapes LIKE's wildcards and its escape character in s.
+func likeEscape(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
 }
 
 var _ ports.CiteLookup = Index{}

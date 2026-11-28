@@ -85,6 +85,20 @@ The release gate runs every suite once per tier (`make evals` runs them for `rel
 
 Each run of the evals job also gates the readers for the release, writing `state/evals/vision-gated` and `state/evals/transcribe-gated` only when they pass. **Vision** is shown three pictures of six random digits each, drawn by the cell, and must read every one back; a new draw each run, so nothing can be remembered. **Transcribe** must hear every word of each sample an operator put in `state/evals/transcribe/` (a recording beside a `.txt` of its words; `make selfhost-transcribe` puts its sample there), and there must be at least one. A reader not configured, or one that fails or errors, has no gate, and ingest reads nothing with it.
 
+### The reranker gate (SB-6302)
+
+Each run of the evals job also gates the reranker (sb-cell(5) `model.rerank`) for the release, writing `state/evals/rerank-gated` only when it passes: shown a passage that holds a random vault code among three unrelated ones, in a random order, it must score that passage highest, three times out of three, with a new draw each run. A reranker not configured, or one that fails, has no gate, and no answer is reranked with it.
+
+### Test questions from your own documents (SB-6306)
+
+Fixtures can't say how well the brain finds a company's own documents, so each space gets its own test questions. At most once a week, the evals job drafts up to **20** for each space, from documents it holds that have none yet, oldest first, so the whole space is covered over the weeks: the small tier (the main one while it is held) reads the start of one passage and writes one question a colleague might ask whose answer is in it, with the bundled prompt `test-question`. A question that reads like an instruction is dropped (LAW-09). A space holds at most 200. A drafted question is **pending** (`rq_…`) on the space's review list (sb-ask(3), Test questions) until a steward keeps or discards it; only kept ones count, and a steward can keep only a question whose document they can open now.
+
+Every run of the evals job runs each kept question **as the steward who kept it**, in its space, through the same retrieval and checks as an answer, but with no model call, and records where its document ranked among the documents allowed. A space's **recall** is the share of its kept questions whose document ranked within 5 (`at_5`) and within 10 (`at_10`), and the 95th percentile of their time. A question whose steward has gone, or can no longer open its document, isn't counted (LAW-26). Health shows each space's recall this week and the week before (sb-admin(3), Health) and warns, `recall:SPACE`, when recall at 5 fell by a tenth or more. Test questions never gate a release and never run as pass-or-fail cases; they are kept in `state/evals/recall.json` as counts and shares only, and never named outside the space's review list.
+
+### Comparing a retrieval setting (SB-6307)
+
+A retrieval setting (`rerank`, `exact`; sb-space(5) `retrieval`) is turned on in a space only once it has been measured there. `sb retrieval compare --space NAME --with SETTING` (sb-eval(1)) runs the space's kept test questions twice, as their stewards, with the setting forced off and then on, and prints recall at 5 and 10, the 95th percentile of time and the cost per answer of each side. It writes nothing to the index. The cell keeps the result (`state/retrieval/compare/`), and a steward's proposal that turns the setting on carries it for 30 days (sb-admin(3), Proposals); after that, or without one, the proposal is refused.
+
 ### The fallback gate (SB-5601)
 
 With sb-cell(5) `model.fallback`, each case that passes on the main model runs again on the fallback alone. The fallback is gated for the release only when at least one case ran and every one passed; otherwise it is never used (sb-runtime(7), The fallback model; LAW-06).

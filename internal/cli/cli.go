@@ -57,6 +57,7 @@ commands:
   tenant  retention --plan [--days N]  what the retention job would delete
   space   init|templates|diff|scope-report ...   department spaces: start one, preview a reorg, check scopes
   index   prune [--dry-run] [--reason TEXT]   the index's leftovers: list them, or remove what no source lists
+  retrieval compare --space NAME --with S    recall on a space's test questions without and with a setting
   kill    agent|connector|space|tenant ...   set a kill switch
   unkill  agent|connector|space|tenant ...   clear a kill switch
   audit   verify|tail|export           audit log tools
@@ -192,6 +193,8 @@ func (e *env) boxCommand(name string, args []string) (code int, ok bool) {
 		return e.indexPrune(args), true
 	case "index refresh":
 		return e.indexRefresh(args), true
+	case "retrieval compare": // SB-6307
+		return e.retrievalCompare(args), true
 	case "selfhost doctor":
 		return e.selfhostDoctor(args), true
 	case "selfhost verify-bundle":
@@ -245,7 +248,7 @@ func (e *env) boxCommand(name string, args []string) (code int, ok bool) {
 }
 
 func hasSub(cmd string) bool {
-	if cmd == "tenant" || cmd == "agents" || cmd == "space" || cmd == "index" || cmd == "selfhost" || cmd == "cell" || cmd == "secrets" || cmd == "backup" || cmd == "recovery" || cmd == "tree" || cmd == "inventory" || cmd == "rollout" {
+	if cmd == "tenant" || cmd == "agents" || cmd == "space" || cmd == "index" || cmd == "selfhost" || cmd == "cell" || cmd == "secrets" || cmd == "backup" || cmd == "recovery" || cmd == "tree" || cmd == "inventory" || cmd == "rollout" || cmd == "retrieval" {
 		return true
 	}
 	for k := range planned {

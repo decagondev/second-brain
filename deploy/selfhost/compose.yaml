@@ -181,6 +181,14 @@ services:
     volumes: ["models:/models:ro"]
     networks: [data]
 
+  model-rerank:     # SB-6302: answers' passages reranked on the box (make selfhost-rerank)
+    <<: *hardened
+    image: ${SB_RERANK_IMAGE:-sb-rerank-image-unset}
+    profiles: [rerank]
+    command: ["--host", "0.0.0.0", "--port", "8080", "-m", "/models/rerank.gguf", "--reranking", "--no-webui"]
+    volumes: ["models:/models:ro"]
+    networks: [data]
+
   transcribe:       # SB-6102: recordings transcribed on the box (make selfhost-transcribe)
     <<: *hardened
     image: ${SB_TRANSCRIBE_IMAGE:-sb-transcribe-image-unset}

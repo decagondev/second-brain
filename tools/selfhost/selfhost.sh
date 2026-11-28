@@ -259,6 +259,14 @@ if [ -f "$DIR/transcribe.json" ]; then
   TRANSCRIBE_IMAGE=$(sed -nE 's/^ *"image": *"([^"]*)".*$/\1/p' "$DIR/transcribe.json")
   MODEL="${MODEL%\}}, \"transcribe\": { \"provider\": \"whispercpp\", \"base\": \"http://transcribe:8080\", \"local\": true } }"
 fi
+# SB-6302: with a reranker on the box (build/selfhost/rerank.json, written by rerank.sh
+# only after it ordered its probe right), the rerank profile.
+RERANK_IMAGE=
+if [ -f "$DIR/rerank.json" ]; then
+  RERANK_IMAGE=$(sed -nE 's/^ *"image": *"([^"]*)".*$/\1/p' "$DIR/rerank.json")
+  RERANK_ID=$(sed -nE 's/^ *"model": *"([^"]*)".*$/\1/p' "$DIR/rerank.json")
+  MODEL="${MODEL%\}}, \"rerank\": { \"base\": \"http://model-rerank:8080/v1\", \"id\": \"$RERANK_ID\", \"local\": true } }"
+fi
 CONNECTORS='{}'
 if [ -n "$SB_SHARE" ]; then CONNECTORS='{ "docs": { "base": "file:///srv/share" } }'; fi
 # The backup's off-box copy: the mounted directory, or the bucket (always sealed).
@@ -324,6 +332,7 @@ profiles=$SB_IDP
 [ "$SB_IDP" = company ] && profiles=
 [ -z "$MODEL_IMAGE" ] || profiles="$profiles model"
 [ -z "$TRANSCRIBE_IMAGE" ] || profiles="$profiles transcribe"
+[ -z "$RERANK_IMAGE" ] || profiles="$profiles rerank"
 [ -n "$SB_SHARE" ] || mkdir -p "$DIR/empty-share/notes" # the notes mount point (SB-1705)
 {
   echo "SB_TENANT=$SB_TENANT"; echo "SB_HOST=$SB_HOST"; echo "SB_PORT=$SB_PORT"; echo "SB_HTTP_PORT=$SB_HTTP_PORT"
@@ -338,6 +347,7 @@ profiles=$SB_IDP
   [ -z "$NO_PROXY_LIST" ] || echo "SB_NO_PROXY_LIST=$NO_PROXY_LIST"
   [ -z "$MODEL_IMAGE" ] || echo "SB_MODEL_IMAGE=$MODEL_IMAGE"
   [ -z "$TRANSCRIBE_IMAGE" ] || echo "SB_TRANSCRIBE_IMAGE=$TRANSCRIBE_IMAGE"
+  [ -z "$RERANK_IMAGE" ] || echo "SB_RERANK_IMAGE=$RERANK_IMAGE"
   [ -z "${SB_EMAIL_SERVER:-}" ] || echo "SB_EMAIL_SERVER=$SB_EMAIL_SERVER"
   if [ -f "$DIR/compose.env" ]; then grep -E '^SB_[A-Z]+_IMAGE=' "$DIR/compose.env" || true; fi
 } >"$DIR/compose.env.new"

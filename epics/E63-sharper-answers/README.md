@@ -25,10 +25,10 @@ Planned 2026-11-28 after W61, with the user. The concept is in [25-sharper-faste
 
 ## Exit gate
 
-- [ ] A follow-up finds what its subject needs, and a first question makes no extra model call
-- [ ] The reranker only ever sees authorised candidates, and a failing reranker leaves fused order
-- [ ] Kept test questions record recall per space, and a retrieval setting can't be turned on without a comparison
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A follow-up finds what its subject needs, and a first question makes no extra model call
+- [x] The reranker only ever sees authorised candidates, and a failing reranker leaves fused order
+- [x] Kept test questions record recall per space, and a retrieval setting can't be turned on without a comparison
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

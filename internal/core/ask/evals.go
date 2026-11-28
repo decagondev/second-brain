@@ -46,13 +46,16 @@ type EvalCase struct {
 	Agent     string `json:"agent,omitempty"`
 	From      string `json:"from,omitempty"`
 	Dismissed bool   `json:"dismissed,omitempty"`
+	// Pending is a drafted test question no steward has kept yet (SB-6306).
+	Pending bool `json:"pending,omitempty"`
 }
 
-// ActiveCases are the cases that run: every one but the dismissed.
+// ActiveCases are the cases that run: every one but the dismissed, and never a test
+// question, which measures recall and gates nothing (SB-6306).
 func ActiveCases(cs []EvalCase) []EvalCase {
 	out := make([]EvalCase, 0, len(cs))
 	for _, c := range cs {
-		if !c.Dismissed {
+		if !c.Dismissed && !IsRecallCase(c.ID) {
 			out = append(out, c)
 		}
 	}

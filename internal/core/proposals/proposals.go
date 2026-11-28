@@ -38,6 +38,21 @@ type Proposal struct {
 	// passed as applied and as proposed, and who ran them. Never an answer's text.
 	Scenarios   []ScenarioMark `json:"scenarios,omitempty"`
 	ScenariosBy string         `json:"scenarios_by,omitempty"`
+	// Compared are the comparisons a proposal that turns retrieval settings on carries
+	// (SB-6307): recall before and after, never a question.
+	Compared []CompareMark `json:"compared,omitempty"`
+}
+
+// CompareMark is one retrieval comparison on a proposal.
+type CompareMark struct {
+	ID               string  `json:"id"`
+	With             string  `json:"with"`
+	Cases            int     `json:"cases"`
+	At5Before        float64 `json:"at_5_before"`
+	At5After         float64 `json:"at_5_after"`
+	At10Before       float64 `json:"at_10_before"`
+	At10After        float64 `json:"at_10_after"`
+	CostPerAnswerUSD float64 `json:"cost_per_answer_usd"`
 }
 
 // ScenarioMark is one scenario's result on a proposal, pass or fail on each side.

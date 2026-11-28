@@ -25,6 +25,7 @@ sb tree    move FILE SPACE --to PARENT --plan [--write OUT]   (sb-space(1), tree
 sb tree    merge FILE FROM INTO --plan [--write OUT]
 sb index   prune [--dry-run] [--reason TEXT] (--cell URL | --tenant T)   (sb-admin(3), index leftovers)
 sb index   refresh CITE --reason TEXT (--cell URL | --tenant T)      (sb-admin(3), index refresh)
+sb retrieval compare --space NAME --with rerank|exact (--cell URL | --tenant T) [--json]   (sb-eval(1))
 sb kill    agent|connector|space|tenant [NAME] --reason TEXT
 sb unkill  agent|connector|space|tenant [NAME] --reason TEXT
 sb audit   verify|tail|export
@@ -77,6 +78,8 @@ Every command:
 `sb index prune --dry-run` prints the index's leftovers by cite (`GET /v1/admin/index/leftovers`): documents their source no longer lists, and chunks no space holds. Without `--dry-run` it removes the documents their source no longer lists, which needs `--reason` and is audited (`POST /v1/admin/index/prune`; SB-2905). It never touches a document its source still lists, so chunks no space holds are only listed.
 
 `sb index refresh CITE --reason TEXT` re-reads one document from its source now (`POST /v1/admin/index/refresh`; SB-3202) and prints its version and whether it changed, or that it was removed because the source no longer has it. Audited; admins only.
+
+`sb retrieval compare --space NAME --with rerank|exact` runs a space's kept test questions without and with a retrieval setting and prints recall and cost on each side (`POST /v1/admin/retrieval/compare`; SB-6307), so a steward's proposal to turn it on can carry the result (sb-eval(1)). Admins only; nothing in the index changes.
 
 `sb prove TICKET --config FILE` runs that ticket's acceptance criteria against the real system the cell's configuration names, reading only (SB-6001). It covers SB-5901 to SB-5907 (Microsoft 365: `--person` someone to check access, groups and a calendar for, `--mailbox` each shared mailbox, `--probe` a mailbox that must be refused), SB-2603 (the Mattermost bot), SB-2601 (the mail server; `--ca` the company's CA), SB-6201, SB-6202 and SB-6204 (Confluence, Atlassian groups and Jira, with `--person`) and SB-1605 (a self-hosted box: `--facts` from `tools/selfhost/facts.sh`); `sb prove --list` prints them. It writes `state/proofs/TICKET-YYYYMMDD-HHMMSS.json` (or under `--out`), signed with the cell's anchor key as a document of kind `proof`, as an agent's record is (sb-agents(7)): each criterion's fixed name, pass or fail, counts, milliseconds and up to 20 ids hashed with a key made for that proof and never kept. A proof holds no document text, no name and no unhashed id, and one that would is refused before signing. A missing input fails the criteria that need it. It exits 1 when any criterion fails. `sb prove --verify FILE [--key ed25519:PUB]` checks a proof's content rules, hash and signature. A proof doesn't change a ticket: a person moves a ticket from In review by attaching its proof to the Progress section. SB-2005 and SB-2105 post to Mattermost, so a person proves them by hand.
 

@@ -583,10 +583,11 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		}),
 		Glossary:   func(name string) map[string]string { return m.Effective(name).Glossary },
 		GlossaryIn: func(name string) map[string]map[string]string { return m.Effective(name).GlossaryIn }, // SB-6104
-		Languages:  cfg.Languages,                                                                          // SB-6103
-		JiraCreate: jiraCreate(cfg),                                                                        // SB-6207
-		Skills:     func(name string) []ask.Skill { return spaceSkills(m, name) },                          // SB-4601
-		Routing:    routing(m), Suspect: suspectMode(m), Guard: c.guardEvent, PersonOver: c.personOver,     // SB-5002, SB-5003
+		Reranker:   c.reranker(), RerankOn: usesIn(m, "rerank"), ExactOn: usesIn(m, "exact"),               // SB-6302
+		Languages:  cfg.Languages,                                                                      // SB-6103
+		JiraCreate: jiraCreate(cfg),                                                                    // SB-6207
+		Skills:     func(name string) []ask.Skill { return spaceSkills(m, name) },                      // SB-4601
+		Routing:    routing(m), Suspect: suspectMode(m), Guard: c.guardEvent, PersonOver: c.personOver, // SB-5002, SB-5003
 		Rate: &c.asks, AsksPerMinute: func() int { return m.AsksPerMinute },
 		Marks: c.Traces, SyncLag: c.syncLag, Indexing: c.stillIndexing, Retired: c.Traces, Pins: c.Traces, FileText: folder.Text,
 		Climb: func(ctx context.Context, space string) []ask.PersonRef { // SB-3906: up to the department's stewards
@@ -809,7 +810,8 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		AgentRecord: c.AgentRecord,                           // SB-4707
 		AgentReach:  c.AgentReach, Sensitive: c.SensitiveMap, // SB-5406, SB-5407
 		AgentHistory: c.agentHistory, Restore: c.restore, // SB-5104
-		Rollouts: c.Rollouts, HoldFeature: c.holdAdmin} // SB-5106
+		Rollouts: c.Rollouts, HoldFeature: c.holdAdmin, // SB-5106
+		Compare: c.compare, Compared: c.compared} // SB-6307
 	admin.InFlight = c.inFlight(m) // SB-4806
 	admin.Register(mux)
 	api.Sessions{Revoker: revoker}.Register(mux)
@@ -828,7 +830,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	api.Stewards{Tenant: tenant, Policy: c.Policy, Manifests: man, Audit: c.Audit, Proposals: c.Proposals, NewID: newID, Now: time.Now,
 		Runs: c.Report, AgentKilled: c.agentKilled, EvalHeld: c.evalHeld, OwnerActive: c.ownerActive, PausedIn: c.Kill.PausedIn,
 		Scenarios: stewards, ScopeIn: c.ScopeAs, Lift: c.lift, Checks: c.Checks, // SB-4904, SB-5003, SB-5005
-		SharedCount: stewards.SharedRoutineCount, Feature: c.featureOn}.Register(mux) // SB-5105, SB-5106
+		SharedCount: stewards.SharedRoutineCount, Feature: c.featureOn, Compared: c.compared}.Register(mux) // SB-5105, SB-5106, SB-6307
 	api.AgentControl{Value: c.ownerValue, Pause: c.pauseAgent, Shadow: stewards.ShadowsFor}.Register(mux) // SB-4701, SB-4702, SB-4704
 	api.Reviews{Tenant: tenant, Policy: c.Policy, Manifests: man, Audit: c.Audit, Reviews: c.Reviews, Proposals: c.Proposals,
 		NewID: newID, Now: time.Now}.Register(mux)

@@ -128,6 +128,12 @@ func (c *Cell) RunEvals(ctx context.Context) (*ask.Hold, error) {
 	if err := c.writeGates(hasFallback, agent.Deep != nil, fb, deep); err != nil {
 		return nil, err
 	}
+	if err := c.gateRerank(ctx, rand.New(rand.NewSource(time.Now().UnixNano()))); err != nil { // SB-6302
+		return nil, err
+	}
+	if err := c.runRecall(ctx, time.Now().UTC()); err != nil { // SB-6306: measured after the gates
+		return nil, err
+	}
 	if err := c.gateReaders(ctx, rand.New(rand.NewSource(time.Now().UnixNano()))); err != nil { // SB-6101, SB-6102
 		return nil, err
 	}

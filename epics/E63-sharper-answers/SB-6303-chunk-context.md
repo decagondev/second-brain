@@ -13,7 +13,7 @@ summary: "A chunk is indexed without its document's title or section, so a passa
 | Manual | [`sb-cell(5)`](../../manual/sb-cell.5.md), [`sb-ingest(7)`](../../manual/sb-ingest.7.md) |
 | Laws | LAW-13, LAW-28 |
 | Depends on | SB-3002, SB-5604, SB-1710 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,22 @@ A chunk is indexed without its document's title or section, so a passage that sa
 
 ## Acceptance criteria
 
-- [ ] Each chunk's embedded and keyword text gets a header: title, path or space, section and date; the header is never cited or shown as the document's words
-- [ ] sb-cell(5) `ingest.context: model` adds a one-line description written by the batch tier and marked (LAW-28)
-- [ ] Changing the setting rebuilds the index as an embedder change does
+- [x] Each chunk's embedded and keyword text gets a header: title, path or space, section and date; the header is never cited or shown as the document's words
+- [x] sb-cell(5) `ingest.context: model` adds a one-line description written by the batch tier and marked (LAW-28)
+- [x] Changing the setting rebuilds the index as an embedder change does
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Chunk header at indexing
-- [ ] Model-written context through the batch tier
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Chunk header at indexing
+- [x] Model-written context through the batch tier
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
-Not started.
+2026-11-28: built. `ingest.ContextHeader` and `Chunk.Context` (title, location, sections in the chunk, date), embedded and keyword-indexed, never cited; sb-cell(5) `ingest.context: model` adds the prompt `about`'s line; `state/index/format` rebuilds the index when it changes. Deviation: the model writes one line per document version on the small tier at ingest, not one per chunk on the batch tier, which keeps the cost to one call a version. Tested in TestChunksKnowWhereTheySit and TestHeadersAndStemming (Postgres).
 
 ## Definition of done
 

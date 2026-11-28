@@ -158,6 +158,8 @@ export interface AskResponse {
   skipped?: number;
   // How many earlier questions of the conversation the model didn't read (SB-2901).
   earlier_dropped?: number;
+  // Quoted phrases no source the asker can open says (SB-6305).
+  not_found?: string[];
   see_also?: SeeAlso[];
   // The stewards' verified answer to a question like this one (SB-3601).
   pinned?: Pinned;
@@ -1674,6 +1676,29 @@ export function requestAccess(
   );
 }
 
+// A space's drafted and kept test questions (SB-6306), for its stewards.
+export interface TestQuestion {
+  id: string;
+  question: string;
+  expect: string;
+  pending?: boolean;
+  by?: string;
+  at: string;
+}
+
+export async function testQuestions(space: string, f: Fetch = fetch): Promise<TestQuestion[]> {
+  const d = await call<{ items?: TestQuestion[] }>(`${sp(space)}/test-questions`, {}, f);
+  return Array.isArray(d.items) ? d.items : [];
+}
+
+export function decideTestQuestion(space: string, id: string, keep: boolean, f: Fetch = fetch): Promise<{ id: string; kept: boolean }> {
+  return call(
+    `${sp(space)}/test-questions/${encodeURIComponent(id)}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ keep }) },
+    f,
+  );
+}
+
 // A wrong-citation report as an eval case (SB-2204): the document the answer should cite.
 export function addEvalCase(
   space: string,
@@ -2035,6 +2060,9 @@ export interface ContextPanel {
   earlier_dropped: number;
   skipped: number;
   held: number;
+  translated?: string[]; // SB-6103
+  rewritten?: string; // SB-6301: a follow-up as it was also searched
+  reranked?: "reranked" | "kept_fused"; // SB-6302
 }
 
 export function contextOf(trace: string, f: Fetch = fetch): Promise<ContextPanel> {

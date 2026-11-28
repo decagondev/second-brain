@@ -140,6 +140,9 @@ type Pipeline struct {
 	// is waited out either way, and Throttled counts each wait by kind (nil counts nothing).
 	Pace      *Pace
 	Throttled func(kind string)
+	// About writes one line on what a document is about, for its chunks' headers
+	// (sb-cell(5) ingest.context: model; SB-6303); nil, or an error, writes none.
+	About func(ctx context.Context, title, text string) (string, error)
 	// Vision and Transcribe read a document's images and recordings (SB-6101, SB-6102):
 	// nil, or a tier the evals job hasn't gated, reads none. Unread counts each part skipped,
 	// by kind and what it was (image or recording); nil counts nothing.
@@ -231,6 +234,7 @@ func (p Pipeline) Ingest(ctx context.Context, ref ports.SourceRef, force bool) e
 	}
 	chunks := make([]ports.Chunk, 0, len(spans))
 	texts := make([]string, 0, len(spans))
+	about := p.about(ctx, title, text) // SB-6303: one line per version, when the cell asks for it
 	scan := p.Secrets
 	whole := []SecretSpan(nil)
 	if scan == nil {
@@ -255,8 +259,9 @@ func (p Pipeline) Ingest(ctx context.Context, ref ports.SourceRef, force bool) e
 			continue
 		}
 		h := sha256.Sum256([]byte(t))
-		texts = append(texts, t)
-		chunks = append(chunks, ports.Chunk{ID: ChunkID(p.Tenant, cite, sp), Tenant: p.Tenant, Cite: cite, Kind: ref.Kind, SourceID: ref.ID,
+		header := ContextHeader(title, doc.Location, sectionsIn(hs, sp.Start, sp.End), seen, about) // SB-6303
+		texts = append(texts, header+"\n\n"+t)
+		chunks = append(chunks, ports.Chunk{Context: header, Lang: LanguageOf(t), ID: ChunkID(p.Tenant, cite, sp), Tenant: p.Tenant, Cite: cite, Kind: ref.Kind, SourceID: ref.ID,
 			Version: doc.Version, Start: sp.Start, End: sp.End, Text: t, ContentSHA256: hex.EncodeToString(h[:]),
 			ACLPrefilter: acl, Release: p.Release, Flags: merge(merge(docFlags, p.Sanitiser.Flag(t)), personal(pii, sp)),
 			Label: label, Spaces: holders, Routing: routing, Owner: strings.ToLower(strings.TrimSpace(doc.Owner)),
@@ -306,6 +311,29 @@ func (p Pipeline) Ingest(ctx context.Context, ref ports.SourceRef, force bool) e
 		}
 	}
 	return nil
+}
+
+// MaxAboutInput is the most characters of a document About reads.
+const MaxAboutInput = 6000
+
+// about is the model's one line on what the document is about, "" for none; a line that
+// reads like an instruction is dropped (LAW-09).
+func (p Pipeline) about(ctx context.Context, title, text string) string {
+	if p.About == nil {
+		return ""
+	}
+	if rs := []rune(text); len(rs) > MaxAboutInput {
+		text = string(rs[:MaxAboutInput])
+	}
+	line, err := p.About(ctx, title, text)
+	line = strings.Join(strings.Fields(line), " ")
+	if err != nil || line == "" || len(p.Sanitiser.Flag(line)) > 0 || strings.Contains(line, "<<") {
+		return ""
+	}
+	if rs := []rune(line); len(rs) > 200 {
+		line = string(rs[:200])
+	}
+	return line
 }
 
 // reviewBy is the document's own review-by date: the source's, or its front matter's.

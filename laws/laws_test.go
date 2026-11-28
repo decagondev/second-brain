@@ -624,3 +624,7 @@ func TestLAW33_AModelCallStaysInItsRegion(t *testing.T) {
 func TestLAW32_ALabelNeverDrops(t *testing.T) {
 	Check(t, "LAW-32", runs, func(r *rand.Rand) error { return law32(r, RealLabelGate) })
 }
+
+func TestLAW01_TheRerankerReadsOnlyWhatTheAskerCanOpen(t *testing.T) {
+	Check(t, "LAW-01", runs, func(r *rand.Rand) error { return law01Rerank(r, RealRerankAgent) })
+}

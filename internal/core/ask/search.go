@@ -238,8 +238,21 @@ func (a Agent) retrieve(ctx context.Context, s tenancy.Scope, q string, sources 
 		emails = e
 	}
 	query := ports.Query{Text: q, Kinds: sources, Docs: docsOf(ctx)}
+	if a.exactOn(ctx, s.Space()) { // SB-6305
+		ph, ids := exactTerms(q)
+		query.Exact = append(append([]string{}, ph...), ids...)
+	}
 	for _, t := range terms {
 		query.Also = append(query.Also, t.Means)
+	}
+	if earlier, into := earlierOf(ctx); len(earlier) > 0 { // SB-6301: a follow-up keeps its subject
+		if rw := a.rewrite(ctx, q, earlier, terms); rw != "" {
+			query.Also = append(query.Also, rw)
+			wide += "\n" + rw
+			if into != nil {
+				*into = rw
+			}
+		}
 	}
 	if tr := a.translations(ctx, q, terms); len(tr) > 0 { // SB-6103: also in the cell's other languages
 		query.Also = append(query.Also, tr...)

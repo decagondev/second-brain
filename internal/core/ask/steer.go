@@ -286,6 +286,11 @@ type ContextPanel struct {
 	// Translated is the question as it was also searched in the cell's other languages
 	// (SB-6103), shown only to the asker, whose question it is.
 	Translated []string `json:"translated,omitempty"`
+	// Rewritten is a follow-up as it was also searched, standalone (SB-6301), shown only to
+	// the asker.
+	Rewritten string `json:"rewritten,omitempty"`
+	// Reranked says whether the reranker ordered the context (SB-6302).
+	Reranked string `json:"reranked,omitempty"`
 }
 
 // Context is the panel of trace id's answer, for whoever may read the trace; the memory
@@ -297,9 +302,10 @@ func (a Agent) Context(ctx context.Context, s tenancy.Scope, id string) (Context
 	}
 	out := ContextPanel{HowMade: HowMade{Trace: t.ID, Agent: t.Response.Agent, Release: t.Response.Release, Skill: t.Response.Skill, Tier: t.Tier},
 		Memory: []MemoryLine{}, Documents: []HowSource{}, Kept: []HowSource{}, Dropped: []HowSource{},
-		Collection: t.Collection, EarlierDropped: t.Response.EarlierDropped, Skipped: t.Response.Skipped, Held: t.Response.Held}
+		Collection: t.Collection, EarlierDropped: t.Response.EarlierDropped, Skipped: t.Response.Skipped, Held: t.Response.Held, Reranked: t.Reranked}
 	if t.User == s.User() {
 		out.Translated = t.Translated
+		out.Rewritten = t.Rewritten
 	}
 	if err := a.howOf(ctx, s, []Trace{t}, &out.HowMade); err != nil {
 		return ContextPanel{}, err

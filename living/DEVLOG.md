@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-28 W62: Sharper Answers
+
+**Wave/slice:** W62 / S62.1 and S62.2 (SB-6301 to SB-6307) · **Status:** Done
+
+**What:** A follow-up is also searched as a standalone query the small tier writes from the conversation. A space can turn on a gated reranker (local llama.cpp or a provider in region) that orders only the chunks every check allowed, and an exact lane for ticket keys, codes, numbers, file names and quoted phrases. Every chunk is indexed with a header naming its document, location, section and date, optionally with a model's line on the document, and keyword search stems in each chunk's language. The evals job drafts test questions from each space's documents, stewards keep the good ones, and recall per space is measured every run and shown on health; `sb retrieval compare` measures a setting on those questions, and a proposal that turns it on must carry the result.
+
+**Why this way:** Retrieval decides whether an answer can be right, and it hadn't changed since W26; the research agreed that a strong reranker and chunks that know their context are the reliable gains. Putting the reranker after the live check (and refusing any reorder that adds a chunk) keeps LAW-01 where it always was. Measuring on a company's own documents, as the steward who kept each question, is the only honest way to say a setting helps there, so rule 20 makes it the price of turning one on.
+
+**Learned:** Postgres can't stem in a per-row language in a generated column (a text to regconfig cast isn't immutable), so `tsv` is now written with each row and older indexes are converted in place. A chunk often starts before the heading it belongs to, so the header names the headings inside it too. Traces keep no question text, so a comparison can only replay kept test questions.
+
+**Laws:** LAW-01 (new law test: the reranker reads only what the asker can open, with a self-test), LAW-06, LAW-09, LAW-13, LAW-26, LAW-33. Every law test is green except LAW-23, as before.
+
 ## 2026-11-27 W61: Reach Confluence and Jira
 
 **Wave/slice:** W61 / S61.1 and S61.2 (SB-6201 to SB-6207) · **Status:** Done, SB-6201 and SB-6204 In review (a real site)

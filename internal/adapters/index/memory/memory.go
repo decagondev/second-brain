@@ -175,7 +175,7 @@ func (x *Index) Search(_ context.Context, s tenancy.Scope, tokens []string, q po
 		return d
 	})
 	kw := rank(func(c ports.Chunk) float64 {
-		t := strings.ToLower(c.Text)
+		t := strings.ToLower(c.Context + "\n" + c.Text) // SB-6303: the header is searched, never shown
 		n := 0.0
 		for _, w := range words {
 			if strings.Contains(t, w) {
@@ -184,11 +184,23 @@ func (x *Index) Search(_ context.Context, s tenancy.Scope, tokens []string, q po
 		}
 		return n
 	})
+	ex := map[int]int{}
+	if len(q.Exact) > 0 { // SB-6305: the exact lane, by id
+		ex = rank(func(c ports.Chunk) float64 {
+			t := strings.ToLower(c.Title + "\n" + c.Text)
+			for _, e := range q.Exact {
+				if strings.Contains(t, strings.ToLower(e)) {
+					return 1
+				}
+			}
+			return 0
+		})
+	}
 	var out []ports.Candidate
 	for i, c := range pool {
-		vr, kr := vec[i], kw[i]
-		if vr > 0 || kr > 0 {
-			out = append(out, ports.Candidate{Chunk: c, VectorRank: vr, KeywordRank: kr})
+		vr, kr, er := vec[i], kw[i], ex[i]
+		if vr > 0 || kr > 0 || er > 0 {
+			out = append(out, ports.Candidate{Chunk: c, VectorRank: vr, KeywordRank: kr, ExactRank: er})
 		}
 	}
 	return out, nil

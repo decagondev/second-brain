@@ -80,7 +80,18 @@ type Space struct {
 	// ServiceQueue is the one Jira Service Management project whose new requests start the
 	// space's agent with on: [request-received] (SB-6206); "" is none.
 	ServiceQueue string `json:"service_queue,omitempty"`
+	// Retrieval are the retrieval settings the space turns on (SB-6302, SB-6305), from
+	// RetrievalSettings; nil is none, or its department's. Each is turned on by a proposal
+	// that carries an sb retrieval compare result (SB-6307).
+	Retrieval []string `json:"retrieval,omitempty"`
 }
+
+// RetrievalSettings are the values of a space's retrieval: the reranker (SB-6302) and the
+// exact lane for names and numbers (SB-6305).
+var RetrievalSettings = []string{"rerank", "exact"}
+
+// Uses says the space turns retrieval setting r on.
+func (s Space) Uses(r string) bool { return contains(s.Retrieval, r) }
 
 // mailboxRE is one email address, the shared mailbox a space names.
 var mailboxRE = regexp.MustCompile(`^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
@@ -307,7 +318,7 @@ const (
 
 var spaceName = regexp.MustCompile(spaceNameRe)
 
-var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue"}
+var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval"}
 
 var fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -427,7 +438,7 @@ func (c *checker) space(name string, n *node, p string) {
 			s.IncidentLabels = c.incidentLabels(v, f)
 		case "skills": // SB-4601
 			s.Skills, sn.skills = c.skills(v, f), v
-		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue": // SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206
+		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval": // SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302
 			c.rhythmField(k.value, v, f, &s)
 		case "review_after_days":
 			if s.ReviewAfterDays = c.intIn(v, f, MinRetentionDays, MaxRetentionDays); s.ReviewAfterDays == DefaultReviewAfterDays {
@@ -909,6 +920,30 @@ func (c *checker) spaceOn(v *node, f string) []string {
 	return out
 }
 
+// retrievalOf reads a space's retrieval, a list of RetrievalSettings (SB-6302).
+func (c *checker) retrievalOf(v *node, f string) []string {
+	vs, ns, ok := c.list(v, f, "[rerank, exact]")
+	if !ok {
+		return nil
+	}
+	out := []string{}
+	for m, t := range vs {
+		fm := fmt.Sprintf("%s[%d]", f, m)
+		switch {
+		case !contains(RetrievalSettings, t):
+			c.add(ns[m], fm, "%q is not a retrieval setting; use %s", t, orList(RetrievalSettings))
+		case contains(out, t):
+			c.add(ns[m], fm, "%q is listed twice", t)
+		default:
+			out = append(out, t)
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
 func (c *checker) requests(v *node, f string) *Requests {
 	if !c.mapOf(v, f, `{ categories: [Access, Laptop], due_days: 5 }`) {
 		return nil
@@ -1276,6 +1311,9 @@ func (t Tenant) Effective(name string) Space {
 	}
 	if s.WideSensitive == "" { // SB-5402
 		s.WideSensitive = par.WideSensitive
+	}
+	if s.Retrieval == nil { // SB-6302
+		s.Retrieval = par.Retrieval
 	}
 	if len(par.StartHere) > 0 {
 		joined := append([]string{}, par.StartHere...)

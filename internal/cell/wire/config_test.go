@@ -169,3 +169,26 @@ func inner(s notify.Sender) notify.Sender {
 	}
 	return s
 }
+
+// SB-6302: a reranker needs a base and an id, a price unless it is on the box, and a region
+// inside model.region; none at all is fine.
+func TestParseRerank(t *testing.T) {
+	with := func(r string) string {
+		return strings.Replace(good, `"model": {"provider": "extractive"}`, `"model": {"provider": "extractive", "region": "eu", "rerank": `+r+`}`, 1)
+	}
+	if c, err := Parse([]byte(with(`{"base": "http://model-rerank:8080/v1", "id": "bge-reranker-v2-m3", "local": true}`))); err != nil || c.Model.Rerank.ID != "bge-reranker-v2-m3" {
+		t.Fatalf("local: %v", err)
+	}
+	if _, err := Parse([]byte(with(`{"base": "https://rerank.example/v1", "id": "r", "per_1k_usd": 2, "region": "eu"}`))); err != nil {
+		t.Fatalf("priced in region: %v", err)
+	}
+	for name, r := range map[string]string{
+		"no id":         `{"base": "http://model-rerank:8080/v1", "local": true}`,
+		"no price":      `{"base": "https://rerank.example/v1", "id": "r", "region": "eu"}`,
+		"out of region": `{"base": "https://rerank.example/v1", "id": "r", "per_1k_usd": 2, "region": "us"}`,
+	} {
+		if _, err := Parse([]byte(with(r))); !errors.Is(err, ErrConfig) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}

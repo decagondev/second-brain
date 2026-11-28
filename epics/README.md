@@ -66,7 +66,7 @@ summary: Epics, waves, slices and tickets.
 | W59 Proven for Real | 6 | 0 | 0 | Planned 2026-11-27 with the user (E60), built: prove it on the real thing, fakes refreshed from a real sandbox, check the Microsoft 365 setup, a big tenant's first sync, reactions and direct questions in Mattermost, the AI tools that reach the brain ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
 | W60 Every Format, Every Language | 7 | 0 | 0 | Planned 2026-11-27 with the user (E61), built: read scans and images, recordings become transcripts, ask in one language, find another, a glossary in every language, translate a cited passage, Spanish, Italian and Dutch, usable by everyone ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
 | W61 Reach Confluence and Jira | 5 | 2 | 0 | Planned 2026-11-27 with the user (E62), built: Confluence, Atlassian groups and people, check the Atlassian setup, Jira, Jira as work events, start on a service request, draft a Jira issue. In review: SB-6201, SB-6204 (a real site) ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
-| W62 Sharper Answers | 0 | 0 | 7 | Planned 2026-11-28 with the user (E63): follow-ups that keep their subject, A reranker, Chunks that know where they sit, Keyword search in each language, Exact names and numbers, Test questions from your own documents, Compare before you turn it on ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
+| W62 Sharper Answers | 7 | 0 | 0 | Planned 2026-11-28 with the user (E63), built: follow-ups that keep their subject, A reranker, Chunks that know where they sit, Keyword search in each language, Exact names and numbers, Test questions from your own documents, Compare before you turn it on ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W63 Faster to an Answer | 0 | 0 | 6 | Planned 2026-11-28 with the user (E64): see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W64 Reach Support and Files | 0 | 0 | 7 | Planned 2026-11-28 with the user (E65): box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1097,13 +1097,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-6301](E63-sharper-answers/SB-6301-follow-ups.md) | S62.1 | E63 | Follow-ups that keep their subject | Open |
-| [SB-6302](E63-sharper-answers/SB-6302-reranker.md) | S62.1 | E63 | A reranker | Open |
-| [SB-6303](E63-sharper-answers/SB-6303-chunk-context.md) | S62.1 | E63 | Chunks that know where they sit | Open |
-| [SB-6304](E63-sharper-answers/SB-6304-language-stemming.md) | S62.1 | E63 | Keyword search in each language | Open |
-| [SB-6305](E63-sharper-answers/SB-6305-exact-match.md) | S62.1 | E63 | Exact names and numbers | Open |
-| [SB-6306](E63-sharper-answers/SB-6306-test-questions.md) | S62.2 | E63 | Test questions from your own documents | Open |
-| [SB-6307](E63-sharper-answers/SB-6307-compare.md) | S62.2 | E63 | Compare before you turn it on | Open |
+| [SB-6301](E63-sharper-answers/SB-6301-follow-ups.md) | S62.1 | E63 | Follow-ups that keep their subject | Done |
+| [SB-6302](E63-sharper-answers/SB-6302-reranker.md) | S62.1 | E63 | A reranker | Done |
+| [SB-6303](E63-sharper-answers/SB-6303-chunk-context.md) | S62.1 | E63 | Chunks that know where they sit | Done |
+| [SB-6304](E63-sharper-answers/SB-6304-language-stemming.md) | S62.1 | E63 | Keyword search in each language | Done |
+| [SB-6305](E63-sharper-answers/SB-6305-exact-match.md) | S62.1 | E63 | Exact names and numbers | Done |
+| [SB-6306](E63-sharper-answers/SB-6306-test-questions.md) | S62.2 | E63 | Test questions from your own documents | Done |
+| [SB-6307](E63-sharper-answers/SB-6307-compare.md) | S62.2 | E63 | Compare before you turn it on | Done |
 
 ### W63 Faster to an Answer
 

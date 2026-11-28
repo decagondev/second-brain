@@ -52,11 +52,17 @@ func Tokens(s tenancy.Scope, emails []string) []string {
 }
 
 // Fuse ranks candidates by reciprocal-rank fusion of their vector and keyword ranks; of two
-// with the same score, the version the index saw last comes first.
+// with the same score, the version the index saw last comes first. A candidate the exact
+// lane found (SB-6305) comes before every one it didn't, in its exact rank.
 func Fuse(cs []ports.Candidate) []ports.Candidate {
 	score := Score
 	out := append([]ports.Candidate(nil), cs...)
 	sort.SliceStable(out, func(i, j int) bool {
+		if ei, ej := out[i].ExactRank > 0, out[j].ExactRank > 0; ei != ej {
+			return ei
+		} else if ei && out[i].ExactRank != out[j].ExactRank {
+			return out[i].ExactRank < out[j].ExactRank
+		}
 		si, sj := score(out[i]), score(out[j])
 		if si != sj {
 			return si > sj
@@ -169,6 +175,35 @@ type Decision struct {
 	Reason  string `json:"reason"`  // allowed, source_denied, source_unknown, policy_denied
 }
 
+// Reorder reorders the chunks every check allowed, before the context is cut to its budget
+// (a reranker, SB-6302). It sees nothing the checks refused, and must return the same
+// chunks.
+type Reorder func(ctx context.Context, allowed []ports.Chunk) []ports.Chunk
+
+type reorderKey struct{}
+
+// WithReorder runs f on each retrieval's allowed chunks under ctx.
+func WithReorder(ctx context.Context, f Reorder) context.Context {
+	return context.WithValue(ctx, reorderKey{}, f)
+}
+
+// sameChunks says a and b hold the same chunks, in any order.
+func sameChunks(a, b []ports.Chunk) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	n := map[string]int{}
+	for _, c := range b {
+		n[c.ID]++
+	}
+	for _, c := range a {
+		if n[c.ID]--; n[c.ID] < 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // ErrNoScope is a request without a valid scope.
 var ErrNoScope = errors.New("retrieve: no valid scope")
 
@@ -271,6 +306,11 @@ func contextUpTo(ctx context.Context, s tenancy.Scope, user ports.UserRef, email
 		return Result{}, err
 	}
 	res.Context = OneCopy(res.Context)
+	if f, ok := ctx.Value(reorderKey{}).(Reorder); ok && f != nil { // SB-6302: only what was allowed
+		if out := f(ctx, append([]ports.Chunk(nil), res.Context...)); sameChunks(out, res.Context) {
+			res.Context = out // a reorder that adds or drops anything is ignored
+		}
+	}
 	if len(res.Context) > budget {
 		res.Context = res.Context[:budget]
 	}

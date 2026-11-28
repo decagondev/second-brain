@@ -150,7 +150,7 @@ func postgresStores(ctx context.Context, cfg Config) (st stores, err error) {
 	}
 	db := cellstore.DB{Pool: pool, Tenant: cfg.Tenant}
 	au := pgaudit.Store{Pool: pool, Tenant: cfg.Tenant}
-	ix := pgindex.Index{Pool: pool, Tenant: cfg.Tenant, Dim: embedDim(cfg)}
+	ix := pgindex.Index{Pool: pool, Tenant: cfg.Tenant, Dim: embedDim(cfg), Languages: cfg.Languages}
 	sp := pgspaces.DB{Pool: pool}
 	// The services of one cell start together: one migrates at a time.
 	unlock, err := cellstore.Lock(ctx, pool, "sb-cell-migrate")
@@ -269,6 +269,7 @@ func (c *Cell) Health(ctx context.Context, now time.Time) (health.Report, error)
 		r.AnswerTime = health.AnswerFrom(wa, ba)
 	}
 	r.Unstewarded = c.Unstewarded(ctx)
+	r.Recall = c.recallHealth() // SB-6306
 	return r, nil
 }
 

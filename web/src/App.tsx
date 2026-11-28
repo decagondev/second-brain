@@ -32,6 +32,7 @@ import type { Branch } from "./Branch";
 import { forgetQuestions, recentQuestions, rememberQuestion, setShortAnswers, setVerifiedOnly, shortAnswers, verifiedOnly } from "./recent";
 import { errorText, lang, msg, t, tj, tn } from "./i18n";
 import { LeftOff, MyConversations } from "./Conversations";
+import { NotFound } from "./Sharper";
 
 interface Turn {
   id: number;
@@ -389,6 +390,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
                   }}
                 />
               )}
+              {answered(x) && <NotFound phrases={x.answer.not_found} />}
               {answered(x) && space && (x.answer.notice === "no_sources" || x.answer.notice === "no_access") && (
                 <button type="button" disabled={busy} onClick={() => askWholeCompany(x.question)}>
                   {t("Ask the whole company")}

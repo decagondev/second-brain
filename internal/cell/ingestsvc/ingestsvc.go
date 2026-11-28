@@ -261,7 +261,14 @@ func (s *Service) EnsureEmbedder(ctx context.Context) (bool, error) {
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return false, err
 	}
-	if have == want {
+	format := filepath.Join(c.Config.State, "index", "format") // SB-6303, SB-6304: how chunks are indexed
+	haveFormat := ""
+	if b, err := os.ReadFile(format); err == nil {
+		haveFormat = strings.TrimSpace(string(b))
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return false, err
+	}
+	if have == want && haveFormat == c.IndexFormat() {
 		return false, nil
 	}
 	if err := c.Index.Drop(ctx, c.Config.Tenant); err != nil {
@@ -273,6 +280,9 @@ func (s *Service) EnsureEmbedder(ctx context.Context) (bool, error) {
 		}
 	}
 	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		return false, err
+	}
+	if err := os.WriteFile(format, []byte(c.IndexFormat()+"\n"), 0o600); err != nil {
 		return false, err
 	}
 	return true, os.WriteFile(file, []byte(want+"\n"), 0o600)

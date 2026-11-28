@@ -197,7 +197,7 @@ func TestConversationSendsOnlyEarlierQuestions(t *testing.T) {
 	if err != nil || r2.Conversation != r1.Conversation {
 		t.Fatal(err)
 	}
-	msgs := m.got[1].Messages
+	msgs := m.got[len(m.got)-1].Messages // SB-6301: a follow-up's rewrite comes before the answer
 	if msgs[0].Content != "refund limit?" || strings.Contains(msgs[1].Content, "500") || strings.Contains(msgs[1].Content, "refund limit is") {
 		t.Errorf("earlier turn carried more than the question: %+v", msgs[:2])
 	}

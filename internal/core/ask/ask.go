@@ -197,6 +197,9 @@ type Response struct {
 	// EarlierDropped is how many earlier questions of the conversation the model didn't
 	// read: only the last MaxEarlier are sent (SB-2901).
 	EarlierDropped int `json:"earlier_dropped"`
+	// NotFound are the question's quoted phrases no passage the asker can open contains
+	// (SB-6305); the model isn't called when there are any.
+	NotFound []string `json:"not_found,omitempty"`
 	// Suggest is the one department space whose agent could answer this better (SB-4007).
 	Suggest *Suggestion `json:"suggest,omitempty"`
 	// People is who to ask: the owners of the answer's cited documents (SB-1702).
@@ -310,6 +313,11 @@ type Trace struct {
 	// Translated are the question as it was also searched, in the cell's other languages
 	// (SB-6103); nil for none.
 	Translated []string `json:",omitempty"`
+	// Rewritten is a follow-up as it was also searched, standalone (SB-6301); "" for none.
+	Rewritten string `json:",omitempty"`
+	// Reranked is reranked when the reranker ordered the context, kept_fused when it was on
+	// and failed (SB-6302), "" when it was off.
+	Reranked string `json:",omitempty"`
 	// Client is where the ask came from: web, chat, mcp or token (SB-5305), and Tool the AI
 	// tool its token was made for (SB-6006), "" for none.
 	Client string `json:",omitempty"`
@@ -441,6 +449,12 @@ type Agent struct {
 	// Languages are sb-cell(5) languages, the languages the cell's documents are in
 	// (SB-6103): with two or more, a question is also searched in each.
 	Languages []string
+	// Reranker scores an answer's allowed chunks (SB-6302), used in a space RerankOn says;
+	// nil, or RerankOn nil, is none.
+	Reranker ports.Reranker
+	RerankOn func(space string) bool
+	// ExactOn says a space uses the exact lane for names and numbers (SB-6305); nil is none.
+	ExactOn func(space string) bool
 	// GlossaryIn is a space's terms' words in other languages (SB-6104); nil is none.
 	GlossaryIn func(space string) map[string]map[string]string
 	// Rate counts each person's asks; AsksPerMinute is the manifest's limit, 0 or nil
@@ -620,9 +634,19 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 	}
 
 	var translated []string // SB-6103
-	res, terms, err := a.retrieve(withTranslated(withVerified(withDocs(ctx, docs), req.Verified), &translated), s, q, req.Sources, retrieve.Budget)
+	var rewritten string    // SB-6301
+	var reranked string     // SB-6302
+	ctx = a.withRerank(ctx, s, q, &reranked)
+	sent, left := recent(earlier)
+	res, terms, err := a.retrieve(withEarlier(withTranslated(withVerified(withDocs(ctx, docs), req.Verified), &translated), sent, &rewritten), s, q, req.Sources, retrieve.Budget)
 	if err != nil {
 		return Response{}, err
+	}
+	var notFound []string // SB-6305: quoted phrases no passage the asker can open says
+	if a.exactOn(ctx, s.Space()) {
+		if ph, _ := exactTerms(q); len(ph) > 0 {
+			res.Context, notFound = withPhrases(res.Context, ph)
+		}
 	}
 	files, flaggedFiles := 0, 0
 	if req.File != nil { // SB-3802: the file's passages first, never indexed or kept
@@ -636,8 +660,7 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 
 	trace := a.NewID("tr_")
 	turn := len(earlier)
-	sent, left := recent(earlier)
-	resp := Response{Trace: trace, Release: a.Release, Refused: res.Refused, Conversation: conv, Agent: "ask", People: []PersonRef{}, Terms: terms, EarlierDropped: left, Skill: skill, Assumed: assumed}
+	resp := Response{Trace: trace, Release: a.Release, Refused: res.Refused, Conversation: conv, Agent: "ask", People: []PersonRef{}, Terms: terms, EarlierDropped: left, Skill: skill, Assumed: assumed, NotFound: notFound}
 	if capped { // chosen documents aren't capped (SB-3004); a collection's are
 		res.Context = retrieve.PerDocument(res.Context, MaxPerDocument)
 	}
@@ -672,13 +695,13 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 	}
 	inTok, cachedTok := tally.Tokens() // SB-5706
 	if probe {
-		t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated}
+		t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked}
 		if err := a.Store.PutTrace(ctx, t); err != nil {
 			return Response{}, fmt.Errorf("%w: traces: %v", ErrUnavailable, err)
 		}
 		return resp, nil
 	}
-	t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Turn: turn, Files: files, FlaggedFiles: flaggedFiles, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated,
+	t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Turn: turn, Files: files, FlaggedFiles: flaggedFiles, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked,
 		Collection: req.Collection, Documents: docs, Kept: keep, Dropped: drop, Read: readSet(res.Context), Saved: tally.Saved()} // SB-5501, SB-5603, SB-5606
 	if err := a.keep(ctx, s, conv, q+choice, t); err != nil { // the conversation keeps the choice with the question
 		return Response{}, err

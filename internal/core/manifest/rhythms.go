@@ -150,6 +150,9 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "service_queue": // SB-6206
 		s.ServiceQueue = c.match(v, f, queueRE, "must be one Jira Service Management project key, such as SUP")
 		return
+	case "retrieval": // SB-6302
+		s.Retrieval = c.retrievalOf(v, f)
+		return
 	}
 	s.Rhythms = c.rhythms(v, f)
 }
@@ -174,6 +177,9 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.ServiceQueue != "" { // SB-6206
 		out += fmt.Sprintf("    service_queue: %s%s", sp.ServiceQueue, nl)
+	}
+	if len(sp.Retrieval) > 0 { // SB-6302
+		out += fmt.Sprintf("    retrieval: %s%s", flowList(sp.Retrieval, false), nl)
 	}
 	if sp.Onboarding != nil {
 		out += fmt.Sprintf("    onboarding: %t%s", *sp.Onboarding, nl)

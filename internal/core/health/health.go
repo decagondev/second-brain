@@ -125,6 +125,21 @@ type Report struct {
 	// UnmappedLabels are the Purview label ids the docs connector met that labels.microsoft
 	// doesn't map, by how many items carried each (SB-5902): never which documents.
 	UnmappedLabels map[string]int `json:"unmapped_labels,omitempty"`
+	// Recall is each space's recall on its kept test questions, this week and the week
+	// before (SB-6306): counts and shares only, never a question.
+	Recall []Recall `json:"recall,omitempty"`
+}
+
+// Recall is one space's recall: the share of its kept test questions whose document ranked
+// within 5 and 10, and whether recall at 5 fell by a tenth since the week before.
+type Recall struct {
+	Space     string  `json:"space"`
+	Cases     int     `json:"cases"`
+	At5       float64 `json:"at_5"`
+	At10      float64 `json:"at_10"`
+	At5Before float64 `json:"at_5_before"`
+	Warning   bool    `json:"warning"`
+	Unknown   bool    `json:"unknown,omitempty"`
 }
 
 // Unstewarded is health's spaces with no active steward; either list warns.

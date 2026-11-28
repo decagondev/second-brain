@@ -38,6 +38,9 @@ func (r Report) Checks() []Check {
 	if r.AnswerTime != nil {
 		out = append(out, Check{Name: "answer_time", Warning: r.AnswerTime.Warning})
 	}
+	for _, x := range r.Recall { // SB-6306
+		out = append(out, Check{Name: "recall:" + x.Space, Warning: x.Warning, Unknown: x.Unknown})
+	}
 	if r.Unstewarded != nil {
 		out = append(out, Check{Name: "stewards", Warning: len(r.Unstewarded.Spaces) > 0, Unknown: len(r.Unstewarded.Unknown) > 0})
 	}

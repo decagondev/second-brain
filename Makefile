@@ -6,7 +6,7 @@ GO      ?= go
 PY      ?= python3
 LDFLAGS := -X example.com/second-brain/internal/version.Commit=$(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 
-.PHONY: images selfhost selfhost-smoke selfhost-update selfhost-bundle selfhost-model selfhost-transcribe selfhost-stop selfhost-clean cell cell-stop policy integration ci-rules check build test fuzz coverage lint deps gen gen-check laws smoke regress evals examples crosscheck proofs docs diagrams web release-build lockfiles tools clean
+.PHONY: images selfhost selfhost-smoke selfhost-update selfhost-bundle selfhost-model selfhost-transcribe selfhost-rerank selfhost-stop selfhost-clean cell cell-stop policy integration ci-rules check build test fuzz coverage lint deps gen gen-check laws smoke regress evals examples crosscheck proofs docs diagrams web release-build lockfiles tools clean
 
 check: gen-check lint deps build test laws smoke regress evals examples policy crosscheck ci-rules docs  ## everything that runs offline
 	@echo "make check: all green"
@@ -129,6 +129,8 @@ selfhost-model:        ## the model profile: a local model and embedder, gated, 
 	bash tools/selfhost/model.sh
 selfhost-transcribe:   ## the transcribe profile: whisper.cpp on the box, its sample heard, then the cell given it (SB-6102)
 	bash tools/selfhost/transcribe.sh
+selfhost-rerank:       ## the rerank profile: a reranking model on the box, its probe ordered right, then the cell given it (SB-6302)
+	bash tools/selfhost/rerank.sh
 selfhost-stop:
 	bash tools/selfhost/selfhost.sh stop
 selfhost-clean:        ## stop the self-hosted cell and delete its volumes

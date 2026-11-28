@@ -68,6 +68,7 @@ import { HowThisWasMade } from "./Further";
 import { AgentValue, PauseHere, ShadowRuns } from "./Accountable";
 import { MarkLine } from "./Marked";
 import { RetrievalView } from "./Steer";
+import { TestQuestions } from "./Sharper";
 import { MyData } from "./Session";
 import {
   AboutMe,
@@ -2718,6 +2719,7 @@ export function ReviewList({
       )}
       <SameNames groups={list.same_name ?? []} />
       <ComingDue space={space} fetcher={fetcher} />
+      <TestQuestions space={space} fetcher={fetcher} />
       <NeverCited
         space={space}
         fetcher={fetcher}

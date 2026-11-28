@@ -118,6 +118,10 @@ type Admin struct {
 	// (SB-5106); nil is EUNAVAIL.
 	Rollouts    func(ctx context.Context) ([]features.Status, error)
 	HoldFeature func(ctx context.Context, s tenancy.Scope, name string, hold bool) error
+	// Compare runs and keeps a retrieval comparison (SB-6307), and Compared is the latest
+	// kept one of a space and setting; nil is EUNAVAIL.
+	Compare  func(ctx context.Context, s tenancy.Scope, space, with string) (ask.Comparison, error)
+	Compared func(space, with string) (ask.Comparison, bool)
 	// AIUsage is the AI command centre (SB-5001); nil is EUNAVAIL.
 	AIUsage func(ctx context.Context) (ask.AIUsage, error)
 	// AIClients are the AI tools that reach the brain, counted (SB-6006); nil is none.
@@ -171,6 +175,7 @@ func (h Admin) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/admin/subjects/export", h.guard(h.export))
 	mux.HandleFunc("GET /v1/admin/retention/plan", h.guard(h.plan))
 	mux.HandleFunc("GET /v1/admin/index/scopes", h.guard(h.scopes))
+	h.registerRecall(mux) // SB-6307
 	mux.HandleFunc("GET /v1/admin/index/leftovers", h.guard(h.leftovers))
 	mux.HandleFunc("POST /v1/admin/index/prune", h.guard(h.prune))
 	mux.HandleFunc("POST /v1/admin/index/refresh", h.guard(h.refresh))
