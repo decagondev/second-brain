@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-66 epics, 175 user stories and 491 tickets across 65 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+69 epics, 181 user stories and 511 tickets across 68 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -69,6 +69,9 @@ summary: Epics, waves, slices and tickets.
 | W62 Sharper Answers | 7 | 0 | 0 | Planned 2026-11-28 with the user (E63), built: follow-ups that keep their subject, A reranker, Chunks that know where they sit, Keyword search in each language, Exact names and numbers, Test questions from your own documents, Compare before you turn it on ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W63 Faster to an Answer | 6 | 0 | 0 | Planned 2026-11-28 with the user (E64), built: see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W64 Reach Support and Files | 3 | 4 | 0 | Planned 2026-11-28 with the user (E65), built: Box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources. In review: SB-6501 to SB-6504 (a real account) ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
+| W65 Run the Week | 0 | 0 | 7 | Planned 2026-11-28 with the user (E66): Metrics, Numbers from where they live, A scorecard per space, Key results that move themselves, An issues list, The weekly team meeting, The meeting closes its own loop ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
+| W66 Who Does What | 0 | 0 | 7 | Planned 2026-11-28 with the user (E67): Roles and the accountability chart, Ask a role, Procedures you run, Procedures on a schedule, A role changes hands, Procedures that drift, Empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
+| W67 Dates, Risks and Reports | 0 | 0 | 6 | Planned 2026-11-28 with the user (E68): Key dates from contracts, An obligations calendar, A vendor register, A risk register, The monthly business review, The update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -232,6 +235,12 @@ flowchart LR
   E62 --> E63
   E63 --> E64
   E64 --> E65
+  E66["E66 Run the Week"]
+  E67["E67 Who Does What"]
+  E68["E68 Dates, Risks and Reports"]
+  E65 --> E66
+  E66 --> E67
+  E67 --> E68
 ```
 
 ## Epics
@@ -304,6 +313,9 @@ flowchart LR
 | [E63 Sharper Answers](E63-sharper-answers/README.md) | The right passages reach the model more often, and the brain can show it does, on the company's own documents. | W62 | 7 |
 | [E64 Faster to an Answer](E64-faster-to-an-answer/README.md) | Nobody stares at a blank box: something useful shows at once, the answer follows as soon as it is checked, and an operator knows which step is slow. | W63 | 6 |
 | [E65 Reach Support and Files](E65-reach-support-and-files/README.md) | A company on Box or Dropbox, an engineering team on GitLab and a support team on Zendesk get the same brain as one on Google Drive and Linear, read-only, with each vendor's own permissions behind every check. | W64 | 7 |
+| [E66 Run the Week](E66-run-the-week/README.md) | Every team starts its week from the same few numbers, a ranked list of what's wrong, and an agenda nobody had to write. | W65 | 7 |
+| [E67 Who Does What](E67-who-does-what/README.md) | Everyone can see who owns each piece of work, send work to a role rather than a name, and run the company's procedures the same way every time. | W66 | 7 |
+| [E68 Dates, Risks and Reports](E68-dates-risks-and-reports/README.md) | No renewal, filing or risk slips by unseen, and the leadership team gets one cited picture of the business each month. | W67 | 6 |
 
 ## All tickets by wave
 
@@ -1127,3 +1139,38 @@ flowchart LR
 | [SB-6505](E65-reach-support-and-files/SB-6505-support-tickets.md) | S64.2 | E65 | Start on a support ticket | Done |
 | [SB-6506](E65-reach-support-and-files/SB-6506-public-sites.md) | S64.2 | E65 | The company's public sites | Done |
 | [SB-6507](E65-reach-support-and-files/SB-6507-check-connector.md) | S64.2 | E65 | Check and prove the new sources | Done |
+
+### W65 Run the Week
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-6601](E66-run-the-week/SB-6601-metrics.md) | S65.1 | E66 | Metrics | Open |
+| [SB-6602](E66-run-the-week/SB-6602-metric-sources.md) | S65.1 | E66 | Numbers from where they live | Open |
+| [SB-6603](E66-run-the-week/SB-6603-scorecard.md) | S65.1 | E66 | A scorecard per space | Open |
+| [SB-6604](E66-run-the-week/SB-6604-key-results.md) | S65.1 | E66 | Key results that move themselves | Open |
+| [SB-6605](E66-run-the-week/SB-6605-issues.md) | S65.2 | E66 | An issues list | Open |
+| [SB-6606](E66-run-the-week/SB-6606-team-meeting.md) | S65.2 | E66 | The weekly team meeting | Open |
+| [SB-6607](E66-run-the-week/SB-6607-meeting-loop.md) | S65.2 | E66 | The meeting closes its own loop | Open |
+
+### W66 Who Does What
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-6701](E67-who-does-what/SB-6701-roles.md) | S66.1 | E67 | Roles and the accountability chart | Open |
+| [SB-6702](E67-who-does-what/SB-6702-ask-a-role.md) | S66.1 | E67 | Ask a role | Open |
+| [SB-6703](E67-who-does-what/SB-6703-procedure-runs.md) | S66.2 | E67 | Procedures you run | Open |
+| [SB-6704](E67-who-does-what/SB-6704-scheduled-procedures.md) | S66.2 | E67 | Procedures on a schedule | Open |
+| [SB-6705](E67-who-does-what/SB-6705-role-handover.md) | S66.2 | E67 | A role changes hands | Open |
+| [SB-6706](E67-who-does-what/SB-6706-procedure-drift.md) | S66.2 | E67 | Procedures that drift | Open |
+| [SB-6707](E67-who-does-what/SB-6707-empty-seats.md) | S66.2 | E67 | Empty seats | Open |
+
+### W67 Dates, Risks and Reports
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-6801](E68-dates-risks-and-reports/SB-6801-contract-dates.md) | S67.1 | E68 | Key dates from contracts | Open |
+| [SB-6802](E68-dates-risks-and-reports/SB-6802-obligations.md) | S67.1 | E68 | An obligations calendar | Open |
+| [SB-6803](E68-dates-risks-and-reports/SB-6803-vendors.md) | S67.1 | E68 | A vendor register | Open |
+| [SB-6804](E68-dates-risks-and-reports/SB-6804-risks.md) | S67.2 | E68 | A risk register | Open |
+| [SB-6805](E68-dates-risks-and-reports/SB-6805-business-review.md) | S67.2 | E68 | The monthly business review | Open |
+| [SB-6806](E68-dates-risks-and-reports/SB-6806-company-update.md) | S67.2 | E68 | The update to everyone | Open |
