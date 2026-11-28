@@ -21,6 +21,8 @@ import (
 	"example.com/second-brain/internal/cell/prove"
 	"example.com/second-brain/internal/cell/wire"
 	"example.com/second-brain/internal/core/audit"
+	"example.com/second-brain/internal/core/manifest"
+	"example.com/second-brain/internal/core/ports"
 	"example.com/second-brain/internal/core/proof"
 	"example.com/second-brain/internal/errs"
 )
@@ -192,6 +194,26 @@ func proveEnv(cfg wire.Config, vault string, opt map[string]string, mailboxes []
 		}
 		if len(a.Projects) > 0 {
 			env.Jira = &atlassian.Jira{Client: cl, Projects: a.Projects}
+		}
+	}
+	if mb, err := os.ReadFile(cfg.Manifest); err == nil { // SB-6501 to SB-6506
+		if m, ds := manifest.Check(mb); len(ds) == 0 {
+			v := localvault.Dir{Root: vault}
+			secret := func(name string) func(context.Context) (string, error) {
+				return func(ctx context.Context) (string, error) { return v.Get(ctx, "vault://tenants/"+cfg.Tenant+"/"+name) }
+			}
+			env.Sources = map[string]ports.Connector{}
+			for kind, vendor := range m.Connectors {
+				if c, ok, err := wire.FilesConnector(cfg, m, kind, vendor, secret, nil, hc); ok && err == nil {
+					env.Sources[vendor] = c
+				}
+			}
+			for _, sp := range m.Spaces {
+				if sp.SupportView != "" {
+					env.SupportViews = append(env.SupportViews, sp.SupportView)
+				}
+			}
+			sort.Strings(env.SupportViews)
 		}
 	}
 	if cfg.Teams.AppID != "" {

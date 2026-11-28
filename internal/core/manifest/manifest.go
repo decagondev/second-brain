@@ -91,7 +91,7 @@ func (d Diag) Format(file string) string {
 var (
 	Channels       = []string{"stable", "testing"}
 	Regions        = []string{"eu", "us"}
-	ConnectorKinds = []string{"docs", "chat", "tickets", "crm", "code", "hris", "accounting"}
+	ConnectorKinds = []string{"docs", "chat", "tickets", "crm", "code", "hris", "accounting", "web"}
 	// Languages are the web UI's languages (sb-tenant(5) language; SB-2301).
 	Languages = []string{"en", "de", "fr", "es", "it", "nl"} // SB-6106: Spanish, Italian and Dutch
 	Agents    = []string{"ask", "draft-reply", "incident-summary", "spec-digest", "close-checklist", "runbook-answer",

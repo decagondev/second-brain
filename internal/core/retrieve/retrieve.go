@@ -33,7 +33,8 @@ const (
 
 // BroadTokens match prefilter entries meaning "anyone in the workspace" or "anyone".
 var BroadTokens = []string{"anyone", "slack:members", "linear:members", "hubspot:users", "github:members", "bamboohr:employees", "quickbooks:readers",
-	"confluence:users", "jira:users"} // SB-6201, SB-6204
+	"confluence:users", "jira:users", // SB-6201, SB-6204
+	"box:users", "dropbox:members", "gitlab:users", "zendesk:users", "sites:everyone"} // SB-6501 to SB-6506
 
 // Tokens are the asker's prefilter tokens (sb-permissions(7)).
 func Tokens(s tenancy.Scope, emails []string) []string {

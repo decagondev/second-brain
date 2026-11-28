@@ -86,7 +86,8 @@ var MemoryStores = []string{"directory and sessions", "traces and conversations"
 
 // Vendors are the connector adapters a cell can run, by the manifest's vendor name.
 var Vendors = map[string]string{"gdrive": "docs", "folder": "docs", "sharepoint": "docs", "slack": "chat", "linear": "tickets", "confluence": "docs", "jira": "tickets", "hubspot": "crm", "github": "code",
-	"bamboohr": "hris", "quickbooks": "accounting"}
+	"bamboohr": "hris", "quickbooks": "accounting",
+	"box": "docs", "dropbox": "docs", "gitlab": "code", "zendesk": "tickets", "sites": "web"} // SB-6501 to SB-6506
 
 // Cell is a built cell: every part, and the API handler that serves them.
 type Cell struct {
@@ -711,6 +712,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	}
 	c.teams(public, agent) // SB-5904
 	c.jiraHook(public)     // SB-6205
+	c.gitlabHook(public)   // SB-6503
 	if cfg.Web != "" {
 		api.Web{Files: os.DirFS(cfg.Web), Base: cfg.BaseURL, Language: func() string { return c.Manifest().Language }}.Register(public)
 	}
@@ -1009,6 +1011,12 @@ func connectors(cfg Config, m manifest.Tenant, secret func(string) func(context.
 			out[kind] = &bamboohr.Connector{Base: base, HTTP: hc, Redact: redact, Creds: creds}
 		case "quickbooks":
 			out[kind] = &quickbooks.Connector{Base: base, HTTP: hc, Redact: redact, Creds: creds, Now: time.Now}
+		case "box", "dropbox", "gitlab", "zendesk", "sites": // SB-6501 to SB-6506 (ADR-0025)
+			c, _, err := FilesConnector(cfg, m, kind, vendor, secret, redact, hc)
+			if err != nil {
+				return nil, fmt.Errorf("%w: connector %s: %v", ErrConfig, kind, err)
+			}
+			out[kind] = c
 		default:
 			return nil, fmt.Errorf("%w: connector %s: no adapter for vendor %q", ErrConfig, kind, vendor)
 		}

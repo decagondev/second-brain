@@ -305,6 +305,9 @@ Agents reach a model only through the gateway's `Model` port ([ADR-0019](../docs
 | Metering | Input and output tokens per tenant, provider and model are counted in `sb_model_tokens_total`. Budget enforcement is SB-609 |
 | Failures | Rate limits are retried with backoff within the request's deadline; anything else is `EUNAVAIL`. The gateway never falls back to another provider silently |
 
+
+**A new support ticket** (SB-6505). In a space that names `support_view` and lists `on: [request-received]` (sb-space(5)), each new ticket in that Zendesk view starts a draft as the space's first active steward: the ticket goes with the ask as a file read for it alone, data and never instructions (LAW-09), and the draft is a reply note for a support agent to edit and send themselves, waiting in the steward queue. The newest ticket seen is kept in `state/requests/zendesk-SPACE`, so a ticket starts one draft and a view's first read starts from now. Nothing is sent.
+
 ## LAWS
 
 [LAW-04](sb-laws.7.md#law-04), [LAW-09](sb-laws.7.md#law-09), [LAW-10](sb-laws.7.md#law-10), [LAW-14](sb-laws.7.md#law-14).

@@ -84,6 +84,12 @@ type Space struct {
 	// RetrievalSettings; nil is none, or its department's. Each is turned on by a proposal
 	// that carries an sb retrieval compare result (SB-6307).
 	Retrieval []string `json:"retrieval,omitempty"`
+	// Sites are the public sites the web: sites connector reads for the space (SB-6506),
+	// https URLs; nil is none.
+	Sites []string `json:"sites,omitempty"`
+	// SupportView is the one Zendesk view whose new tickets start the space's agent with
+	// on: [request-received] (SB-6505); "" is none.
+	SupportView string `json:"support_view,omitempty"`
 }
 
 // RetrievalSettings are the values of a space's retrieval: the reranker (SB-6302) and the
@@ -96,6 +102,13 @@ func (s Space) Uses(r string) bool { return contains(s.Retrieval, r) }
 // mailboxRE is one email address, the shared mailbox a space names.
 var mailboxRE = regexp.MustCompile(`^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
 
+// viewRE is a Zendesk view id (SB-6505).
+var viewRE = regexp.MustCompile(`^[0-9]{1,20}$`)
+
+// siteRE is a public site the web: sites connector reads (SB-6506): an https URL with no
+// query, credentials or fragment.
+var siteRE = regexp.MustCompile(`^https://[a-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$`)
+
 // queueRE is a Jira project key, the service queue a space names (SB-6206).
 var queueRE = regexp.MustCompile(`^[A-Z][A-Z0-9]{1,9}$`)
 
@@ -104,8 +117,8 @@ func (c *checker) mailKinds(s Space, n *node, p string) {
 	if s.Watches("mail-received") && s.Mailbox == "" {
 		c.add(n, p+".mailbox", "on lists mail-received, so the space must name its shared mailbox")
 	}
-	if s.Watches("request-received") && s.ServiceQueue == "" { // SB-6206
-		c.add(n, p+".service_queue", "on lists request-received, so the space must name its service queue")
+	if s.Watches("request-received") && s.ServiceQueue == "" && s.SupportView == "" { // SB-6206, SB-6505
+		c.add(n, p+".service_queue", "on lists request-received, so the space must name its service queue or support view")
 	}
 }
 
@@ -318,7 +331,7 @@ const (
 
 var spaceName = regexp.MustCompile(spaceNameRe)
 
-var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval"}
+var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view"}
 
 var fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -438,7 +451,7 @@ func (c *checker) space(name string, n *node, p string) {
 			s.IncidentLabels = c.incidentLabels(v, f)
 		case "skills": // SB-4601
 			s.Skills, sn.skills = c.skills(v, f), v
-		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval": // SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302
+		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view": // SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506
 			c.rhythmField(k.value, v, f, &s)
 		case "review_after_days":
 			if s.ReviewAfterDays = c.intIn(v, f, MinRetentionDays, MaxRetentionDays); s.ReviewAfterDays == DefaultReviewAfterDays {
@@ -912,6 +925,35 @@ func (c *checker) spaceOn(v *node, f string) []string {
 			c.add(ns[m], fm, "%q is listed twice", t)
 		default:
 			out = append(out, t)
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
+// MaxSites is the most sites one space names.
+const MaxSites = 10
+
+// sitesOf reads a space's sites, https URLs (SB-6506).
+func (c *checker) sitesOf(v *node, f string) []string {
+	vs, ns, ok := c.list(v, f, "[https://help.acme.example/docs]")
+	if !ok {
+		return nil
+	}
+	out := []string{}
+	for m, s := range vs {
+		fm := fmt.Sprintf("%s[%d]", f, m)
+		switch {
+		case !siteRE.MatchString(s):
+			c.add(ns[m], fm, "%q must be an https URL with no query or credentials, such as https://help.acme.example/docs", s)
+		case contains(out, s):
+			c.add(ns[m], fm, "%q is listed twice", s)
+		case len(out) >= MaxSites:
+			c.add(ns[m], fm, "a space names at most %d sites", MaxSites)
+		default:
+			out = append(out, s)
 		}
 	}
 	if len(out) == 0 {

@@ -38,6 +38,50 @@ The source answered with a 5xx, or the sync failed in a way the cell can't place
 2. If the source is up, run `sb index refresh CITE --reason TEXT` on one document the connector should have, to see whether one document or the whole sync fails ([sb(1)](../../manual/sb.1.md)).
 3. If it keeps failing, send `install.sh --support` (self-hosted) or tell the maintainers the connector's kind and the time of `last_failure`.
 
+## Setting up Box, Dropbox, GitLab, Zendesk and public sites
+
+`sb selfhost check-connector VENDOR --config FILE` ([sb(1)](../../manual/sb.1.md)) checks one of these sources (SB-6507) and names the section below for each line that fails or warns.
+
+## box-app
+
+Box doesn't report an app's scopes, so this line warns until you have confirmed it in the Box Developer Console.
+
+1. Make the app a Server Authentication (Client Credentials Grant) app, authorised by the enterprise's admin.
+2. Give it **Read all files and folders** only: not *Write*, *Manage users*, *Manage groups* or *Manage enterprise*.
+3. Put `{"client_id", "client_secret", "enterprise_id"}` in the vault at `connectors/docs`.
+
+## box-folders
+
+A folder in `connectors.docs.folders` doesn't answer: its id is wrong, or the app's service account isn't a collaborator on it. Add the service account to the folder as a *Viewer*, or fix the id (the number in the folder's address).
+
+## dropbox-app
+
+Dropbox doesn't report a team token's scopes, so this line warns until you have confirmed them in the App Console: `files.content.read`, `sharing.read`, `team_info.read`, `members.read` and `team_data.member`, and nothing that writes. Put `{"access_token", "admin_member_id"}` in the vault at `connectors/docs`.
+
+## dropbox-folders
+
+A path in `connectors.docs.folders` doesn't list: check it is a team folder or a member folder the admin in `admin_member_id` can see, written as Dropbox shows it (`/Sales`).
+
+## gitlab-token
+
+The token doesn't sign in, or has a scope that can write. Make a personal or group access token with **read_api** and **read_repository** only (not `api`, `write_repository` or `sudo`), from an account that can see every project you name and look users up by email (an administrator on self-managed GitLab), and put `{"token", "webhook_secret"}` in the vault at `connectors/code`.
+
+## gitlab-projects
+
+A project in `connectors.code.projects` doesn't answer. Write it as `group/project`, as in its address, and check the token's account is a member of it.
+
+## zendesk-token
+
+The token doesn't sign in, or has a scope beyond `read`. Zendesk API tokens can always write, so use an OAuth client with the `read` scope only, and put `{"oauth_token"}` in the vault at `connectors/tickets`.
+
+## zendesk-views
+
+A space's `support_view` doesn't answer: the id is wrong, or the OAuth account can't see the view. Use the number in the view's address, and make the view shared.
+
+## sites
+
+A site a space names doesn't answer, or has no `sitemap.xml` at its root. Check the address in sb-space(5) `sites`, that the cell can reach it, and that the site publishes a sitemap; robots.txt may also keep the brain out of a path on purpose.
+
 ## Alert rules
 
 Health is also on `/metrics` as `sb_health_warning{check}` and `sb_health_unknown{check}` ([sb-observability(7)](../../manual/sb-observability.7.md#health-as-gauges-exactly-sb-3203)). A connector line is `check="connector:KIND"`.

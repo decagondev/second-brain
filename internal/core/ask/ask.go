@@ -29,7 +29,7 @@ const MaxQuestion = 4000
 const TraceTTL = 30 * 24 * time.Hour
 
 // Kinds are the source kinds a request may restrict to.
-var Kinds = map[string]bool{"docs": true, "chat": true, "tickets": true, "crm": true, "code": true, "hris": true, "accounting": true}
+var Kinds = map[string]bool{"docs": true, "chat": true, "tickets": true, "crm": true, "code": true, "hris": true, "accounting": true, "web": true}
 
 // Notices.
 const (

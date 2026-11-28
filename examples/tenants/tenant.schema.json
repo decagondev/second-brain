@@ -178,7 +178,8 @@
           "crm",
           "code",
           "hris",
-          "accounting"
+          "accounting",
+          "web"
         ]
       },
       "type": "object"
@@ -261,7 +262,8 @@
           "crm",
           "code",
           "hris",
-          "accounting"
+          "accounting",
+          "web"
         ]
       },
       "type": "object"
@@ -701,7 +703,8 @@
                 "crm",
                 "code",
                 "hris",
-                "accounting"
+                "accounting",
+                "web"
               ]
             },
             "type": "object"

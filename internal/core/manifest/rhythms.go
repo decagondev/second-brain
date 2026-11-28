@@ -153,6 +153,12 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "retrieval": // SB-6302
 		s.Retrieval = c.retrievalOf(v, f)
 		return
+	case "support_view": // SB-6505
+		s.SupportView = c.match(v, f, viewRE, "must be one Zendesk view id, such as 360001234567")
+		return
+	case "sites": // SB-6506
+		s.Sites = c.sitesOf(v, f)
+		return
 	}
 	s.Rhythms = c.rhythms(v, f)
 }
@@ -180,6 +186,12 @@ func formatWays(sp Space, nl string) string {
 	}
 	if len(sp.Retrieval) > 0 { // SB-6302
 		out += fmt.Sprintf("    retrieval: %s%s", flowList(sp.Retrieval, false), nl)
+	}
+	if sp.SupportView != "" { // SB-6505
+		out += fmt.Sprintf("    support_view: \"%s\"%s", sp.SupportView, nl)
+	}
+	if len(sp.Sites) > 0 { // SB-6506
+		out += fmt.Sprintf("    sites: %s%s", flowList(sp.Sites, true), nl)
 	}
 	if sp.Onboarding != nil {
 		out += fmt.Sprintf("    onboarding: %t%s", *sp.Onboarding, nl)

@@ -57,6 +57,9 @@ func (c *Cell) inboundEvents(ctx context.Context) error {
 	if err := c.mailEvents(ctx); err != nil {
 		return err
 	}
+	if err := c.supportEvents(ctx); err != nil { // SB-6505
+		return err
+	}
 	return c.serviceEvents(ctx)
 }
 

@@ -25,10 +25,10 @@ Planned 2026-11-28 after W61, with the user. The concept is in [25-sharper-faste
 
 ## Exit gate
 
-- [ ] Each recorded fake syncs with its permissions, and an item is cited only to the people its source allows
-- [ ] Access the brain can't evaluate (an unresolved member, a tag segment) denies
-- [ ] Only a view or site a space names is read, nothing is sent without a person, and a credential with a write scope fails the setup check
-- [ ] Every law test still green; no new store, service or Go module; real runs stay In review until `sb prove`
+- [x] Each recorded fake syncs with its permissions, and an item is cited only to the people its source allows
+- [x] Access the brain can't evaluate (an unresolved member, a tag segment) denies
+- [x] Only a view or site a space names is read, nothing is sent without a person, and a credential with a write scope fails the setup check
+- [x] Every law test still green; no new store, service or Go module; real runs stay In review until `sb prove`
 
 ## Tickets
 

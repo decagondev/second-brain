@@ -42,6 +42,10 @@ type Env struct {
 	Atlassian  *atlassian.Client
 	Confluence *atlassian.Confluence
 	Jira       *atlassian.Jira
+	// Sources are the W64 connectors the manifest names, by vendor (box, dropbox, gitlab,
+	// zendesk, sites), and SupportViews the Zendesk views its spaces name (ADR-0025).
+	Sources      map[string]ports.Connector
+	SupportViews []string
 	// Facts are the box's facts (tools/selfhost/facts.sh) for the doctor.
 	Facts []byte
 	Now   func() time.Time

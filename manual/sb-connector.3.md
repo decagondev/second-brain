@@ -74,6 +74,21 @@ Performs one write for a gated workflow. Must be idempotent per `key` (the appro
 
 Resolved at call time from `vault://tenants/<tenant>/connectors/<kind>` through the `Secrets` port. Never stored in a struct field, never logged.
 
+
+### Box, Dropbox, GitLab, Zendesk and public sites (SB-6501 to SB-6506; ADR-0025)
+
+Each is an adapter over the vendor's REST API with the standard library, read-only, built against a recorded fake; a run on a real account stays In review until `sb prove`. Credentials are at `vault://tenants/TENANT/connectors/KIND`, and `sb selfhost check-connector VENDOR` checks them (sb(1)).
+
+| Vendor | Kind | What is read | ACL copy | Live check |
+|---|---|---|---|---|
+| `box` | `docs` | The files under `connectors.docs.folders`, through the readers (sb-ingest(7)), by Box's sequence | The owner and the collaborators of the file and of every folder above it, people by email and groups as `group:NAME`; a shared link open to the company or to anyone makes it `anyone` (wide, SB-5401) | Box itself, asked as the person (`As-User`): 200 is Allow, 403 or 404 Deny. Credentials `{ "client_id", "client_secret", "enterprise_id" }`, a client-credentials app |
+| `dropbox` | `docs` | The files under `connectors.docs.folders`, by when Dropbox last changed them | The people and groups a file is shared with, inherited ones too; a shared link the team or anyone may open makes it `anyone` | Dropbox's file metadata, asked as the member: an access error is Deny. A member Dropbox doesn't know is Deny. Credentials `{ "access_token", "admin_member_id" }`, a team token |
+| `gitlab` | `code` | The projects in `connectors.code.projects`: READMEs and files under `docs/`, wiki pages, issues and merge requests with their comments (system notes left out), with `Status:` and `Labels:` lines | `anyone` for a public project, else `gitlab:users` | GitLab, project by project: any active user for a public or internal project, a member at reporter or above for a private one. Credentials `{ "token", "webhook_secret" }`; `POST /hooks/gitlab` with `X-Gitlab-Token` starts a sync now, and a merge request is a pull request to `on: [pr-opened]` |
+| `zendesk` | `tickets` | Help Center articles (published), and tickets with their public comments and internal notes, with `Status:` and `Labels:` lines | `anyone` for an article with no user segment, else `zendesk:users` | Zendesk's rules, evaluated as it does: an article's segment by staff, signed-in users, groups or organisations; a segment by tag can't be evaluated here and refuses (Unknown, LAW-03); a ticket only to an admin or an agent in its group. End users are never allowed a ticket. Credentials `{ "oauth_token" }` with the `read` scope only |
+| `sites` | `web` | The pages of every space's `sites` (sb-space(5)), from each site's sitemap (and the sitemaps it lists), obeying robots.txt for `SecondBrain` and `*`, only under the named host and path, at most 5,000 a site; a redirect off the site is never followed | `sites:everyone`: the pages are public | Allow for any person with an account while the page is under a named site; Deny once no space names it |
+
+A page with no sitemap `lastmod` is read once, and again with `sb index refresh`. A wiki page, which GitLab dates nowhere, gets a new version whenever its text changes.
+
 ## ERRORS
 
 | Error | Meaning |

@@ -68,7 +68,7 @@ summary: Epics, waves, slices and tickets.
 | W61 Reach Confluence and Jira | 5 | 2 | 0 | Planned 2026-11-27 with the user (E62), built: Confluence, Atlassian groups and people, check the Atlassian setup, Jira, Jira as work events, start on a service request, draft a Jira issue. In review: SB-6201, SB-6204 (a real site) ([24-prove-read-reach.md](../docs/24-prove-read-reach.md)) |
 | W62 Sharper Answers | 7 | 0 | 0 | Planned 2026-11-28 with the user (E63), built: follow-ups that keep their subject, A reranker, Chunks that know where they sit, Keyword search in each language, Exact names and numbers, Test questions from your own documents, Compare before you turn it on ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W63 Faster to an Answer | 6 | 0 | 0 | Planned 2026-11-28 with the user (E64), built: see it working, Sources first, and Stop, Suggestions as you type, Instant document answers, On your phone, Where the time goes ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
-| W64 Reach Support and Files | 0 | 0 | 7 | Planned 2026-11-28 with the user (E65): box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
+| W64 Reach Support and Files | 3 | 4 | 0 | Planned 2026-11-28 with the user (E65), built: Box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources. In review: SB-6501 to SB-6504 (a real account) ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1120,10 +1120,10 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-6501](E65-reach-support-and-files/SB-6501-box.md) | S64.1 | E65 | Box | Open |
-| [SB-6502](E65-reach-support-and-files/SB-6502-dropbox.md) | S64.1 | E65 | Dropbox | Open |
-| [SB-6503](E65-reach-support-and-files/SB-6503-gitlab.md) | S64.1 | E65 | GitLab | Open |
-| [SB-6504](E65-reach-support-and-files/SB-6504-zendesk.md) | S64.2 | E65 | Zendesk Help Center and tickets | Open |
-| [SB-6505](E65-reach-support-and-files/SB-6505-support-tickets.md) | S64.2 | E65 | Start on a support ticket | Open |
-| [SB-6506](E65-reach-support-and-files/SB-6506-public-sites.md) | S64.2 | E65 | The company's public sites | Open |
-| [SB-6507](E65-reach-support-and-files/SB-6507-check-connector.md) | S64.2 | E65 | Check and prove the new sources | Open |
+| [SB-6501](E65-reach-support-and-files/SB-6501-box.md) | S64.1 | E65 | Box | In review |
+| [SB-6502](E65-reach-support-and-files/SB-6502-dropbox.md) | S64.1 | E65 | Dropbox | In review |
+| [SB-6503](E65-reach-support-and-files/SB-6503-gitlab.md) | S64.1 | E65 | GitLab | In review |
+| [SB-6504](E65-reach-support-and-files/SB-6504-zendesk.md) | S64.2 | E65 | Zendesk Help Center and tickets | In review |
+| [SB-6505](E65-reach-support-and-files/SB-6505-support-tickets.md) | S64.2 | E65 | Start on a support ticket | Done |
+| [SB-6506](E65-reach-support-and-files/SB-6506-public-sites.md) | S64.2 | E65 | The company's public sites | Done |
+| [SB-6507](E65-reach-support-and-files/SB-6507-check-connector.md) | S64.2 | E65 | Check and prove the new sources | Done |

@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-28 W64: Reach Support and Files
+
+**Wave/slice:** W64 / S64.1 and S64.2 (SB-6501 to SB-6507) · **Status:** Done, SB-6501 to SB-6504 In review (a real account)
+
+**What:** Five read-only sources, each an adapter with the standard library against a recorded fake (ADR-0025): `docs: box` and `docs: dropbox` with their collaborations and members as the ACL copy and the vendor itself, asked as the person, as the live check; `code: gitlab` with READMEs, docs, wikis, issues and merge requests, open by project visibility and membership, a merge request starting `pr-opened`, and `POST /hooks/gitlab`; `tickets: zendesk` with Help Center articles whose user segments are evaluated as Zendesk does and tickets for the agents in their group; and a new kind, `web: sites`, reading the spaces' public sites from their sitemaps under robots.txt. A space's `support_view` drafts a reply for each new ticket. `sb selfhost check-connector` checks each setup, and `sb prove` covers SB-6501 to SB-6506.
+
+**Why this way:** Asking each vendor's own permission answer as the person (Box's As-User, Dropbox's member header, GitLab's membership) keeps the live check right as sharing changes, the same way Confluence and Jira are checked. Zendesk can't be asked as an agent, so its segment rules are evaluated here, and the one rule that can't be (tags) refuses. Public sites get a kind of their own so a team's Drive and its help site can sit side by side.
+
+**Learned:** A connector kind holds one vendor, so public sites needed `web`; only three places name the kinds. Box and Dropbox don't report an app's scopes, so their read-only check can only warn. A test file name already in use is easy to overwrite; the new cell test is `support_test.go`.
+
+**Laws:** LAW-01, LAW-03, LAW-09, LAW-13, LAW-16. Every law test is green except LAW-23, as before.
+
 ## 2026-11-28 W63: Faster to an Answer
 
 **Wave/slice:** W63 / S63.1 and S63.2 (SB-6401 to SB-6406) · **Status:** Done

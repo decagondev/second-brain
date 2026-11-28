@@ -256,6 +256,10 @@ type ReleaseConfig struct {
 // ConnectorConfig overrides one connector (sb-cell(5), Fields).
 type ConnectorConfig struct {
 	Base string `json:"base"` // the vendor API's address, for a sandbox or a recorded fake
+	// Folders are the Box folder ids or Dropbox paths read (SB-6501, SB-6502), and Projects
+	// the GitLab projects, group/project (SB-6503).
+	Folders  []string `json:"folders,omitempty"`
+	Projects []string `json:"projects,omitempty"`
 }
 
 // Backup is one copy the nightly backup writes (sb-audit(7), Backups): three copies on

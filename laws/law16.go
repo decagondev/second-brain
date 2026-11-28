@@ -78,7 +78,7 @@ func genTenant(r *rand.Rand) manifest.Tenant {
 		AsksPerMinute:  manifest.DefaultAsksPerMinute,
 	}
 	vendors := map[string][]string{"docs": {"sharepoint", "confluence"}, "chat": {"slack", "teams"},
-		"tickets": {"jira", "zendesk"}, "crm": {"salesforce", "hubspot"}, "code": {"github"}, "hris": {"bamboohr"}, "accounting": {"quickbooks-online"}}
+		"tickets": {"jira", "zendesk"}, "crm": {"salesforce", "hubspot"}, "code": {"github", "gitlab"}, "hris": {"bamboohr"}, "accounting": {"quickbooks-online"}, "web": {"sites"}}
 	for _, k := range manifest.ConnectorKinds {
 		if r.Intn(2) == 0 || len(t.Connectors) == 0 && k == "crm" {
 			t.Connectors[k] = pick(vendors[k])
