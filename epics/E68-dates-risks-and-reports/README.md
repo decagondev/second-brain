@@ -25,10 +25,10 @@ Planned 2026-11-28 after W64, with the user. The concept is in [26-week-roles-da
 
 ## Exit gate
 
-- [ ] Contract dates remind no one until the contract's owner confirms them
-- [ ] Reminders come once each at 60, 30 and 7 days, and an obligation overdue 5 working days climbs the tree
-- [ ] Every number in the business review matches the code's value, and the update to everyone holds only what everyone can open
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Contract dates remind no one until the contract's owner confirms them
+- [x] Reminders come once each at 60, 30 and 7 days, and an obligation overdue 5 working days climbs the tree
+- [x] Every number in the business review matches the code's value, and the update to everyone holds only what everyone can open
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

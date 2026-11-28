@@ -68,6 +68,9 @@ type SavedThread struct {
 	Editors     []string          `json:"editors,omitempty"`
 	// Lender is who lent their access for the one run that made a lent draft (SB-5303).
 	Lender string `json:"lender,omitempty"`
+	// Lines are a business review's or update's lines with the documents each came from
+	// (SB-6805, SB-6806).
+	Lines []DraftLine `json:"lines,omitempty"`
 }
 
 // ThreadView is a saved thread on the steward screen.

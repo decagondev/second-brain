@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-28 W67: Dates, Risks and Reports
+
+**Wave/slice:** W67 / S67.1 and S67.2 (SB-6801 to SB-6806) · **Status:** Done
+
+**What:** A contract (`type: contract`, or a folder a space names in `contracts`) has its start, end, renewal, notice deadline and auto-renewal read by code, once a version, for its owner to confirm; only confirmed dates remind. `type: obligation` documents and confirmed contract dates make `GET /v1/spaces/NAME/calendar`, with reminders at 60, 30 and 7 days and overdue obligations told to the parent's stewards. `type: vendor` and `type: risk` documents make the vendor and risk registers, with spend summed from QuickBooks lines, personal data without a contract flagged, and risks proposed from incident reviews, old issues and red metrics. A space with `business_review: true` gets a review drafted by code each month, and a steward can draft an update for everyone from it that keeps only the lines every member can open.
+
+**Why this way:** The plan had the batch tier read contracts; reading them by code is deterministic, costs nothing and leaves no model text for anyone to trust, and the owner confirms either way, so nothing reminds on a guess. The update to everyone is checked as each member rather than by the review's audience, because a review is made from one steward's view.
+
+**Learned:** A steward's space-only scope can't read its teams' documents, so the review runs as the steward across the company, as the API does for a branch. The folder connector refused notes under `goals/`, so goal check-ins never published to a share (BUG-0033); the business review's publish found it. Writing `review.go` overwrote the incident review's file of the same name; it was restored from git and the new one is `bizreview.go`.
+
+**Laws:** LAW-14, LAW-32, LAW-35, LAW-01, LAW-29, LAW-24. Every law test is green except LAW-23, as before.
+
 ## 2026-11-28 W66: Who Does What
 
 **Wave/slice:** W66 / S66.1 and S66.2 (SB-6701 to SB-6707) · **Status:** Done

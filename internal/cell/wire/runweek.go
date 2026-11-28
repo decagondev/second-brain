@@ -72,6 +72,10 @@ type businessState struct {
 	Transcripts map[string]bool      `json:"transcripts"`
 	// Roles are each role's active holders by email, space/role (SB-6705).
 	Roles map[string][]string `json:"roles"`
+	// Contracts are the contract versions (cites) already read (SB-6801), and Reviews each
+	// space's last business review's month (SB-6805).
+	Contracts map[string]bool   `json:"contracts"`
+	Reviews   map[string]string `json:"reviews"`
 }
 
 type agendaRec struct {
@@ -84,7 +88,8 @@ type agendaRec struct {
 func (c *Cell) businessPath() string { return filepath.Join(c.Config.State, "business", "state.json") }
 
 func (c *Cell) readBusiness() (businessState, error) {
-	st := businessState{Computed: map[string]string{}, Agendas: map[string]agendaRec{}, Transcripts: map[string]bool{}, Roles: map[string][]string{}}
+	st := businessState{Computed: map[string]string{}, Agendas: map[string]agendaRec{}, Transcripts: map[string]bool{}, Roles: map[string][]string{},
+		Contracts: map[string]bool{}, Reviews: map[string]string{}}
 	b, err := os.ReadFile(c.businessPath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return st, nil
@@ -107,6 +112,12 @@ func (c *Cell) readBusiness() (businessState, error) {
 	if st.Roles == nil {
 		st.Roles = map[string][]string{}
 	}
+	if st.Contracts == nil {
+		st.Contracts = map[string]bool{}
+	}
+	if st.Reviews == nil {
+		st.Reviews = map[string]string{}
+	}
 	return st, nil
 }
 
@@ -125,6 +136,10 @@ func (c *Cell) RunBusiness(ctx context.Context, now time.Time) ([]notify.AgentAl
 		}
 		out = append(out, more...)
 		if more, err = c.whoDoes(ctx, m, name, now, &st); err != nil { // SB-6701 to SB-6707
+			return nil, err
+		}
+		out = append(out, more...)
+		if more, err = c.datesRisks(ctx, m, name, now, &st); err != nil { // SB-6801 to SB-6805
 			return nil, err
 		}
 		out = append(out, more...)

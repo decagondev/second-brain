@@ -100,6 +100,8 @@ type StewardQuestion struct {
 	Role     *RoleRef      `json:"role,omitempty"`
 	Handover *RoleHandover `json:"handover,omitempty"`
 	Offer    *RunOffer     `json:"offer,omitempty"`
+	// Dates marks a contract's dates read for its owner to confirm (SB-6801).
+	Dates *ContractDates `json:"dates,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -194,6 +196,10 @@ type Stewards struct {
 	Rescope func(ctx context.Context, user, space string, branch bool) (context.Context, tenancy.Scope, error)
 	// Saved are the saved questions, for shared routines (SB-4603); nil shares none.
 	Saved SharedStore
+	// Done keeps when obligations were last done (SB-6802), and Accounting is the QuickBooks
+	// connector's kind for vendors' spend (SB-6803); nil and "" keep and read none.
+	Done       DoneStore
+	Accounting string
 }
 
 // ErrNotSteward is a caller who isn't a steward of the space (EPERM).
@@ -254,10 +260,11 @@ type StewardItem struct {
 	Project *ProjectRef `json:"project,omitempty"`
 	// Issue marks an issue (SB-6605); Role, Handover and Offer as on the question (SB-6702,
 	// SB-6704, SB-6705).
-	Issue    *IssueMeta    `json:"issue,omitempty"`
-	Role     *RoleRef      `json:"role,omitempty"`
-	Handover *RoleHandover `json:"handover,omitempty"`
-	Offer    *RunOffer     `json:"offer,omitempty"`
+	Issue    *IssueMeta     `json:"issue,omitempty"`
+	Role     *RoleRef       `json:"role,omitempty"`
+	Handover *RoleHandover  `json:"handover,omitempty"`
+	Offer    *RunOffer      `json:"offer,omitempty"`
+	Dates    *ContractDates `json:"dates,omitempty"`
 }
 
 // SpaceKey is a space name as a record's space: spc_NAME, or company.
@@ -406,7 +413,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 			}
 		}
 		it.Draft, it.Request, it.Rhythm, it.Project, it.Issue = q.Draft, q.Request, q.Rhythm, q.Project, q.Issue
-		it.Role, it.Handover, it.Offer = q.Role, q.Handover, q.Offer
+		it.Role, it.Handover, it.Offer, it.Dates = q.Role, q.Handover, q.Offer, q.Dates
 		if it.Shared, it.SharedHidden, err = x.sharedView(ctx, s, q.Shared); err != nil {
 			return nil, err
 		}
@@ -936,7 +943,8 @@ func (x Stewards) emailsOf(ctx context.Context, users []string) string {
 func notePath(name, id string, t *SavedThread) string {
 	dir := ""
 	if t != nil {
-		dir = map[string]string{DraftUpdate: "updates/", DraftLeaderWeek: "updates/", DraftCheckin: "goals/", DraftMeeting: "meetings/"}[t.Kind]
+		dir = map[string]string{DraftUpdate: "updates/", DraftLeaderWeek: "updates/", DraftCheckin: "goals/", DraftMeeting: "meetings/",
+			DraftBusinessReview: "reviews/", DraftCompanyUpdate: "updates/", DraftRisk: "risks/"}[t.Kind]
 	}
 	return "notes/" + name + "/" + dir + id + ".md"
 }

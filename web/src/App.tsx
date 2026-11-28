@@ -16,6 +16,7 @@ import { StartHere, WhatChanged, WhosWho } from "./Start";
 import { Goals, PoliciesToRead, Requests, TeamUpdates } from "./Company";
 import { IssuesCard, RaiseIssue, ScorecardCard } from "./RunWeek";
 import { ProceduresCard, RolesCard } from "./WhoDoes";
+import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
 import { SharedRoutines, SkillHint } from "./Shape";
 import { MyAITools, MySessions, SignOutEverywhere } from "./Session";
@@ -379,6 +380,10 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {space && turns.length === 0 && <WhosWho space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <RolesCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <ProceduresCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <CalendarCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <VendorsCard space={space} fetcher={fetcher} />}
+        {space && turns.length === 0 && <RisksCard space={space.replace(BRANCH, "")} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <UpdateForEveryone space={space} fetcher={fetcher} />}
         <section id="conversation" tabIndex={-1} aria-live="polite" aria-busy={busy} aria-label={t("Conversation")} className="turns">
           {turns.map((x) => (
             <div className="turn" key={x.id}>

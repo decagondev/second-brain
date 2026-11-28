@@ -71,7 +71,7 @@ summary: Epics, waves, slices and tickets.
 | W64 Reach Support and Files | 3 | 4 | 0 | Planned 2026-11-28 with the user (E65), built: Box, Dropbox, GitLab, Zendesk Help Center and tickets, Start on a support ticket, The company's public sites, Check and prove the new sources. In review: SB-6501 to SB-6504 (a real account) ([25-sharper-faster-wider.md](../docs/25-sharper-faster-wider.md)) |
 | W65 Run the Week | 7 | 0 | 0 | Planned 2026-11-28 with the user (E66), built: metrics, numbers from where they live, a scorecard per space, key results that move themselves, an issues list, the weekly team meeting, the meeting closes its own loop ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W66 Who Does What | 7 | 0 | 0 | Planned 2026-11-28 with the user (E67), built: roles and the accountability chart, ask a role, procedures you run, procedures on a schedule, a role changes hands, procedures that drift, empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
-| W67 Dates, Risks and Reports | 0 | 0 | 6 | Planned 2026-11-28 with the user (E68): Key dates from contracts, An obligations calendar, A vendor register, A risk register, The monthly business review, The update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
+| W67 Dates, Risks and Reports | 6 | 0 | 0 | Planned 2026-11-28 with the user (E68), built: key dates from contracts, an obligations calendar, a vendor register, a risk register, the monthly business review, the update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1168,9 +1168,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-6801](E68-dates-risks-and-reports/SB-6801-contract-dates.md) | S67.1 | E68 | Key dates from contracts | Open |
-| [SB-6802](E68-dates-risks-and-reports/SB-6802-obligations.md) | S67.1 | E68 | An obligations calendar | Open |
-| [SB-6803](E68-dates-risks-and-reports/SB-6803-vendors.md) | S67.1 | E68 | A vendor register | Open |
-| [SB-6804](E68-dates-risks-and-reports/SB-6804-risks.md) | S67.2 | E68 | A risk register | Open |
-| [SB-6805](E68-dates-risks-and-reports/SB-6805-business-review.md) | S67.2 | E68 | The monthly business review | Open |
-| [SB-6806](E68-dates-risks-and-reports/SB-6806-company-update.md) | S67.2 | E68 | The update to everyone | Open |
+| [SB-6801](E68-dates-risks-and-reports/SB-6801-contract-dates.md) | S67.1 | E68 | Key dates from contracts | Done |
+| [SB-6802](E68-dates-risks-and-reports/SB-6802-obligations.md) | S67.1 | E68 | An obligations calendar | Done |
+| [SB-6803](E68-dates-risks-and-reports/SB-6803-vendors.md) | S67.1 | E68 | A vendor register | Done |
+| [SB-6804](E68-dates-risks-and-reports/SB-6804-risks.md) | S67.2 | E68 | A risk register | Done |
+| [SB-6805](E68-dates-risks-and-reports/SB-6805-business-review.md) | S67.2 | E68 | The monthly business review | Done |
+| [SB-6806](E68-dates-risks-and-reports/SB-6806-company-update.md) | S67.2 | E68 | The update to everyone | Done |

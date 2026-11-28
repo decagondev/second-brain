@@ -27,13 +27,20 @@ func (h Questions) scorecard(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, err)
 		return
 	}
-	if r.URL.Query().Get("format") == "csv" {
-		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		w.Header().Set("Content-Disposition", `attachment; filename="scorecard-`+sc.Space+`.csv"`)
-		_, _ = w.Write(sc.CSV())
-		return
+	if !asFile(w, r, "csv", "text/csv", "scorecard-"+sc.Space, sc.CSV) {
+		h.k().out().ok(w, "", sc)
 	}
-	h.k().out().ok(w, "", sc)
+}
+
+// asFile serves body as a download when ?format= is format, and says whether it did.
+func asFile(w http.ResponseWriter, r *http.Request, format, ctype, name string, body func() []byte) bool {
+	if r.URL.Query().Get("format") != format {
+		return false
+	}
+	w.Header().Set("Content-Type", ctype+"; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`.`+format+`"`)
+	_, _ = w.Write(body())
+	return true
 }
 
 func (h Questions) issues(w http.ResponseWriter, r *http.Request) {

@@ -480,6 +480,20 @@ Every defect gets an entry, including design defects found in review. Each entry
 
 **Caught by now:** `TestWorkAndMailDraftsArePut`, and `TestMicrosoft365ThroughARunningCell` drafts a mail end to end.
 
+## BUG-0033 A goal's check-in couldn't be published to a folder share
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-11-28, building SB-6805 | Medium | SB-4207 | Fixed |
+
+**Symptom:** On a cell whose notes go to a folder share, publishing a goal's check-in did nothing (`DidNotRun`): the note was never written, so the goal stayed silent and its owner was told after three weeks.
+
+**Root cause:** SB-4207 publishes a check-in under `notes/SPACE/goals/`, but the folder connector only accepted `notes/SPACE/` and `notes/SPACE/updates/`. The check-in's tests stopped at the draft, never the publish.
+
+**Fix:** The folder connector accepts `goals/`, and the new `meetings/`, `reviews/` and `risks/` (SB-6606, SB-6804, SB-6805), each only under the space's own folder.
+
+**Caught by now:** `TestDatesRisksAndReportsThroughARunningCell` publishes a business review to the share; `TestNotePaths` lists every folder a note may go in.
+
 ## BUG-0032 A remote fallback model's key could never be read
 
 | Found | Severity | Ticket | Status |

@@ -27,7 +27,7 @@ const NotesDir = "notes"
 // MaxNote is the largest note, in bytes.
 const MaxNote = 64 << 10
 
-var notePath = regexp.MustCompile(`^notes/([a-z][a-z0-9-]{1,30}|company)/(?:updates/)?qs_[A-Za-z0-9_]{1,40}\.md$`)
+var notePath = regexp.MustCompile(`^notes/([a-z][a-z0-9-]{1,30}|company)/(?:(?:updates|goals|meetings|reviews|risks)/)?qs_[A-Za-z0-9_]{1,40}\.md$`) // BUG-0033
 
 // EnableNotes opens dir/notes as a root of its own for writes, making it if it isn't there.
 // Nothing else of the share is ever opened for writing.
@@ -56,7 +56,7 @@ func (c *Connector) Act(_ context.Context, a ports.Action, _ ports.IdempotencyKe
 		return ports.Receipt{}, errors.New("ENOTSUP: folder connector is read-only")
 	}
 	if !notePath.MatchString(a.Target) {
-		return ports.Receipt{}, fmt.Errorf("EINVAL: a note is written only to notes/SPACE/qs_ID.md or notes/SPACE/updates/qs_ID.md")
+		return ports.Receipt{}, fmt.Errorf("EINVAL: a note is written only to notes/SPACE/qs_ID.md, or under notes/SPACE/ in updates/, goals/, meetings/, reviews/ or risks/")
 	}
 	var p notePayload
 	d := json.NewDecoder(bytes.NewReader(a.Payload))

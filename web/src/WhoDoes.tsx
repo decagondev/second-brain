@@ -56,7 +56,7 @@ export function RolesCard({ space, fetcher = fetch }: { space: string; fetcher?:
   useEffect(() => {
     let live = true;
     call(fetcher, "GET", `${base}/roles`)
-      .then((x) => live && setD(x as unknown as { roles: Role[]; hidden: number; vacant: number }))
+      .then((x) => live && Array.isArray(x.roles) && setD({ roles: x.roles as Role[], hidden: Number(x.hidden ?? 0), vacant: Number(x.vacant ?? 0) }))
       .catch(() => undefined);
     return () => {
       live = false;
@@ -115,7 +115,7 @@ export function ProceduresCard({ space, fetcher = fetch }: { space: string; fetc
   useEffect(() => {
     let live = true;
     call(fetcher, "GET", `${base}/procedures`)
-      .then((x) => live && setPs((x.procedures as Procedure[]) ?? []))
+      .then((x) => live && setPs(Array.isArray(x.procedures) ? (x.procedures as Procedure[]) : []))
       .catch(() => undefined);
     return () => {
       live = false;

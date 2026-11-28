@@ -11,6 +11,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Added
 
+- Dates, risks and reports: sb-space(5) `contracts` and contract dates for owners to confirm with `POST /v1/me/dates/ID/confirm` (SB-6801); `type: obligation` and `GET /v1/spaces/NAME/calendar` with `?format=ics` and `POST …/calendar/done` (SB-6802); `GET /v1/spaces/NAME/vendors` (SB-6803); `GET /v1/spaces/NAME/risks` (SB-6804); sb-space(5) `business_review` (SB-6805); `POST /v1/spaces/NAME/questions/ID/update` (SB-6806); notify kind `due`.
 - Who does what: `type: role` and `GET /v1/spaces/NAME/roles` (SB-6701); questions to a role and `GET /v1/me/roles` (SB-6702); `type: procedure` with `POST /v1/spaces/NAME/runs` and notes or skips on `POST /v1/me/actions/ID/done` (SB-6703); `schedule:` offers (SB-6704); handover briefs and `POST /v1/spaces/NAME/handovers/ID/move` (SB-6705); suggested edits for steps that drift (SB-6706); vacant roles (SB-6707); notify kind `business`.
 - Run the week: `type: metric` documents computed weekly by code as their owner from a sheet, QuickBooks, HubSpot, tickets or the brain's own counts (SB-6601, SB-6602); `GET /v1/spaces/NAME/scorecard` (SB-6603, LAW-35); goal `key_results` (SB-6604); `POST|GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID` (SB-6605); sb-space(5) `meeting` and agendas under `notes/NAME/meetings/` (SB-6606); transcripts propose issues solved (SB-6607); notify kind `goal`.
 - Reach support and files: `docs: box` and `docs: dropbox` with sb-cell(5) `connectors.docs.folders` (SB-6501, SB-6502); `code: gitlab` with `connectors.code.projects` and `POST /hooks/gitlab` (SB-6503); `tickets: zendesk` (SB-6504); sb-space(5) `support_view` (SB-6505); the `web` kind, `web: sites` and sb-space(5) `sites` (SB-6506); `sb selfhost check-connector` and `sb prove SB-6501` to `SB-6506` (SB-6507)
@@ -125,6 +126,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Fixed
 
+- BUG-0033: goal check-ins couldn't be published to a folder share; notes may now go under `goals/`, `meetings/`, `reviews/` and `risks/` too (SB-6805).
 - A new pull request or ticket in a space with `on: [pr-opened]` or `[ticket-filed]` now puts its draft in the stewards' queue; the draft kinds check had refused it (BUG-0031)
 - A cell with its web UI configured starts; the UI no longer clashes with SCIM's routes (BUG-0026).
 - SCIM user and group ids are `usr_…` and `grp_…`, so legal holds and erasure accept real users (BUG-0025).

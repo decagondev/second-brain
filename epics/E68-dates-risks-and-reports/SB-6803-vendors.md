@@ -13,7 +13,7 @@ summary: "Nobody can say who owns a tool, what it costs or when its contract end
 | Manual | [`sb-api(3)`](../../manual/sb-api.3.md), [`sb-departments(7)`](../../manual/sb-departments.7.md) |
 | Laws | LAW-01, LAW-14 |
 | Depends on | SB-6801, SB-1105 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,24 @@ Nobody can say who owns a tool, what it costs or when its contract ends.
 
 ## Acceptance criteria
 
-- [ ] A document with `type: vendor` (owner, annual cost, contract, data held, label) becomes a vendor
-- [ ] `GET /v1/spaces/NAME/vendors` shows each with its owner, contract dates and 12 months of QuickBooks spend computed by code
-- [ ] A vendor holding personal data with no contract is flagged to its owner
+- [x] A document with `type: vendor` (owner, annual cost, contract, data held, label) becomes a vendor
+- [x] `GET /v1/spaces/NAME/vendors` shows each with its owner, contract dates and 12 months of QuickBooks spend computed by code
+- [x] A vendor holding personal data with no contract is flagged to its owner
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] `ask.ParseVendor` and the register
-- [ ] Spend from QuickBooks
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] `ask.ParseVendor` and the register
+- [x] Spend from QuickBooks
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-28: planned.
+
+2026-11-28: built. `ask.ParseVendor`, `Stewards.VendorsOf`, `GET /v1/spaces/NAME/vendors`: owner, cost, the contract's confirmed dates for someone who can open it, and 12 months of the profit and loss lines naming the vendor summed by code; a vendor with personal data and no contract is flagged and its owner told once; web `VendorsCard`.
 
 ## Definition of done
 

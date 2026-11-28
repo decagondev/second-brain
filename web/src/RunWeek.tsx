@@ -33,7 +33,7 @@ export function ScorecardCard({ space, fetcher = fetch }: { space: string; fetch
   useEffect(() => {
     let live = true;
     call(fetcher, "GET", `/v1/spaces/${encodeURIComponent(space)}/scorecard`)
-      .then((x) => live && setD(x as unknown as Scorecard))
+      .then((x) => live && Array.isArray(x.metrics) && setD({ space, metrics: x.metrics as MetricRow[], hidden: Number(x.hidden ?? 0), problems: Array.isArray(x.problems) ? (x.problems as Scorecard["problems"]) : [] }))
       .catch(() => undefined);
     return () => {
       live = false;
@@ -153,7 +153,8 @@ export function IssuesCard({ space, fetcher = fetch }: { space: string; fetcher?
   const base = `/v1/spaces/${encodeURIComponent(space)}/issues`;
   async function load() {
     try {
-      setD((await call(fetcher, "GET", base)) as unknown as { open: Issue[]; solved: Issue[] });
+      const x = await call(fetcher, "GET", base);
+      setD(Array.isArray(x.open) ? { open: x.open as Issue[], solved: Array.isArray(x.solved) ? (x.solved as Issue[]) : [] } : undefined);
     } catch {
       setD(undefined);
     }

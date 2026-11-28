@@ -43,7 +43,7 @@ function GoalList({ goals }: { goals: GoalRow[] }) {
           </span>
           {g.silent && <span className="meta overdue"> · {t("No check-in for 3 weeks")}</span>}
           {g.at_risk && <span className="meta overdue"> · {t("Key results off target")}</span>}
-          {g.key_results && g.key_results.length > 0 && (
+          {Array.isArray(g.key_results) && g.key_results.length > 0 && (
             <ul aria-label={t("Key results of {goal}", { goal: g.title })}>
               {g.key_results.map((k) => (
                 <li key={k.metric}>

@@ -148,3 +148,16 @@ func TestNoteRedates(t *testing.T) {
 		t.Fatalf("acl %q", acl)
 	}
 }
+
+// BUG-0033: every folder a note may go in, and nothing outside its space's.
+func TestNotePaths(t *testing.T) {
+	for p, ok := range map[string]bool{
+		"notes/ops/qs_1.md": true, "notes/ops/updates/qs_1.md": true, "notes/ops/goals/qs_1.md": true, "notes/ops/meetings/qs_1.md": true,
+		"notes/ops/reviews/qs_1.md": true, "notes/ops/risks/qs_1.md": true, "notes/company/qs_1.md": true,
+		"notes/ops/other/qs_1.md": false, "notes/ops/goals/x/qs_1.md": false, "notes/../qs_1.md": false, "notes/ops/qs_1.txt": false,
+	} {
+		if notePath.MatchString(p) != ok {
+			t.Errorf("%s: %v", p, !ok)
+		}
+	}
+}

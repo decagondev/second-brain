@@ -43,7 +43,7 @@ describe("run the week", () => {
     const calls: string[] = [];
     const fetcher: Fetch = async (u, init) => {
       calls.push(`${init?.method ?? "GET"} ${u} ${init?.body ?? ""}`.trim());
-      if (u.endsWith("/issues") && !init?.method) return json({ open: [{ id: "qs_1", text: "The scanner jams", raised: true, proposed: { decision: "docs:t.md" } }], solved: [] });
+      if (u.endsWith("/issues") && (init?.method ?? "GET") === "GET") return json({ open: [{ id: "qs_1", text: "The scanner jams", raised: true, proposed: { decision: "docs:t.md" } }], solved: [] });
       return json({ id: "qs_1" });
     };
     const { container } = render(

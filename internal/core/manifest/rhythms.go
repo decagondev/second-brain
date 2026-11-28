@@ -162,6 +162,14 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "meeting": // SB-6606
 		s.Meeting = c.oneOf(v, f, MeetingDays)
 		return
+	case "contracts": // SB-6801
+		s.Contracts = c.contractFolders(v, f)
+		return
+	case "business_review": // SB-6805
+		if b := c.boolOf(v, f); b != nil {
+			s.BusinessReview = *b
+		}
+		return
 	}
 	s.Rhythms = c.rhythms(v, f)
 }
@@ -198,6 +206,12 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.Meeting != "" { // SB-6606
 		out += fmt.Sprintf("    meeting: %s%s", sp.Meeting, nl)
+	}
+	if len(sp.Contracts) > 0 { // SB-6801
+		out += fmt.Sprintf("    contracts: %s%s", flowList(sp.Contracts, true), nl)
+	}
+	if sp.BusinessReview { // SB-6805
+		out += fmt.Sprintf("    business_review: true%s", nl)
 	}
 	if sp.Onboarding != nil {
 		out += fmt.Sprintf("    onboarding: %t%s", *sp.Onboarding, nl)
@@ -323,4 +337,32 @@ func formatRhythms(rs map[string]Rhythm) string {
 		parts = append(parts, head+", steps: [ "+strings.Join(steps, ", ")+" ] }")
 	}
 	return "{ " + strings.Join(parts, ", ") + " }"
+}
+
+// MaxContractFolders is the most folders a space's contracts names.
+const MaxContractFolders = 10
+
+// contractFolders reads a space's contracts: folders, KIND:/Folder/ (SB-6801).
+func (c *checker) contractFolders(v *node, f string) []string {
+	vs, ns, ok := c.list(v, f, `["docs:/Legal/Contracts/"]`)
+	if !ok {
+		return nil
+	}
+	if len(vs) > MaxContractFolders {
+		c.add(v, f, "at most %d folders", MaxContractFolders)
+	}
+	var out []string
+	for j, it := range vs {
+		fj := fmt.Sprintf("%s[%d]", f, j)
+		kind, id, _ := strings.Cut(it, ":")
+		switch {
+		case startItem.FindStringSubmatch(it) == nil || kind == "" || !strings.HasPrefix(id, "/") || !strings.HasSuffix(id, "/"):
+			c.add(ns[j], fj, "%q must be a folder KIND:/Folder/", it)
+		case contains(out, it):
+			c.add(ns[j], fj, "%q is listed twice", it)
+		default:
+			out = append(out, it)
+		}
+	}
+	return out
 }

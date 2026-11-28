@@ -738,10 +738,11 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		StartItems: func(name string) []string { return m.Effective(name).StartHere }, Members: c.noteReaders(m),
 		Children: m.Children, Policies: c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },
 		Parent: func(name string) string { return m.Spaces[name].Parent }, StewardPeople: c.stewardPeople(m),
-		BudgetShare: c.budgetShare, // SB-4503
-		Actions:     c.Traces,      // SB-4504
-		Rescope:     c.rescope,     // SB-4602
-		Saved:       c.Traces,      // SB-4603
+		BudgetShare: c.budgetShare,                                      // SB-4503
+		Actions:     c.Traces,                                           // SB-4504
+		Rescope:     c.rescope,                                          // SB-4602
+		Saved:       c.Traces,                                           // SB-4603
+		Done:        c.obligationsDone(), Accounting: accountingKind(m), // SB-6802, SB-6803
 		Requests: func(name string) ([]string, int, bool) { // SB-4104
 			if r := m.Spaces[name].Requests; r != nil {
 				return r.Categories, r.DueDays, true

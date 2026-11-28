@@ -312,3 +312,6 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-11-28 | LAW-12 | Tested (extended) | SB-6701, SB-6707: a role's holders are read as active people at the moment, so a deprovisioned holder leaves it vacant at once and is never named (TestWhoDoesWhatThroughARunningCell) |
 | 2026-11-28 | LAW-30 | Tested (extended) | SB-6705: a role's handover brief draws on the role's documents and open work only, never the old holder's own questions or memory (TestWhoDoesWhatThroughARunningCell) |
 | 2026-11-28 | LAW-29 | Tested (extended) | SB-6704: a scheduled procedure is only offered; nothing starts until a steward starts it (TestWhoDoesWhatThroughARunningCell) |
+| 2026-11-28 | LAW-01 | Tested (extended) | SB-6806: an update for everyone keeps a review's line only when every member can open every document it came from, checked as each (TestDatesRisksAndReportsThroughARunningCell) |
+| 2026-11-28 | LAW-29 | Tested (extended) | SB-6801, SB-6805: contract dates remind no one until their owner confirms them, and the business review waits for a steward (TestDatesRisksAndReportsThroughARunningCell) |
+| 2026-11-28 | LAW-32 | Tested (extended) | SB-6805, SB-6806: a review and an update carry the highest label of the documents they came from (TestReviewLines) |
