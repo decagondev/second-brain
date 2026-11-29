@@ -93,6 +93,7 @@ func (h Questions) Register(mux *http.ServeMux) {
 	h.registerDecide(mux)   // SB-7001 to SB-7007
 	h.registerProve(mux)    // SB-7101 to SB-7106
 	h.registerBook(mux)     // SB-7201 to SB-7207
+	h.registerActs(mux)     // SB-7401 to SB-7406
 }
 
 func (h Questions) k() Knowledge { return Knowledge{Release: h.Release, NewID: h.NewID} }

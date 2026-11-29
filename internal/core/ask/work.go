@@ -169,6 +169,17 @@ type WorkStore interface {
 	PlansOf(ctx context.Context, tenant, owner string) ([]WorkPlan, error)
 	PutRehearsal(ctx context.Context, r Rehearsal) error
 	Rehearsals(ctx context.Context, tenant, space string) ([]Rehearsal, error)
+	// Grants, acts, levels and corrections are the act path's (SB-7401 to SB-7406).
+	PutGrant(ctx context.Context, g Grant) error
+	GetGrant(ctx context.Context, tenant, id string) (Grant, bool, error)
+	Grants(ctx context.Context, tenant string) ([]Grant, error)
+	PutAct(ctx context.Context, a AgentAct) error
+	GetAct(ctx context.Context, tenant, id string) (AgentAct, bool, error)
+	ActsIn(ctx context.Context, tenant, space string) ([]AgentAct, error)
+	PutAutonomy(ctx context.Context, a Autonomy) error
+	Autonomies(ctx context.Context, tenant string) ([]Autonomy, error)
+	PutCorrection(ctx context.Context, c CorrectionTally) error
+	Corrections(ctx context.Context, tenant string) ([]CorrectionTally, error)
 }
 
 // Open says whether an item is still being worked or waited on.
@@ -696,6 +707,14 @@ func (x Stewards) AnswerWork(ctx context.Context, s tenancy.Scope, id, text stri
 	if err := x.workOn(ctx, &w); err != nil {
 		return WorkItem{}, err
 	}
+	if w.Outcome == OutcomeHandedBack { // SB-7406: a hand-back asks the stewards for a procedure or precedent
+		q := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: RuleAsker, Space: SpaceKey(w.Space), At: x.Now().UTC(),
+			Question:   firstLine("The " + w.Head + " head handed back " + w.ID + " after three questions: a procedure or a precedent for it would help."),
+			Correction: &CorrectionMeta{Kind: "step", Evidence: []string{w.ID}}}
+		if err := x.Store.PutStewardQuestion(ctx, q); err != nil {
+			return WorkItem{}, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
+		}
+	}
 	return w, nil
 }
 
@@ -703,6 +722,12 @@ func (x Stewards) AnswerWork(ctx context.Context, s tenancy.Scope, id, text stri
 // edited it: a request is answered with it, as them, and the head drafts a precedent for the
 // space's stewards to publish (SB-7206).
 func (x Stewards) AcceptWork(ctx context.Context, s tenancy.Scope, id string, edited bool) (WorkItem, error) {
+	return x.AcceptEdited(ctx, s, id, edited, "")
+}
+
+// AcceptEdited is AcceptWork with the person's edited text, when they edited it: the result
+// becomes theirs, and what they took out is counted toward a proposed rule (SB-7406).
+func (x Stewards) AcceptEdited(ctx context.Context, s tenancy.Scope, id string, edited bool, text string) (WorkItem, error) {
 	w, err := x.myItem(ctx, s, id)
 	if err != nil {
 		return WorkItem{}, err
@@ -711,8 +736,19 @@ func (x Stewards) AcceptWork(ctx context.Context, s tenancy.Scope, id string, ed
 		return WorkItem{}, fmt.Errorf("%w: nothing to accept yet", ErrInvalid)
 	}
 	w.State, w.Outcome, w.Question, w.WaitsOn = WorkDone, OutcomeAccepted, nil, nil
-	if edited {
+	if edited || strings.TrimSpace(text) != "" {
 		w.Outcome = OutcomeEdited
+	}
+	if t := strings.TrimSpace(text); t != "" && t != w.Result.Text {
+		if utf8.RuneCountInString(t) > MaxReply {
+			return WorkItem{}, fmt.Errorf("%w: an edited result is at most %d characters", ErrInvalid, MaxReply)
+		}
+		if err := x.Edited(ctx, w.Space, w.ID, w.Result.Text, t); err != nil {
+			return WorkItem{}, err
+		}
+		r := *w.Result
+		r.Text = t
+		w.Result = &r
 	}
 	if w.From == FromRequest && strings.HasPrefix(w.Source, "qs_") {
 		now := x.Now().UTC()

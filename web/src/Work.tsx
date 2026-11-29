@@ -70,6 +70,26 @@ export function WorkCard({ space, fetcher = fetch }: { space: string; fetcher?: 
   );
 }
 
+interface Act {
+  id: string;
+  head: string;
+  tool: string;
+  state: string;
+  payload_sha256: string;
+  receipt?: string;
+  why?: string;
+  undo_until?: string;
+}
+
+const actStates: Record<string, string> = {
+  proposed: msg("waiting for your tap"),
+  held: msg("held"),
+  ran: msg("ran"),
+  did_not_run: msg("did not run"),
+  stopped: msg("stopped"),
+  undone: msg("undone"),
+};
+
 interface MyAgent {
   space: string;
   role: string;
@@ -82,7 +102,11 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
   const [roles, setRoles] = useState<MyAgent[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [acts, setActs] = useState<Act[]>([]);
   const load = () => {
+    call(fetcher, "GET", "/v1/me/acts")
+      .then((x) => Array.isArray(x.acts) && setActs(x.acts as Act[]))
+      .catch(() => undefined);
     call(fetcher, "GET", "/v1/me/agents")
       .then((x) => Array.isArray(x.roles) && setRoles(x.roles as MyAgent[]))
       .catch(() => undefined);
@@ -91,7 +115,7 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
       .catch(() => undefined);
   };
   useEffect(load, [fetcher]);
-  if (roles.length === 0 && items.length === 0) return null;
+  if (roles.length === 0 && items.length === 0 && acts.length === 0) return null;
   const act = (method: string, path: string, body?: unknown) => call(fetcher, method, path, body).then(load).catch(() => undefined);
   return (
     <section aria-label={t("Your agents")} className="start">
@@ -105,6 +129,30 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
             ) : (
               <button type="button" onClick={() => act(r.working ? "DELETE" : "PUT", `/v1/me/agents/${encodeURIComponent(r.space)}/${encodeURIComponent(r.role)}`)}>
                 {r.working ? t("Stop it working as me") : t("Let the agent work as me")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {acts.length > 0 && <h3>{t("Its acts")}</h3>}
+      <ul>
+        {acts.map((a) => (
+          <li key={a.id}>
+            {a.tool} <span className="meta">· {a.head} · {t(actStates[a.state] ?? a.state)}{a.receipt ? ` · ${a.receipt}` : ""}</span>
+            {a.why && <p className="meta">{a.why}</p>}
+            {a.state === "proposed" && (
+              <button type="button" onClick={() => act("POST", `/v1/me/acts/${encodeURIComponent(a.id)}/do`, { payload_sha256: a.payload_sha256 })}>
+                {t("Do it")}
+              </button>
+            )}
+            {(a.state === "held" || a.state === "proposed") && (
+              <button type="button" onClick={() => act("POST", `/v1/me/acts/${encodeURIComponent(a.id)}/stop`)}>
+                {t("Stop")}
+              </button>
+            )}
+            {a.state === "ran" && a.undo_until && (
+              <button type="button" onClick={() => act("POST", `/v1/me/acts/${encodeURIComponent(a.id)}/undo`)}>
+                {t("Undo")}
               </button>
             )}
           </li>

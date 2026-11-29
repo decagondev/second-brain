@@ -11,9 +11,11 @@ import (
 	"strings"
 	"time"
 
+	"example.com/second-brain/internal/adapters/agenttools/recorded"
 	"example.com/second-brain/internal/core/ask"
 	"example.com/second-brain/internal/core/manifest"
 	"example.com/second-brain/internal/core/notify"
+	"example.com/second-brain/internal/core/ports"
 )
 
 // Agents that follow the book (SB-7201 to SB-7207): the procedure gate the evals job
@@ -112,6 +114,12 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
+	if err := x.SweepActs(ctx, now); err != nil { // SB-7403: holds that have passed
+		return nil, err
+	}
+	if err := x.ProposeLevels(ctx, now); err != nil { // SB-7402: Mondays
+		return nil, err
+	}
 	var out []notify.AgentAlert
 	for _, n := range ns {
 		if len(n.To) > 0 {
@@ -144,6 +152,9 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 			Text: "A procedure in " + space + " is held for agent runs: its eval cases failed. People can still run it.", Space: space})
 		st.Told, told = st.Version, true
 		gates[doc] = st
+		if err := x.DropHead(ctx, space, "", "a procedure failed its gate"); err != nil { // SB-7402
+			return nil, err
+		}
 	}
 	if told {
 		if err := writeJSONFile(ProceduresPath(c.Config.State), gates); err != nil {
@@ -215,3 +226,26 @@ func (c *Cell) mornings(ctx context.Context, now time.Time) ([]notify.AgentAlert
 	}
 	return out, nil
 }
+
+// VendorTools are the write tools whose vendors are adapters (SB-7405): until an account proves
+// a real one, each is its recorded fake.
+var VendorTools = []string{"linear-issue", "jira-issue", "chat-post", "calendar-hold", "mail-send"}
+
+// agentTools are the write tools' adapters: the cell's own, and a recorded fake for each
+// vendor's, kept for the cell's life so its undo finds its acts.
+func (c *Cell) agentTools(x ask.Stewards) map[string]ports.ActTool {
+	c.toolsOnce.Do(func() {
+		c.recorded = map[string]*recorded.Tool{}
+		for _, n := range VendorTools {
+			c.recorded[n] = &recorded.Tool{Name: n}
+		}
+	})
+	out := x.InternalTools()
+	for n, t := range c.recorded {
+		out[n] = t
+	}
+	return out
+}
+
+// RecordedTool is a vendor tool's recorded fake, for tests.
+func (c *Cell) RecordedTool(name string) *recorded.Tool { return c.recorded[name] }

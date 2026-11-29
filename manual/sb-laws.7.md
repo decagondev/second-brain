@@ -35,6 +35,7 @@ LAW-35 a number shows only to who could count it
 LAW-36 a team's own answers are only counted
 LAW-37 an agent stands in for one person
 LAW-38 delegation is two levels and visible
+LAW-39 acting is granted, never assumed
 LAW-40 a rule is checked by code before anything leaves
 ```
 
@@ -282,6 +283,12 @@ A head (SB-7203) works only as the one active holder of its role who agreed to i
 The orchestrator (SB-7301) plans only for the heads that work now, at most 10 items, one a head, each bounded to its head's space with no action of its own, from the instruction alone; it never reads a department's documents, and its report shows an item's result only to an operator who can open every cite. A head's item may be handed to another department's head once (SB-7304): a second handoff, or one back to a space already in the chain, goes to the people instead. Every item is on the control room (SB-7306) with its state, cost and who it waits on. Nothing delegates further.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW38_DelegationIsTwoLevelsAndVisible`: random plans a model might give, with unknown heads, repeats and too many items, through the real planner; random handoffs through the real check; random results through the real visibility gate; SB-7301, SB-7304) · Selftest (`TestSelfDelegationPastTwoLevelsIsCaught`: a plan to a head that doesn't work, or a chain that grows, goes red) · Cell (`TestOneOrchestratorThroughARunningCell`).
+
+### LAW-39: Acting is granted, never assumed {#law-39}
+
+A head acts without its person's tap on the payload (LAW-15) only within a grant that person signed for that head and that action (SB-7401), active, unwithdrawn, for that space, within its limits and audience, and only at a level the person granted (SB-7402). Moving money, legal commitments, a decision about a named person, a confidential post to a channel and `mail-send` are never grantable, in code. A level moves up only when a person moves it, after four good weeks, and drops to 0 at once on a rule's block or an undo. Every act is audited before it runs and is done only with a receipt (LAW-04, LAW-05).
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW39_ActingIsGrantedNeverAssumed`: random grants, some expired, withdrawn, for another action or space or used up, over random acts, some moving money, deciding about a person, confidential to a channel or outside the audience, through the real grant check; and random records through the real autonomy numbers; SB-7401, SB-7402) · Selftest (`TestSelfActingWithoutAGrantIsCaught`: money through a grant, a withdrawn grant, an undo counted as fine, go red) · Cell (`TestAgentsThatActThroughARunningCell`).
 
 ### LAW-40: A rule is checked by code before anything leaves {#law-40}
 

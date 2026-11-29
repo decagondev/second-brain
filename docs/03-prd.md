@@ -1665,10 +1665,10 @@ gantt
 
 **Exit gate**
 
-- [ ] An agent acts only within a signed, unexpired grant; money, decisions about a named person, legal commitments and confidential posts are refused by code (LAW-39 green)
-- [ ] Every act has a hold it can be stopped in, a receipt naming its grant and step, and an undo where its tool has one
-- [ ] No autonomy level moves up by itself, and any slip drops it to draft at once
-- [ ] Every law test still green; no new store, service or Go module
+- [x] An agent acts only within a signed, unexpired grant; money, decisions about a named person, legal commitments and confidential posts are refused by code (LAW-39 green)
+- [x] Every act has a hold it can be stopped in, a receipt naming its grant and step, and an undo where its tool has one
+- [x] No autonomy level moves up by itself, and any slip drops it to draft at once
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

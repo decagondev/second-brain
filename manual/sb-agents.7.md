@@ -43,6 +43,7 @@ tool call: killed? → authorise → audit → approved? → execute
 | `leader-week` | The week across a department's branch for its stewards, each line cited or counted, every Monday (SB-4503) | No. A steward publishes it |
 | `chief-of-staff` | Plans an operator's instruction as at most 10 work items for the heads that work now, from the instruction alone; nothing runs until they press **Run** (SB-7301) | No. Each head works as its person, who accepts each result |
 | `head-NAME` | One for each of the twelve templates: does a role holder's work as them, following the space's procedures and precedents and asking them when unsure (SB-7302) | No. It drafts; its person accepts |
+| `checker` | A second pair of eyes on one act: reads only its output and its step's criteria and says pass or fail, on the small tier; it can only add a "no" (SB-7404) | No |
 | `procedure-step` | Does one `[agent]` step of a procedure run as the head's person, every claim cited (SB-7202) | No. Its output is kept on the run, and a person ends the item |
 | workflow, e.g. `ticket-update` | Proposes one consequential action | Only after approval, and only with a receipt |
 
@@ -285,6 +286,32 @@ A **head** is the agent a role names (`agent: NAME`, sb-departments(7), A head f
 
 **Delegation is two levels** (LAW-38). The orchestrator delegates to heads; a head's item may be handed across once; nobody delegates further, and agents don't hold conversations with each other.
 
+### Agents that act (SB-7401 to SB-7406)
+
+A head drafts by default. It acts only with a **write tool** of the release's registry, as its person, and every act follows one path: the head must work as its person now (LAW-37); the kill switch and its pause; the **code checks** (the space's rules by code, LAW-40; every claim of a text act cited, LAW-14; the label, and never a confidential post to a channel, LAW-32; the recipients); the **checker**; then either a tap or a grant; an audit row before the tool acts (LAW-04); and the act counts as done only with the tool's receipt (LAW-05).
+
+| Tool | Does | Undo | Most |
+|---|---|---|---|
+| `note-reply` | Answers an internal request as the person, with the act's text and cites | Takes the reply back while it is still theirs and unpublished | Within a grant |
+| `step-tick` | Ticks one of the person's procedure steps | Unticks it | Within a grant |
+| `step-assign` | Gives one of the person's steps to someone (`to`) | Gives it back | Within a grant |
+| `linear-issue`, `jira-issue` | Files or updates a ticket | Closes it | Within a grant |
+| `chat-post` | Posts in an internal channel (Slack, Teams or Mattermost) | Deletes the post | Within a grant |
+| `calendar-hold` | Places a calendar hold (Google or Outlook) | Removes it | Within a grant |
+| `mail-send` | Sends mail from the space's shared mailbox | — | One tap, always |
+
+The cell does the first three itself; the vendors' tools are adapters (`ports.ActTool`), each built against a recorded fake until a real account proves it (sb-connector(3), Act). CRM, HRIS and accounting writes aren't tools. A tool not in the registry is `EPERM`.
+
+**Grants** (SB-7401). The holder of a role whose head works as them signs a grant in the web app (sb-ask(3), Your agents): one head, one action, the spaces it covers, its limits (`per_day`, `amount_at_most`, `audience`: `internal` or `named-domains` with its `domains`), a hold and at most **90 days**, with a reason. It is kept with the SHA-256 of its terms and audited (`kind: approval`, `grant_signed`). An act a grant covers runs without a tap after its hold; anything outside it waits for the person's tap on exactly that payload (LAW-15). **Never grantable**, refused by code: moving money (`payment`, `refund`, `transfer`), legal commitments, an act whose text decides about a named person (hiring, pay, performance, leave, termination), a confidential post to a channel, and `mail-send`. Withdrawing a grant stops its next act.
+
+**Autonomy you earn** (SB-7402). A head has a level for each action: **0** draft only (the default), **1** act after one tap, **2** act within a grant. Each Monday, code looks at each head and action's last 4 weeks: at least 20 acts, an act in every one of the 4 weeks, at least 90% run and not undone, no rule block and no undo, and the space's latest rehearsal agreeing at least 85% (Rehearsals, above). When they hold, the head's person gets one proposal with those numbers in their own queue; they move the level up, one at a time (`PUT /v1/me/agents/SPACE/ROLE/level`); nothing moves up by itself. A rule's block of an act or an undo drops that action's level to 0 at once, audited.
+
+**A hold and an undo** (SB-7403). An act within a grant waits its hold (`hold_minutes`, 15 by default, 0 to 1440, per grant), in its person's list with **Stop**, which ends it unrun (audited `DidNotRun`). The business tick runs each act whose hold has passed, checking again that the head works as its person and the grant still holds. A run act whose tool can undo has **Undo** for **7 days**. The act is its own receipt: the head, the person it stood in for, the grant or the tap, the step, the checks passed, the checker's verdict and the cites.
+
+**A second pair of eyes** (SB-7404). After the code checks, `checker`, a small-tier bundled agent, reads only the act's text and its procedure step's `check:` criteria and answers pass or fail with a reason. Code failing refuses the act; the checker failing where code passed sends the act to its person for a tap, whatever its grant, with the reason; an answer that can't be read is a fail. The verdict is on the act. Its suite is `agent-checker`.
+
+**Corrections that teach** (SB-7406). When a person corrects a head, code proposes the fitting change once, with its evidence by id, and nothing changes until someone accepts it: an undo proposes an eval case (to the person, and to the head's owner when that is a person); a stopped step's act proposes that the procedure's owner look at the step; an accepted item edited by its person drafts a precedent as before (SB-7206); and a word of four letters or more that people take out of the same space's head's results **3 times** proposes a `never_words` rule to its stewards, once.
+
 ### The tool bus
 
 Every tool call takes the same path, in this order:
@@ -330,7 +357,7 @@ Agents reach a model only through the gateway's `Model` port ([ADR-0019](../docs
 
 ## LAWS
 
-LAW-37 An agent stands in for one person and never reaches past them; LAW-38 delegation is two levels and visible; LAW-40 a rule is checked by code before anything leaves ([sb-laws(7)](sb-laws.7.md#law-37)).
+LAW-37 An agent stands in for one person and never reaches past them; LAW-38 delegation is two levels and visible; LAW-39 acting is granted, never assumed; LAW-40 a rule is checked by code before anything leaves ([sb-laws(7)](sb-laws.7.md#law-37)).
 
 [LAW-04](sb-laws.7.md#law-04), [LAW-09](sb-laws.7.md#law-09), [LAW-10](sb-laws.7.md#law-10), [LAW-14](sb-laws.7.md#law-14).
 

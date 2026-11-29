@@ -28,6 +28,9 @@ func (m Model) Complete(_ context.Context, req ports.ModelRequest) (ports.ModelR
 	if strings.Contains(req.System, "into one filter") { // SB-7105: a records filter from the words alone
 		return ports.ModelResponse{Text: recordsFilter(last)}, nil
 	}
+	if strings.Contains(req.System, "second pair of eyes") { // SB-7404: every quoted phrase of the criteria in the output
+		return ports.ModelResponse{Text: checkerVerdict(last)}, nil
+	}
 	bs := block.FindAllStringSubmatch(last, -1)
 	type cl struct {
 		Text     string   `json:"text"`
@@ -125,4 +128,19 @@ func tablePlan(msg string) string {
 		}
 	}
 	return `{"op": ""}`
+}
+
+var quotedRe = regexp.MustCompile(`"([^"]{1,200})"`)
+
+// checkerVerdict passes an output that holds every quoted phrase of its criteria, and fails
+// one that misses any, case blind (SB-7404).
+func checkerVerdict(msg string) string {
+	criteria, output, _ := strings.Cut(strings.TrimPrefix(msg, "Criteria: "), "\n\nOutput:\n")
+	for _, m := range quotedRe.FindAllStringSubmatch(criteria, -1) {
+		if !strings.Contains(strings.ToLower(output), strings.ToLower(m[1])) {
+			b, _ := json.Marshal(map[string]any{"pass": false, "reason": "it doesn't say " + m[1]})
+			return string(b)
+		}
+	}
+	return `{"pass": true, "reason": "it meets the criteria"}`
 }

@@ -46,4 +46,24 @@ describe("agents that follow the book", () => {
     expect(screen.getByRole("region", { name: "Your agents" }).textContent).toContain("Step 2 failed its check.");
     expect(await violations(container)).toEqual([]);
   });
+
+  it("shows the head's acts with Do it on a proposed one and Undo on one that ran", async () => {
+    const calls: string[] = [];
+    const fetcher: Fetch = async (u, init) => {
+      calls.push(`${init?.method} ${u} ${init?.body ?? ""}`);
+      if (u === "/v1/me/acts")
+        return json({ acts: [{ id: "aa_1", head: "head-support", tool: "linear-issue", state: "proposed", payload_sha256: "abc" }, { id: "aa_2", head: "head-support", tool: "note-reply", state: "ran", payload_sha256: "def", receipt: "reply:qs_1", undo_until: "2026-12-07T00:00:00Z" }] });
+      if (u === "/v1/me/agents") return json({ roles: [] });
+      return json({ items: [] });
+    };
+    const { container } = render(<MyAgents fetcher={fetcher} />);
+    await act(async () => {});
+    expect(screen.getByRole("region", { name: "Your agents" }).textContent).toContain("linear-issue · head-support · waiting for your tap");
+    fireEvent.click(screen.getByRole("button", { name: "Do it" }));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await act(async () => {});
+    expect(calls).toContain('POST /v1/me/acts/aa_1/do {"payload_sha256":"abc"}');
+    expect(calls).toContain("POST /v1/me/acts/aa_2/undo ");
+    expect(await violations(container)).toEqual([]);
+  });
 });

@@ -110,6 +110,8 @@ type StewardQuestion struct {
 	// (SB-7201); StandIn asks a role's holder to let its head work as them (SB-7203).
 	Rule    *RuleBlock  `json:"rule,omitempty"`
 	StandIn *StandInAsk `json:"stand_in,omitempty"`
+	// Correction marks a change a person's correction proposed (SB-7406).
+	Correction *CorrectionMeta `json:"correction,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -138,6 +140,8 @@ type Stewards struct {
 	// and starts none.
 	Work          WorkStore
 	ProcedureGate func(ctx context.Context, doc string, version int) error
+	// Tools are the write tools' adapters by name (SB-7405); a tool with none doesn't run.
+	Tools map[string]ports.ActTool
 	// Shadows keep shadow runs, and FirstRing is whether this cell is in the first ring, on
 	// the testing channel (SB-4704). Either nil runs no shadow.
 	Shadows   ShadowStore

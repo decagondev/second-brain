@@ -13,7 +13,7 @@ summary: "One agent's output goes out on its own say-so."
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md), [`sb-evals(7)`](../../manual/sb-evals.7.md) |
 | Laws | LAW-09, LAW-14, LAW-40 |
 | Depends on | SB-7201, SB-7202 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,24 +21,26 @@ One agent's output goes out on its own say-so.
 
 ## Acceptance criteria
 
-- [ ] Code checks rules, cites, labels and recipients before anything leaves
-- [ ] A small-tier checker compares the output with the step's `check:` criteria and can only add a no
-- [ ] Disagreement goes to the person, and the verdict is on the receipt
+- [x] Code checks rules, cites, labels and recipients before anything leaves
+- [x] A small-tier checker compares the output with the step's `check:` criteria and can only add a no
+- [x] Disagreement goes to the person, and the verdict is on the receipt
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Bundled `checker` definition and suite
-- [ ] Check order in code
-- [ ] Verdict on receipts and value
-- [ ] Tests
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Bundled `checker` definition and suite
+- [x] Check order in code
+- [x] Verdict on receipts and value
+- [x] Tests
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-29: planned. The full description is in [28-book-orchestrate-act.md](../../docs/28-book-orchestrate-act.md#the-twenty-features).
+
+2026-11-29: built. `Stewards.codeChecks` (the rules, every claim cited, the label and LAW-32, the recipients), the bundled `checker` (prompt, definition, suite `agent-checker`, the offline model's `checkerVerdict`), `CheckOutput` on the small tier, a checker's fail sending the act to its person whatever its grant, the verdict on the act. Tested in TestAgentsThatActThroughARunningCell.
 
 ## Definition of done
 

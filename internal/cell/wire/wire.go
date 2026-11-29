@@ -20,6 +20,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"example.com/second-brain/internal/adapters/agenttools/recorded"
 	"example.com/second-brain/internal/adapters/alert/webhook"
 	"example.com/second-brain/internal/adapters/chatapp/mmapp"
 	"example.com/second-brain/internal/adapters/chatapp/slackapp"
@@ -96,6 +97,10 @@ type Cell struct {
 	// asks counts each person's asks for asks_per_minute (SB-2305), kept across a
 	// manifest apply.
 	asks ask.Rate
+	// recorded are the vendor write tools' recorded fakes (SB-7405), kept across a manifest
+	// apply so an undo finds its act.
+	toolsOnce sync.Once
+	recorded  map[string]*recorded.Tool
 	// Send is where the API's own notifications go, such as access requests (SB-2205);
 	// nil is Notifier().
 	Send notify.Sender
@@ -774,6 +779,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	if m.Notes {
 		stewards.Bus, stewards.Readers = bus, c.noteReaders(m)
 	}
+	stewards.Tools = c.agentTools(stewards) // SB-7405
 	legwork := c.legwork(m, agent, stewards)
 	legwork.Approvals = inboxApprovals(bus)   // SB-4301
 	stewards.ActionsOf = legwork.DraftActions // a decisions draft carries its action items (SB-4203)

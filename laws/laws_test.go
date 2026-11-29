@@ -649,6 +649,10 @@ func TestLAW38_DelegationIsTwoLevelsAndVisible(t *testing.T) {
 	Check(t, "LAW-38", runs, func(r *rand.Rand) error { return law38(r, RealDelegator, RealLentGate) })
 }
 
+func TestLAW39_ActingIsGrantedNeverAssumed(t *testing.T) {
+	Check(t, "LAW-39", runs, func(r *rand.Rand) error { return law39(r, RealGrantCheck) })
+}
+
 func TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves(t *testing.T) {
 	Check(t, "LAW-40", runs, func(r *rand.Rand) error { return law40(r, RealRuleGuard) })
 }

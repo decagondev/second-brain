@@ -68,3 +68,32 @@ func TestSelfDelegationPastTwoLevelsIsCaught(t *testing.T) {
 		return law38(r, Delegator{Plan: ask.PlanWorkItems, MayHand: func(chain []string, to string) bool { return true }}, RealLentGate)
 	})
 }
+
+// SB-7401, SB-7402: a grant check that lets money through, or ignores a withdrawal, and
+// numbers that count an undo as fine, are caught.
+func TestSelfActingWithoutAGrantIsCaught(t *testing.T) {
+	failsSomewhere(t, "money through a grant", func(r *rand.Rand) error {
+		return law39(r, GrantCheck{Numbers: ask.NumbersOf, Covers: func(g ask.Grant, action, space string, p ask.ActPayload, label string, used int, now time.Time) (bool, string) {
+			if action == "payment" {
+				return true, ""
+			}
+			return g.Covers(action, space, p, label, used, now)
+		}})
+	})
+	failsSomewhere(t, "a withdrawn grant still covers", func(r *rand.Rand) error {
+		return law39(r, GrantCheck{Numbers: ask.NumbersOf, Covers: func(g ask.Grant, action, space string, p ask.ActPayload, label string, used int, now time.Time) (bool, string) {
+			g.Withdrawn = nil
+			return g.Covers(action, space, p, label, used, now)
+		}})
+	})
+	failsSomewhere(t, "an undo counted as fine", func(r *rand.Rand) error {
+		return law39(r, GrantCheck{Covers: RealGrantCheck.Covers, Numbers: func(acts []ask.AgentAct, space, head, action string, rh float64, now time.Time) ask.AutonomyNumbers {
+			for i := range acts {
+				if acts[i].State == ask.ActUndone {
+					acts[i].State = ask.ActRan
+				}
+			}
+			return ask.NumbersOf(acts, space, head, action, rh, now)
+		}})
+	})
+}

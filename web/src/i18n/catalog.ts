@@ -1405,4 +1405,10 @@ export const catalog: Record<string, { de: string; fr: string; es: string; it: s
   "The control room": { de: "Der Kontrollraum", fr: "La salle de contrôle", es: "La sala de control", it: "La sala di controllo", nl: "De controlekamer" },
   "Minutes saved: {minutes} over {items} items.": { de: "Gesparte Minuten: {minutes} über {items} Einträge.", fr: "Minutes gagnées : {minutes} sur {items} éléments.", es: "Minutos ahorrados: {minutes} en {items} elementos.", it: "Minuti risparmiati: {minutes} su {items} elementi.", nl: "Bespaarde minuten: {minutes} over {items} items." },
   "From the control room": { de: "Aus dem Kontrollraum", fr: "Depuis la salle de contrôle", es: "Desde la sala de control", it: "Dalla sala di controllo", nl: "Vanuit de controlekamer" },
+  "Its acts": { de: "Seine Handlungen", fr: "Ses actions", es: "Sus acciones", it: "Le sue azioni", nl: "Zijn handelingen" },
+  "waiting for your tap": { de: "wartet auf Ihre Bestätigung", fr: "attend votre accord", es: "espera tu confirmación", it: "attende la tua conferma", nl: "wacht op jouw tik" },
+  "ran": { de: "ausgeführt", fr: "exécutée", es: "ejecutada", it: "eseguita", nl: "uitgevoerd" },
+  "did not run": { de: "nicht ausgeführt", fr: "non exécutée", es: "no ejecutada", it: "non eseguita", nl: "niet uitgevoerd" },
+  "undone": { de: "rückgängig gemacht", fr: "annulée", es: "deshecha", it: "annullata", nl: "ongedaan gemaakt" },
+  "Do it": { de: "Ausführen", fr: "Le faire", es: "Hacerlo", it: "Fallo", nl: "Doe het" },
 };

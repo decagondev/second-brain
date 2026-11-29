@@ -1,0 +1,679 @@
+package ask
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"regexp"
+	"sort"
+	"strings"
+	"time"
+
+	"example.com/second-brain/internal/core/approvals"
+	"example.com/second-brain/internal/core/audit"
+	"example.com/second-brain/internal/core/ingest"
+	"example.com/second-brain/internal/core/ports"
+	"example.com/second-brain/internal/core/tenancy"
+)
+
+// Agents that act (sb-agents(7), Agents that act; SB-7401 to SB-7405, LAW-39): a head acts
+// with a write tool of the release's registry, as its person. Without a grant every act waits
+// for its person's tap on that payload (LAW-15); with a grant its person signed for that head,
+// that action and its limits, an act waits a hold its person can stop, then runs. Every act
+// passes the code checks and the checker first, is audited before it runs (LAW-04), counts as
+// done only with a receipt (LAW-05), and can be undone for 7 days where its tool can. Moving
+// money, deciding about a named person, legal commitments and confidential posts to a
+// channel are never grantable.
+
+// AgentTool is one write tool of the registry.
+type AgentTool struct {
+	Name      string `json:"name"`
+	Connector string `json:"connector"`
+	Undo      bool   `json:"undo"`
+	MaxLevel  int    `json:"max_level"` // 1: always one tap; 2: may act within a grant
+	Content   bool   `json:"content"`   // its payload's text is checked and must cite
+	Channel   bool   `json:"channel"`   // it posts to a channel (LAW-32)
+}
+
+// AgentTools are the write tools the release declares (SB-7405).
+var AgentTools = map[string]AgentTool{
+	"note-reply":    {Name: "note-reply", Connector: "notes", Undo: true, MaxLevel: 2, Content: true},
+	"step-tick":     {Name: "step-tick", Connector: "procedures", Undo: true, MaxLevel: 2},
+	"step-assign":   {Name: "step-assign", Connector: "procedures", Undo: true, MaxLevel: 2},
+	"linear-issue":  {Name: "linear-issue", Connector: "tickets", Undo: true, MaxLevel: 2, Content: true},
+	"jira-issue":    {Name: "jira-issue", Connector: "jira", Undo: true, MaxLevel: 2, Content: true},
+	"chat-post":     {Name: "chat-post", Connector: "chat", Undo: true, MaxLevel: 2, Content: true, Channel: true},
+	"calendar-hold": {Name: "calendar-hold", Connector: "calendar", Undo: true, MaxLevel: 2},
+	"mail-send":     {Name: "mail-send", Connector: "mail", MaxLevel: 1, Content: true},
+}
+
+// Grant and act limits.
+const (
+	MaxGrantDays       = 90
+	DefaultHoldMinutes = 15
+	MaxHoldMinutes     = 1440
+	MaxPerDay          = 500
+	UndoDays           = 7
+)
+
+// The states of an act.
+const (
+	ActProposed  = "proposed" // waits for its person's tap
+	ActHeld      = "held"     // within a grant, waiting its hold
+	ActRan       = "ran"
+	ActDidNotRun = "did_not_run"
+	ActStopped   = "stopped"
+	ActUndone    = "undone"
+)
+
+// WhyRuleBlocked is an act a rule blocked.
+const WhyRuleBlocked = "a rule blocked it"
+
+// Errors of the act path.
+var (
+	ErrNotInRegistry = errors.New("ask: EPERM the tool is not in the release's registry")
+	ErrNeverGranted  = errors.New("ask: EINVAL that can never be granted")
+)
+
+// GrantLimits are a grant's limits.
+type GrantLimits struct {
+	PerDay       int      `json:"per_day"`
+	AmountAtMost float64  `json:"amount_at_most,omitempty"`
+	Audience     string   `json:"audience"` // internal or named-domains
+	Domains      []string `json:"domains,omitempty"`
+}
+
+// Grant is a signed grant: one head, one action, its limits, at most 90 days.
+type Grant struct {
+	ID          string      `json:"id"`
+	Tenant      string      `json:"tenant"`
+	Space       string      `json:"space"`
+	Role        string      `json:"role"`
+	Head        string      `json:"head"`
+	Action      string      `json:"action"`
+	Spaces      []string    `json:"spaces"`
+	Limits      GrantLimits `json:"limits"`
+	HoldMinutes int         `json:"hold_minutes"`
+	Expires     time.Time   `json:"expires"`
+	Reason      string      `json:"reason"`
+	SignedBy    string      `json:"signed_by"` // the signer's user id
+	SHA256      string      `json:"sha256"`    // of the grant's canonical terms, audited when signed
+	At          time.Time   `json:"at"`
+	Withdrawn   *time.Time  `json:"withdrawn,omitempty"`
+}
+
+// Active says whether g covers acts at now.
+func (g Grant) Active(now time.Time) bool { return g.Withdrawn == nil && now.Before(g.Expires) }
+
+// AgentAct is one act of a head: proposed, held, run, stopped or undone, and its receipt.
+type AgentAct struct {
+	ID            string          `json:"id"`
+	Tenant        string          `json:"tenant"`
+	Space         string          `json:"space"`
+	Head          string          `json:"head"`
+	Role          string          `json:"role"`
+	User          string          `json:"user"`  // the person it stands in for
+	Email         string          `json:"email"` // their email
+	Tool          string          `json:"tool"`
+	Target        string          `json:"target"`
+	Payload       json.RawMessage `json:"payload"`
+	PayloadSHA256 string          `json:"payload_sha256"`
+	Grant         string          `json:"grant,omitempty"`
+	Level         int             `json:"level"`
+	State         string          `json:"state"`
+	Work          string          `json:"work,omitempty"`
+	Step          int             `json:"step,omitempty"`
+	Cites         []string        `json:"cites,omitempty"`
+	Checks        []string        `json:"checks"`
+	Checker       *CheckerVerdict `json:"checker,omitempty"`
+	Why           string          `json:"why,omitempty"`
+	HoldUntil     time.Time       `json:"hold_until,omitzero"`
+	Receipt       string          `json:"receipt,omitempty"`
+	UndoUntil     time.Time       `json:"undo_until,omitzero"`
+	UndoReceipt   string          `json:"undo_receipt,omitempty"`
+	At            time.Time       `json:"at"`
+	RanAt         time.Time       `json:"ran_at,omitzero"`
+}
+
+// ActPayload is the fields an act's payload may set that the checks read.
+type ActPayload struct {
+	Text       string            `json:"text,omitempty"`
+	Recipients []string          `json:"recipients,omitempty"`
+	Amount     float64           `json:"amount,omitempty"`
+	Fields     map[string]string `json:"fields,omitempty"`
+}
+
+// neverMoney and peopleDecision are payloads that can never be granted (LAW-39).
+var (
+	neverActions   = map[string]bool{"payment": true, "refund": true, "transfer": true, "contract-sign": true, "legal-commit": true}
+	peopleDecision = regexp.MustCompile(`(?i)\b(hire|hiring|salary|pay rise|compensation|performance (review|rating)|leave request|termination|dismiss(al)?)\b`)
+)
+
+// Grantable says whether an action may be granted at all, and an act's payload be done within
+// a grant (LAW-39): never money, a legal commitment, a decision about a named person, a
+// one-tap-only tool, or a confidential post to a channel.
+func Grantable(action string, p ActPayload, label string) (bool, string) {
+	t, ok := AgentTools[action]
+	switch {
+	case neverActions[action]:
+		return false, "moving money and legal commitments are never granted"
+	case !ok:
+		return false, "the tool is not in the release's registry"
+	case t.MaxLevel < 2:
+		return false, action + " always waits for one tap"
+	case peopleDecision.MatchString(p.Text) && emailInRe.MatchString(p.Text):
+		return false, "a decision about a named person is never granted"
+	case t.Channel && ingest.PersonOnly(label):
+		return false, "confidential content never goes to a channel (LAW-32)"
+	}
+	return true, ""
+}
+
+// Covers says whether g covers an act of action in space with payload, done today usedToday
+// times already, at now (LAW-39).
+func (g Grant) Covers(action, space string, p ActPayload, label string, usedToday int, now time.Time) (bool, string) {
+	if ok, why := Grantable(action, p, label); !ok {
+		return false, why
+	}
+	switch {
+	case !g.Active(now):
+		return false, "the grant has expired or was withdrawn"
+	case g.Action != action:
+		return false, "the grant is for " + g.Action
+	case !contains(g.Spaces, space):
+		return false, "the grant doesn't cover " + space
+	case usedToday >= g.Limits.PerDay:
+		return false, fmt.Sprintf("the grant's %d a day are used", g.Limits.PerDay)
+	case g.Limits.AmountAtMost > 0 && p.Amount > g.Limits.AmountAtMost, g.Limits.AmountAtMost == 0 && p.Amount > 0:
+		return false, "the amount is over the grant's"
+	}
+	for _, r := range p.Recipients {
+		at := strings.LastIndex(r, "@")
+		if at < 0 {
+			return false, "a recipient isn't an email"
+		}
+		if !contains(g.Limits.Domains, strings.ToLower(r[at+1:])) { // internal: the company's own domains, as signed
+			return false, "a recipient is outside the grant's audience"
+		}
+	}
+	return true, ""
+}
+
+// GrantRequest is what a holder signs.
+type GrantRequest struct {
+	Space       string      `json:"space"`
+	Role        string      `json:"role"`
+	Action      string      `json:"action"`
+	Spaces      []string    `json:"spaces"`
+	Limits      GrantLimits `json:"limits"`
+	HoldMinutes *int        `json:"hold_minutes"`
+	Days        int         `json:"days"`
+	Reason      string      `json:"reason"`
+}
+
+// SignGrant is a role's holder signing a grant for its head (SB-7401): one action of the
+// registry, its limits, at most 90 days; audited with its terms' hash.
+func (x Stewards) SignGrant(ctx context.Context, s tenancy.Scope, req GrantRequest) (Grant, error) {
+	if x.Work == nil {
+		return Grant{}, fmt.Errorf("%w: this cell keeps no grants", ErrUnavailable)
+	}
+	h, why, err := x.HeadOf(ctx, req.Space, req.Role)
+	if err != nil {
+		return Grant{}, err
+	}
+	if why != "" || h.User != s.User() {
+		return Grant{}, fmt.Errorf("%w: only the role's holder whose head works as them signs its grants", ErrNotMember)
+	}
+	if ok, why := Grantable(req.Action, ActPayload{}, ""); !ok {
+		return Grant{}, fmt.Errorf("%w: %s", ErrNeverGranted, why)
+	}
+	switch {
+	case req.Days < 1 || req.Days > MaxGrantDays:
+		return Grant{}, fmt.Errorf("%w: a grant lasts 1 to %d days", ErrInvalid, MaxGrantDays)
+	case req.Limits.PerDay < 1 || req.Limits.PerDay > MaxPerDay:
+		return Grant{}, fmt.Errorf("%w: per_day is 1 to %d", ErrInvalid, MaxPerDay)
+	case req.Limits.Audience != "internal" && req.Limits.Audience != "named-domains":
+		return Grant{}, fmt.Errorf("%w: audience is internal or named-domains", ErrInvalid)
+	case strings.TrimSpace(req.Reason) == "":
+		return Grant{}, fmt.Errorf("%w: a grant says why", ErrInvalid)
+	}
+	hold := DefaultHoldMinutes
+	if req.HoldMinutes != nil {
+		hold = *req.HoldMinutes
+	}
+	if hold < 0 || hold > MaxHoldMinutes {
+		return Grant{}, fmt.Errorf("%w: hold_minutes is 0 to %d", ErrInvalid, MaxHoldMinutes)
+	}
+	spaces := req.Spaces
+	if len(spaces) == 0 {
+		spaces = []string{req.Space}
+	}
+	for _, sp := range spaces {
+		if x.member(ctx, s, sp) != nil {
+			return Grant{}, fmt.Errorf("%w: you aren't a member of %s", ErrNotMember, sp)
+		}
+	}
+	now := x.Now().UTC()
+	g := Grant{ID: x.NewID("gr_"), Tenant: x.Agent.Tenant, Space: req.Space, Role: h.Role, Head: h.Agent, Action: req.Action, Spaces: spaces,
+		Limits: req.Limits, HoldMinutes: hold, Expires: now.AddDate(0, 0, req.Days), Reason: firstLine(req.Reason), SignedBy: s.User(), At: now}
+	terms, _ := json.Marshal(struct {
+		Head, Action string
+		Spaces       []string
+		Limits       GrantLimits
+		Hold         int
+		Expires      time.Time
+	}{g.Head, g.Action, g.Spaces, g.Limits, g.HoldMinutes, g.Expires})
+	g.SHA256 = hashOf(string(terms))
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "approval", Subject: g.ID, State: "grant_signed", PayloadSHA256: g.SHA256,
+		Reason: "grant " + g.Action + " to " + g.Head, Space: auditSpace(SpaceKey(req.Space))}); err != nil {
+		return Grant{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	return g, x.Work.PutGrant(ctx, g)
+}
+
+// WithdrawGrant is its signer withdrawing a grant: its next act doesn't run.
+func (x Stewards) WithdrawGrant(ctx context.Context, s tenancy.Scope, id string) (Grant, error) {
+	g, found, err := x.Work.GetGrant(ctx, x.Agent.Tenant, id)
+	if err != nil {
+		return Grant{}, fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+	}
+	if !found || g.SignedBy != s.User() {
+		return Grant{}, ErrNotFound
+	}
+	if g.Withdrawn == nil {
+		now := x.Now().UTC()
+		g.Withdrawn = &now
+		if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "approval", Subject: g.ID, State: "grant_withdrawn", PayloadSHA256: g.SHA256,
+			Reason: "grant withdrawn", Space: auditSpace(SpaceKey(g.Space))}); err != nil {
+			return Grant{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+		}
+		if err := x.Work.PutGrant(ctx, g); err != nil {
+			return Grant{}, fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+		}
+	}
+	return g, nil
+}
+
+// GrantsOf are space name's grants, for a member.
+func (x Stewards) GrantsOf(ctx context.Context, s tenancy.Scope, name string) ([]Grant, error) {
+	if err := x.member(ctx, s, name); err != nil {
+		return nil, err
+	}
+	gs, err := x.Work.Grants(ctx, x.Agent.Tenant)
+	if err != nil {
+		return nil, fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+	}
+	out := []Grant{}
+	for _, g := range gs {
+		if g.Space == name {
+			out = append(out, g)
+		}
+	}
+	return out, nil
+}
+
+// ProposeAct is a head proposing an act of tool on target for work item w: the code checks
+// and the checker first; then within an active grant at level 2 it is held, and otherwise it
+// waits for its person's tap on this payload. A failed code check refuses it.
+func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target string, payload json.RawMessage, cites []string, criteria string) (AgentAct, error) {
+	t, ok := AgentTools[tool]
+	if !ok {
+		return AgentAct{}, ErrNotInRegistry
+	}
+	h, why, err := x.HeadOf(ctx, w.Space, w.Role)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	if why != "" {
+		return AgentAct{}, fmt.Errorf("%w: the head can't act: %s", ErrInvalid, why)
+	}
+	if x.Agent.AgentKilled != nil && x.Agent.AgentKilled(h.Agent) {
+		return AgentAct{}, ErrKilled
+	}
+	var p ActPayload
+	if err := json.Unmarshal(payload, &p); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: the payload is JSON", ErrInvalid)
+	}
+	canon, err := approvals.Canonical(payload)
+	if err != nil {
+		return AgentAct{}, fmt.Errorf("%w: the payload is JSON", ErrInvalid)
+	}
+	sum, err := approvals.Hash("agent:"+tool, target, canon)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	now := x.Now().UTC()
+	a := AgentAct{ID: x.NewID("aa_"), Tenant: x.Agent.Tenant, Space: w.Space, Head: h.Agent, Role: h.Role, User: h.User, Email: h.Email, Tool: tool, Target: target,
+		Payload: canon, PayloadSHA256: sum, Work: w.ID, Step: 0, Cites: cites, Checks: []string{}, At: now, State: ActProposed}
+	label := x.Agent.citesLabel(ctx, cites)
+	// SB-7404: the code checks first. A failed one refuses the act; a rule's block drops the
+	// head's level for this action to 0 at once (SB-7402).
+	if err := x.codeChecks(ctx, &a, t, p, label); err != nil {
+		if errors.Is(err, ErrRuleBlocked) {
+			a.State, a.Why = ActDidNotRun, WhyRuleBlocked
+			if perr := x.putAct(ctx, &a, "act_blocked"); perr != nil {
+				return a, perr
+			}
+			if derr := x.dropLevel(ctx, a.Space, a.Head, tool, "a rule blocked an act"); derr != nil {
+				return a, derr
+			}
+		}
+		return a, err
+	}
+	a.Checker = x.check(ctx, p, criteria)
+	// SB-7401, SB-7402: within a grant and at level 2, held; otherwise one tap.
+	level, err := x.LevelOf(ctx, a.Space, a.Head, tool)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	a.Level = level
+	if g, why, err := x.grantFor(ctx, a, p, label); err != nil {
+		return AgentAct{}, err
+	} else if g != nil && level >= 2 && a.Checker.Pass {
+		a.Grant, a.State, a.HoldUntil = g.ID, ActHeld, now.Add(time.Duration(g.HoldMinutes)*time.Minute)
+	} else {
+		a.Why = why
+		if !a.Checker.Pass {
+			a.Why = "the checker said: " + a.Checker.Reason
+		}
+	}
+	if err := x.putAct(ctx, &a, "act_"+a.State); err != nil {
+		return AgentAct{}, err
+	}
+	if a.State == ActHeld && a.HoldUntil.Equal(now) { // a hold of 0 minutes runs now
+		return x.runAct(ctx, a)
+	}
+	return a, nil
+}
+
+// codeChecks are SB-7404's code checks: the rules, every claim cited, the label and the
+// recipients. Each passed is named on the act; the first that fails refuses it (LAW-40).
+func (x Stewards) codeChecks(ctx context.Context, a *AgentAct, t AgentTool, p ActPayload, label string) error {
+	if t.Content && len(a.Cites) == 0 {
+		return fmt.Errorf("%w: an act's text cites nothing (LAW-14)", ErrInvalid)
+	}
+	if t.Content {
+		a.Checks = append(a.Checks, "cited")
+	}
+	if t.Channel && ingest.PersonOnly(label) {
+		return fmt.Errorf("%w: confidential content never goes to a channel (LAW-32)", ErrInvalid)
+	}
+	a.Checks = append(a.Checks, "label")
+	fields := p.Fields
+	if fields == nil {
+		fields = map[string]string{}
+	}
+	if _, err := x.Guard(ctx, a.Space, Output{Agent: a.Head, Head: true, Text: p.Text, Recipients: p.Recipients, Label: label, Fields: fields}); err != nil {
+		return err
+	}
+	a.Checks = append(a.Checks, "rules", "recipients")
+	return nil
+}
+
+// grantFor is the active grant that covers a, or why none does.
+func (x Stewards) grantFor(ctx context.Context, a AgentAct, p ActPayload, label string) (*Grant, string, error) {
+	gs, err := x.Work.Grants(ctx, x.Agent.Tenant)
+	if err != nil {
+		return nil, "", fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+	}
+	acts, err := x.Work.ActsIn(ctx, x.Agent.Tenant, "")
+	if err != nil {
+		return nil, "", fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	now := x.Now().UTC()
+	day := now.Truncate(24 * time.Hour)
+	why := "no grant covers it"
+	for _, g := range gs {
+		if g.Head != a.Head || g.Role != a.Role {
+			continue
+		}
+		used := 0
+		for _, o := range acts {
+			if o.Grant == g.ID && !o.At.Before(day) && o.State != ActStopped {
+				used++
+			}
+		}
+		ok, w := g.Covers(a.Tool, a.Space, p, label, used, now)
+		if ok {
+			g := g
+			return &g, "", nil
+		}
+		why = w
+	}
+	return nil, why, nil
+}
+
+// putAct keeps an act and audits its state, ids and hashes only.
+func (x Stewards) putAct(ctx context.Context, a *AgentAct, state string) error {
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: "agent:" + a.Head, Kind: "access", Subject: a.ID, State: state, PayloadSHA256: a.PayloadSHA256,
+		Reason: "tool " + a.Tool, Space: auditSpace(SpaceKey(a.Space))}); err != nil {
+		return fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	return x.Work.PutAct(ctx, *a)
+}
+
+// myAct is act id when it is one its person may tap, stop or undo: s is that person.
+func (x Stewards) myAct(ctx context.Context, s tenancy.Scope, id string) (AgentAct, error) {
+	if x.Work == nil {
+		return AgentAct{}, ErrNotFound
+	}
+	a, found, err := x.Work.GetAct(ctx, x.Agent.Tenant, id)
+	if err != nil {
+		return AgentAct{}, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	if !found || a.User != s.User() {
+		return AgentAct{}, ErrNotFound
+	}
+	return a, nil
+}
+
+// TapAct is its person's one tap on a proposed act: an approval of exactly this payload
+// (LAW-15); it runs now.
+func (x Stewards) TapAct(ctx context.Context, s tenancy.Scope, id, hash string) (AgentAct, error) {
+	a, err := x.myAct(ctx, s, id)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	if a.State != ActProposed {
+		return AgentAct{}, fmt.Errorf("%w: it isn't waiting for a tap", ErrInvalid)
+	}
+	if hash != a.PayloadSHA256 {
+		return AgentAct{}, fmt.Errorf("%w: the approval is for another payload (LAW-15)", ErrInvalid)
+	}
+	a.Why = "tap:" + s.User()
+	return x.runAct(ctx, a)
+}
+
+// StopAct is its person stopping an act in its hold (SB-7403): it never runs.
+func (x Stewards) StopAct(ctx context.Context, s tenancy.Scope, id string) (AgentAct, error) {
+	a, err := x.myAct(ctx, s, id)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	if a.State != ActHeld && a.State != ActProposed {
+		return AgentAct{}, fmt.Errorf("%w: it has run or ended", ErrInvalid)
+	}
+	a.State = ActStopped
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "tool_call", Subject: a.ID, State: string(approvals.DidNotRun), PayloadSHA256: a.PayloadSHA256,
+		Reason: "stopped by its person", Space: auditSpace(SpaceKey(a.Space))}); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	if err := x.Work.PutAct(ctx, a); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	return a, x.correction(ctx, a, CorrectionStop) // SB-7406
+}
+
+// runAct runs an act: the head must still work as its person (LAW-37), the grant still
+// hold, then an audit row before the tool acts (LAW-04) and Ran only with a receipt (LAW-05).
+func (x Stewards) runAct(ctx context.Context, a AgentAct) (AgentAct, error) {
+	h, why, err := x.HeadOf(ctx, a.Space, a.Role)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	fail := func(reason string) (AgentAct, error) {
+		a.State, a.Why = ActDidNotRun, reason
+		_, _ = x.Audit.Write(ctx, audit.Event{Actor: "sys_executor", Kind: "tool_call", Subject: a.ID, State: string(approvals.DidNotRun), PayloadSHA256: a.PayloadSHA256,
+			Reason: clip(reason), Space: auditSpace(SpaceKey(a.Space))})
+		return a, x.Work.PutAct(ctx, a)
+	}
+	if why != "" || h.User != a.User {
+		return fail("the head no longer works as its person")
+	}
+	if a.Grant != "" {
+		g, found, err := x.Work.GetGrant(ctx, x.Agent.Tenant, a.Grant)
+		if err != nil {
+			return AgentAct{}, fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+		}
+		if !found || !g.Active(x.Now().UTC()) {
+			return fail("the grant was withdrawn or has expired")
+		}
+	}
+	if x.Agent.AgentKilled != nil && x.Agent.AgentKilled(a.Head) {
+		return fail("the head is killed")
+	}
+	tool, ok := x.Tools[a.Tool]
+	if !ok {
+		return fail("ENOTSUP: no adapter for " + a.Tool)
+	}
+	approval := a.Why
+	if a.Grant != "" {
+		approval = "grant:" + a.Grant
+	}
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: "agent:" + a.Head, Kind: "tool_call", Subject: a.ID, State: string(approvals.Executing), Approval: approval,
+		PayloadSHA256: a.PayloadSHA256, Reason: "act: " + a.Tool, Space: auditSpace(SpaceKey(a.Space))}); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err) // nothing ran (LAW-04)
+	}
+	receipt, err := tool.Do(ctx, ports.ToolAct{Tool: a.Tool, Space: a.Space, Target: a.Target, Payload: a.Payload, User: a.User, Email: a.Email, Key: a.ID})
+	if err != nil || receipt == "" {
+		reason := "ENORECEIPT: the target returned no receipt"
+		if err != nil {
+			reason = "act failed: " + err.Error()
+		}
+		return fail(reason)
+	}
+	now := x.Now().UTC()
+	a.State, a.Receipt, a.RanAt = ActRan, receipt, now
+	if AgentTools[a.Tool].Undo {
+		a.UndoUntil = now.AddDate(0, 0, UndoDays)
+	}
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: "sys_executor", Kind: "tool_call", Subject: a.ID, State: string(approvals.Ran), Approval: approval,
+		PayloadSHA256: a.PayloadSHA256, Receipt: receipt, Reason: "receipt", Space: auditSpace(SpaceKey(a.Space))}); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	return a, x.Work.PutAct(ctx, a)
+}
+
+func clip(s string) string {
+	if len(s) > 200 {
+		return s[:200]
+	}
+	return s
+}
+
+// UndoAct is its person undoing a run act within 7 days where its tool can (SB-7403); the
+// head's autonomy for that action drops to 0 at once (SB-7402) and an eval case is proposed
+// (SB-7406).
+func (x Stewards) UndoAct(ctx context.Context, s tenancy.Scope, id string) (AgentAct, error) {
+	a, err := x.myAct(ctx, s, id)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	now := x.Now().UTC()
+	if a.State != ActRan || a.UndoUntil.IsZero() || now.After(a.UndoUntil) {
+		return AgentAct{}, fmt.Errorf("%w: only an act that ran in the last %d days, with a tool that can undo, is undone", ErrInvalid, UndoDays)
+	}
+	tool, ok := x.Tools[a.Tool]
+	if !ok {
+		return AgentAct{}, fmt.Errorf("%w: no adapter for %s", ErrUnavailable, a.Tool)
+	}
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "tool_call", Subject: a.ID, State: string(approvals.Executing), Approval: "undo:" + s.User(),
+		PayloadSHA256: a.PayloadSHA256, Reason: "undo: " + a.Tool, Space: auditSpace(SpaceKey(a.Space))}); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	rc, err := tool.Undo(ctx, ports.ToolAct{Tool: a.Tool, Space: a.Space, Target: a.Target, Payload: a.Payload, User: a.User, Email: a.Email, Key: a.ID + ":undo"}, a.Receipt)
+	if err != nil || rc == "" {
+		return AgentAct{}, fmt.Errorf("%w: the undo didn't run", ErrUnavailable)
+	}
+	a.State, a.UndoReceipt = ActUndone, rc
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "tool_call", Subject: a.ID, State: string(approvals.Ran), Approval: "undo:" + s.User(),
+		PayloadSHA256: a.PayloadSHA256, Receipt: rc, Reason: "undone", Space: auditSpace(SpaceKey(a.Space))}); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	if err := x.Work.PutAct(ctx, a); err != nil {
+		return AgentAct{}, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	if err := x.dropLevel(ctx, a.Space, a.Head, a.Tool, "an act was undone"); err != nil {
+		return AgentAct{}, err
+	}
+	return a, x.correction(ctx, a, CorrectionUndo)
+}
+
+// SweepActs runs the held acts whose hold has passed (SB-7403).
+func (x Stewards) SweepActs(ctx context.Context, now time.Time) error {
+	if x.Work == nil {
+		return nil
+	}
+	acts, err := x.Work.ActsIn(ctx, x.Agent.Tenant, "")
+	if err != nil {
+		return fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	for _, a := range acts {
+		if a.State == ActHeld && !now.Before(a.HoldUntil) {
+			if _, err := x.runAct(ctx, a); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// MyActs are the acts of the heads that stand in for s, newest first.
+func (x Stewards) MyActs(ctx context.Context, s tenancy.Scope) ([]AgentAct, error) {
+	out := []AgentAct{}
+	if x.Work == nil {
+		return out, nil
+	}
+	acts, err := x.Work.ActsIn(ctx, x.Agent.Tenant, "")
+	if err != nil {
+		return nil, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	for _, a := range acts {
+		if a.User == s.User() {
+			out = append(out, a)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].At.After(out[j].At) })
+	return out, nil
+}
+
+// ProposeFor is the person an item waits on asking its head to propose an act for it, with
+// the item's result as the text and cites: the act path's entry from the web app.
+func (x Stewards) ProposeFor(ctx context.Context, s tenancy.Scope, id, tool, target string, extra ActPayload) (AgentAct, error) {
+	w, err := x.myItem(ctx, s, id)
+	if err != nil {
+		return AgentAct{}, err
+	}
+	if w.Result == nil {
+		return AgentAct{}, fmt.Errorf("%w: the item has no result to act on", ErrInvalid)
+	}
+	p := extra
+	if p.Text == "" {
+		p.Text = w.Result.Text
+	}
+	b, _ := json.Marshal(p)
+	criteria := ""
+	if w.Run != "" && x.Actions != nil {
+		steps, err := (Legwork{Stewards: x, Actions: x.Actions, Agent: x.Agent}).runSteps(ctx, w.Space, w.Run)
+		if err != nil {
+			return AgentAct{}, err
+		}
+		for _, st := range steps {
+			if st.Check != "" {
+				criteria = st.Check
+			}
+		}
+	}
+	return x.ProposeAct(ctx, w, tool, target, b, w.Result.Cites, criteria)
+}

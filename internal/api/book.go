@@ -145,12 +145,15 @@ func (h Questions) acceptWork(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var body struct{ Edited bool }
+	var body struct {
+		Edited bool
+		Text   string // SB-7406: the result as the person edited it
+	}
 	if r.ContentLength > 0 && !readJSON(r, &body) {
-		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body, if any, must be JSON with edited."))
+		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body, if any, must be JSON with edited or text."))
 		return
 	}
-	it, err := h.Service.AcceptWork(r.Context(), s, r.PathValue("id"), body.Edited)
+	it, err := h.Service.AcceptEdited(r.Context(), s, r.PathValue("id"), body.Edited, body.Text)
 	if err != nil {
 		h.workFail(w, err)
 		return

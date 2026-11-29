@@ -97,7 +97,7 @@ func SourceBundle(root string, defs []byte) ask.LintBundle {
 	}
 	agents := append([]string{ask.AgentHandover, ask.AgentUpdate}, manifest.Agents...)
 	agents = append(agents, ask.AgentResearch, ask.AgentPrep, ask.AgentIncident, ask.AgentVoC, ask.AgentFix, ask.AgentCheckin,
-		ask.AgentCatchUp, ask.AgentLeaderWeek, ask.AgentProcedureStep, ask.AgentChief) // SB-7202, SB-7301
+		ask.AgentCatchUp, ask.AgentLeaderWeek, ask.AgentProcedureStep, ask.AgentChief, ask.AgentChecker) // SB-7202, SB-7301, SB-7404
 	agents = append(agents, ask.HeadNames()...) // SB-7302
 	return ask.LintBundle{Defs: defs, Tools: tools, Templates: tpls, Agents: agents,
 		Prompt: func(name string) ([]byte, bool) {

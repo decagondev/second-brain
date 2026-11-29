@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-29 W73: Agents That Act
+
+**Wave/slice:** W73 / S73.1 and S73.2 (SB-7401 to SB-7406) · **Status:** Done (SB-7405 In review: real vendor accounts)
+
+**What:** A head acts with a write tool of the release's registry, as its person: an internal reply, a procedure step ticked or assigned, a ticket, an internal channel post, a calendar hold, or mail from a shared mailbox, which always waits for one tap. Every act passes the code checks (the rules, every claim cited, the label, the recipients) and a small-tier checker, which can only add a "no"; then it waits for its person's tap on that exact payload, or, within a grant its person signed for that head, action and limits and at a level they granted, waits a hold they can stop and runs. Every act is audited before it runs, is done only with a receipt, and can be undone for 7 days where its tool can. Money, legal commitments, decisions about a named person, confidential posts to a channel and mail are never grantable (LAW-39). Each Monday code proposes the next level from four good weeks and a rehearsal; a rule's block, an undo, a doubled discard rate or a failed gate drops it to 0. A person's corrections propose an eval case, a look at a step, a precedent or, the third time the same word is taken out, a rule.
+
+**Why this way:** Acts keep the tool bus's order, kill, authorise, audit ahead, act, receipt, but on their own path: the bus's approvals are for workflows a group approves, and an act's approval is its own person's tap or the grant they signed, which the bus has no notion of. The cell's own tools act on its records; the vendors' tools are one port, each a recorded fake until a real account proves an adapter, as every vendor has been. The checker sees only the output and its criteria, so it can't be steered by a document, and it can only send an act back to its person. Nothing moves a level up on its own, so autonomy is always a person's decision with the numbers in front of them.
+
+**Learned:** `Check` and `wordRe` were taken, so the checker's call is `CheckOutput` and the edit counter's words `editWordRe`. A rule's block happens before an act is kept, so the act path keeps a `did_not_run` act for it, or the autonomy numbers would never see the block.
+
+**Laws:** LAW-04, LAW-05, LAW-09, LAW-10, LAW-11, LAW-14, LAW-15, LAW-29, LAW-32, LAW-37, LAW-39 (new), LAW-40. Every law test is green except LAW-23, as before.
+
 ## 2026-11-29 W72: One Orchestrator, Every Department
 
 **Wave/slice:** W72 / S72.1 and S72.2 (SB-7301 to SB-7307) · **Status:** Done

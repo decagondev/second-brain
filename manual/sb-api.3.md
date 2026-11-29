@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Agents that act (SB-7401 to SB-7406): `POST /v1/me/agents/SPACE/ROLE/grants`, `PUT /v1/me/agents/SPACE/ROLE/level`, `DELETE /v1/me/grants/ID`, `GET /v1/me/acts`, `POST /v1/me/work/ID/act` and `POST /v1/me/acts/ID/do|stop|undo`, as the caller; `GET /v1/spaces/NAME/grants`, for a member (sb-ask(3), Your agents; sb-agents(7), Agents that act).
+
 One orchestrator, every department (SB-7301 to SB-7307): `POST /v1/orchestrator`, `POST|GET /v1/orchestrator/plans`, `GET|PUT /v1/orchestrator/plans/ID`, `POST /v1/orchestrator/plans/ID/run|stop` and `GET /v1/orchestrator/brief`, for operators and the executive space (sb-ask(3), The orchestrator); `POST /v1/me/work/ID/hand`; `POST /v1/spaces/NAME/heads/rehearse` and `GET /v1/spaces/NAME/heads/rehearsals` (sb-agents(7), Rehearsals); `GET /v1/admin/work` (sb-admin(3), The control room); the MCP tool `orchestrator`, in the `research` family.
 
 Agents that follow the book (SB-7201 to SB-7207): `GET /v1/spaces/NAME/rules` and `GET /v1/spaces/NAME/work`, for a member; `POST /v1/spaces/NAME/runs` with `"agent": true`; `GET /v1/me/agents`, `PUT|DELETE /v1/me/agents/SPACE/ROLE`, `GET /v1/me/work` and `POST /v1/me/work/ID/answer|accept|discard`, as the caller (sb-ask(3), Your agents; sb-departments(7), Agents that follow the book).

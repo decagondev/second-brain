@@ -77,7 +77,7 @@ summary: Epics, waves, slices and tickets.
 | W70 Prove It Runs | 6 | 0 | 0 | Planned 2026-11-29 with the user (E71), built: controls, evidence as you go, the evidence pack, is the system running?, ask the records, set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W71 Agents That Follow the Book | 7 | 0 | 0 | Planned 2026-11-29 with the user (E72), built: rules agents can't break, procedures an agent runs, a head for a role, work items, ask a person mid-run, how we did it last time, each procedure passes before an agent runs it ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W72 One Orchestrator, Every Department | 7 | 0 | 0 | Planned 2026-11-29 with the user (E73), built: the orchestrator, a head for every department, talk to it anywhere, heads hand work across, the operator's morning, the control room, rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
-| W73 Agents That Act | 0 | 0 | 6 | Planned 2026-11-29 with the user (E74): Grants, Autonomy you earn, A hold and an undo, A second pair of eyes, The first things agents may do, Corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
+| W73 Agents That Act | 5 | 1 | 0 | Planned 2026-11-29 with the user (E74), built: grants, autonomy you earn, a hold and an undo, a second pair of eyes, the first things agents may do, corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)); SB-7405's vendor tools wait for real accounts |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1260,9 +1260,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7401](E74-agents-that-act/SB-7401-grants.md) | S73.1 | E74 | Grants | Open |
-| [SB-7402](E74-agents-that-act/SB-7402-autonomy.md) | S73.1 | E74 | Autonomy you earn | Open |
-| [SB-7403](E74-agents-that-act/SB-7403-hold-undo.md) | S73.1 | E74 | A hold and an undo | Open |
-| [SB-7404](E74-agents-that-act/SB-7404-checker.md) | S73.2 | E74 | A second pair of eyes | Open |
-| [SB-7405](E74-agents-that-act/SB-7405-write-tools.md) | S73.2 | E74 | The first things agents may do | Open |
-| [SB-7406](E74-agents-that-act/SB-7406-corrections.md) | S73.2 | E74 | Corrections that teach | Open |
+| [SB-7401](E74-agents-that-act/SB-7401-grants.md) | S73.1 | E74 | Grants | Done |
+| [SB-7402](E74-agents-that-act/SB-7402-autonomy.md) | S73.1 | E74 | Autonomy you earn | Done |
+| [SB-7403](E74-agents-that-act/SB-7403-hold-undo.md) | S73.1 | E74 | A hold and an undo | Done |
+| [SB-7404](E74-agents-that-act/SB-7404-checker.md) | S73.2 | E74 | A second pair of eyes | Done |
+| [SB-7405](E74-agents-that-act/SB-7405-write-tools.md) | S73.2 | E74 | The first things agents may do | In review |
+| [SB-7406](E74-agents-that-act/SB-7406-corrections.md) | S73.2 | E74 | Corrections that teach | Done |

@@ -70,6 +70,10 @@ Returns everything that changed since `cursor`: creates, updates, deletes **and 
 
 Performs one write for a gated workflow. Must be idempotent per `key` (the approval id) and must return a `Receipt` with the **target-issued** id of the change. If the target gives no id, `Act` reads the change back to obtain one or returns an error. Connectors that don't support writes return `ENOTSUP`.
 
+### Agents' write tools (SB-7405)
+
+A vendor's write tool for agents is a `ports.ActTool`: `Do` acts once under the act's id as its idempotency key and returns a receipt (none is `ENORECEIPT`); `Undo` reverses a done act. Each runs as the head's person, with their own token where the vendor needs one, as a drafted action does (SB-5304). The release ships recorded fakes for `linear-issue`, `jira-issue`, `chat-post`, `calendar-hold` and `mail-send`; a vendor's real adapter replaces its fake once a real account proves it.
+
 ### Credentials
 
 Resolved at call time from `vault://tenants/<tenant>/connectors/<kind>` through the `Secrets` port. Never stored in a struct field, never logged.

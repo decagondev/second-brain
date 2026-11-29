@@ -68,3 +68,56 @@ func (t Traces) Rehearsals(ctx context.Context, tenant, space string) ([]ask.Reh
 	}
 	return list[ask.Rehearsal](ctx, t.Pool, tenant, "rehearsal", "space = $3", "at, id", space)
 }
+
+// PutGrant implements ask.WorkStore (SB-7401): by its signer and space.
+func (t Traces) PutGrant(ctx context.Context, g ask.Grant) error {
+	return put(ctx, t.Pool, g.Tenant, "grant", g.ID, meta{at: g.At, user: g.SignedBy, space: g.Space}, g, false)
+}
+
+// GetGrant implements ask.WorkStore.
+func (t Traces) GetGrant(ctx context.Context, tenant, id string) (ask.Grant, bool, error) {
+	return get[ask.Grant](ctx, t.Pool, tenant, "grant", id, false)
+}
+
+// Grants implements ask.WorkStore.
+func (t Traces) Grants(ctx context.Context, tenant string) ([]ask.Grant, error) {
+	return list[ask.Grant](ctx, t.Pool, tenant, "grant", "", "at, id")
+}
+
+// PutAct implements ask.WorkStore (SB-7401): by its person and space.
+func (t Traces) PutAct(ctx context.Context, a ask.AgentAct) error {
+	return put(ctx, t.Pool, a.Tenant, "act", a.ID, meta{at: a.At, user: a.User, space: a.Space}, a, false)
+}
+
+// GetAct implements ask.WorkStore.
+func (t Traces) GetAct(ctx context.Context, tenant, id string) (ask.AgentAct, bool, error) {
+	return get[ask.AgentAct](ctx, t.Pool, tenant, "act", id, false)
+}
+
+// ActsIn implements ask.WorkStore; "" is every space's.
+func (t Traces) ActsIn(ctx context.Context, tenant, space string) ([]ask.AgentAct, error) {
+	if space == "" {
+		return list[ask.AgentAct](ctx, t.Pool, tenant, "act", "", "at, id")
+	}
+	return list[ask.AgentAct](ctx, t.Pool, tenant, "act", "space = $3", "at, id", space)
+}
+
+// PutAutonomy implements ask.WorkStore (SB-7402).
+func (t Traces) PutAutonomy(ctx context.Context, a ask.Autonomy) error {
+	return put(ctx, t.Pool, a.Tenant, "autonomy", a.ID, meta{at: a.At, space: a.Space}, a, false)
+}
+
+// Autonomies implements ask.WorkStore.
+func (t Traces) Autonomies(ctx context.Context, tenant string) ([]ask.Autonomy, error) {
+	return list[ask.Autonomy](ctx, t.Pool, tenant, "autonomy", "", "id")
+}
+
+// PutCorrection implements ask.WorkStore (SB-7406).
+func (t Traces) PutCorrection(ctx context.Context, c ask.CorrectionTally) error {
+	return put(ctx, t.Pool, c.Tenant, "correction", c.ID, meta{space: c.Space}, c, false)
+}
+
+// Corrections implements ask.WorkStore.
+func (t Traces) Corrections(ctx context.Context, tenant string) ([]ask.CorrectionTally, error) {
+	return list[ask.CorrectionTally](ctx, t.Pool, tenant, "correction", "", "id")
+}

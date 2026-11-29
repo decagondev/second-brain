@@ -79,6 +79,10 @@ An answer can become the next action, drafted for the person to edit; nothing go
 
 The web app's **Draft a ticket comment** and **Draft a message** under each answer do this, with the text to edit and **Send**.
 
+### An agent's acts (SB-7403, SB-7405)
+
+A head's acts wait in its person's list (sb-ask(3), Your agents): one **proposed** shows its payload and **Do it** (one tap on that payload); one **held** shows when its hold ends and **Stop**; one that **ran** shows its receipt (the head, the person, the grant or the tap, the step, the checks and the cites) and, for 7 days where its tool can, **Undo**. The write tools are listed in sb-agents(7), Agents that act.
+
 ### The approver view
 
 The web UI shows an action at `/?action=tc_…` (SB-407). It shows the target system and object, the requester, the policy reason, the expiry, the exact payload, and the diff, field by field. The page shows the hash it was given and **echoes that same hash** on approve, so a payload that changed after the page loaded is refused (`ENOAPPROVAL`) rather than approved unseen. Approve and Reject are two separate buttons. Each needs an explicit click, and each offers an optional note. The page never approves on load, on Enter, or for a list of actions at once.

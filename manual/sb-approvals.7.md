@@ -59,6 +59,10 @@ The first gated workflow (SB-410). Enabling it takes `workflows: [ticket-update]
 | Approvers | The manifest's approval group |
 | Receipt | The target's comment id, for example `linear:comment/<id>` |
 
+### Agents' acts (SB-7401, SB-7403)
+
+A head's act (sb-agents(7), Agents that act) is approved one of two ways. Its person's **tap** is an approval of exactly that payload: `POST /v1/me/acts/ID/do` carries the payload's SHA-256, computed as below over `agent:TOOL`, and another hash is refused (LAW-15). Or a **grant** its person signed covers it, checked by code at proposal and again when its hold ends: the audit row before it runs names `grant:gr_…` as its approval. A head never approves its own act, and an act is never approved by a grant its person withdrew. Every act writes `Executing` before its tool acts and `Ran` only with a receipt, or `DidNotRun` (LAW-04, LAW-05).
+
 ### The payload hash, exactly
 
 `payload_sha256` is the hex SHA-256 of the payload's RFC 8785 canonical JSON: object keys sorted, no whitespace, strings in their shortest JSON escaping. Numbers must be integers between -2^53 and 2^53. Any other number is refused when the action is proposed, so every implementation hashes the same bytes. The hash covers the payload **and** the target (`{"payload":…,"target":"tickets:OPS-1182","workflow":"ticket-update"}`), so approving a comment for one ticket can't post it on another.

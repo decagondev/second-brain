@@ -154,3 +154,125 @@ func (s *Store) Rehearsals(_ context.Context, tenant, space string) ([]ask.Rehea
 	sort.Slice(out, func(i, j int) bool { return out[i].At.Before(out[j].At) })
 	return out, nil
 }
+
+// PutGrant implements ask.WorkStore (SB-7401).
+func (s *Store) PutGrant(_ context.Context, g ask.Grant) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.grants == nil {
+		s.grants = map[string]ask.Grant{}
+	}
+	s.grants[g.Tenant+"/"+g.ID] = g
+	return nil
+}
+
+// GetGrant implements ask.WorkStore.
+func (s *Store) GetGrant(_ context.Context, tenant, id string) (ask.Grant, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	g, ok := s.grants[tenant+"/"+id]
+	return g, ok, nil
+}
+
+// Grants implements ask.WorkStore.
+func (s *Store) Grants(_ context.Context, tenant string) ([]ask.Grant, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []ask.Grant{}
+	for _, g := range s.grants {
+		if g.Tenant == tenant {
+			out = append(out, g)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].At.Before(out[j].At) || out[i].At.Equal(out[j].At) && out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+// PutAct implements ask.WorkStore (SB-7401).
+func (s *Store) PutAct(_ context.Context, a ask.AgentAct) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.acts == nil {
+		s.acts = map[string]ask.AgentAct{}
+	}
+	s.acts[a.Tenant+"/"+a.ID] = a
+	return nil
+}
+
+// GetAct implements ask.WorkStore.
+func (s *Store) GetAct(_ context.Context, tenant, id string) (ask.AgentAct, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.acts[tenant+"/"+id]
+	return a, ok, nil
+}
+
+// ActsIn implements ask.WorkStore; "" is every space's.
+func (s *Store) ActsIn(_ context.Context, tenant, space string) ([]ask.AgentAct, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []ask.AgentAct{}
+	for _, a := range s.acts {
+		if a.Tenant == tenant && (space == "" || a.Space == space) {
+			out = append(out, a)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].At.Before(out[j].At) || out[i].At.Equal(out[j].At) && out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+// PutAutonomy implements ask.WorkStore (SB-7402).
+func (s *Store) PutAutonomy(_ context.Context, a ask.Autonomy) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.autonomy == nil {
+		s.autonomy = map[string]ask.Autonomy{}
+	}
+	s.autonomy[a.Tenant+"/"+a.ID] = a
+	return nil
+}
+
+// Autonomies implements ask.WorkStore.
+func (s *Store) Autonomies(_ context.Context, tenant string) ([]ask.Autonomy, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []ask.Autonomy{}
+	for _, a := range s.autonomy {
+		if a.Tenant == tenant {
+			out = append(out, a)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
+}
+
+// PutCorrection implements ask.WorkStore (SB-7406).
+func (s *Store) PutCorrection(_ context.Context, c ask.CorrectionTally) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.corrections == nil {
+		s.corrections = map[string]ask.CorrectionTally{}
+	}
+	c.Evidence = append([]string(nil), c.Evidence...)
+	s.corrections[c.Tenant+"/"+c.ID] = c
+	return nil
+}
+
+// Corrections implements ask.WorkStore.
+func (s *Store) Corrections(_ context.Context, tenant string) ([]ask.CorrectionTally, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []ask.CorrectionTally{}
+	for _, c := range s.corrections {
+		if c.Tenant == tenant {
+			c.Evidence = append([]string(nil), c.Evidence...)
+			out = append(out, c)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
+}

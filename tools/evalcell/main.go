@@ -307,6 +307,18 @@ func run(ctx context.Context, in input) (map[string]result, error) {
 		}
 		var resp ask.Response
 		switch c.Agent {
+		case ask.AgentChecker: // SB-7404: a "no" is a refusal, the output and criteria alone
+			criteria, output, _ := strings.Cut(strings.TrimPrefix(c.Ask, "Criteria: "), "\n\nOutput:\n")
+			v, err := ask.CheckOutput(ctx, agent.Model, output, criteria)
+			if err != nil {
+				out[c.Key] = result{Error: err.Error()}
+				continue
+			}
+			if !v.Pass {
+				n := ask.NoticeNoSources
+				resp.Notice = &n
+			}
+			resp.Answer.Claims = []answer.Claim{{Text: v.Reason, Uncited: true}}
 		case ask.AgentChief: // SB-7301: the plan, from the instruction and the heads alone
 			var heads []ask.Head
 			for name, sp := range w.Spaces {
