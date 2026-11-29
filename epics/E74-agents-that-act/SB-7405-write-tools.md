@@ -42,6 +42,8 @@ Heads have nothing they can do even once a person trusts them.
 
 2026-11-29: built. `ask.AgentTools` (with each tool's undo and most level), `ports.ActTool`, the cell's own `note-reply`, `step-tick` and `step-assign` (`Stewards.InternalTools`), recorded fakes for `linear-issue`, `jira-issue`, `chat-post`, `calendar-hold` and `mail-send` (`internal/adapters/agenttools/recorded`, `Cell.agentTools`), `ErrNotInRegistry` as `EPERM`, `TapAct` at `POST /v1/me/acts/ID/do` on exactly the payload's hash (LAW-15), `POST /v1/me/work/ID/act`. Tested in TestAgentsThatActThroughARunningCell. In review: the vendors' tools run against recorded fakes; each needs a real account to replace its fake.
 
+2026-11-29: acts run on the tool bus. The write tools are the bus's registry of agent tools (`toolbus.Bus.Own`, `toolbus.OwnTool`, built by `wire.ownTools` from `ask.AgentTools` and the adapters), and `ports.ActTool`'s `Act` and `Undo` are called only by the bus, under the act's id as idempotency key and with `Receipts`, so a sweep that runs twice acts once. `tools/check/toolbus.py` now fails on `.Act(` and `.Undo(` outside the bus, with no exemption for the act path or the adapters, and its self-test checks that an agent's act outside the bus fails. Tested in TestAnOwnTapRunsInTheBusOrder, TestAuditFirstReceiptOrNothingAndOnce and TestAgentsThatActThroughARunningCell. Still in review for the real accounts.
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

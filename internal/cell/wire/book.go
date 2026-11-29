@@ -16,6 +16,7 @@ import (
 	"example.com/second-brain/internal/core/manifest"
 	"example.com/second-brain/internal/core/notify"
 	"example.com/second-brain/internal/core/ports"
+	"example.com/second-brain/internal/core/toolbus"
 )
 
 // Agents that follow the book (SB-7201 to SB-7207): the procedure gate the evals job
@@ -243,6 +244,18 @@ func (c *Cell) agentTools(x ask.Stewards) map[string]ports.ActTool {
 	out := x.InternalTools()
 	for n, t := range c.recorded {
 		out[n] = t
+	}
+	return out
+}
+
+// ownTools are the release's write tools as the tool bus runs them, each with its adapter
+// (SB-7405); a tool with no adapter isn't there, so the bus refuses it.
+func ownTools(adapters map[string]ports.ActTool) map[string]toolbus.OwnTool {
+	out := map[string]toolbus.OwnTool{}
+	for name, t := range ask.AgentTools {
+		if a, ok := adapters[name]; ok {
+			out[name] = toolbus.OwnTool{Name: name, Connector: t.Connector, Undo: t.Undo, Adapter: a}
+		}
 	}
 	return out
 }

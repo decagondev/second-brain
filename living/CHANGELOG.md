@@ -130,6 +130,10 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Console screens for stewards and access reviews (S14.5: SB-1509): `/?steward=NAME` proposes space changes and decides reviews; the admin console approves proposals by their hash and lists reviews, overdue first. **W14 Cell Runtime built** (SB-1508's GCP path waits for a project).
 - A whole cell on Postgres (S14.4: SB-1508): `database` in sb-cell(5) keeps every store durable, `make cell` runs a cell locally with a development IdP, and `sb tenant verify --cell` runs its checks inside a running cell.
 
+### Changed
+
+- Agents' acts and undos run through the tool bus, approved by their own person: a tap on exactly the payload or a grant that still covers the act (sb-agents(7), The tool bus; sb-approvals(7), Agents' acts; SB-7401, SB-7403, SB-7405). The `Executing` audit row of an act now names `tap:USER` or `grant:gr_…`, an undo's names `undo:USER`, and an act runs at most once under its id. In a cell with information barriers an act whose target the cell can't place is refused.
+
 ### Fixed
 
 - BUG-0034: a space whose first steward isn't one of its members no longer stops the business tick for every space (SB-7006).

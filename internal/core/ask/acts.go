@@ -13,16 +13,17 @@ import (
 	"example.com/second-brain/internal/core/approvals"
 	"example.com/second-brain/internal/core/audit"
 	"example.com/second-brain/internal/core/ingest"
-	"example.com/second-brain/internal/core/ports"
 	"example.com/second-brain/internal/core/tenancy"
+	"example.com/second-brain/internal/core/toolbus"
 )
 
 // Agents that act (sb-agents(7), Agents that act; SB-7401 to SB-7405, LAW-39): a head acts
 // with a write tool of the release's registry, as its person. Without a grant every act waits
 // for its person's tap on that payload (LAW-15); with a grant its person signed for that head,
 // that action and its limits, an act waits a hold its person can stop, then runs. Every act
-// passes the code checks and the checker first, is audited before it runs (LAW-04), counts as
-// done only with a receipt (LAW-05), and can be undone for 7 days where its tool can. Moving
+// passes the code checks and the checker first, then runs, and is undone, only through the
+// tool bus, approved by its own person (toolbus.Bus.RunOwn): audited before it runs (LAW-04),
+// done only with a receipt (LAW-05), and undone for 7 days where its tool can. Moving
 // money, deciding about a named person, legal commitments and confidential posts to a
 // channel are never grantable.
 
@@ -382,7 +383,7 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 		return AgentAct{}, err
 	}
 	if a.State == ActHeld && a.HoldUntil.Equal(now) { // a hold of 0 minutes runs now
-		return x.runAct(ctx, a)
+		return x.runAct(ctx, a, byGrant(a), nil, now)
 	}
 	return a, nil
 }
@@ -425,7 +426,7 @@ func (x Stewards) grantFor(ctx context.Context, a AgentAct, p ActPayload, label 
 	day := now.Truncate(24 * time.Hour)
 	why := "no grant covers it"
 	for _, g := range gs {
-		if g.Head != a.Head || g.Role != a.Role {
+		if g.Head != a.Head || g.Role != a.Role || g.SignedBy != a.User {
 			continue
 		}
 		used := 0
@@ -481,8 +482,7 @@ func (x Stewards) TapAct(ctx context.Context, s tenancy.Scope, id, hash string) 
 	if hash != a.PayloadSHA256 {
 		return AgentAct{}, fmt.Errorf("%w: the approval is for another payload (LAW-15)", ErrInvalid)
 	}
-	a.Why = "tap:" + s.User()
-	return x.runAct(ctx, a)
+	return x.runAct(ctx, a, toolbus.OwnApproval{Kind: toolbus.ByTap, By: s.User(), Hash: hash}, &s, time.Time{})
 }
 
 // StopAct is its person stopping an act in its hold (SB-7403): it never runs.
@@ -505,64 +505,140 @@ func (x Stewards) StopAct(ctx context.Context, s tenancy.Scope, id string) (Agen
 	return a, x.correction(ctx, a, CorrectionStop) // SB-7406
 }
 
-// runAct runs an act: the head must still work as its person (LAW-37), the grant still
-// hold, then an audit row before the tool acts (LAW-04) and Ran only with a receipt (LAW-05).
-func (x Stewards) runAct(ctx context.Context, a AgentAct) (AgentAct, error) {
-	h, why, err := x.HeadOf(ctx, a.Space, a.Role)
-	if err != nil {
-		return AgentAct{}, err
-	}
+// ActBus is the tool bus as agents' acts use it (sb-agents(7), The tool bus; SB-7401,
+// SB-7403, SB-7405): the only way an act or an undo reaches its tool.
+type ActBus interface {
+	RunOwn(ctx context.Context, s tenancy.Scope, a toolbus.OwnAct) (toolbus.OwnResult, error)
+	UndoOwn(ctx context.Context, s tenancy.Scope, a toolbus.OwnAct, receipt string) (string, error)
+}
+
+// ownAct is act a as the tool bus runs it, approved by ap. Its Stop is read from the act's
+// record just before the tool acts.
+func (x Stewards) ownAct(a AgentAct, ap toolbus.OwnApproval) toolbus.OwnAct {
+	return toolbus.OwnAct{ID: a.ID, Agent: a.Head, Tool: a.Tool, Space: a.Space, AuditSpace: auditSpace(SpaceKey(a.Space)), Target: a.Target,
+		Payload: a.Payload, PayloadSHA256: a.PayloadSHA256, User: a.User, Email: a.Email, Approval: ap, HoldUntil: a.HoldUntil,
+		Stopped: func(ctx context.Context) (bool, error) {
+			cur, found, err := x.Work.GetAct(ctx, x.Agent.Tenant, a.ID)
+			if err != nil {
+				return false, err
+			}
+			return !found || cur.State == ActStopped, nil
+		}}
+}
+
+// byGrant is a held act's approval: the grant it was held under.
+func byGrant(a AgentAct) toolbus.OwnApproval {
+	return toolbus.OwnApproval{Kind: toolbus.ByGrant, Grant: a.Grant}
+}
+
+// runAct brings act a to the tool bus, approved by ap, as its person: s, or for a held act
+// the one active person with its email now. The head must still work as them (LAW-37); the
+// bus does the rest in its order (kill check, authorise, audit row ahead, approval check,
+// kill re-check, the hold's Stop, act, receipt), and the act is Ran only with a receipt. at
+// is the business tick's time for a held act, zero for a tap.
+func (x Stewards) runAct(ctx context.Context, a AgentAct, ap toolbus.OwnApproval, s *tenancy.Scope, at time.Time) (AgentAct, error) {
+	// fail ends an act the bus never saw: audited here, as the bus audits what it ends.
 	fail := func(reason string) (AgentAct, error) {
-		a.State, a.Why = ActDidNotRun, reason
+		a.State, a.Why = ActDidNotRun, clip(reason)
 		_, _ = x.Audit.Write(ctx, audit.Event{Actor: "sys_executor", Kind: "tool_call", Subject: a.ID, State: string(approvals.DidNotRun), PayloadSHA256: a.PayloadSHA256,
 			Reason: clip(reason), Space: auditSpace(SpaceKey(a.Space))})
 		return a, x.Work.PutAct(ctx, a)
 	}
+	h, why, err := x.HeadOf(ctx, a.Space, a.Role)
+	if err != nil {
+		return AgentAct{}, err
+	}
 	if why != "" || h.User != a.User {
 		return fail("the head no longer works as its person")
 	}
-	if a.Grant != "" {
-		g, found, err := x.Work.GetGrant(ctx, x.Agent.Tenant, a.Grant)
+	if s == nil {
+		if x.ScopeOf == nil {
+			return fail("this cell can't act as a person")
+		}
+		ps, ok, err := x.ScopeOf(ctx, a.Email)
 		if err != nil {
-			return AgentAct{}, fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+			return AgentAct{}, fmt.Errorf("%w: directory: %v", ErrUnavailable, err)
 		}
-		if !found || !g.Active(x.Now().UTC()) {
-			return fail("the grant was withdrawn or has expired")
+		if !ok || ps.User() != a.User {
+			return fail("the head no longer works as its person")
 		}
+		s = &ps
 	}
-	if x.Agent.AgentKilled != nil && x.Agent.AgentKilled(a.Head) {
-		return fail("the head is killed")
+	if x.Acts == nil {
+		return fail("ENOTSUP: this cell's tool bus runs no acts")
 	}
-	tool, ok := x.Tools[a.Tool]
-	if !ok {
-		return fail("ENOTSUP: no adapter for " + a.Tool)
+	own := x.ownAct(a, ap)
+	own.At = at
+	res, err := x.Acts.RunOwn(ctx, *s, own)
+	switch {
+	case errors.Is(err, toolbus.ErrHeld):
+		return a, nil // its hold hasn't ended: it stays held
+	case errors.Is(err, toolbus.ErrKilled):
+		return fail("a kill switch is on: " + err.Error())
+	case errors.Is(err, toolbus.ErrPerm):
+		return fail(err.Error())
+	case err != nil:
+		return AgentAct{}, fmt.Errorf("%w: %v", ErrUnavailable, err) // nothing ran; it stays as it was
 	}
-	approval := a.Why
-	if a.Grant != "" {
-		approval = "grant:" + a.Grant
-	}
-	if _, err := x.Audit.Write(ctx, audit.Event{Actor: "agent:" + a.Head, Kind: "tool_call", Subject: a.ID, State: string(approvals.Executing), Approval: approval,
-		PayloadSHA256: a.PayloadSHA256, Reason: "act: " + a.Tool, Space: auditSpace(SpaceKey(a.Space))}); err != nil {
-		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err) // nothing ran (LAW-04)
-	}
-	receipt, err := tool.Do(ctx, ports.ToolAct{Tool: a.Tool, Space: a.Space, Target: a.Target, Payload: a.Payload, User: a.User, Email: a.Email, Key: a.ID})
-	if err != nil || receipt == "" {
-		reason := "ENORECEIPT: the target returned no receipt"
-		if err != nil {
-			reason = "act failed: " + err.Error()
+	if res.State != approvals.Ran {
+		if cur, found, gerr := x.Work.GetAct(ctx, x.Agent.Tenant, a.ID); gerr == nil && found && cur.State == ActStopped {
+			return cur, nil // its person stopped it: it stays stopped
 		}
-		return fail(reason)
+		a.State, a.Why = ActDidNotRun, clip(res.Reason)
+		return a, x.Work.PutAct(ctx, a)
 	}
 	now := x.Now().UTC()
-	a.State, a.Receipt, a.RanAt = ActRan, receipt, now
+	a.State, a.Receipt, a.RanAt = ActRan, res.Receipt, now
+	if ap.Kind == toolbus.ByTap {
+		a.Why = ap.ID()
+	}
 	if AgentTools[a.Tool].Undo {
 		a.UndoUntil = now.AddDate(0, 0, UndoDays)
 	}
-	if _, err := x.Audit.Write(ctx, audit.Event{Actor: "sys_executor", Kind: "tool_call", Subject: a.ID, State: string(approvals.Ran), Approval: approval,
-		PayloadSHA256: a.PayloadSHA256, Receipt: receipt, Reason: "receipt", Space: auditSpace(SpaceKey(a.Space))}); err != nil {
-		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
-	}
 	return a, x.Work.PutAct(ctx, a)
+}
+
+// GrantHolds is the tool bus's grant check (toolbus.Grants; LAW-39), as act o is about to run:
+// o is the act held under grant id, the grant is signed by o's person for its head, and it
+// still covers o, its space, payload and label within its limits today.
+func (x Stewards) GrantHolds(ctx context.Context, id string, o toolbus.OwnAct) error {
+	if x.Work == nil {
+		return fmt.Errorf("%w: this cell keeps no grants", ErrUnavailable)
+	}
+	a, found, err := x.Work.GetAct(ctx, x.Agent.Tenant, o.ID)
+	if err != nil {
+		return fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	if !found || a.Grant != id || a.Tool != o.Tool || a.Target != o.Target || a.Space != o.Space || a.User != o.User || a.PayloadSHA256 != o.PayloadSHA256 {
+		return errors.New("it isn't the act held under that grant")
+	}
+	g, found, err := x.Work.GetGrant(ctx, x.Agent.Tenant, id)
+	if err != nil {
+		return fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+	}
+	if !found || g.SignedBy != a.User || g.Head != a.Head || g.Role != a.Role {
+		return errors.New("no grant of its person's for this head")
+	}
+	var p ActPayload
+	if err := json.Unmarshal(o.Payload, &p); err != nil {
+		return errors.New("the payload isn't JSON")
+	}
+	acts, err := x.Work.ActsIn(ctx, x.Agent.Tenant, "")
+	if err != nil {
+		return fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	}
+	now := x.Now().UTC()
+	day := now.Truncate(24 * time.Hour)
+	used := 0
+	for _, other := range acts {
+		if other.ID != a.ID && other.Grant == id && !other.At.Before(day) && other.State != ActStopped {
+			used++
+		}
+	}
+	if ok, why := g.Covers(o.Tool, o.Space, p, x.Agent.citesLabel(ctx, a.Cites), used, now); !ok {
+		return errors.New(why)
+	}
+	return nil
 }
 
 func clip(s string) string {
@@ -584,23 +660,17 @@ func (x Stewards) UndoAct(ctx context.Context, s tenancy.Scope, id string) (Agen
 	if a.State != ActRan || a.UndoUntil.IsZero() || now.After(a.UndoUntil) {
 		return AgentAct{}, fmt.Errorf("%w: only an act that ran in the last %d days, with a tool that can undo, is undone", ErrInvalid, UndoDays)
 	}
-	tool, ok := x.Tools[a.Tool]
-	if !ok {
-		return AgentAct{}, fmt.Errorf("%w: no adapter for %s", ErrUnavailable, a.Tool)
+	if x.Acts == nil {
+		return AgentAct{}, fmt.Errorf("%w: this cell's tool bus runs no acts", ErrUnavailable)
 	}
-	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "tool_call", Subject: a.ID, State: string(approvals.Executing), Approval: "undo:" + s.User(),
-		PayloadSHA256: a.PayloadSHA256, Reason: "undo: " + a.Tool, Space: auditSpace(SpaceKey(a.Space))}); err != nil {
-		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
-	}
-	rc, err := tool.Undo(ctx, ports.ToolAct{Tool: a.Tool, Space: a.Space, Target: a.Target, Payload: a.Payload, User: a.User, Email: a.Email, Key: a.ID + ":undo"}, a.Receipt)
-	if err != nil || rc == "" {
-		return AgentAct{}, fmt.Errorf("%w: the undo didn't run", ErrUnavailable)
+	rc, err := x.Acts.UndoOwn(ctx, s, x.ownAct(a, toolbus.OwnApproval{}), a.Receipt) // the bus audits it ahead and after
+	switch {
+	case errors.Is(err, toolbus.ErrKilled):
+		return AgentAct{}, fmt.Errorf("%w: %v", ErrKilled, err)
+	case err != nil:
+		return AgentAct{}, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	a.State, a.UndoReceipt = ActUndone, rc
-	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "tool_call", Subject: a.ID, State: string(approvals.Ran), Approval: "undo:" + s.User(),
-		PayloadSHA256: a.PayloadSHA256, Receipt: rc, Reason: "undone", Space: auditSpace(SpaceKey(a.Space))}); err != nil {
-		return AgentAct{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
-	}
 	if err := x.Work.PutAct(ctx, a); err != nil {
 		return AgentAct{}, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
 	}
@@ -621,7 +691,7 @@ func (x Stewards) SweepActs(ctx context.Context, now time.Time) error {
 	}
 	for _, a := range acts {
 		if a.State == ActHeld && !now.Before(a.HoldUntil) {
-			if _, err := x.runAct(ctx, a); err != nil {
+			if _, err := x.runAct(ctx, a, byGrant(a), nil, now); err != nil {
 				return err
 			}
 		}

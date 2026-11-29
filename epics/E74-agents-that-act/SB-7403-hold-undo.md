@@ -42,6 +42,8 @@ An act that runs at once leaves no time to stop a mistake, and nothing to revers
 
 2026-11-29: built. `AgentAct` states `held`, `stopped`, `ran`, `undone`, `hold_minutes` per grant (15 by default, 0 to 1440), `StopAct` audited `DidNotRun`, `SweepActs` in the business tick, `UndoAct` for 7 days where a tool can, the act as its receipt (head, person, grant or tap, step, checks, checker's verdict, cites), `POST /v1/me/acts/ID/stop|undo`, `GET /v1/me/acts`, web `MyAgents` acts with **Do it**, **Stop** and **Undo**. Tested in TestAgentsThatActThroughARunningCell.
 
+2026-11-29: acts run on the tool bus. The hold is the bus's: before `HoldUntil` `toolbus.Bus.RunOwn` refuses (`ErrHeld`, `ENOAPPROVAL`, nothing audited or run), and the person's **Stop** is read from the act's record again just before the tool acts (`OwnAct.Stopped`), so a Stop that races the business tick still wins; the undo is `Bus.UndoOwn` (kill check for the tool's connector, audit row `Executing` with `undo:USER`, `Undo`, the undo's receipt). Tested in TestTheHoldItsStopAndTheKillSwitch, TestAnUndoRunsThroughTheBus and TestAgentsThatActThroughARunningCell.
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

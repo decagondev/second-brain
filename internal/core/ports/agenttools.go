@@ -11,10 +11,11 @@ type ToolAct struct {
 	Key                 string
 }
 
-// ActTool is an agent's write tool, an adapter against its vendor (or a recorded fake): Do
+// ActTool is an agent's write tool, an adapter against its vendor (or a recorded fake): Act
 // acts once under the act's Key and returns a receipt, "" being none (LAW-05); Undo reverses a
-// done act and returns the undo's receipt.
+// done act and returns the undo's receipt. Only the tool bus calls either
+// (sb-agents(7), The tool bus; tools/check/toolbus.py).
 type ActTool interface {
-	Do(ctx context.Context, a ToolAct) (receipt string, err error)
+	Act(ctx context.Context, a ToolAct) (receipt string, err error)
 	Undo(ctx context.Context, a ToolAct, receipt string) (string, error)
 }

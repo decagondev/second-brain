@@ -72,7 +72,7 @@ Performs one write for a gated workflow. Must be idempotent per `key` (the appro
 
 ### Agents' write tools (SB-7405)
 
-A vendor's write tool for agents is a `ports.ActTool`: `Do` acts once under the act's id as its idempotency key and returns a receipt (none is `ENORECEIPT`); `Undo` reverses a done act. Each runs as the head's person, with their own token where the vendor needs one, as a drafted action does (SB-5304). The release ships recorded fakes for `linear-issue`, `jira-issue`, `chat-post`, `calendar-hold` and `mail-send`; a vendor's real adapter replaces its fake once a real account proves it.
+A vendor's write tool for agents is a `ports.ActTool`: `Act` acts once under the act's id as its idempotency key and returns a receipt (none is `ENORECEIPT`); `Undo` reverses a done act. Only the tool bus calls either (sb-agents(7), The tool bus). Each runs as the head's person, with their own token where the vendor needs one, as a drafted action does (SB-5304). The release ships recorded fakes for `linear-issue`, `jira-issue`, `chat-post`, `calendar-hold` and `mail-send`; a vendor's real adapter replaces its fake once a real account proves it.
 
 ### Credentials
 

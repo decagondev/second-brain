@@ -1,6 +1,7 @@
 // Package toolbus is the one path every tool call takes (sb-agents(7), The tool bus;
 // SB-405, SB-406, SB-408): kill check, authorise, audit row, approval check, execute. It is
-// the only caller of a connector's Act (tools/check/toolbus.py).
+// the only caller of a connector's Act, and of an agent write tool's Act and Undo (own.go;
+// tools/check/toolbus.py).
 package toolbus
 
 import (
@@ -86,6 +87,11 @@ type Bus struct {
 	// with information barriers (barrier.Cell; SB-1203); nil is a cell without them. An
 	// error refuses: a target or requester that can't be placed is never across nothing.
 	Barriers Barriers
+	// Own are the agents' write tools by name, and Grants checks a grant at the moment an act
+	// it approves runs (own.go; SB-7401, SB-7405). A tool not in Own is EPERM; nil Grants
+	// approves nothing by grant.
+	Own    map[string]OwnTool
+	Grants Grants
 }
 
 // Barriers is barrier.Cell as the bus uses it.
@@ -140,23 +146,9 @@ func (b *Bus) Invoke(ctx context.Context, s tenancy.Scope, c Call) (approvals.Ac
 		return approvals.Action{}, err
 	}
 	// 2. Authorise, with the target's barrier facts in a cell with barriers.
-	var bctx map[string]any
-	if b.Barriers != nil {
-		x, err := b.Barriers.Target(ctx, s, c.Target)
-		if err != nil {
-			return approvals.Action{}, fmt.Errorf("%w: EBARRIER the target can't be placed: %v", ErrPerm, err)
-		}
-		bctx = x
-	}
-	if len(c.Context) > 0 {
-		merged := map[string]any{}
-		for k, v := range c.Context {
-			merged[k] = v
-		}
-		for k, v := range bctx {
-			merged[k] = v
-		}
-		bctx = merged
+	bctx, err := b.targetContext(ctx, s, c.Target, c.Context)
+	if err != nil {
+		return approvals.Action{}, err
 	}
 	var decision policy.Result
 	if tool.Consequential {
@@ -212,6 +204,30 @@ func (b *Bus) Invoke(ctx context.Context, s tenancy.Scope, c Call) (approvals.Ac
 	}
 	b.notify(ctx, a, "pending_approval")
 	return a, nil
+}
+
+// targetContext is a call's policy context: extra, then the target's barrier facts in a cell
+// with barriers, which win. A target that can't be placed refuses.
+func (b *Bus) targetContext(ctx context.Context, s tenancy.Scope, target string, extra map[string]any) (map[string]any, error) {
+	var bctx map[string]any
+	if b.Barriers != nil {
+		x, err := b.Barriers.Target(ctx, s, target)
+		if err != nil {
+			return nil, fmt.Errorf("%w: EBARRIER the target can't be placed: %v", ErrPerm, err)
+		}
+		bctx = x
+	}
+	if len(extra) > 0 {
+		merged := map[string]any{}
+		for k, v := range extra {
+			merged[k] = v
+		}
+		for k, v := range bctx {
+			merged[k] = v
+		}
+		bctx = merged
+	}
+	return bctx, nil
 }
 
 func (b *Bus) notify(ctx context.Context, a approvals.Action, event string) {

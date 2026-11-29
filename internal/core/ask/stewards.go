@@ -140,8 +140,9 @@ type Stewards struct {
 	// and starts none.
 	Work          WorkStore
 	ProcedureGate func(ctx context.Context, doc string, version int) error
-	// Tools are the write tools' adapters by name (SB-7405); a tool with none doesn't run.
-	Tools map[string]ports.ActTool
+	// Acts is the tool bus every agent's act and undo runs through, approved by its own
+	// person (SB-7401, SB-7403, SB-7405); nil runs none.
+	Acts ActBus
 	// Shadows keep shadow runs, and FirstRing is whether this cell is in the first ring, on
 	// the testing channel (SB-4704). Either nil runs no shadow.
 	Shadows   ShadowStore

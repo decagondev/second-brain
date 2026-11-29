@@ -14,6 +14,7 @@ import (
 // SB-7405): a reply to an internal request as a note, and a procedure step ticked or
 // assigned. Each acts as the head's person, on the cell's own records, once per act, and can
 // be undone. The vendors' tools (tickets, chat, calendar, mail) are adapters (ports.ActTool).
+// Only the tool bus calls any of them (toolbus.Bus.RunOwn, UndoOwn).
 
 // InternalTools are the cell's own write tools.
 func (x Stewards) InternalTools() map[string]ports.ActTool {
@@ -26,9 +27,9 @@ func (x Stewards) InternalTools() map[string]ports.ActTool {
 
 type noteReply struct{ x Stewards }
 
-// Do answers the request a.Target with the act's text and cites, as the person: only a request
+// Act answers the request a.Target with the act's text and cites, as the person: only a request
 // nobody has answered, in the act's space.
-func (t noteReply) Do(ctx context.Context, a ports.ToolAct) (string, error) {
+func (t noteReply) Act(ctx context.Context, a ports.ToolAct) (string, error) {
 	var p struct {
 		Text  string   `json:"text"`
 		Cites []string `json:"cites"`
@@ -73,8 +74,8 @@ type stepTool struct {
 	assign bool
 }
 
-// Do ticks, or assigns to payload's to, the procedure step a.Target: one of the person's own.
-func (t stepTool) Do(ctx context.Context, a ports.ToolAct) (string, error) {
+// Act ticks, or assigns to payload's to, the procedure step a.Target: one of the person's own.
+func (t stepTool) Act(ctx context.Context, a ports.ToolAct) (string, error) {
 	if t.x.Actions == nil {
 		return "", errors.New("no action items here")
 	}

@@ -24,8 +24,8 @@ type Tool struct {
 
 var _ ports.ActTool = (*Tool)(nil)
 
-// Do implements ports.ActTool: the same key gives the same receipt and acts once.
-func (t *Tool) Do(_ context.Context, a ports.ToolAct) (string, error) {
+// Act implements ports.ActTool: the same key gives the same receipt and acts once.
+func (t *Tool) Act(_ context.Context, a ports.ToolAct) (string, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if a.Key == "" {

@@ -779,7 +779,10 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	if m.Notes {
 		stewards.Bus, stewards.Readers = bus, c.noteReaders(m)
 	}
-	stewards.Tools = c.agentTools(stewards) // SB-7405
+	// SB-7401, SB-7403, SB-7405: every agent's act and undo runs through the tool bus, which
+	// alone calls the write tools, and checks a grant as an act it approves runs.
+	stewards.Acts = bus
+	bus.Own, bus.Grants = ownTools(c.agentTools(stewards)), stewards.GrantHolds
 	legwork := c.legwork(m, agent, stewards)
 	legwork.Approvals = inboxApprovals(bus)   // SB-4301
 	stewards.ActionsOf = legwork.DraftActions // a decisions draft carries its action items (SB-4203)

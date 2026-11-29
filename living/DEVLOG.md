@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-29 W73: Agent acts on the tool bus
+
+**Wave/slice:** W73 / S73.1 (SB-7401, SB-7403, SB-7405) · **Status:** Done (SB-7405 still In review: real vendor accounts)
+
+**What:** Every agent act, and every undo, now runs through `toolbus.Bus`, which is again the only caller of a tool. The bus has a third approval kind, an act approved by its own person: their tap on exactly that payload (LAW-15) or a grant they signed that still covers it as it runs (LAW-39). `RunOwn` keeps the bus's order: kill check, `call_tool` authorise as the person, the `Executing` row ahead naming `tap:USER` or `grant:gr_…` and the payload hash, the approval check, the kill re-check, the hold and its Stop, `Act` under the act's id, and `Ran` only with a receipt. `UndoOwn` does the same for an undo. The separate act path in the cell is gone, and the lint now catches `.Act(` and `.Undo(` everywhere outside the bus.
+
+**Why this way:** The W73 entry below said the bus had no way to take a person's own approval. That was the reason to give it one, not to go around it: the rule "the bus is the only caller of a tool" is worth more than the convenience. The grant check stays in `ask` beside the grant's terms and comes to the bus as a function, `Bus.Grants`, called after the audit row, so a grant withdrawn during a hold still stops the act and the row shows that it was looked at. The hold is the bus's too: before it ends the bus refuses with nothing audited, and the person's Stop is read again just before the tool acts, so a Stop that races the business tick still wins. Agent acts keep their own records (proposed, held, stopped) and have no `PendingApproval` in the approvals store, because what waits is the act in its person's list, not a workflow action for a group to approve. `ports.ActTool`'s `Do` became `Act`, so the old lint rule catches its calls without a second spelling.
+
+**Learned:** The tick's clock and the bus's clock differ in tests that run the business tick an hour ahead, so `OwnAct.At` carries the tick's time for a held act. In a cell with information barriers an act's target must be one the cell can place, as for any call; agent targets such as a request id can't be placed yet, so acts there are refused (fail closed) until barriers learn those targets.
+
+**Laws:** LAW-04, LAW-05, LAW-10, LAW-15, LAW-37, LAW-39. Every law test is green except LAW-23, as before.
+
 ## 2026-11-29 W73: Agents That Act
 
 **Wave/slice:** W73 / S73.1 and S73.2 (SB-7401 to SB-7406) · **Status:** Done (SB-7405 In review: real vendor accounts)

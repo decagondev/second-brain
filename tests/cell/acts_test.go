@@ -211,6 +211,22 @@ spaces:
 		t.Fatalf("the receipt: %+v", a3)
 	}
 
+	// Every act ran through the tool bus: its Executing row ahead names its person's approval,
+	// the tap or the grant, and the stopped one has none.
+	execs := map[string]string{}
+	rows, err := r.cell.Audit.Store.Range(ctx, 1, 1<<20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		if row.Kind == "tool_call" && row.State == "Executing" {
+			execs[row.Subject] = row.Approval
+		}
+	}
+	if execs[a1.ID] != "tap:"+ids["kim"] || execs[a3.ID] != "grant:"+g.ID || execs[a2.ID] != "" {
+		t.Fatalf("the acts' Executing rows: %v", execs)
+	}
+
 	// SB-7402, SB-7406: kim undoes the ticket; the head's level for it drops to 0 at once and an
 	// eval case is proposed.
 	if code, out := r.do(t, "PUT", "/v1/me/agents/support/support-lead/level", `{"action":"linear-issue","level":1}`); code != 200 {
