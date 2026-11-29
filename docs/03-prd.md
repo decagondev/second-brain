@@ -367,6 +367,9 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W68 | Strategy You Can Trace | — | Everyone can see the plan, every piece of work shows which part of it it serves, and every number says why it moved and where it's heading. |
 | W69 | Decide and Change | — | Everyone knows who decides, a proposal always ends in a decision by a named person, and the people a decision affects know about it. |
 | W70 | Prove It Runs | — | The company can show an auditor its controls work without a scramble, a leader can see where the operating system has stopped running, and a new team gets it running in an afternoon. |
+| W71 | Agents That Follow the Book | — | Every agent works from the company's own procedures, keeps its rules by code, stands in for a named person, and asks that person when it should. |
+| W72 | One Orchestrator, Every Department | — | An operator gives an instruction in plain words and the heads of each department plan, do and report it, with every person who must step in asked and every step visible. |
+| W73 | Agents That Act | — | A head does the work, not only drafts it, within limits a named person signed, with time to stop it, a way to undo it and a record of every act. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -1622,6 +1625,55 @@ gantt
 |---|---|---|---|
 | S70.1 | Controls and evidence | Controls, Evidence as you go, The evidence pack | [SB-7101](../epics/E71-prove-it-runs/SB-7101-controls.md), [SB-7102](../epics/E71-prove-it-runs/SB-7102-evidence-reminders.md), [SB-7103](../epics/E71-prove-it-runs/SB-7103-evidence-pack.md) |
 | S70.2 | The system's own health | Is the system running?, Ask the records, Set up in an afternoon | [SB-7104](../epics/E71-prove-it-runs/SB-7104-operating.md), [SB-7105](../epics/E71-prove-it-runs/SB-7105-ask-records.md), [SB-7106](../epics/E71-prove-it-runs/SB-7106-setup.md) |
+
+#### W71 Agents That Follow the Book
+
+*Every agent works from the company's own procedures, keeps its rules by code, stands in for a named person, and asks that person when it should. Planned 2026-11-29 with the user, every recommended decision ([28-book-orchestrate-act.md](28-book-orchestrate-act.md)).*
+
+**Exit gate**
+
+- [ ] Every agent output is checked against the company's rules by code before it reaches anyone, and a check that can't run blocks (LAW-40 green)
+- [ ] A head reads only what its consenting holder can open, and stops within 10 seconds when they leave or withdraw (LAW-37 green)
+- [ ] An agent run stops at every person's step and question, and goes on from its checkpoint
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S71.1 | Rules and procedures | Rules agents can't break, Procedures an agent runs | [SB-7201](../epics/E72-agents-follow-the-book/SB-7201-rules.md), [SB-7202](../epics/E72-agents-follow-the-book/SB-7202-agent-steps.md) |
+| S71.2 | Heads and their work | A head for a role, Work items, Ask a person mid-run | [SB-7203](../epics/E72-agents-follow-the-book/SB-7203-stand-in.md), [SB-7204](../epics/E72-agents-follow-the-book/SB-7204-work-items.md), [SB-7205](../epics/E72-agents-follow-the-book/SB-7205-ask-mid-run.md) |
+| S71.3 | Precedents and the gate | How we did it last time, Each procedure passes before an agent runs it | [SB-7206](../epics/E72-agents-follow-the-book/SB-7206-precedents.md), [SB-7207](../epics/E72-agents-follow-the-book/SB-7207-procedure-gate.md) |
+
+#### W72 One Orchestrator, Every Department
+
+*An operator gives an instruction in plain words and the heads of each department plan, do and report it, with every person who must step in asked and every step visible. Planned 2026-11-29 with the user, every recommended decision ([28-book-orchestrate-act.md](28-book-orchestrate-act.md)).*
+
+**Exit gate**
+
+- [ ] Nothing an orchestrator plans runs before the operator presses Run, and its report shows only what the operator can open (LAW-38 green)
+- [ ] Each of the 12 heads passes lint and its eval suite
+- [ ] Every work item is on the control room with its state, cost and the person it waits on; a rehearsal sends nothing
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S72.1 | The orchestrator and the heads | The orchestrator, A head for every department, Talk to it anywhere, Heads hand work across | [SB-7301](../epics/E73-one-orchestrator-every-department/SB-7301-orchestrator.md), [SB-7302](../epics/E73-one-orchestrator-every-department/SB-7302-heads.md), [SB-7303](../epics/E73-one-orchestrator-every-department/SB-7303-talk-anywhere.md), [SB-7304](../epics/E73-one-orchestrator-every-department/SB-7304-head-handoff.md) |
+| S72.2 | Seeing it work | The operator's morning, The control room, Rehearse before you hand over | [SB-7305](../epics/E73-one-orchestrator-every-department/SB-7305-operator-morning.md), [SB-7306](../epics/E73-one-orchestrator-every-department/SB-7306-control-room.md), [SB-7307](../epics/E73-one-orchestrator-every-department/SB-7307-rehearse.md) |
+
+#### W73 Agents That Act
+
+*A head does the work, not only drafts it, within limits a named person signed, with time to stop it, a way to undo it and a record of every act. Planned 2026-11-29 with the user, every recommended decision ([28-book-orchestrate-act.md](28-book-orchestrate-act.md)).*
+
+**Exit gate**
+
+- [ ] An agent acts only within a signed, unexpired grant; money, decisions about a named person, legal commitments and confidential posts are refused by code (LAW-39 green)
+- [ ] Every act has a hold it can be stopped in, a receipt naming its grant and step, and an undo where its tool has one
+- [ ] No autonomy level moves up by itself, and any slip drops it to draft at once
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S73.1 | Grants and autonomy | Grants, Autonomy you earn, A hold and an undo | [SB-7401](../epics/E74-agents-that-act/SB-7401-grants.md), [SB-7402](../epics/E74-agents-that-act/SB-7402-autonomy.md), [SB-7403](../epics/E74-agents-that-act/SB-7403-hold-undo.md) |
+| S73.2 | Quality, tools and learning | A second pair of eyes, The first things agents may do, Corrections that teach | [SB-7404](../epics/E74-agents-that-act/SB-7404-checker.md), [SB-7405](../epics/E74-agents-that-act/SB-7405-write-tools.md), [SB-7406](../epics/E74-agents-that-act/SB-7406-corrections.md) |
 
 #### Parked: Portfolio Department Grants
 

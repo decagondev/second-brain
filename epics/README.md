@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-72 epics, 188 user stories and 531 tickets across 71 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+75 epics, 195 user stories and 551 tickets across 74 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -75,6 +75,9 @@ summary: Epics, waves, slices and tickets.
 | W68 Strategy You Can Trace | 7 | 0 | 0 | Planned 2026-11-29 with the user (E69), built: work to a role from anywhere, the meeting in a team's own words, the plan on one page, every goal traces up, numbers that explain themselves, early warnings, the yearly plan ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W69 Decide and Change | 7 | 0 | 0 | Planned 2026-11-29 with the user (E70), built: who decides what, proposals that end in a decision, decide by consent, decisions that come back, tell the people it affects, problem briefs and team agreements, the team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W70 Prove It Runs | 6 | 0 | 0 | Planned 2026-11-29 with the user (E71), built: controls, evidence as you go, the evidence pack, is the system running?, ask the records, set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
+| W71 Agents That Follow the Book | 0 | 0 | 7 | Planned 2026-11-29 with the user (E72): Rules agents can't break, Procedures an agent runs, A head for a role, Work items, Ask a person mid-run, How we did it last time, Each procedure passes before an agent runs it ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
+| W72 One Orchestrator, Every Department | 0 | 0 | 7 | Planned 2026-11-29 with the user (E73): The orchestrator, A head for every department, Talk to it anywhere, Heads hand work across, The operator's morning, The control room, Rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
+| W73 Agents That Act | 0 | 0 | 6 | Planned 2026-11-29 with the user (E74): Grants, Autonomy you earn, A hold and an undo, A second pair of eyes, The first things agents may do, Corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -250,6 +253,12 @@ flowchart LR
   E68 --> E69
   E69 --> E70
   E70 --> E71
+  E72["E72 Agents That Follow the Book"]
+  E73["E73 One Orchestrator, Every Department"]
+  E74["E74 Agents That Act"]
+  E71 --> E72
+  E72 --> E73
+  E73 --> E74
 ```
 
 ## Epics
@@ -328,6 +337,9 @@ flowchart LR
 | [E69 Strategy You Can Trace](E69-strategy-you-can-trace/README.md) | Everyone can see the plan, every piece of work shows which part of it it serves, and every number says why it moved and where it's heading. | W68 | 7 |
 | [E70 Decide and Change](E70-decide-and-change/README.md) | Everyone knows who decides, a proposal always ends in a decision by a named person, and the people a decision affects know about it. | W69 | 7 |
 | [E71 Prove It Runs](E71-prove-it-runs/README.md) | The company can show an auditor its controls work without a scramble, a leader can see where the operating system has stopped running, and a new team gets it running in an afternoon. | W70 | 6 |
+| [E72 Agents That Follow the Book](E72-agents-follow-the-book/README.md) | Every agent works from the company's own procedures, keeps its rules by code, stands in for a named person, and asks that person when it should. | W71 | 7 |
+| [E73 One Orchestrator, Every Department](E73-one-orchestrator-every-department/README.md) | An operator gives an instruction in plain words and the heads of each department plan, do and report it, with every person who must step in asked and every step visible. | W72 | 7 |
+| [E74 Agents That Act](E74-agents-that-act/README.md) | A head does the work, not only drafts it, within limits a named person signed, with time to stop it, a way to undo it and a record of every act. | W73 | 6 |
 
 ## All tickets by wave
 
@@ -1221,3 +1233,36 @@ flowchart LR
 | [SB-7104](E71-prove-it-runs/SB-7104-operating.md) | S70.2 | E71 | Is the system running? | Done |
 | [SB-7105](E71-prove-it-runs/SB-7105-ask-records.md) | S70.2 | E71 | Ask the records | Done |
 | [SB-7106](E71-prove-it-runs/SB-7106-setup.md) | S70.2 | E71 | Set up in an afternoon | Done |
+
+### W71 Agents That Follow the Book
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7201](E72-agents-follow-the-book/SB-7201-rules.md) | S71.1 | E72 | Rules agents can't break | Open |
+| [SB-7202](E72-agents-follow-the-book/SB-7202-agent-steps.md) | S71.1 | E72 | Procedures an agent runs | Open |
+| [SB-7203](E72-agents-follow-the-book/SB-7203-stand-in.md) | S71.2 | E72 | A head for a role | Open |
+| [SB-7204](E72-agents-follow-the-book/SB-7204-work-items.md) | S71.2 | E72 | Work items | Open |
+| [SB-7205](E72-agents-follow-the-book/SB-7205-ask-mid-run.md) | S71.2 | E72 | Ask a person mid-run | Open |
+| [SB-7206](E72-agents-follow-the-book/SB-7206-precedents.md) | S71.3 | E72 | How we did it last time | Open |
+| [SB-7207](E72-agents-follow-the-book/SB-7207-procedure-gate.md) | S71.3 | E72 | Each procedure passes before an agent runs it | Open |
+### W72 One Orchestrator, Every Department
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7301](E73-one-orchestrator-every-department/SB-7301-orchestrator.md) | S72.1 | E73 | The orchestrator | Open |
+| [SB-7302](E73-one-orchestrator-every-department/SB-7302-heads.md) | S72.1 | E73 | A head for every department | Open |
+| [SB-7303](E73-one-orchestrator-every-department/SB-7303-talk-anywhere.md) | S72.1 | E73 | Talk to it anywhere | Open |
+| [SB-7304](E73-one-orchestrator-every-department/SB-7304-head-handoff.md) | S72.1 | E73 | Heads hand work across | Open |
+| [SB-7305](E73-one-orchestrator-every-department/SB-7305-operator-morning.md) | S72.2 | E73 | The operator's morning | Open |
+| [SB-7306](E73-one-orchestrator-every-department/SB-7306-control-room.md) | S72.2 | E73 | The control room | Open |
+| [SB-7307](E73-one-orchestrator-every-department/SB-7307-rehearse.md) | S72.2 | E73 | Rehearse before you hand over | Open |
+### W73 Agents That Act
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7401](E74-agents-that-act/SB-7401-grants.md) | S73.1 | E74 | Grants | Open |
+| [SB-7402](E74-agents-that-act/SB-7402-autonomy.md) | S73.1 | E74 | Autonomy you earn | Open |
+| [SB-7403](E74-agents-that-act/SB-7403-hold-undo.md) | S73.1 | E74 | A hold and an undo | Open |
+| [SB-7404](E74-agents-that-act/SB-7404-checker.md) | S73.2 | E74 | A second pair of eyes | Open |
+| [SB-7405](E74-agents-that-act/SB-7405-write-tools.md) | S73.2 | E74 | The first things agents may do | Open |
+| [SB-7406](E74-agents-that-act/SB-7406-corrections.md) | S73.2 | E74 | Corrections that teach | Open |
