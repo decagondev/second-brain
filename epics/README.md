@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-69 epics, 181 user stories and 511 tickets across 68 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+72 epics, 188 user stories and 531 tickets across 71 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -72,6 +72,9 @@ summary: Epics, waves, slices and tickets.
 | W65 Run the Week | 7 | 0 | 0 | Planned 2026-11-28 with the user (E66), built: metrics, numbers from where they live, a scorecard per space, key results that move themselves, an issues list, the weekly team meeting, the meeting closes its own loop ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W66 Who Does What | 7 | 0 | 0 | Planned 2026-11-28 with the user (E67), built: roles and the accountability chart, ask a role, procedures you run, procedures on a schedule, a role changes hands, procedures that drift, empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W67 Dates, Risks and Reports | 6 | 0 | 0 | Planned 2026-11-28 with the user (E68), built: key dates from contracts, an obligations calendar, a vendor register, a risk register, the monthly business review, the update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
+| W68 Strategy You Can Trace | 0 | 0 | 7 | Planned 2026-11-29 with the user (E69): Work to a role from anywhere, The meeting in a team's own words, The plan on one page, Every goal traces up, Numbers that explain themselves, Early warnings, The yearly plan ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
+| W69 Decide and Change | 0 | 0 | 7 | Planned 2026-11-29 with the user (E70): Who decides what, Proposals that end in a decision, Decide by consent, Decisions that come back, Tell the people it affects, Problem briefs and team agreements, The team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
+| W70 Prove It Runs | 0 | 0 | 6 | Planned 2026-11-29 with the user (E71): Controls, Evidence as you go, The evidence pack, Is the system running?, Ask the records, Set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -241,6 +244,12 @@ flowchart LR
   E65 --> E66
   E66 --> E67
   E67 --> E68
+  E69["E69 Strategy You Can Trace"]
+  E70["E70 Decide and Change"]
+  E71["E71 Prove It Runs"]
+  E68 --> E69
+  E69 --> E70
+  E70 --> E71
 ```
 
 ## Epics
@@ -316,6 +325,9 @@ flowchart LR
 | [E66 Run the Week](E66-run-the-week/README.md) | Every team starts its week from the same few numbers, a ranked list of what's wrong, and an agenda nobody had to write. | W65 | 7 |
 | [E67 Who Does What](E67-who-does-what/README.md) | Everyone can see who owns each piece of work, send work to a role rather than a name, and run the company's procedures the same way every time. | W66 | 7 |
 | [E68 Dates, Risks and Reports](E68-dates-risks-and-reports/README.md) | No renewal, filing or risk slips by unseen, and the leadership team gets one cited picture of the business each month. | W67 | 6 |
+| [E69 Strategy You Can Trace](E69-strategy-you-can-trace/README.md) | Everyone can see the plan, every piece of work shows which part of it it serves, and every number says why it moved and where it's heading. | W68 | 7 |
+| [E70 Decide and Change](E70-decide-and-change/README.md) | Everyone knows who decides, a proposal always ends in a decision by a named person, and the people a decision affects know about it. | W69 | 7 |
+| [E71 Prove It Runs](E71-prove-it-runs/README.md) | The company can show an auditor its controls work without a scramble, a leader can see where the operating system has stopped running, and a new team gets it running in an afternoon. | W70 | 6 |
 
 ## All tickets by wave
 
@@ -1174,3 +1186,38 @@ flowchart LR
 | [SB-6804](E68-dates-risks-and-reports/SB-6804-risks.md) | S67.2 | E68 | A risk register | Done |
 | [SB-6805](E68-dates-risks-and-reports/SB-6805-business-review.md) | S67.2 | E68 | The monthly business review | Done |
 | [SB-6806](E68-dates-risks-and-reports/SB-6806-company-update.md) | S67.2 | E68 | The update to everyone | Done |
+
+### W68 Strategy You Can Trace
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-6901](E69-strategy-you-can-trace/SB-6901-work-to-a-role.md) | S68.1 | E69 | Work to a role from anywhere | Open |
+| [SB-6902](E69-strategy-you-can-trace/SB-6902-meeting-own-words.md) | S68.1 | E69 | The meeting in a team's own words | Open |
+| [SB-6903](E69-strategy-you-can-trace/SB-6903-strategy.md) | S68.2 | E69 | The plan on one page | Open |
+| [SB-6904](E69-strategy-you-can-trace/SB-6904-supports.md) | S68.2 | E69 | Every goal traces up | Open |
+| [SB-6905](E69-strategy-you-can-trace/SB-6905-driver-trees.md) | S68.3 | E69 | Numbers that explain themselves | Open |
+| [SB-6906](E69-strategy-you-can-trace/SB-6906-early-warnings.md) | S68.3 | E69 | Early warnings | Open |
+| [SB-6907](E69-strategy-you-can-trace/SB-6907-yearly-plan.md) | S68.3 | E69 | The yearly plan | Open |
+
+### W69 Decide and Change
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7001](E70-decide-and-change/SB-7001-decision-rights.md) | S69.1 | E70 | Who decides what | Open |
+| [SB-7002](E70-decide-and-change/SB-7002-proposals.md) | S69.1 | E70 | Proposals that end in a decision | Open |
+| [SB-7003](E70-decide-and-change/SB-7003-consent.md) | S69.1 | E70 | Decide by consent | Open |
+| [SB-7004](E70-decide-and-change/SB-7004-revisit.md) | S69.1 | E70 | Decisions that come back | Open |
+| [SB-7005](E70-decide-and-change/SB-7005-informs.md) | S69.2 | E70 | Tell the people it affects | Open |
+| [SB-7006](E70-decide-and-change/SB-7006-briefs-agreements.md) | S69.2 | E70 | Problem briefs and team agreements | Open |
+| [SB-7007](E70-decide-and-change/SB-7007-health-check.md) | S69.2 | E70 | The team health check | Open |
+
+### W70 Prove It Runs
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7101](E71-prove-it-runs/SB-7101-controls.md) | S70.1 | E71 | Controls | Open |
+| [SB-7102](E71-prove-it-runs/SB-7102-evidence-reminders.md) | S70.1 | E71 | Evidence as you go | Open |
+| [SB-7103](E71-prove-it-runs/SB-7103-evidence-pack.md) | S70.1 | E71 | The evidence pack | Open |
+| [SB-7104](E71-prove-it-runs/SB-7104-operating.md) | S70.2 | E71 | Is the system running? | Open |
+| [SB-7105](E71-prove-it-runs/SB-7105-ask-records.md) | S70.2 | E71 | Ask the records | Open |
+| [SB-7106](E71-prove-it-runs/SB-7106-setup.md) | S70.2 | E71 | Set up in an afternoon | Open |
