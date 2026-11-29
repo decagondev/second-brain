@@ -48,6 +48,10 @@ type EvalCase struct {
 	Dismissed bool   `json:"dismissed,omitempty"`
 	// Pending is a drafted test question no steward has kept yet (SB-6306).
 	Pending bool `json:"pending,omitempty"`
+	// Procedure is a procedure case's procedure (KIND:ID) and Step its agent step (SB-7207):
+	// it gates agent runs of that procedure and never holds a release.
+	Procedure string `json:"procedure,omitempty"`
+	Step      int    `json:"step,omitempty"`
 }
 
 // ActiveCases are the cases that run: every one but the dismissed, and never a test
@@ -69,7 +73,7 @@ func IsSkillCase(id string) bool { return strings.HasPrefix(id, "sk_") }
 func handCases(cs []EvalCase) []EvalCase {
 	out := []EvalCase{}
 	for _, c := range ActiveCases(cs) {
-		if !IsSkillCase(c.ID) {
+		if !IsSkillCase(c.ID) && c.Procedure == "" { // SB-7207: procedure cases aren't counted
 			out = append(out, c)
 		}
 	}

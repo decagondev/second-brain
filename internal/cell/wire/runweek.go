@@ -168,6 +168,11 @@ func (c *Cell) RunBusiness(ctx context.Context, now time.Time) ([]notify.AgentAl
 	if _, err := c.Parts().Stewards.ProposeWaitIssues(ctx); err != nil { // SB-6902
 		return nil, err
 	}
+	more, err := c.book(ctx, now) // SB-7203 to SB-7207
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, more...)
 	return out, writeJSONFile(c.businessPath(), st)
 }
 

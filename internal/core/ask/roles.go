@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,12 +21,19 @@ import (
 // active holders when it is needed, so it follows the role when its holders change. A role
 // with no active holder is vacant, and its work goes to the space's stewards.
 
-var roleNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]{0,39}$`)
+var (
+	roleNameRe  = regexp.MustCompile(`^[a-z][a-z0-9-]{0,39}$`)
+	agentNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]{0,39}$`)
+)
 
 // RoleMeta is what a role's front matter says.
 type RoleMeta struct {
 	Name, ReportsTo string
 	Holders         []string // emails, lower case
+	// Agent is the head the role names (SB-7203), and AnswerWithin its answer_within in
+	// working days, 0 for the default (SB-7205).
+	Agent        string
+	AnswerWithin int
 }
 
 // ParseRole reads a role's front matter: its name (name:, else the document's file name),
@@ -44,7 +52,13 @@ func ParseRole(text, sourceID string) (RoleMeta, bool) {
 	if !roleNameRe.MatchString(name) {
 		return RoleMeta{}, false
 	}
-	r := RoleMeta{Name: name, ReportsTo: strings.ToLower(strings.TrimSpace(fm["reports_to"]))}
+	r := RoleMeta{Name: name, ReportsTo: strings.ToLower(strings.TrimSpace(fm["reports_to"])), Agent: strings.ToLower(strings.TrimSpace(fm["agent"]))}
+	if n, err := strconv.Atoi(strings.TrimSpace(fm["answer_within"])); err == nil && n > 0 && n <= 30 {
+		r.AnswerWithin = n
+	}
+	if !agentNameRe.MatchString(r.Agent) {
+		r.Agent = ""
+	}
 	for _, h := range listOf(fm["holders"]) {
 		r.Holders = append(r.Holders, strings.ToLower(h))
 	}

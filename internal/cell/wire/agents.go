@@ -310,6 +310,16 @@ func (c *Cell) runDraft(ctx context.Context, key, kind, title string, req ask.Re
 	if err != nil || user == "" {
 		return notify.BriefNoSteward, err
 	}
+	var head *ask.Head
+	if from := triggerFrom(kind); from != "" { // SB-7204: a head working here takes it, as its person
+		h, ok, err := c.headFor(ctx, key)
+		if err != nil {
+			return "", err
+		}
+		if ok {
+			user, head, ctx = h.User, &h, ask.WithHeadRun(ctx)
+		}
+	}
 	s, err := c.ScopeAs(ctx, user, key)
 	if err != nil {
 		return notify.BriefNoSteward, nil //nolint:nilerr // not active by now: nobody to run it as
@@ -319,9 +329,12 @@ func (c *Cell) runDraft(ctx context.Context, key, kind, title string, req ask.Re
 			return "", err
 		}
 	}
-	_, err = c.Parts().Stewards.AgentDraftFor(ctx, s, kind, title, req, doc)
+	sq, err := c.Parts().Stewards.AgentDraftFor(ctx, s, kind, title, req, doc)
+	if err == nil && head != nil {
+		_, err = c.Parts().Stewards.TakeDraft(ctx, *head, triggerFrom(kind), sq)
+	}
 	switch {
-	case errors.Is(err, ask.ErrInvalid):
+	case errors.Is(err, ask.ErrInvalid), errors.Is(err, ask.ErrRuleBlocked): // a rule's block went to its owner (SB-7201)
 		return notify.BriefNothing, nil
 	case errors.Is(err, ask.ErrKilled): // paused in this space (SB-4702)
 		return notify.BriefKilled, nil

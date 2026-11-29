@@ -42,4 +42,5 @@ agent-voc: { failures_max: 0 }   # SB-4205
 agent-fix-draft: { failures_max: 0 }   # SB-4206
 agent-goal-check-in: { failures_max: 0 }   # SB-4207
 agent-catch-up: { failures_max: 0 }   # SB-4506
+agent-procedure-step: { failures_max: 0 }   # SB-7202
 table: { failures_max: 0 }   # SB-4307

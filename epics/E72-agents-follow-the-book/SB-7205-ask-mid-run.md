@@ -13,7 +13,7 @@ summary: "An agent that is unsure can only finish with what it has or give up; i
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md), [`sb-ask(3)`](../../manual/sb-ask.3.md) |
 | Laws | LAW-09, LAW-12, LAW-29 |
 | Depends on | SB-4901, SB-4903, SB-7203, SB-7204 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,24 +21,26 @@ An agent that is unsure can only finish with what it has or give up; it can't st
 
 ## Acceptance criteria
 
-- [ ] A run can stop at a checkpoint with one question to its human fallback and goes on from there when answered
-- [ ] No cite, a failed check, a rule near its limit or no procedure and no precedent asks by code
-- [ ] An unanswered question climbs after `answer_within`; a fourth question hands the item back
+- [x] A run can stop at a checkpoint with one question to its human fallback and goes on from there when answered
+- [x] No cite, a failed check, a rule near its limit or no procedure and no precedent asks by code
+- [x] An unanswered question climbs after `answer_within`; a fourth question hands the item back
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Checkpoint and resume on work items
-- [ ] Answer from inbox, chat DM or email link
-- [ ] Climb to `reports_to` then the stewards
-- [ ] Tests for resume without repeating steps
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Checkpoint and resume on work items
+- [x] Answer from inbox, chat DM or email link
+- [x] Climb to `reports_to` then the stewards
+- [x] Tests for resume without repeating steps
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-29: planned. The full description is in [28-book-orchestrate-act.md](../../docs/28-book-orchestrate-act.md#the-twenty-features).
+
+2026-11-29: built. `HeadQuestion`, `askPerson` (no cite, a failed check, a rule near its limit, nothing fits; a fourth hands it back), `AnswerWork` at `POST /v1/me/work/ID/answer` going on from the checkpoint with the answer as the person's words, `SweepWork` climbing to the `reports_to` holders and then the stewards after `answer_within`, notify kind `business`. Tested in TestAgentsFollowTheBookThroughARunningCell. Deviation: a question is answered in the web app or from its notification's link; a chat DM links there.
 
 ## Definition of done
 

@@ -1,0 +1,173 @@
+package wire
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/notify"
+)
+
+// Agents that follow the book (SB-7201 to SB-7207): the procedure gate the evals job
+// writes and an agent run reads, the business tick's sweep of heads' work, and a trigger's
+// draft taken by its space's head.
+
+// ProceduresPath is where the evals job keeps each procedure's gate (SB-7207).
+func ProceduresPath(state string) string { return filepath.Join(state, "evals", "procedures.json") }
+
+// readProcedures reads the procedures' gates; none is an empty map, and one that can't be
+// read is an error, never an open gate.
+func readProcedures(state string) (map[string]ask.ProcedureGateState, error) {
+	out := map[string]ask.ProcedureGateState{}
+	b, err := os.ReadFile(ProceduresPath(state))
+	if errors.Is(err, os.ErrNotExist) {
+		return out, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(b, &out); err != nil {
+		return nil, fmt.Errorf("wire: the procedure gates %s can't be read", ProceduresPath(state))
+	}
+	return out, nil
+}
+
+// procedureGate is whether an agent run of doc at version may start now (SB-7207).
+func (c *Cell) procedureGate(ctx context.Context, doc string, version int) error {
+	gates, err := readProcedures(c.Config.State)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ask.ErrUnavailable, err)
+	}
+	cases, err := c.Traces.EvalCases(ctx, c.Config.Tenant)
+	if err != nil {
+		return fmt.Errorf("%w: eval cases: %v", ask.ErrUnavailable, err)
+	}
+	_, by := ask.ProcedureCases(ask.ActiveCases(cases))
+	st, found := gates[doc]
+	if ok, why := ask.GateOpen(by[doc], st, found, version, c.Release); !ok {
+		return fmt.Errorf("%w: %s can't start an agent run: %s", ask.ErrInvalid, doc, why)
+	}
+	return nil
+}
+
+// runProcedureCases runs each procedure's cases on its current version and this release,
+// once each, and writes the gates; a procedure case never holds a release (SB-7207).
+func (c *Cell) runProcedureCases(ctx context.Context, by map[string][]ask.EvalCase, probe func(context.Context, ask.EvalCase) (bool, error)) error {
+	gates, err := readProcedures(c.Config.State)
+	if err != nil {
+		return err
+	}
+	docs := make([]string, 0, len(by))
+	for d := range by {
+		docs = append(docs, d)
+	}
+	sort.Strings(docs)
+	changed := false
+	for _, doc := range docs {
+		version, found, err := c.Parts().Agent.CurrentVersion(ctx, doc)
+		if err != nil {
+			return err
+		}
+		if !found {
+			continue
+		}
+		old, had := gates[doc]
+		if had && old.Version == version && old.Release == c.Release && old.Cases == len(by[doc]) {
+			continue
+		}
+		st := ask.ProcedureGateState{Version: version, Release: c.Release, Cases: len(by[doc]), Passed: true, Told: old.Told}
+		for _, ec := range by[doc] {
+			ok, err := probe(ctx, ec)
+			if errors.Is(err, ask.ErrSkipCase) {
+				ok, err = false, nil // a case that can't run can't pass
+			}
+			if err != nil {
+				return err
+			}
+			if !ok {
+				st.Passed, st.Failed = false, append(st.Failed, ec.ID)
+			}
+		}
+		gates[doc], changed = st, true
+	}
+	if !changed {
+		return nil
+	}
+	return writeJSONFile(ProceduresPath(c.Config.State), gates)
+}
+
+// book is the business tick's part for heads: their sweep (SB-7203, SB-7205) and the owners
+// of procedures whose agent runs are held, told once a version (SB-7207).
+func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, error) {
+	x := c.Parts().Stewards
+	ns, err := x.SweepWork(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	var out []notify.AgentAlert
+	for _, n := range ns {
+		if len(n.To) > 0 {
+			out = append(out, notify.AgentAlert{Kind: notify.KindBusiness, Key: n.Key, To: n.To, Text: n.Text})
+		}
+	}
+	gates, err := readProcedures(c.Config.State)
+	if err != nil {
+		return nil, err
+	}
+	m := c.Manifest()
+	told := false
+	for doc, st := range gates {
+		if st.Passed || st.Told == st.Version {
+			continue
+		}
+		to, space, err := x.ProcedureOwner(ctx, doc, sortedSpaces(m))
+		if err != nil {
+			return nil, err
+		}
+		if len(to) == 0 {
+			to = c.groupUsers(ctx, m.Spaces[space].Stewards)
+		}
+		out = append(out, notify.AgentAlert{Kind: notify.KindBusiness, Key: "procedure-held/" + doc + "/" + fmt.Sprint(st.Version), To: to,
+			Text: "A procedure in " + space + " is held for agent runs: its eval cases failed. People can still run it.", Space: space})
+		st.Told, told = st.Version, true
+		gates[doc] = st
+	}
+	if told {
+		if err := writeJSONFile(ProceduresPath(c.Config.State), gates); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// triggerFrom is where a trigger's draft kind comes from as a work item.
+func triggerFrom(kind string) string {
+	switch kind {
+	case ask.DraftMail:
+		return ask.FromMail
+	case ask.DraftServiceRequest:
+		return ask.FromService
+	case ask.DraftWork:
+		return ask.FromTicket
+	}
+	return ""
+}
+
+// headFor is the head working in the space of key now, if any.
+func (c *Cell) headFor(ctx context.Context, key string) (ask.Head, bool, error) {
+	h, why, err := c.Parts().Stewards.HeadOf(ctx, strings.TrimPrefix(key, "spc_"), "")
+	return h, err == nil && why == "", err
+}
+
+// RunTrigger drafts a trigger's work in the space of key, as runDraft does: with a head
+// working there, as its person, kept as a work item for them to accept (SB-7204).
+func (c *Cell) RunTrigger(ctx context.Context, key, kind, title string, req ask.Request) (string, error) {
+	return c.runDraft(ctx, key, kind, title, req, false, "")
+}

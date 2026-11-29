@@ -1,0 +1,145 @@
+import { useEffect, useState } from "react";
+import type { Fetch } from "./api";
+import { call } from "./Steward";
+import { msg, t, tn } from "./i18n";
+
+// Agents that follow the book (SB-7203 to SB-7206): a space's Work board on its home, and the
+// caller's heads with the work waiting on them, answered or accepted here.
+
+const columns: [keyof Board, string][] = [
+  ["queued", msg("Queued")],
+  ["working", msg("Working")],
+  ["waiting", msg("Waiting on a person")],
+  ["done", msg("Done this week")],
+];
+
+interface Item {
+  id: string;
+  space: string;
+  head: string;
+  from: string;
+  title?: string;
+  state: string;
+  outcome?: string;
+  question?: { text: string; why: string };
+  result?: { text: string; cites: string[] };
+}
+
+interface Board {
+  queued: Item[];
+  working: Item[];
+  waiting: Item[];
+  done: Item[];
+  hidden: number;
+}
+
+export function WorkCard({ space, fetcher = fetch }: { space: string; fetcher?: Fetch }) {
+  const [b, setB] = useState<Board>();
+  useEffect(() => {
+    let live = true;
+    call(fetcher, "GET", `/v1/spaces/${encodeURIComponent(space)}/work`)
+      .then((x) => live && Array.isArray(x.queued) && setB(x as unknown as Board))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [space, fetcher]);
+  if (!b) return null;
+  const n = b.queued.length + b.working.length + b.waiting.length + b.done.length;
+  if (n === 0 && b.hidden === 0) return null;
+  return (
+    <section aria-label={t("Work")} className="start">
+      <h2>{t("Work")}</h2>
+      {columns.map(([k, label]) => {
+        const items = b[k] as Item[];
+        return items.length === 0 ? null : (
+          <div key={k}>
+            <h3>{t(label)}</h3>
+            <ul>
+              {items.map((it) => (
+                <li key={it.id}>
+                  {it.title} <span className="meta">· {it.head} · {it.from}{it.outcome ? ` · ${it.outcome}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+      {b.hidden > 0 && <p className="refused">{tn(b.hidden, "{n} item is not shown because you can't open its source.", "{n} items are not shown because you can't open their sources.")}</p>}
+    </section>
+  );
+}
+
+interface MyAgent {
+  space: string;
+  role: string;
+  agent: string;
+  working: boolean;
+  single: boolean;
+}
+
+export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
+  const [roles, setRoles] = useState<MyAgent[]>([]);
+  const [items, setItems] = useState<Item[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const load = () => {
+    call(fetcher, "GET", "/v1/me/agents")
+      .then((x) => Array.isArray(x.roles) && setRoles(x.roles as MyAgent[]))
+      .catch(() => undefined);
+    call(fetcher, "GET", "/v1/me/work")
+      .then((x) => Array.isArray(x.items) && setItems(x.items as Item[]))
+      .catch(() => undefined);
+  };
+  useEffect(load, [fetcher]);
+  if (roles.length === 0 && items.length === 0) return null;
+  const act = (method: string, path: string, body?: unknown) => call(fetcher, method, path, body).then(load).catch(() => undefined);
+  return (
+    <section aria-label={t("Your agents")} className="start">
+      <h2>{t("Your agents")}</h2>
+      <ul>
+        {roles.map((r) => (
+          <li key={`${r.space}/${r.role}`}>
+            {t("{agent} for {role} in {space}", { agent: r.agent, role: r.role, space: r.space })}{" "}
+            {!r.single ? (
+              <span className="meta">{t("The role has another holder, so its head can't run.")}</span>
+            ) : (
+              <button type="button" onClick={() => act(r.working ? "DELETE" : "PUT", `/v1/me/agents/${encodeURIComponent(r.space)}/${encodeURIComponent(r.role)}`)}>
+                {r.working ? t("Stop it working as me") : t("Let the agent work as me")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {items.length > 0 && <h3>{t("Waiting on you")}</h3>}
+      <ul>
+        {items.map((it) => (
+          <li key={it.id}>
+            {it.title} <span className="meta">· {it.head}</span>
+            {it.question && <p>{it.question.text}</p>}
+            {it.result && <p className="meta">{it.result.text}</p>}
+            {it.question ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void act("POST", `/v1/me/work/${encodeURIComponent(it.id)}/answer`, { text: answers[it.id] ?? "" });
+                }}
+              >
+                <label>
+                  {t("Your answer")} <input value={answers[it.id] ?? ""} onChange={(e) => setAnswers({ ...answers, [it.id]: e.target.value })} />
+                </label>
+                <button type="submit">{t("Answer")}</button>
+              </form>
+            ) : (
+              <button type="button" onClick={() => act("POST", `/v1/me/work/${encodeURIComponent(it.id)}/accept`, {})}>
+                {t("Accept")}
+              </button>
+            )}{" "}
+            <button type="button" onClick={() => act("POST", `/v1/me/work/${encodeURIComponent(it.id)}/discard`)}>
+              {t("Discard")}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

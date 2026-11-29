@@ -112,6 +112,9 @@ type ThreadView struct {
 	Suggestions []DraftSuggestion `json:"suggestions,omitempty"`
 	// Lender is who lent their access for a lent run's draft (SB-5303), shown to everyone.
 	Lender string `json:"lender,omitempty"`
+	// Front are the front matter lines it publishes with: a decision's (SB-7002) or a
+	// precedent's (SB-7206).
+	Front []string `json:"front,omitempty"`
 }
 
 // ThreadText is a thread's messages as lines EMAIL: text, at most MaxThreadMessages of them

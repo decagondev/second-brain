@@ -541,7 +541,7 @@ func (a Agent) Ask(ctx context.Context, s tenancy.Scope, req Request) (resp Resp
 // ask answers; probe is an eval case's run (SB-2204), which keeps no conversation.
 // take spends one of the asker's asks this minute (SB-2305), or says how long to wait.
 func (a Agent) take(ctx context.Context, s tenancy.Scope) error {
-	if a.Rate == nil || isConsulted(ctx) || shadowPrompt(ctx) != "" { // a consultation is part of the asker's one ask; a shadow run is no ask
+	if a.Rate == nil || isConsulted(ctx) || shadowPrompt(ctx) != "" || headRun(ctx) { // a consultation is part of the asker's one ask; a shadow run is no ask; a head's work isn't its person typing (SB-7203)
 		return nil
 	}
 	limit := DefaultAsksPerMinute

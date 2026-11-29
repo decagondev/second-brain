@@ -92,6 +92,7 @@ func (h Questions) Register(mux *http.ServeMux) {
 	h.registerDates(mux)    // SB-6801 to SB-6806
 	h.registerDecide(mux)   // SB-7001 to SB-7007
 	h.registerProve(mux)    // SB-7101 to SB-7106
+	h.registerBook(mux)     // SB-7201 to SB-7207
 }
 
 func (h Questions) k() Knowledge { return Knowledge{Release: h.Release, NewID: h.NewID} }
@@ -108,6 +109,8 @@ func questionErr(err error) *errs.Error {
 		return errs.New(errs.EPERM, "Only the space's members can see this.")
 	case errors.Is(err, ask.ErrNotOwner):
 		return errs.New(errs.EPERM, "Only the document's current owner can mark it reviewed here.")
+	case errors.Is(err, ask.ErrRuleBlocked): // SB-7201
+		return errs.New(errs.EPERM, "%s", ruleMsg(err))
 	case errors.Is(err, kill.ErrKilled):
 		return errs.New(errs.EKILLED, "Publishing notes is switched off for now.")
 	case errors.Is(err, toolbus.ErrPerm):
@@ -756,7 +759,14 @@ func (h Questions) request(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, err)
 		return
 	}
-	h.k().out().ok(w, "", map[string]any{"id": q.ID, "to": r.PathValue("name"), "category": q.Request.Category, "due": q.Request.Due})
+	out := map[string]any{"id": q.ID, "to": r.PathValue("name"), "category": q.Request.Category, "due": q.Request.Due}
+	if it, err := h.Service.TakeRequest(r.Context(), q); err != nil { // SB-7204: its head takes it
+		h.fail(w, err)
+		return
+	} else if it != nil {
+		out["work"] = it.ID
+	}
+	h.k().out().ok(w, "", out)
 }
 
 // handoff drafts a request to a space from the caller's own answer (SB-4502): nothing is

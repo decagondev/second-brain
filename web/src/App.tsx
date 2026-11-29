@@ -20,6 +20,7 @@ import { ProceduresCard, RolesCard } from "./WhoDoes";
 import { PlanCard } from "./Strategy";
 import { DecideCard, HealthCheckCard } from "./Decide";
 import { AskRecords, ControlsCard, OperatingCard, SetupCard } from "./Prove";
+import { MyAgents, WorkCard } from "./Work";
 import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
 import { SharedRoutines, SkillHint } from "./Shape";
@@ -383,6 +384,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <PlanCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <DecideCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <HealthCheckCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <WorkCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <ControlsCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <OperatingCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <SetupCard space={space} fetcher={fetcher} />}
@@ -727,6 +729,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {tab === "legwork" && <LegworkView fetcher={fetcher} space={space || undefined} />}
       </div>
       <div role="tabpanel" id={`${base}-panel-questions`} aria-labelledby={`${base}-tab-questions`} hidden={tab !== "questions"}>
+        {tab === "questions" && <MyAgents fetcher={fetcher} />}
         {tab === "questions" && <QuestionsView fetcher={fetcher} />}
       </div>
       <div role="tabpanel" id={`${base}-panel-handover`} aria-labelledby={`${base}-tab-handover`} hidden={tab !== "handover"}>

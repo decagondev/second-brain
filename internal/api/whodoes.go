@@ -127,6 +127,7 @@ func (h Legwork) startRun(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Doc   string `json:"doc"`
 		Offer string `json:"offer"`
+		Agent bool   `json:"agent"` // SB-7202: its head does the agent steps
 	}
 	if !decode(r, &body) || (body.Doc == "") == (body.Offer == "") {
 		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body must be JSON with a procedure's doc (KIND:ID), or the offer to start."))
@@ -134,9 +135,12 @@ func (h Legwork) startRun(w http.ResponseWriter, r *http.Request) {
 	}
 	var v ask.RunView
 	var err error
-	if body.Offer != "" {
+	switch {
+	case body.Offer != "":
 		v, err = h.Service.StartOffered(r.Context(), s, r.PathValue("name"), body.Offer)
-	} else {
+	case body.Agent:
+		v, err = h.Service.StartAgentRun(r.Context(), s, r.PathValue("name"), body.Doc)
+	default:
 		v, err = h.Service.StartRun(r.Context(), s, r.PathValue("name"), body.Doc)
 	}
 	if err != nil {

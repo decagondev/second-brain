@@ -721,6 +721,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		Ask: api.Ask{Agent: agent, Release: c.Release, NewID: newID}}.Register(mux)
 	api.Actions{Bus: bus, Release: c.Release, NewID: newID}.Register(mux)
 	stewards := ask.Stewards{Shadows: c.Traces, FirstRing: func() bool { return c.Manifest().Channel == "testing" }, // SB-4704
+		Work: c.Traces, ProcedureGate: c.procedureGate, // SB-7203, SB-7204, SB-7207
 		Agent: agent, Store: c.Traces, Audit: c.Audit, Policy: c.Policy, NewID: newID, Now: time.Now,
 		Unstewarded: c.unstewarded, Suggested: c.Traces, Zone: workZone(m), Caretakers: c.Traces,
 		Facts: stewardFacts(m), Gone: func(ctx context.Context, email string) (bool, error) {

@@ -482,7 +482,7 @@ func (c *checker) connectors(n *node) {
 // CappedOnly are the agents that run without being listed in agents, which its map form may
 // name only to carry a monthly cap (SB-4703).
 var CappedOnly = []string{"research", "meeting-prep", "incident-brief", "incident-review", "voc", "fix-draft", "goal-check-in",
-	"catch-up", "leader-week", "update"}
+	"catch-up", "leader-week", "update", "procedure-step"}
 
 func (c *checker) agents(n *node) {
 	if n.kind == mapNode { // SB-4703: agents: { NAME: { monthly_usd: N } }

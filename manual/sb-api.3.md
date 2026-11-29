@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Agents that follow the book (SB-7201 to SB-7207): `GET /v1/spaces/NAME/rules` and `GET /v1/spaces/NAME/work`, for a member; `POST /v1/spaces/NAME/runs` with `"agent": true`; `GET /v1/me/agents`, `PUT|DELETE /v1/me/agents/SPACE/ROLE`, `GET /v1/me/work` and `POST /v1/me/work/ID/answer|accept|discard`, as the caller (sb-ask(3), Your agents; sb-departments(7), Agents that follow the book).
+
 Prove it runs (SB-7101 to SB-7106): `GET /v1/spaces/NAME/controls` and `GET /v1/spaces/NAME/operating`, for a member; `GET /v1/spaces/NAME/setup` and `POST /v1/spaces/NAME/setup/PART`, for a steward; `GET /v1/records` and `POST /v1/records/ask`, as the caller (sb-ask(3), Ask the records); `GET /v1/admin/evidence`, for an admin, and `GET /v1/cell/evidence`, for the control plane (sb-departments(7), Prove it runs).
 
 Decide and change (SB-7001 to SB-7007): `GET /v1/spaces/NAME/decision-rights`, `GET /v1/spaces/NAME/open-proposals` and `GET|POST /v1/spaces/NAME/health-check`, for a member; `GET /v1/spaces/NAME/informed`, for a decision's decider or a steward; `POST /v1/spaces/NAME/issues/ID/brief`, for a steward; `POST /v1/me/proposals/ID/input|answer|decide|revisit|got-it`, on an item of the caller's own queue (sb-departments(7), Decide and change).

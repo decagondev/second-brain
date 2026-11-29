@@ -640,3 +640,11 @@ func TestLAW35_ANumberShowsOnlyToWhoCouldCountIt(t *testing.T) {
 func TestLAW36_ATeamsOwnAnswersAreOnlyCounted(t *testing.T) {
 	Check(t, "LAW-36", runs, func(r *rand.Rand) error { return law36(r, RealHealthRecorder) })
 }
+
+func TestLAW37_AnAgentStandsInForOnePerson(t *testing.T) {
+	Check(t, "LAW-37", runs, func(r *rand.Rand) error { return law37(r, RealStandInCheck, RealLentGate) })
+}
+
+func TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves(t *testing.T) {
+	Check(t, "LAW-40", runs, func(r *rand.Rand) error { return law40(r, RealRuleGuard) })
+}

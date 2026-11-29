@@ -49,6 +49,8 @@ type Store struct {
 	wide     map[string]ask.WideConfirm   // tenant/doc (SB-5402)
 	sharing  []ask.SharingEvent           // SB-5403
 	reuse    map[string]ask.ReuseEntry    // tenant/key (SB-5603)
+	work     map[string]ask.WorkItem      // tenant/id (SB-7204)
+	standins map[string]ask.StandIn       // tenant/SPACE/ROLE (SB-7203)
 	// Now stamps conversations for retention; nil is time.Now.
 	Now func() time.Time
 }

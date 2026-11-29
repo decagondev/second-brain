@@ -115,6 +115,10 @@ func (c *Cell) RunEvals(ctx context.Context) (*ask.Hold, error) {
 		}
 		return ok, nil
 	}
+	cases, byProc := ask.ProcedureCases(cases)                      // SB-7207: a procedure's cases gate it, never the release
+	if err := c.runProcedureCases(ctx, byProc, probe); err != nil { // as their stewards, with procedure-step
+		return nil, err
+	}
 	checks, err := agent.CaseChecks(ctx, cases)
 	if err != nil {
 		return nil, err

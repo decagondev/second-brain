@@ -116,6 +116,21 @@ func (l Legwork) inbox(ctx context.Context, s tenancy.Scope, offer bool) (Inbox,
 	if err := l.inboxCases(ctx, s, &in); err != nil { // SB-4401
 		return Inbox{}, err
 	}
+	work, err := l.Stewards.MyWork(ctx, s) // SB-7204: a head's item waiting on them
+	if err != nil {
+		return Inbox{}, err
+	}
+	for _, w := range work {
+		why := "to accept"
+		if w.Question != nil {
+			why = w.Question.Text
+		}
+		title := w.Title
+		if title == "" {
+			title = "A " + w.From + " for the " + w.Head + " head"
+		}
+		in.NeedsYou = append(in.NeedsYou, InboxItem{Kind: "work", ID: w.ID, Space: w.Space, Title: title, At: w.At, Due: w.Due, Why: why, Link: "/?work=" + w.ID})
+	}
 	wide, err := l.Agent.OwnWide(ctx, s) // SB-5401
 	if err != nil {
 		return Inbox{}, err

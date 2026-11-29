@@ -36,7 +36,7 @@ when {
   principal.tenant == resource.tenant && resource has enabled && resource.enabled && !resource.consequential &&
   (resource.name == "research" || resource.name == "meeting-prep" || resource.name == "incident-brief" || resource.name == "voc" ||
    resource.name == "fix-draft" || resource.name == "goal-check-in" || resource.name == "catch-up" ||
-   resource.name == "incident-review")
+   resource.name == "incident-review" || resource.name == "procedure-step")
 };
 
 // Stewards (SB-1201): a member of one of a space's stewards groups may propose a change to

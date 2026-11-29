@@ -27,6 +27,12 @@ type ProcedureStep struct {
 	Text  string `json:"text"`
 	Role  string `json:"role,omitempty"`
 	After int    `json:"after,omitempty"`
+	// SB-7202: [agent], [human], [approve:ROLE], [check: CHECK] and [sources: KIND:ID, …].
+	Agent   bool     `json:"agent,omitempty"`
+	Human   bool     `json:"human,omitempty"`
+	Approve string   `json:"approve,omitempty"`
+	Check   string   `json:"check,omitempty"`
+	Sources []string `json:"sources,omitempty"`
 }
 
 // Procedure limits.
@@ -39,6 +45,12 @@ var (
 	stepLineRe  = regexp.MustCompile(`(?m)^\s*(\d{1,2})[.)]\s+(.+?)\s*$`)
 	stepRoleRe  = regexp.MustCompile(`\[role:([a-z][a-z0-9-]{0,39})\]`)
 	stepAfterRe = regexp.MustCompile(`\(after:?\s*(\d{1,2})\)`)
+	// SB-7202's markers.
+	stepAgentRe   = regexp.MustCompile(`(?i)\[agent\]`)
+	stepHumanRe   = regexp.MustCompile(`(?i)\[human\]`)
+	stepApproveRe = regexp.MustCompile(`\[approve:([a-z][a-z0-9-]{0,39})\]`)
+	stepCheckRe   = regexp.MustCompile(`\[check:\s*((?:[^\[\]]|\[[^\[\]]*\])+)\]`) // a list in it: never_words: [a, b]
+	stepSourcesRe = regexp.MustCompile(`\[sources:\s*([^\]]{1,400})\]`)
 )
 
 // ParseProcedure reads a procedure's numbered steps from its whole text: each "N. text",
@@ -61,7 +73,29 @@ func ParseProcedure(text string) ([]ProcedureStep, bool) {
 				st.After = 0
 			}
 		}
-		st.Text = strings.TrimSpace(stepAfterRe.ReplaceAllString(stepRoleRe.ReplaceAllString(st.Text, ""), ""))
+		st.Agent, st.Human = stepAgentRe.MatchString(st.Text), stepHumanRe.MatchString(st.Text)
+		st.Agent = st.Agent && !st.Human // a person's step is never the agent's
+		if a := stepApproveRe.FindStringSubmatch(st.Text); a != nil {
+			st.Approve, st.Agent = a[1], false
+			if st.Role == "" {
+				st.Role = a[1]
+			}
+		}
+		if c := stepCheckRe.FindStringSubmatch(st.Text); c != nil {
+			st.Check = strings.TrimSpace(c[1])
+		}
+		if c := stepSourcesRe.FindStringSubmatch(st.Text); c != nil {
+			for _, src := range listOf(c[1]) {
+				if !strings.Contains(src, ":") {
+					src = "docs:" + strings.TrimPrefix(src, "/")
+				}
+				st.Sources = append(st.Sources, src)
+			}
+		}
+		for _, re := range []*regexp.Regexp{stepRoleRe, stepAfterRe, stepAgentRe, stepHumanRe, stepApproveRe, stepCheckRe, stepSourcesRe} {
+			st.Text = re.ReplaceAllString(st.Text, "")
+		}
+		st.Text = strings.Join(strings.Fields(st.Text), " ")
 		out = append(out, st)
 		if len(out) == MaxProcedureSteps {
 			break
@@ -95,6 +129,9 @@ type RunView struct {
 // RunStep is a run's step and who has it.
 type RunStep struct {
 	ProcedureStep
+	// Output is an agent step's output, shown only to someone who can open every cite.
+	Output  string     `json:"output,omitempty"`
+	Cites   []string   `json:"cites,omitempty"`
 	Action  string     `json:"action"`
 	Owner   string     `json:"owner"`
 	DoneAt  *time.Time `json:"done_at,omitempty"`
@@ -106,6 +143,12 @@ type RunStep struct {
 // able to open the whole procedure now. Each step goes to its role's holders (the first of
 // them), else to s; a step of a vacant role goes to the space's first steward (SB-6707).
 func (l Legwork) StartRun(ctx context.Context, s tenancy.Scope, name, doc string) (RunView, error) {
+	return l.startRun(ctx, s, name, doc, nil)
+}
+
+// startRun starts a run; with a head, an agent run: its agent steps go to the head's person,
+// and a procedure with an agent step must pass its gate first (SB-7202, SB-7207).
+func (l Legwork) startRun(ctx context.Context, s tenancy.Scope, name, doc string, head *Head) (RunView, error) {
 	x := l.Stewards
 	if err := x.member(ctx, s, name); err != nil {
 		return RunView{}, err
@@ -138,6 +181,23 @@ func (l Legwork) StartRun(ctx context.Context, s tenancy.Scope, name, doc string
 	if !ok {
 		return RunView{}, fmt.Errorf("%w: %s has no numbered steps", ErrInvalid, doc)
 	}
+	if head != nil {
+		agentSteps := 0
+		for _, st := range steps {
+			if st.Agent {
+				agentSteps++
+			}
+		}
+		if agentSteps == 0 {
+			return RunView{}, fmt.Errorf("%w: %s has no [agent] step", ErrInvalid, doc)
+		}
+		if x.ProcedureGate == nil {
+			return RunView{}, fmt.Errorf("%w: this cell can't gate procedures", ErrInvalid) // unknown refuses
+		}
+		if err := x.ProcedureGate(ctx, doc, rec.c.Version); err != nil {
+			return RunView{}, err
+		}
+	}
 	starter := ""
 	if es := x.emailSet(ctx, s.User()); len(es) > 0 {
 		for e := range es {
@@ -160,7 +220,9 @@ func (l Legwork) StartRun(ctx context.Context, s tenancy.Scope, name, doc string
 	now := l.now()
 	for _, st := range steps {
 		owner := starter
-		if st.Role != "" {
+		if head != nil && st.Agent {
+			owner = head.Email
+		} else if st.Role != "" {
 			holders, _, err := x.RoleHolders(ctx, name, st.Role)
 			if err != nil {
 				return RunView{}, err
@@ -177,7 +239,8 @@ func (l Legwork) StartRun(ctx context.Context, s tenancy.Scope, name, doc string
 			return RunView{}, fmt.Errorf("%w: directory: %v", ErrUnavailable, err)
 		}
 		a := Action{ID: l.NewID("act_"), Tenant: l.Agent.Tenant, Space: name, Doc: doc, Text: firstLine(st.Text), Owner: owner, User: user, Email: owner,
-			By: s.User(), At: now, Run: run, Step: st.N, After: st.After, Role: st.Role, Version: rec.c.Version}
+			By: s.User(), At: now, Run: run, Step: st.N, After: st.After, Role: st.Role, Version: rec.c.Version,
+			Human: st.Human, Approve: st.Approve, Check: st.Check, Sources: st.Sources, Agent: head != nil && st.Agent}
 		if err := l.Actions.PutAction(ctx, a); err != nil {
 			return RunView{}, fmt.Errorf("%w: actions: %v", ErrUnavailable, err)
 		}
@@ -212,8 +275,16 @@ func (l Legwork) ProcedureRun(ctx context.Context, s tenancy.Scope, name, id str
 	}
 	v := RunView{ID: id, Space: name, Doc: doc, Cite: cite, Title: open[0].Title, By: steps[0].By, At: steps[0].At, Steps: []RunStep{}, Done: true}
 	for _, a := range steps {
-		v.Steps = append(v.Steps, RunStep{ProcedureStep: ProcedureStep{N: a.Step, Text: a.Text, Role: a.Role, After: a.After}, Action: a.ID, Owner: a.Owner,
-			DoneAt: a.DoneAt, Note: a.Note, Skipped: a.Skipped})
+		st := RunStep{ProcedureStep: ProcedureStep{N: a.Step, Text: a.Text, Role: a.Role, After: a.After, Agent: a.Agent, Human: a.Human, Approve: a.Approve,
+			Check: a.Check, Sources: a.Sources}, Action: a.ID, Owner: a.Owner, DoneAt: a.DoneAt, Note: a.Note, Skipped: a.Skipped}
+		if a.Output != "" {
+			if ok, err := l.Agent.openAll(ctx, s, docKeys(a.Cites)); err != nil {
+				return RunView{}, err
+			} else if ok {
+				st.Output, st.Cites = a.Output, a.Cites
+			}
+		}
+		v.Steps = append(v.Steps, st)
 		v.Done = v.Done && a.DoneAt != nil
 	}
 	return v, nil
@@ -277,7 +348,18 @@ func (l Legwork) DoneWith(ctx context.Context, s tenancy.Scope, id string, d Ste
 			return ActionView{}, fmt.Errorf("%w: actions: %v", ErrUnavailable, err)
 		}
 	}
-	return l.Done(ctx, s, id)
+	v, err := l.Done(ctx, s, id)
+	if err != nil {
+		return v, err
+	}
+	if a.Run != "" { // SB-7202: an agent run goes on past a person's step
+		x := l.Stewards
+		x.Actions = l.Actions
+		if err := x.StepEnded(ctx, a); err != nil {
+			return v, err
+		}
+	}
+	return v, nil
 }
 
 // DriftEvery is how many of a procedure's last runs a step must be skipped or annotated in

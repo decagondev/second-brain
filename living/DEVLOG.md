@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-29 W71: Agents That Follow the Book
+
+**Wave/slice:** W71 / S71.1 to S71.3 (SB-7201 to SB-7207) · **Status:** Done
+
+**What:** A `type: rule` document names its owner, what it applies to and one check code can run, and every agent draft, procedure step and head draft in its space and the spaces below it is checked against it before it is queued; a broken rule is audited, tells its owner and blocks, and a rule that can't be checked blocks too (LAW-40). A procedure step may say `[agent]`, `[human]`, `[approve:ROLE]`, `[check: …]` and `[sources: …]`; an agent run does its agent steps in order as the role's head, cited, checked and kept on the run, and waits at every person's step. A role names its head, which works only as its one active holder who let it, checked at every step (LAW-37). Each piece of a head's work is a work item on the space's Work board and in its person's inbox; the head asks its person one question when a step has no cite, a check fails, a rule is near its limit or nothing fits, goes on from its checkpoint with their answer, and its question climbs when it waits. An accepted item drafts a precedent, which the next item of its kind follows once a steward publishes it. A procedure with an agent step needs five eval cases passed on its version and release before an agent run starts.
+
+**Why this way:** The head never has an identity: it is a scope of its holder's, made fresh at every step, so a holder who leaves or withdraws stops it at the next step with nothing to revoke. Rules are read by code whoever asks, because a rule binds every output in its space; the check language is small on purpose, so what blocks is exactly what the owner wrote. A rule is gathered up the tree and never down, which makes LAW-24's narrowing hold for rules too. A work item keeps only ids, state and the result waiting to be accepted; the run's steps stay action items, so a person's step works as it always has. Procedure cases are kept apart from the release's cases, so one company's procedure can hold only its own agent runs.
+
+**Learned:** The offline model cites every passage it is given, so a rule's own document, front matter and all, can trip that rule; the fixture keeps rules in their own space. A head asks many times a minute as its person and was refused by their `asks_per_minute`, so a head's work no longer counts there. A precedent's title is its note's id, so a new item is matched on the precedent's opening text as well. The shell turned escaped new lines into real ones in scripted edits, so those went through the editor.
+
+**Laws:** LAW-01, LAW-03, LAW-09, LAW-12, LAW-14, LAW-24, LAW-28, LAW-29, LAW-31, LAW-35, LAW-37 (new), LAW-40 (new). Every law test is green except LAW-23, as before.
+
 ## 2026-11-29 W70: Prove It Runs
 
 **Wave/slice:** W70 / S70.1 and S70.2 (SB-7101 to SB-7106) · **Status:** Done

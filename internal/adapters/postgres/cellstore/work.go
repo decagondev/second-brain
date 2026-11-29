@@ -1,0 +1,42 @@
+package cellstore
+
+import (
+	"context"
+
+	"example.com/second-brain/internal/core/ask"
+)
+
+var _ ask.WorkStore = Traces{}
+
+// PutWork implements ask.WorkStore (SB-7204): by its space and when it was made.
+func (t Traces) PutWork(ctx context.Context, w ask.WorkItem) error {
+	return put(ctx, t.Pool, w.Tenant, "work", w.ID, meta{at: w.At, space: w.Space}, w, false)
+}
+
+// GetWork implements ask.WorkStore.
+func (t Traces) GetWork(ctx context.Context, tenant, id string) (ask.WorkItem, bool, error) {
+	return get[ask.WorkItem](ctx, t.Pool, tenant, "work", id, false)
+}
+
+// WorkIn implements ask.WorkStore: oldest first; "" is every space's.
+func (t Traces) WorkIn(ctx context.Context, tenant, space string) ([]ask.WorkItem, error) {
+	if space == "" {
+		return list[ask.WorkItem](ctx, t.Pool, tenant, "work", "", "at, id")
+	}
+	return list[ask.WorkItem](ctx, t.Pool, tenant, "work", "space = $3", "at, id", space)
+}
+
+// PutStandIn implements ask.WorkStore (SB-7203).
+func (t Traces) PutStandIn(ctx context.Context, s ask.StandIn) error {
+	return put(ctx, t.Pool, s.Tenant, "standin", s.ID, meta{at: s.At, user: s.User, space: s.Space}, s, false)
+}
+
+// DeleteStandIn implements ask.WorkStore.
+func (t Traces) DeleteStandIn(ctx context.Context, tenant, id string) error {
+	return del(ctx, t.Pool, tenant, "standin", id)
+}
+
+// StandIns implements ask.WorkStore.
+func (t Traces) StandIns(ctx context.Context, tenant string) ([]ask.StandIn, error) {
+	return list[ask.StandIn](ctx, t.Pool, tenant, "standin", "", "id")
+}

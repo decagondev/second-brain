@@ -84,6 +84,10 @@ func (x Stewards) AgentDraftFor(ctx context.Context, s tenancy.Scope, kind, titl
 	if err != nil {
 		return StewardQuestion{}, err
 	}
+	// SB-7201, LAW-40: the space's rules, checked by code before the draft is queued.
+	if _, err := x.Guard(ctx, strings.TrimPrefix(s.Space(), "spc_"), Output{Agent: agent, Head: headRun(ctx), Text: text, Label: resp.Label}); err != nil {
+		return StewardQuestion{}, err
+	}
 	title = firstLine(title)
 	sq := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: s.User(), Question: title, Space: s.Space(),
 		Trace: resp.Trace, At: x.Now().UTC(), Thread: &SavedThread{Text: text, Agent: agent, Kind: kind, Release: resp.Release,

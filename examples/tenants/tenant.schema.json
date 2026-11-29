@@ -104,7 +104,8 @@
               "goal-check-in",
               "catch-up",
               "leader-week",
-              "update"
+              "update",
+              "procedure-step"
             ]
           },
           "required": [

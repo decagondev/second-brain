@@ -16,10 +16,25 @@ func (h Questions) addEval(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Report string `json:"report"`
-		Expect string `json:"expect"`
+		Report    string `json:"report"`
+		Expect    string `json:"expect"`
+		Procedure string `json:"procedure"` // SB-7207: a procedure's agent step
+		Step      int    `json:"step"`
 	}
-	if !readJSON(r, &req) || req.Report == "" || req.Expect == "" {
+	if !readJSON(r, &req) || req.Expect == "" {
+		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body must be JSON with report, a reported answer's trace, and expect, KIND:ID."))
+		return
+	}
+	if req.Procedure != "" {
+		c, err := h.Service.AddProcedureCase(r.Context(), s, r.PathValue("name"), req.Procedure, req.Step, req.Expect)
+		if err != nil {
+			h.fail(w, err)
+			return
+		}
+		h.k().out().ok(w, "", c)
+		return
+	}
+	if req.Report == "" {
 		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body must be JSON with report, a reported answer's trace, and expect, KIND:ID."))
 		return
 	}

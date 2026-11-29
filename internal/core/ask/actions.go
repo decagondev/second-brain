@@ -57,6 +57,16 @@ type Action struct {
 	Version int    `json:"version,omitempty"`
 	Note    string `json:"note,omitempty"`
 	Skipped bool   `json:"skipped,omitempty"`
+	// An agent run's step (SB-7202): done by the head (Agent), only by a person (Human), or
+	// approved by a holder of Approve; Check is its [check:], Sources what its search is
+	// narrowed to, and Output and Cites what the head made, kept on the run.
+	Agent   bool     `json:"agent,omitempty"`
+	Human   bool     `json:"human,omitempty"`
+	Approve string   `json:"approve,omitempty"`
+	Check   string   `json:"check,omitempty"`
+	Sources []string `json:"sources,omitempty"`
+	Output  string   `json:"output,omitempty"`
+	Cites   []string `json:"cites,omitempty"`
 }
 
 // ActionStore keeps confirmed action items.

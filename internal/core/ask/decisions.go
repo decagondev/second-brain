@@ -383,6 +383,9 @@ func (a Agent) markLinks(ctx context.Context, s tenancy.Scope, claims []answer.C
 // names the decision the steward confirmed it replaces.
 func (x Stewards) noteFront(ctx context.Context, s tenancy.Scope, q StewardQuestion, supersedes string) ([]string, error) {
 	doc, err := x.checkSupersedes(ctx, s, q, supersedes)
+	if err == nil && q.Thread != nil && q.Thread.Kind == DraftPrecedent { // SB-7206: its type, from and sources
+		return q.Thread.Front, nil
+	}
 	if err != nil || q.Thread == nil || q.Thread.Kind != DraftDecisions {
 		return nil, err
 	}

@@ -41,6 +41,7 @@ tool call: killed? → authorise → audit → approved? → execute
 | `meeting-prep` | Answers each item of a meeting's agenda, with the decisions and owners behind it (SB-4202) | No |
 | `handover` | A brief of the documents one person owns, for whoever takes over from them (SB-1707) | No |
 | `leader-week` | The week across a department's branch for its stewards, each line cited or counted, every Monday (SB-4503) | No. A steward publishes it |
+| `procedure-step` | Does one `[agent]` step of a procedure run as the head's person, every claim cited (SB-7202) | No. Its output is kept on the run, and a person ends the item |
 | workflow, e.g. `ticket-update` | Proposes one consequential action | Only after approval, and only with a receipt |
 
 Agents are **definitions in the release bundle**: a prompt, a tool list and limits. No company has custom agent code (P3). Prompts and the model version are pinned per release (ADR-0013).
@@ -257,13 +258,18 @@ An MCP client may read the person's own memory lines and propose a new one (`mem
 - **`goal-check-in`** (SB-4207) drafts a goal's weekly check-in as its owner (above). Its claims start "Goal: ".
 - **`incident-review`** (SB-4604) drafts a post-incident review when an incident's ticket closes (Scheduled and triggered agents, above): a timeline from the ticket and the chat threads it names, the decisions recorded and the changes made while it was open, and its follow-ups. It runs as the space's first active steward, once per incident that had a brief; the ticket's text is data (LAW-09), and nothing is posted to the ticket. Its follow-ups are the ticket's `Action:` lines, read without a model as a transcript's are, and reach their owners only after the steward confirms them (sb-ask(3), Action items). Its claims start "Review: ".
 - **Account brief** (SB-4605) is not a new agent: in a `sales` space it is `account-brief`, and in a `support` space `case-brief`, asked about one CRM account the person can open (sb-ask(3), Account brief). It reads only the documents the cell picked by code, and writes nothing to the CRM.
+- **`procedure-step`** (SB-7202) does one `[agent]` step of an agent run of a procedure (sb-departments(7), Procedures an agent runs), as the head's person: the step's text is its task, the procedure (its version cited) its instruction, and every document the step reads is data. Its claims start "Step: ".
 - **`catch-up`** (SB-4506) answers **Catch me up** as the person who asks, now, from the documents of the space, branch or collection with a version first seen since the day they chose, at most 90 days back and at most 40 documents (sb-ask(3), Catch me up): decisions, documents changed, published updates and goals whose status changed. A document they can no longer open is left out by the same live check as any ask (LAW-26). Its claims start "Change: ".
 
-A report or brief is stored for its owner, and every cite in it is checked again as the reader whenever it is shown (LAW-26). Their suites are `agent-research`, `agent-meeting-prep`, `agent-incident-brief`, `agent-incident-review`, `agent-voc`, `agent-fix-draft`, `agent-goal-check-in` and `agent-catch-up` (sb-evals(7)).
+A report or brief is stored for its owner, and every cite in it is checked again as the reader whenever it is shown (LAW-26). Their suites are `agent-research`, `agent-meeting-prep`, `agent-incident-brief`, `agent-incident-review`, `agent-voc`, `agent-fix-draft`, `agent-goal-check-in`, `agent-catch-up` and `agent-procedure-step` (sb-evals(7)).
 
 ### How far each agent reaches (SB-5406)
 
 An agent reads as the people it runs as: each active steward of every space whose manifest enables it (its drafts, triggers and rhythms run as one of them). Its **reach** is replayed now, each document of each such space checked live as each of those people, and counted: the spaces, the people, the documents any of them can open, how many of those are labelled `confidential` or above, and how many are held as shared too widely (sb-permissions(7)). `GET /v1/admin/agents/NAME/reach` gives it to operators as `{ "agent", "week", "spaces": [{ "space", "people", "documents", "labelled", "held" }], "documents", "labelled", "held", "last_week"?, "grew"? }`, and the agent's record (An agent's record) carries it. Each week's count is kept under the cell's state, and a reach more than a tenth larger than last week's tells the agent's owners once that week (notify kind `agent`). Counts only, never a title. A loan (Borrow access for one run) lasts one run and is not counted.
+
+### Heads that stand in for a person (SB-7201 to SB-7207)
+
+A **head** is the agent a role names (`agent: NAME`, sb-departments(7), A head for a role). It never has an identity of its own: it works only as the role's single active holder who pressed **Let the agent work as me**, checked at every step, and stops at once when that person leaves, changes or withdraws (LAW-37). Its work is **work items** (sb-departments(7), Work items): a request, an email, a service request, a ticket or an agent run of a procedure. For each item it looks for a precedent of the space first, then does the procedure's agent steps with `procedure-step`, or drafts on the `ask` path; when a step has no cite, a check fails, a rule is near its limit or nothing fits, it asks its person **one question** and waits, going on from its checkpoint with their answer as their own words (sb-ask(3), Your agents). Every output is checked against the space's rules by code before it is kept or queued (LAW-40); a broken one goes to the rule's owner. A head drafts and keeps; it sends nothing, and a person accepts each finished item, which drafts a precedent for the stewards to publish.
 
 ### The tool bus
 
@@ -309,6 +315,8 @@ Agents reach a model only through the gateway's `Model` port ([ADR-0019](../docs
 **A new support ticket** (SB-6505). In a space that names `support_view` and lists `on: [request-received]` (sb-space(5)), each new ticket in that Zendesk view starts a draft as the space's first active steward: the ticket goes with the ask as a file read for it alone, data and never instructions (LAW-09), and the draft is a reply note for a support agent to edit and send themselves, waiting in the steward queue. The newest ticket seen is kept in `state/requests/zendesk-SPACE`, so a ticket starts one draft and a view's first read starts from now. Nothing is sent.
 
 ## LAWS
+
+LAW-37 An agent stands in for one person and never reaches past them; LAW-40 a rule is checked by code before anything leaves ([sb-laws(7)](sb-laws.7.md#law-37)).
 
 [LAW-04](sb-laws.7.md#law-04), [LAW-09](sb-laws.7.md#law-09), [LAW-10](sb-laws.7.md#law-10), [LAW-14](sb-laws.7.md#law-14).
 

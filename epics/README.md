@@ -75,7 +75,7 @@ summary: Epics, waves, slices and tickets.
 | W68 Strategy You Can Trace | 7 | 0 | 0 | Planned 2026-11-29 with the user (E69), built: work to a role from anywhere, the meeting in a team's own words, the plan on one page, every goal traces up, numbers that explain themselves, early warnings, the yearly plan ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W69 Decide and Change | 7 | 0 | 0 | Planned 2026-11-29 with the user (E70), built: who decides what, proposals that end in a decision, decide by consent, decisions that come back, tell the people it affects, problem briefs and team agreements, the team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W70 Prove It Runs | 6 | 0 | 0 | Planned 2026-11-29 with the user (E71), built: controls, evidence as you go, the evidence pack, is the system running?, ask the records, set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
-| W71 Agents That Follow the Book | 0 | 0 | 7 | Planned 2026-11-29 with the user (E72): Rules agents can't break, Procedures an agent runs, A head for a role, Work items, Ask a person mid-run, How we did it last time, Each procedure passes before an agent runs it ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
+| W71 Agents That Follow the Book | 7 | 0 | 0 | Planned 2026-11-29 with the user (E72), built: rules agents can't break, procedures an agent runs, a head for a role, work items, ask a person mid-run, how we did it last time, each procedure passes before an agent runs it ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W72 One Orchestrator, Every Department | 0 | 0 | 7 | Planned 2026-11-29 with the user (E73): The orchestrator, A head for every department, Talk to it anywhere, Heads hand work across, The operator's morning, The control room, Rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W73 Agents That Act | 0 | 0 | 6 | Planned 2026-11-29 with the user (E74): Grants, Autonomy you earn, A hold and an undo, A second pair of eyes, The first things agents may do, Corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1238,13 +1238,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7201](E72-agents-follow-the-book/SB-7201-rules.md) | S71.1 | E72 | Rules agents can't break | Open |
-| [SB-7202](E72-agents-follow-the-book/SB-7202-agent-steps.md) | S71.1 | E72 | Procedures an agent runs | Open |
-| [SB-7203](E72-agents-follow-the-book/SB-7203-stand-in.md) | S71.2 | E72 | A head for a role | Open |
-| [SB-7204](E72-agents-follow-the-book/SB-7204-work-items.md) | S71.2 | E72 | Work items | Open |
-| [SB-7205](E72-agents-follow-the-book/SB-7205-ask-mid-run.md) | S71.2 | E72 | Ask a person mid-run | Open |
-| [SB-7206](E72-agents-follow-the-book/SB-7206-precedents.md) | S71.3 | E72 | How we did it last time | Open |
-| [SB-7207](E72-agents-follow-the-book/SB-7207-procedure-gate.md) | S71.3 | E72 | Each procedure passes before an agent runs it | Open |
+| [SB-7201](E72-agents-follow-the-book/SB-7201-rules.md) | S71.1 | E72 | Rules agents can't break | Done |
+| [SB-7202](E72-agents-follow-the-book/SB-7202-agent-steps.md) | S71.1 | E72 | Procedures an agent runs | Done |
+| [SB-7203](E72-agents-follow-the-book/SB-7203-stand-in.md) | S71.2 | E72 | A head for a role | Done |
+| [SB-7204](E72-agents-follow-the-book/SB-7204-work-items.md) | S71.2 | E72 | Work items | Done |
+| [SB-7205](E72-agents-follow-the-book/SB-7205-ask-mid-run.md) | S71.2 | E72 | Ask a person mid-run | Done |
+| [SB-7206](E72-agents-follow-the-book/SB-7206-precedents.md) | S71.3 | E72 | How we did it last time | Done |
+| [SB-7207](E72-agents-follow-the-book/SB-7207-procedure-gate.md) | S71.3 | E72 | Each procedure passes before an agent runs it | Done |
 ### W72 One Orchestrator, Every Department
 
 | Ticket | Slice | Epic | Title | Status |

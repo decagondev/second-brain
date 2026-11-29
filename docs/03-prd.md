@@ -1632,10 +1632,10 @@ gantt
 
 **Exit gate**
 
-- [ ] Every agent output is checked against the company's rules by code before it reaches anyone, and a check that can't run blocks (LAW-40 green)
-- [ ] A head reads only what its consenting holder can open, and stops within 10 seconds when they leave or withdraw (LAW-37 green)
-- [ ] An agent run stops at every person's step and question, and goes on from its checkpoint
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every agent output is checked against the company's rules by code before it reaches anyone, and a check that can't run blocks (LAW-40 green)
+- [x] A head reads only what its consenting holder can open, and stops within 10 seconds when they leave or withdraw (LAW-37 green)
+- [x] An agent run stops at every person's step and question, and goes on from its checkpoint
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

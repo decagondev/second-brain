@@ -89,6 +89,7 @@ type TraceStore interface {
 	ask.WideConfirmStore
 	ask.SharingStore
 	ask.ReuseStore
+	ask.WorkStore // SB-7203, SB-7204
 	Retention() []retention.Store
 	Between(ctx context.Context, tenant string, from, to time.Time) ([]ask.Trace, error)
 }

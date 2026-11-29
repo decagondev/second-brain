@@ -33,6 +33,8 @@ LAW-33 a model call stays in its region
 LAW-34 nothing shows before it's checked
 LAW-35 a number shows only to who could count it
 LAW-36 a team's own answers are only counted
+LAW-37 an agent stands in for one person
+LAW-40 a rule is checked by code before anything leaves
 ```
 
 ## DESCRIPTION
@@ -267,6 +269,18 @@ A metric's value (SB-6601 to SB-6604) reaches a person only when the source allo
 What a team answers about itself in a health check (SB-7007) is kept as each statement's counts and the set of who has answered, never who rated what, and a comment is only counted. The kept round is the same whoever gave which answers and in whatever order, and its counts show to anyone only from 5 answers. A person answers once a quarter.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW36_ATeamsOwnAnswersAreOnlyCounted`: random rounds of members answering random ratings, with the answers traded between two people and the order shuffled; SB-7007) · Selftest (`TestSelfAHealthCheckThatKeepsWhoAnsweredWhatIsCaught`: a store that keeps a person's ratings, and totals shown from fewer than 5, go red) · Cell (`TestDecideAndChangeThroughARunningCell`).
+
+### LAW-37: An agent stands in for one person and never reaches past them {#law-37}
+
+A head (SB-7203) works only as the one active holder of its role who agreed to it for that role, now: a role with no active holder, or two, or whose holder hasn't agreed, withdrew or has changed, runs no head, and the check is made at every step, so a holder who leaves or withdraws stops it at once (LAW-12). It runs as that person, with every check a search makes, so it reads nothing they couldn't; and its result reaches anyone else only when they can open every document it cites (LAW-31's rule). No agent has an identity of its own.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW37_AnAgentStandsInForOnePerson`: random roles with random holders, consents and active people, through the real stand-in check, and random results through the real visibility gate; SB-7203) · Selftest (`TestSelfAHeadThatReachesPastItsPersonIsCaught`: a check that takes any holder's consent, or runs with two holders, goes red) · Cell (`TestAgentsFollowTheBookThroughARunningCell`).
+
+### LAW-40: A rule is checked by code before anything leaves {#law-40}
+
+Every draft, report and action an agent makes is checked against the company's rules (SB-7201) of its space and of every space above it before it is queued, shown or sent, and against its procedure step's `[check:]` (SB-7202). A broken rule blocks the output and is audited first. A rule that can't be checked (no check, two, one the code doesn't know, a value it can't read) and a check that can't be run on an output both block (LAW-03): unknown never passes. A team's rules only add to its department's (LAW-24), and nothing a rule, skill, procedure or grant says loosens a platform law. No model decides whether a rule was kept.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves`: random rules, some malformed, on random spaces of a tree, over random outputs, through the real rules and guard; SB-7201) · Selftest (`TestSelfARuleThatLetsUnknownPassIsCaught`: a check that passes a malformed rule, or a team that drops its department's rule, goes red) · Cell (`TestAgentsFollowTheBookThroughARunningCell`).
 
 ### External review (SB-612)
 

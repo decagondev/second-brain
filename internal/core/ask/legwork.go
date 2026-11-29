@@ -28,6 +28,8 @@ var legworkAgents = map[string]Department{
 	AgentFix:      {Name: AgentFix, Prompt: "fix-draft", Lead: "Change: "},
 	AgentCheckin:  {Name: AgentCheckin, Prompt: "goal-check-in", Lead: "Goal: "},
 	AgentCatchUp:  {Name: AgentCatchUp, Prompt: "catch-up", Lead: "Change: "},
+	// SB-7202: one [agent] step of a procedure, as the head's person.
+	AgentProcedureStep: {Name: AgentProcedureStep, Prompt: "procedure-step", Lead: "Step: "},
 }
 
 // vocTemplates are the templates whose spaces run voc (SB-4205).

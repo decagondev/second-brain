@@ -106,6 +106,10 @@ type StewardQuestion struct {
 	// decide, answer), a decision to look at again or one to know, in their own (SB-7002 to
 	// SB-7005).
 	Proposal *ProposalMeta `json:"proposal,omitempty"`
+	// Rule marks a company rule's notice to its owner that it blocked an agent's output
+	// (SB-7201); StandIn asks a role's holder to let its head work as them (SB-7203).
+	Rule    *RuleBlock  `json:"rule,omitempty"`
+	StandIn *StandInAsk `json:"stand_in,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -129,6 +133,11 @@ type SpaceFacts func(space string) (stewards []string, label string, ok bool)
 
 // Stewards is the questions-to-stewards service for one cell.
 type Stewards struct {
+	// Work keeps heads' work items and stand-ins (SB-7203, SB-7204), and ProcedureGate says
+	// whether an agent run of a procedure at a version may start (SB-7207); nil keeps none
+	// and starts none.
+	Work          WorkStore
+	ProcedureGate func(ctx context.Context, doc string, version int) error
 	// Shadows keep shadow runs, and FirstRing is whether this cell is in the first ring, on
 	// the testing channel (SB-4704). Either nil runs no shadow.
 	Shadows   ShadowStore
@@ -418,7 +427,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 		it := StewardItem{ID: q.ID, Question: q.Question, At: q.At, State: "open", Reply: q.Reply, FromSpace: q.FromSpace, Like: partner(q, qs), Waiting: q.Waiting}
 		if q.Thread != nil {
 			it.Thread = &ThreadView{By: q.Asker, Link: q.Thread.Link, Text: q.Thread.Text, Agent: q.Thread.Agent, Kind: q.Thread.Kind, Actions: q.Thread.Actions, Supersede: q.Thread.Supersede,
-				Versions: q.Thread.Versions, Rounds: q.Thread.Rounds, Diff: threadDiff(q.Thread), Mark: draftMark(q.Thread), Lender: q.Thread.Lender}
+				Versions: q.Thread.Versions, Rounds: q.Thread.Rounds, Diff: threadDiff(q.Thread), Mark: draftMark(q.Thread), Lender: q.Thread.Lender, Front: q.Thread.Front}
 			if q.Thread.Agent != "" {
 				it.Thread.Trace = q.Trace
 				it.Thread.Sections, it.Thread.Comments = DraftSections(q.Thread.Text), roundComments(q.Thread) // SB-4902
@@ -426,7 +435,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 				it.Thread.Suggestions = q.Thread.Suggestions                                                   // SB-5202
 			}
 			hide := q.Asker != s.User()
-			if q.Thread.Kind == DraftLent { // LAW-31: a lent draft for any steward who can open every cite, and no one else
+			if q.Thread.Kind == DraftLent || q.Thread.Kind == DraftPrecedent { // LAW-31: for any steward who can open every cite (SB-7206 too)
 				hide = x.lentHidden(ctx, s, q.Thread)
 			}
 			if q.Thread.Agent == ProposalAsker { // SB-7002: a decision drafted by code from a proposal, for every steward to publish
