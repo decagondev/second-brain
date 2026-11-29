@@ -38,6 +38,8 @@ type Tenant struct {
 	AsksPerMinute int `json:"asks_per_minute"`
 	// ResearchUSD is the most one research report may spend, 0 for the default (SB-4201).
 	ResearchUSD float64 `json:"research_usd"`
+	// OrchestratorUSD is the most one orchestrator plan may spend, 0 for the default (SB-7301).
+	OrchestratorUSD float64 `json:"orchestrator_usd"`
 	// Limits are the per-person limits, nil for none (SB-5003).
 	Limits     *Limits `json:"limits"`
 	PilotGroup string  `json:"pilot_group"`
@@ -111,12 +113,15 @@ const (
 	MinAgentUSD = 1.0
 	MaxAgentUSD = 100000.0
 	// MinResearchUSD and MaxResearchUSD bound research_usd (SB-4201).
-	MinResearchUSD   = 0.1
-	MaxResearchUSD   = 50.0
-	MaxAsksPerMinute = 600
-	MaxWorkflows     = 1
-	MaxGroups        = 200
-	MaxGroupMembers  = 2000
+	MinResearchUSD = 0.1
+	MaxResearchUSD = 50.0
+	// MinOrchestratorUSD and MaxOrchestratorUSD bound orchestrator_usd (SB-7301).
+	MinOrchestratorUSD = 0.5
+	MaxOrchestratorUSD = 100.0
+	MaxAsksPerMinute   = 600
+	MaxWorkflows       = 1
+	MaxGroups          = 200
+	MaxGroupMembers    = 2000
 
 	dnsLabelRe = `^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$`
 	idpRe      = `^(oidc://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(/[^\s?#]*)?|identity-platform://[a-z][a-z0-9-]{4,28}[a-z0-9]/[A-Za-z0-9-]{1,63})$`
@@ -175,6 +180,18 @@ var fields = []field{
 			return
 		}
 		c.t.ResearchUSD = f
+	}},
+	{"orchestrator_usd", false, func(c *checker, n *node) { // SB-7301
+		v, ok := c.scalar(n, "orchestrator_usd")
+		if !ok {
+			return
+		}
+		f, err := strconv.ParseFloat(v, 64)
+		if n.quoted || err != nil || f < MinOrchestratorUSD || f > MaxOrchestratorUSD {
+			c.add(n, "orchestrator_usd", "%q must be a number from %g to %g", v, MinOrchestratorUSD, MaxOrchestratorUSD)
+			return
+		}
+		c.t.OrchestratorUSD = f
 	}},
 	{"limits", false, (*checker).limits}, // SB-5003
 	{"pilot_group", false, func(c *checker, n *node) { c.t.PilotGroup = c.group(n, "pilot_group") }},

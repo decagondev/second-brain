@@ -427,7 +427,7 @@ func (x Stewards) Guard(ctx context.Context, name string, o Output) ([]RuleResul
 	if sentence == "" {
 		sentence = b.Rule.Title
 	}
-	return nil, fmt.Errorf("%w: %s (%s)", ErrRuleBlocked, sentence, b.Why)
+	return nil, &RuleBlockedError{Doc: b.Rule.Doc, Sentence: sentence, Why: b.Why}
 }
 
 // RuleAsker marks a rule's notice in its owner's queue.
@@ -555,4 +555,24 @@ func afterFront(text string) string {
 		return strings.TrimPrefix(rest, "\n")
 	}
 	return text
+}
+
+// RuleBlockedError is a rule's block: which rule, its sentence and what broke it. It is
+// ErrRuleBlocked.
+type RuleBlockedError struct{ Doc, Sentence, Why string }
+
+func (e *RuleBlockedError) Error() string {
+	return ErrRuleBlocked.Error() + ": " + e.Sentence + " (" + e.Why + ")"
+}
+
+// Unwrap makes it ErrRuleBlocked.
+func (e *RuleBlockedError) Unwrap() error { return ErrRuleBlocked }
+
+// blockedBy is the rule that blocked err, "" for none.
+func blockedBy(err error) string {
+	var b *RuleBlockedError
+	if errors.As(err, &b) {
+		return b.Doc
+	}
+	return ""
 }

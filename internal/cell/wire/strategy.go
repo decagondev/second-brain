@@ -62,8 +62,8 @@ func agendaSkill(m manifest.Tenant) func(name string) string {
 
 // withIssues gives the Teams bot's rules, when there is a bot, the stewards' service for
 // /issue (SB-6902).
-func withIssues(rules *slackapp.App, x ask.Stewards) {
+func withIssues(rules *slackapp.App, x ask.Stewards, chief slackapp.Chief) {
 	if rules != nil {
-		rules.Issues = x
+		rules.Issues, rules.Chief = x, chief // SB-6902, SB-7303
 	}
 }

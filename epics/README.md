@@ -76,7 +76,7 @@ summary: Epics, waves, slices and tickets.
 | W69 Decide and Change | 7 | 0 | 0 | Planned 2026-11-29 with the user (E70), built: who decides what, proposals that end in a decision, decide by consent, decisions that come back, tell the people it affects, problem briefs and team agreements, the team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W70 Prove It Runs | 6 | 0 | 0 | Planned 2026-11-29 with the user (E71), built: controls, evidence as you go, the evidence pack, is the system running?, ask the records, set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W71 Agents That Follow the Book | 7 | 0 | 0 | Planned 2026-11-29 with the user (E72), built: rules agents can't break, procedures an agent runs, a head for a role, work items, ask a person mid-run, how we did it last time, each procedure passes before an agent runs it ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
-| W72 One Orchestrator, Every Department | 0 | 0 | 7 | Planned 2026-11-29 with the user (E73): The orchestrator, A head for every department, Talk to it anywhere, Heads hand work across, The operator's morning, The control room, Rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
+| W72 One Orchestrator, Every Department | 7 | 0 | 0 | Planned 2026-11-29 with the user (E73), built: the orchestrator, a head for every department, talk to it anywhere, heads hand work across, the operator's morning, the control room, rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W73 Agents That Act | 0 | 0 | 6 | Planned 2026-11-29 with the user (E74): Grants, Autonomy you earn, A hold and an undo, A second pair of eyes, The first things agents may do, Corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1249,13 +1249,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7301](E73-one-orchestrator-every-department/SB-7301-orchestrator.md) | S72.1 | E73 | The orchestrator | Open |
-| [SB-7302](E73-one-orchestrator-every-department/SB-7302-heads.md) | S72.1 | E73 | A head for every department | Open |
-| [SB-7303](E73-one-orchestrator-every-department/SB-7303-talk-anywhere.md) | S72.1 | E73 | Talk to it anywhere | Open |
-| [SB-7304](E73-one-orchestrator-every-department/SB-7304-head-handoff.md) | S72.1 | E73 | Heads hand work across | Open |
-| [SB-7305](E73-one-orchestrator-every-department/SB-7305-operator-morning.md) | S72.2 | E73 | The operator's morning | Open |
-| [SB-7306](E73-one-orchestrator-every-department/SB-7306-control-room.md) | S72.2 | E73 | The control room | Open |
-| [SB-7307](E73-one-orchestrator-every-department/SB-7307-rehearse.md) | S72.2 | E73 | Rehearse before you hand over | Open |
+| [SB-7301](E73-one-orchestrator-every-department/SB-7301-orchestrator.md) | S72.1 | E73 | The orchestrator | Done |
+| [SB-7302](E73-one-orchestrator-every-department/SB-7302-heads.md) | S72.1 | E73 | A head for every department | Done |
+| [SB-7303](E73-one-orchestrator-every-department/SB-7303-talk-anywhere.md) | S72.1 | E73 | Talk to it anywhere | Done |
+| [SB-7304](E73-one-orchestrator-every-department/SB-7304-head-handoff.md) | S72.1 | E73 | Heads hand work across | Done |
+| [SB-7305](E73-one-orchestrator-every-department/SB-7305-operator-morning.md) | S72.2 | E73 | The operator's morning | Done |
+| [SB-7306](E73-one-orchestrator-every-department/SB-7306-control-room.md) | S72.2 | E73 | The control room | Done |
+| [SB-7307](E73-one-orchestrator-every-department/SB-7307-rehearse.md) | S72.2 | E73 | Rehearse before you hand over | Done |
 ### W73 Agents That Act
 
 | Ticket | Slice | Epic | Title | Status |

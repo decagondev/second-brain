@@ -151,6 +151,10 @@ func (a *App) command(w http.ResponseWriter, r *http.Request) {
 		reply(w, Message{ResponseType: "ephemeral", Text: a.Rules.RaiseIssue(r.Context(), form.Get("user_id"), form.Get("channel_name"), text)})
 		return
 	}
+	if text, ok := slackapp.ChiefText(question); ok { // SB-7303
+		reply(w, Message{ResponseType: "ephemeral", Text: a.Rules.TalkToChief(r.Context(), form.Get("user_id"), form.Get("channel_name"), text)})
+		return
+	}
 	if question == "" {
 		reply(w, Message{ResponseType: "ephemeral", Text: "Ask a question: " + form.Get("command") + " What is our refund approval limit?"})
 		return

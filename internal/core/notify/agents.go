@@ -46,6 +46,11 @@ const (
 
 func init() { Kinds[KindGoal], Kinds[KindDue], Kinds[KindBusiness] = true, true, true }
 
+// KindOperator is the operator's morning brief (SB-7305): counts only, the brief behind the link.
+const KindOperator = "operator"
+
+func init() { Kinds[KindOperator] = true }
+
 // agentAlerts tells each alert not yet sent, marking it once sent.
 func (j Job) agentAlerts(ctx context.Context, now time.Time) ([]outgoing, []func() error, error) {
 	if j.AgentAlerts == nil {
@@ -83,6 +88,8 @@ func (j Job) agentAlerts(ctx context.Context, now time.Time) ([]outgoing, []func
 					kind, tab = KindAdminWeek, "admin"
 				case KindGoal, KindDue, KindBusiness: // SB-6604, SB-6802
 					kind, tab = a.Kind, "answer"
+				case KindOperator: // SB-7305
+					kind, tab = KindOperator, "questions"
 				}
 				out = append(out, outgoing{p, Message{Kind: kind, Text: a.Text, Link: j.tab(tab), Agent: a.Agent, Space: a.Space}})
 			}

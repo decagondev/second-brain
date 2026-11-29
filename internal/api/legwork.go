@@ -19,11 +19,14 @@ type Legwork struct {
 	Service ask.Legwork
 	Release string
 	NewID   func(prefix string) string
+	// Paused says whether an agent is paused in a space, for the control room (SB-7306).
+	Paused func(agent, space string) bool
 }
 
 // Register mounts the endpoints.
 func (h Legwork) Register(mux *http.ServeMux) {
-	h.registerRuns(mux) // SB-6703, SB-6704
+	h.registerRuns(mux)         // SB-6703, SB-6704
+	h.registerOrchestrator(mux) // SB-7301 to SB-7307
 	mux.HandleFunc("POST /v1/research", h.plan)
 	mux.HandleFunc("GET /v1/research", h.list)
 	mux.HandleFunc("GET /v1/research/{id}", h.open)

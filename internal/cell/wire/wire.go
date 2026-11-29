@@ -781,9 +781,10 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		app.Saver = stewards
 		app.LeftOff = legwork.LeftOff // SB-5805: a direct message's first of the day
 		app.Issues = stewards         // SB-6902: /issue
+		app.Chief = legwork           // SB-7303: @chief in a direct message
 	}
-	withIssues(teamsRules, stewards)
-	api.Legwork{Service: legwork, Release: c.Release, NewID: newID}.Register(mux)
+	withIssues(teamsRules, stewards, legwork)
+	api.Legwork{Service: legwork, Release: c.Release, NewID: newID, Paused: c.Kill.Paused}.Register(mux)
 	rhythms := c.rhythms(m, stewards, legwork, newID) // SB-4801 to SB-4804
 	api.Rhythms{Service: rhythms, Release: c.Release, NewID: newID}.Register(mux)
 	api.Collections{Service: ask.CollectionService{Agent: agent, Store: c.Traces, Saved: c.Traces, Audit: c.Audit, Known: legwork.Known,
@@ -829,7 +830,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	api.Sessions{Revoker: revoker}.Register(mux)
 	api.Tokens{Sessions: c.Sessions, Audit: c.Audit, Now: time.Now, Clients: cfg.MCPClients, Families: c.mcpFamilies()}.Register(mux)
 	if cfg.MCP {
-		api.MCP{Agent: agent, Memory: agent, Release: c.Release, ScopeIn: c.ScopeAs, Legwork: legwork, // SB-4306
+		api.MCP{Agent: agent, Memory: agent, Release: c.Release, ScopeIn: c.ScopeAs, Legwork: legwork, Chief: legwork, // SB-4306, SB-7303
 			Agents: func(ctx context.Context, s tenancy.Scope) (map[string][]string, error) {
 				return agent.UsableAgents(ctx, s, c.ScopeAs)
 			}, Skills: agent.UsableSkills, Starters: stewards.UsableStarters, Families: c.mcpFamilies(), Clients: cfg.MCPClients}.Register(mux) // SB-4601, SB-4906, SB-5305
@@ -868,7 +869,7 @@ func (c *Cell) legwork(m manifest.Tenant, agent ask.Agent, stewards ask.Stewards
 	tenant := c.Config.Tenant
 	zone, _ := manifest.DigestZone(m.Digest)
 	l := ask.Legwork{Agent: agent, Stewards: stewards, Research: c.Traces, Actions: c.Traces, Audit: c.Audit, Routines: c.Traces, Zone: zone,
-		NewID: c.NewID, Now: time.Now, ResearchUSD: func() float64 { return m.ResearchUSD }, ScopeIn: c.ScopeAs, Tell: c.tell,
+		NewID: c.NewID, Now: time.Now, ResearchUSD: func() float64 { return m.ResearchUSD }, OrchestratorUSD: func() float64 { return m.OrchestratorUSD }, ScopeIn: c.ScopeAs, Tell: c.tell,
 		CatchUpOffer: c.catchUpOffer, AccountSpaces: c.accountSpaces, // SB-4506, SB-4605
 		Known: func(ctx context.Context, email string) bool {
 			ids, err := c.activeByEmail(ctx, email)

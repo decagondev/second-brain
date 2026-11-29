@@ -34,6 +34,12 @@ type MCP struct {
 	// name, and ScopeIn the person as a scope in one of them (SB-4306); nil lists none.
 	Agents  func(ctx context.Context, s tenancy.Scope) (map[string][]string, error)
 	ScopeIn func(ctx context.Context, user, space string) (tenancy.Scope, error)
+	// Chief is the orchestrator, for the orchestrator tool, offered only to who may use it
+	// (SB-7303); nil offers none.
+	Chief interface {
+		Talk(ctx context.Context, s tenancy.Scope, text string) (ask.TalkReply, error)
+		MayOrchestrate(ctx context.Context, s tenancy.Scope) bool
+	}
 	// Legwork plans and opens research reports for research_plan and research_report.
 	Legwork interface {
 		Plan(ctx context.Context, s tenancy.Scope, q string, docs []string) (ask.ResearchView, error)
@@ -69,7 +75,7 @@ func familyOf(tool string) string {
 		return FamilySearch
 	case tool == "ask" || tool == "passage":
 		return FamilyAsk
-	case strings.HasPrefix(tool, "research_"):
+	case strings.HasPrefix(tool, "research_") || tool == "orchestrator": // SB-7303: it plans, as research does
 		return FamilyResearch
 	case strings.HasPrefix(tool, "agent_"):
 		return FamilyAgents
@@ -375,6 +381,11 @@ func (h MCP) call(ctx context.Context, s tenancy.Scope, name string, args map[st
 			return nil, errNoTool
 		}
 		out, err = h.Legwork.Plan(ctx, s, args["question"], nil)
+	case "orchestrator": // SB-7303: a status by code, or a plan that runs only from the web app
+		if h.Chief == nil || !h.Chief.MayOrchestrate(ctx, s) {
+			return nil, errNoTool
+		}
+		out, err = h.Chief.Talk(ctx, s, args["text"])
 	case "research_report":
 		if h.Legwork == nil {
 			return nil, errNoTool
@@ -426,6 +437,10 @@ func (h MCP) tools(ctx context.Context, s tenancy.Scope) ([]mcpTool, error) {
 				InputSchema: strSchema([]string{"question"}, map[string]string{"question": "The question, up to 4,000 characters"}), Annotations: readOnly},
 			mcpTool{Name: "research_report", Description: "Read one of your research reports, checked again as you.",
 				InputSchema: strSchema([]string{"id"}, map[string]string{"id": "The report's id (rs_…)"}), Annotations: readOnly})
+	}
+	if h.Chief != nil && h.Chief.MayOrchestrate(ctx, s) {
+		out = append(out, mcpTool{Name: "orchestrator", Description: "Talk to the orchestrator: ask how work is going, answered from its work items by code, or give an instruction, which makes a plan you run in the web UI; nothing runs from here.",
+			InputSchema: strSchema([]string{"text"}, map[string]string{"text": "Your question or instruction, up to 1,000 characters"}), Annotations: readOnly})
 	}
 	if h.Agents == nil || h.ScopeIn == nil {
 		return out, nil

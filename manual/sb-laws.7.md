@@ -34,6 +34,7 @@ LAW-34 nothing shows before it's checked
 LAW-35 a number shows only to who could count it
 LAW-36 a team's own answers are only counted
 LAW-37 an agent stands in for one person
+LAW-38 delegation is two levels and visible
 LAW-40 a rule is checked by code before anything leaves
 ```
 
@@ -275,6 +276,12 @@ What a team answers about itself in a health check (SB-7007) is kept as each sta
 A head (SB-7203) works only as the one active holder of its role who agreed to it for that role, now: a role with no active holder, or two, or whose holder hasn't agreed, withdrew or has changed, runs no head, and the check is made at every step, so a holder who leaves or withdraws stops it at once (LAW-12). It runs as that person, with every check a search makes, so it reads nothing they couldn't; and its result reaches anyone else only when they can open every document it cites (LAW-31's rule). No agent has an identity of its own.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW37_AnAgentStandsInForOnePerson`: random roles with random holders, consents and active people, through the real stand-in check, and random results through the real visibility gate; SB-7203) · Selftest (`TestSelfAHeadThatReachesPastItsPersonIsCaught`: a check that takes any holder's consent, or runs with two holders, goes red) · Cell (`TestAgentsFollowTheBookThroughARunningCell`).
+
+### LAW-38: Delegation is two levels and visible {#law-38}
+
+The orchestrator (SB-7301) plans only for the heads that work now, at most 10 items, one a head, each bounded to its head's space with no action of its own, from the instruction alone; it never reads a department's documents, and its report shows an item's result only to an operator who can open every cite. A head's item may be handed to another department's head once (SB-7304): a second handoff, or one back to a space already in the chain, goes to the people instead. Every item is on the control room (SB-7306) with its state, cost and who it waits on. Nothing delegates further.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW38_DelegationIsTwoLevelsAndVisible`: random plans a model might give, with unknown heads, repeats and too many items, through the real planner; random handoffs through the real check; random results through the real visibility gate; SB-7301, SB-7304) · Selftest (`TestSelfDelegationPastTwoLevelsIsCaught`: a plan to a head that doesn't work, or a chain that grows, goes red) · Cell (`TestOneOrchestratorThroughARunningCell`).
 
 ### LAW-40: A rule is checked by code before anything leaves {#law-40}
 

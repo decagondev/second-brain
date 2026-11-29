@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/manifest"
 	"example.com/second-brain/internal/core/notify"
 )
 
@@ -117,6 +118,11 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 			out = append(out, notify.AgentAlert{Kind: notify.KindBusiness, Key: n.Key, To: n.To, Text: n.Text})
 		}
 	}
+	morning, err := c.mornings(ctx, now) // SB-7305
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, morning...)
 	gates, err := readProcedures(c.Config.State)
 	if err != nil {
 		return nil, err
@@ -170,4 +176,42 @@ func (c *Cell) headFor(ctx context.Context, key string) (ask.Head, bool, error) 
 // working there, as its person, kept as a work item for them to accept (SB-7204).
 func (c *Cell) RunTrigger(ctx context.Context, key, kind, title string, req ask.Request) (string, error) {
 	return c.runDraft(ctx, key, kind, title, req, false, "")
+}
+
+// mornings are the operators' morning briefs (SB-7305): each working day after 08:00 in the
+// digest time zone, once a day, to each operator and member of a restricted executive space
+// with anything in theirs. The notice is counts only; the brief is behind its link.
+func (c *Cell) mornings(ctx context.Context, now time.Time) ([]notify.AgentAlert, error) {
+	m := c.Manifest()
+	zone, _ := manifest.DigestZone(m.Digest)
+	if zone == nil {
+		zone = time.UTC
+	}
+	local := now.In(zone)
+	if local.Weekday() == time.Saturday || local.Weekday() == time.Sunday || local.Hour() < 8 {
+		return nil, nil
+	}
+	who := []string{"group:sb-operators"}
+	for _, name := range sortedSpaces(m) {
+		if sp := m.Spaces[name]; sp.Template == "executive" && sp.Label == "restricted" {
+			who = append(who, sp.Members...)
+		}
+	}
+	l := c.Parts().Legwork
+	var out []notify.AgentAlert
+	for _, u := range c.groupUsers(ctx, who) {
+		s, err := c.ScopeAs(ctx, u, "company")
+		if err != nil || !l.MayOrchestrate(ctx, s) {
+			continue //nolint:nilerr // not active now, or not one of the orchestrator's people
+		}
+		b, err := l.MorningBrief(ctx, s, now.Add(-24*time.Hour))
+		if err != nil {
+			return nil, err
+		}
+		if len(b.Done)+len(b.Waiting)+len(b.Blocked)+len(b.PastDue) == 0 {
+			continue
+		}
+		out = append(out, notify.AgentAlert{Kind: notify.KindOperator, Key: "morning/" + u + "/" + local.Format("2006-01-02"), To: []string{u}, Text: ask.BriefText(b)})
+	}
+	return out, nil
 }

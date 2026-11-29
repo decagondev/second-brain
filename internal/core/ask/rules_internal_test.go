@@ -102,3 +102,20 @@ func TestProcedureGate(t *testing.T) {
 		t.Fatal("a procedure case would hold the release")
 	}
 }
+
+// SB-7302: a procedure's triggers take the items they name; the heads cover every template.
+func TestHeadTriggers(t *testing.T) {
+	ts := Triggers("---\ntype: procedure\ntriggers: [request:Refunds, mail, sometimes]\n---\n")
+	if strings.Join(ts, ",") != "request:refunds,mail" {
+		t.Fatalf("triggers: %v", ts)
+	}
+	if !TriggerMatches("request:refunds", FromRequest, "Refunds") || TriggerMatches("request:refunds", FromRequest, "Access") || !TriggerMatches("mail", FromMail, "") || TriggerMatches("mail", FromTicket, "") {
+		t.Fatal("matches")
+	}
+	if len(Heads) != 12 || !IsHead("head-it-security") || IsHead("head-payables") || agentOf("head-payables") != "" {
+		t.Fatalf("heads: %v", HeadNames())
+	}
+	if !MayHand([]string{"sales"}, "legal") || MayHand([]string{"sales", "legal"}, "finance") || MayHand([]string{"sales"}, "sales") {
+		t.Fatal("handoffs")
+	}
+}

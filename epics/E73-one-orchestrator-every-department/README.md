@@ -25,10 +25,10 @@ Planned 2026-11-29 after W70, with the user. The concept is in [28-book-orchestr
 
 ## Exit gate
 
-- [ ] Nothing an orchestrator plans runs before the operator presses Run, and its report shows only what the operator can open (LAW-38 green)
-- [ ] Each of the 12 heads passes lint and its eval suite
-- [ ] Every work item is on the control room with its state, cost and the person it waits on; a rehearsal sends nothing
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Nothing an orchestrator plans runs before the operator presses Run, and its report shows only what the operator can open (LAW-38 green)
+- [x] Each of the 12 heads passes lint and its eval suite
+- [x] Every work item is on the control room with its state, cost and the person it waits on; a rehearsal sends nothing
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

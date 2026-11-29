@@ -74,6 +74,8 @@ type App struct {
 	Saver Saver
 	// Issues raises /issue in a space's channel (SB-6902); nil raises none.
 	Issues Issues
+	// Chief is the orchestrator, for @chief in a direct message (SB-7303); nil answers none.
+	Chief  Chief
 	Thread func(ctx context.Context, channel, ts string) ([]RawMessage, error)
 	// Replies answers follow-ups in threads (SB-5801) and offers the save reaction's choice
 	// (SB-5806); nil answers none. SaveReaction is sb-cell(5) chat.save_reaction, "" brain.
@@ -218,6 +220,10 @@ func (a *App) command(w http.ResponseWriter, r *http.Request) {
 	question := strings.TrimSpace(form.Get("text"))
 	if text, ok := IssueText(form.Get("command"), question); ok { // SB-6902
 		reply(w, Message{ResponseType: "ephemeral", Text: a.RaiseIssue(r.Context(), form.Get("user_id"), form.Get("channel_name"), text)})
+		return
+	}
+	if text, ok := ChiefText(question); ok { // SB-7303
+		reply(w, Message{ResponseType: "ephemeral", Text: a.TalkToChief(r.Context(), form.Get("user_id"), form.Get("channel_name"), text)})
 		return
 	}
 	if question == "" {

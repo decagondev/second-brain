@@ -87,6 +87,10 @@ func JSONSchema() []byte {
 			"additionalProperties": false, "required": []string{"monthly_usd_per_person"},
 			"properties": map[string]any{"monthly_usd_per_person": map[string]any{"type": "number", "minimum": MinPersonUSD, "maximum": MaxPersonUSD}},
 		},
+		"orchestrator_usd": map[string]any{
+			"type": "number", "description": "The most one orchestrator plan may spend, in USD (SB-7301).",
+			"minimum": MinOrchestratorUSD, "maximum": MaxOrchestratorUSD, "default": 10,
+		},
 		"research_usd": map[string]any{
 			"type": "number", "description": "The most one research report may spend, in USD (SB-4201).",
 			"minimum": MinResearchUSD, "maximum": MaxResearchUSD, "default": 2,

@@ -41,6 +41,8 @@ tool call: killed? → authorise → audit → approved? → execute
 | `meeting-prep` | Answers each item of a meeting's agenda, with the decisions and owners behind it (SB-4202) | No |
 | `handover` | A brief of the documents one person owns, for whoever takes over from them (SB-1707) | No |
 | `leader-week` | The week across a department's branch for its stewards, each line cited or counted, every Monday (SB-4503) | No. A steward publishes it |
+| `chief-of-staff` | Plans an operator's instruction as at most 10 work items for the heads that work now, from the instruction alone; nothing runs until they press **Run** (SB-7301) | No. Each head works as its person, who accepts each result |
+| `head-NAME` | One for each of the twelve templates: does a role holder's work as them, following the space's procedures and precedents and asking them when unsure (SB-7302) | No. It drafts; its person accepts |
 | `procedure-step` | Does one `[agent]` step of a procedure run as the head's person, every claim cited (SB-7202) | No. Its output is kept on the run, and a person ends the item |
 | workflow, e.g. `ticket-update` | Proposes one consequential action | Only after approval, and only with a receipt |
 
@@ -271,6 +273,18 @@ An agent reads as the people it runs as: each active steward of every space whos
 
 A **head** is the agent a role names (`agent: NAME`, sb-departments(7), A head for a role). It never has an identity of its own: it works only as the role's single active holder who pressed **Let the agent work as me**, checked at every step, and stops at once when that person leaves, changes or withdraws (LAW-37). Its work is **work items** (sb-departments(7), Work items): a request, an email, a service request, a ticket or an agent run of a procedure. For each item it looks for a precedent of the space first, then does the procedure's agent steps with `procedure-step`, or drafts on the `ask` path; when a step has no cite, a check fails, a rule is near its limit or nothing fits, it asks its person **one question** and waits, going on from its checkpoint with their answer as their own words (sb-ask(3), Your agents). Every output is checked against the space's rules by code before it is kept or queued (LAW-40); a broken one goes to the rule's owner. A head drafts and keeps; it sends nothing, and a person accepts each finished item, which drafts a precedent for the stewards to publish.
 
+### The orchestrator (SB-7301 to SB-7307)
+
+**The heads** (SB-7302). The bundle ships one head for each template, `head-engineering`, `head-product`, `head-design`, `head-sales`, `head-marketing`, `head-support`, `head-people`, `head-finance`, `head-legal`, `head-it-security`, `head-operations` and `head-executive`, each with its own prompt (`internal/core/prompts/set/head-NAME.md`) and eval suite (`agent-head-NAME`). A head runs only in a space of its own template, only as its role's holder (LAW-37), and drafts; a role names it (`agent: head-finance`). It triages each work item **by code**: a procedure of its space with an `[agent]` step whose `triggers:` take the item (sb-departments(7), Agents that follow the book) runs as an agent run; else a precedent that fits is followed and cited; else it asks its person one question. `sb agents lint` checks that a head's prompt says the rules are checked by code and that it asks its person when unsure. The department agents stay as they are, for asking.
+
+**The orchestrator** (SB-7301). `chief-of-staff` is for operators (sb-admin(3)) and members of a restricted `executive` space. It plans an instruction from the instruction and the list of heads that work now alone, like `research` plans from the question: no document goes into the plan. A plan has at most **10** items, one a head, each with its objective, the output expected, a due date and its boundaries (its head's space, no actions, a share of the plan's ceiling). The operator edits the plan and presses **Run** (or **Stop**); each item goes to its head as a work item `from: orchestrator`, done as the head's person. The orchestrator never reads a department's documents: the report brings each item's result back only once the head's person accepted it, and only when the operator can open every cite; otherwise it says "finance finished; you can't open its sources", with a count (LAW-31). A plan stops starting items at the tenant's `orchestrator_usd` (sb-tenant(5), $10 by default) or the budgets. Its suite is `agent-chief-of-staff`.
+
+**Heads hand work across** (SB-7304). The person an item waits on may hand it to another space's head (`POST /v1/me/work/ID/hand { "to" }`, sb-ask(3)): the item is `handed`, and a new item `from: handoff` with its `parent` and the chain of spaces carries only the objective and the cites the receiving head's person can open. A second handoff of the same chain, or one back to a space already in it, isn't made: both heads' holders are asked in their own queues instead (LAW-38). The report, the board and the control room show the chain.
+
+**Rehearsals** (SB-7307). `POST /v1/spaces/NAME/heads/rehearse { "role"? }`, for the space's stewards and the role's holder, replays the space's requests of the last 30 days that a person answered (at most 50) through its head as shadow runs (SB-4704), as the head's person: nothing is queued, sent or kept. Code gives each a verdict: `ask` (the head's draft cites nothing), `blocked` (a rule of the space would block it; no one is told), `agree` (it cites a document the person's reply cited) or `differ`. The record, `{ "id", "space", "head", "role", "by", "at", "from", "cases", "agree", "asks", "blocked", "differ", "rate", "items": [{ "ref", "verdict" }] }`, holds counts and ids only; `GET /v1/spaces/NAME/heads/rehearsals` lists them for members.
+
+**Delegation is two levels** (LAW-38). The orchestrator delegates to heads; a head's item may be handed across once; nobody delegates further, and agents don't hold conversations with each other.
+
 ### The tool bus
 
 Every tool call takes the same path, in this order:
@@ -316,7 +330,7 @@ Agents reach a model only through the gateway's `Model` port ([ADR-0019](../docs
 
 ## LAWS
 
-LAW-37 An agent stands in for one person and never reaches past them; LAW-40 a rule is checked by code before anything leaves ([sb-laws(7)](sb-laws.7.md#law-37)).
+LAW-37 An agent stands in for one person and never reaches past them; LAW-38 delegation is two levels and visible; LAW-40 a rule is checked by code before anything leaves ([sb-laws(7)](sb-laws.7.md#law-37)).
 
 [LAW-04](sb-laws.7.md#law-04), [LAW-09](sb-laws.7.md#law-09), [LAW-10](sb-laws.7.md#law-10), [LAW-14](sb-laws.7.md#law-14).
 

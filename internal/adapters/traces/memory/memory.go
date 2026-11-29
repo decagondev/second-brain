@@ -18,39 +18,41 @@ import (
 
 // Store is safe for concurrent use.
 type Store struct {
-	mu       sync.Mutex
-	traces   map[string]ask.Trace
-	convs    map[string]conv
-	feedback map[string]ask.Feedback // tenant/trace
-	saved    map[string]ask.SavedQuestion
-	shares   map[string]ask.Share
-	stq      map[string]ask.StewardQuestion
-	prefs    map[string]prefRec // tenant/user
-	evals    map[string]ask.EvalCase
-	access   map[string]accessRec         // tenant/key
-	marks    map[string]ask.ReviewMark    // tenant/space/doc
-	retired  map[string]ask.Retirement    // tenant/space/doc
-	tmpls    map[string]ask.ReplyTemplate // tenant/space/id
-	notices  map[string]ask.CellNotice    // tenant
-	suggest  map[string]ask.Suggested     // tenant/space
-	pins     map[string]ask.Pins          // tenant/space
-	cares    map[string]ask.Caretaker     // tenant/doc
-	policies map[string]ask.SpacePolicy   // tenant/space/doc (SB-4103)
-	reads    map[string]ask.PolicyRead    // tenant/space/doc/email/version
-	research map[string]ask.Research      // tenant/id (SB-4201)
-	actions  map[string]ask.Action        // tenant/id (SB-4203)
-	memory   map[string]ask.Memory        // tenant/user (SB-4303)
-	colls    map[string]ask.Collection    // tenant/id (SB-4304)
-	shadows  map[string]ask.ShadowRun     // tenant/id (SB-4704)
-	windows  map[string]ask.ShadowWindow  // tenant/agent|release
-	rhythms  map[string]ask.RhythmRun     // tenant/id (SB-4801)
-	rosters  map[string]ask.RhythmRoster  // tenant/space (SB-4802)
-	projects map[string]ask.Project       // tenant/id (SB-4803)
-	wide     map[string]ask.WideConfirm   // tenant/doc (SB-5402)
-	sharing  []ask.SharingEvent           // SB-5403
-	reuse    map[string]ask.ReuseEntry    // tenant/key (SB-5603)
-	work     map[string]ask.WorkItem      // tenant/id (SB-7204)
-	standins map[string]ask.StandIn       // tenant/SPACE/ROLE (SB-7203)
+	mu         sync.Mutex
+	traces     map[string]ask.Trace
+	convs      map[string]conv
+	feedback   map[string]ask.Feedback // tenant/trace
+	saved      map[string]ask.SavedQuestion
+	shares     map[string]ask.Share
+	stq        map[string]ask.StewardQuestion
+	prefs      map[string]prefRec // tenant/user
+	evals      map[string]ask.EvalCase
+	access     map[string]accessRec         // tenant/key
+	marks      map[string]ask.ReviewMark    // tenant/space/doc
+	retired    map[string]ask.Retirement    // tenant/space/doc
+	tmpls      map[string]ask.ReplyTemplate // tenant/space/id
+	notices    map[string]ask.CellNotice    // tenant
+	suggest    map[string]ask.Suggested     // tenant/space
+	pins       map[string]ask.Pins          // tenant/space
+	cares      map[string]ask.Caretaker     // tenant/doc
+	policies   map[string]ask.SpacePolicy   // tenant/space/doc (SB-4103)
+	reads      map[string]ask.PolicyRead    // tenant/space/doc/email/version
+	research   map[string]ask.Research      // tenant/id (SB-4201)
+	actions    map[string]ask.Action        // tenant/id (SB-4203)
+	memory     map[string]ask.Memory        // tenant/user (SB-4303)
+	colls      map[string]ask.Collection    // tenant/id (SB-4304)
+	shadows    map[string]ask.ShadowRun     // tenant/id (SB-4704)
+	windows    map[string]ask.ShadowWindow  // tenant/agent|release
+	rhythms    map[string]ask.RhythmRun     // tenant/id (SB-4801)
+	rosters    map[string]ask.RhythmRoster  // tenant/space (SB-4802)
+	projects   map[string]ask.Project       // tenant/id (SB-4803)
+	wide       map[string]ask.WideConfirm   // tenant/doc (SB-5402)
+	sharing    []ask.SharingEvent           // SB-5403
+	reuse      map[string]ask.ReuseEntry    // tenant/key (SB-5603)
+	work       map[string]ask.WorkItem      // tenant/id (SB-7204)
+	standins   map[string]ask.StandIn       // tenant/SPACE/ROLE (SB-7203)
+	plans      map[string]ask.WorkPlan      // tenant/id (SB-7301)
+	rehearsals map[string]ask.Rehearsal     // tenant/id (SB-7307)
 	// Now stamps conversations for retention; nil is time.Now.
 	Now func() time.Time
 }

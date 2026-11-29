@@ -155,6 +155,9 @@ type Legwork struct {
 	// AccountSpaces are the sales and support spaces a user is a member of that brief
 	// accounts, as keys, for prep before a meeting (SB-4605); nil briefs none.
 	AccountSpaces func(ctx context.Context, user string) []string
+	// OrchestratorUSD is the tenant's orchestrator_usd; nil or 0 is DefaultOrchestratorUSD
+	// (SB-7301).
+	OrchestratorUSD func() float64
 }
 
 // ResearchItem is one report or brief as its owner's list shows it.

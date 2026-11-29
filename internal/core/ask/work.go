@@ -112,7 +112,7 @@ type WorkItem struct {
 	Failed  string    `json:"failed,omitempty"` // why its work failed
 	At      time.Time `json:"at"`
 	Updated time.Time `json:"updated"`
-	// Plan, Objective, Boundaries and Chain are the orchestrator's (SB-7301, SB-7304).
+	// Plan, Objective, Shared and Chain are the orchestrator's (SB-7301, SB-7304).
 	Plan      string   `json:"plan,omitempty"`
 	Objective string   `json:"objective,omitempty"`
 	Chain     []string `json:"chain,omitempty"`
@@ -163,6 +163,12 @@ type WorkStore interface {
 	PutStandIn(ctx context.Context, s StandIn) error
 	DeleteStandIn(ctx context.Context, tenant, id string) error
 	StandIns(ctx context.Context, tenant string) ([]StandIn, error)
+	// Plans are the orchestrator's (SB-7301) and rehearsals a head's (SB-7307).
+	PutPlan(ctx context.Context, p WorkPlan) error
+	GetPlan(ctx context.Context, tenant, id string) (WorkPlan, bool, error)
+	PlansOf(ctx context.Context, tenant, owner string) ([]WorkPlan, error)
+	PutRehearsal(ctx context.Context, r Rehearsal) error
+	Rehearsals(ctx context.Context, tenant, space string) ([]Rehearsal, error)
 }
 
 // Open says whether an item is still being worked or waited on.
@@ -203,6 +209,16 @@ type Head struct {
 	AnswerWithin       int
 }
 
+// WhyHeadPaused is a head paused in its space (kill scope agent:NAME@SPACE): its items wait,
+// queued, and go on when it is resumed.
+const WhyHeadPaused = "the head is paused in this space"
+
+// waitPaused leaves an item queued while its head is paused.
+func (x Stewards) waitPaused(ctx context.Context, w *WorkItem) error {
+	w.State = WorkQueued
+	return x.putWork(ctx, w)
+}
+
 // headRoles are space name's roles that name a head.
 func (x Stewards) headRoles(ctx context.Context, name string) ([]RoleMeta, error) {
 	cand, err := x.candidates(ctx, []string{name}, RecordRole)
@@ -241,6 +257,9 @@ func (x Stewards) HeadOf(ctx context.Context, name, role string) (Head, string, 
 		return Head{}, "", err
 	}
 	h := Head{Space: name, Role: m.Name, Agent: m.Agent, ReportsTo: m.ReportsTo, AnswerWithin: m.AnswerWithin}
+	if x.Agent.AgentPaused != nil && x.Agent.AgentPaused(m.Agent, name) { // SB-7306: Pause on the control room
+		return h, WhyHeadPaused, nil
+	}
 	if len(active) != 1 {
 		return h, "the role " + m.Name + " has no single active holder", nil
 	}
@@ -388,6 +407,9 @@ func (x Stewards) workOn(ctx context.Context, w *WorkItem) error {
 	if err != nil {
 		return err
 	}
+	if why == WhyHeadPaused {
+		return x.waitPaused(ctx, w)
+	}
 	if why != "" {
 		return x.stopHead(ctx, w, why)
 	}
@@ -397,7 +419,22 @@ func (x Stewards) workOn(ctx context.Context, w *WorkItem) error {
 	}
 	w.State = WorkWorking
 	var docs []string
-	if w.Precedent == "" && w.Answer == "" {
+	if w.Precedent == "" && w.Answer == "" && w.Procedure == "" { // SB-7302: triage by code, a procedure first
+		proc, err := x.procedureFor(hctx, s, w.Space, w.From, w.Category)
+		if err != nil {
+			return err
+		}
+		if proc != "" {
+			l := Legwork{Stewards: x, Actions: x.Actions, Agent: x.Agent, NewID: x.NewID, Now: x.Now}
+			v, err := l.startRun(hctx, s, w.Space, proc, &h)
+			switch {
+			case err == nil:
+				w.Procedure, w.Run, w.Version = proc, v.ID, versionOf(v.Cite)
+				return x.advanceRun(ctx, w)
+			case !errors.Is(err, ErrInvalid): // a procedure that hasn't passed its gate is passed over (SB-7207)
+				return x.failWork(ctx, w, err)
+			}
+		}
 		p, err := x.precedentFor(hctx, s, w.Space, w.From, w.Category, w.Title)
 		if err != nil {
 			return err
@@ -409,18 +446,18 @@ func (x Stewards) workOn(ctx context.Context, w *WorkItem) error {
 	if w.Precedent != "" {
 		docs = append(docs, docKey(w.Precedent))
 	}
-	if w.Precedent == "" && w.Answer == "" {
+	if w.Precedent == "" && w.Answer == "" && w.Objective == "" { // an orchestrator's objective is an instruction already
 		x.askPerson(w, h, "No procedure or precedent fits this "+w.From+". How should I handle it?", "nothing_fits", 0)
 		return x.putWork(ctx, w)
 	}
 	q := w.Title
-	if w.Answer != "" {
-		q += "\n\nMy person said: " + w.Answer // the person's own words, never a document (LAW-09)
-	}
 	if w.Objective != "" {
 		q = w.Objective
 	}
-	resp, err := x.Agent.Ask(hctx, s, Request{Question: q, Documents: docs})
+	if w.Answer != "" {
+		q += "\n\nMy person said: " + w.Answer // the person's own words, never a document (LAW-09)
+	}
+	resp, err := x.Agent.Ask(hctx, s, Request{Agent: agentOf(h.Agent), Question: q, Documents: docs})
 	if err != nil {
 		return x.failWork(ctx, w, err)
 	}
@@ -433,7 +470,7 @@ func (x Stewards) workOn(ctx context.Context, w *WorkItem) error {
 	}
 	near, err := x.Guard(hctx, w.Space, Output{Agent: h.Agent, Head: true, Text: text, Label: resp.Label})
 	if errors.Is(err, ErrRuleBlocked) {
-		w.Blocked = "rule"
+		w.Blocked = blockedBy(err)
 		x.askPerson(w, h, "A rule blocked my draft: "+strings.TrimPrefix(err.Error(), ErrRuleBlocked.Error()+": ")+". How should I go on?", "rule_blocked", 0)
 		return x.putWork(ctx, w)
 	}
@@ -508,6 +545,9 @@ func (x Stewards) advanceRun(ctx context.Context, w *WorkItem) error {
 	if err != nil {
 		return err
 	}
+	if why == WhyHeadPaused {
+		return x.waitPaused(ctx, w)
+	}
 	if why != "" {
 		return x.stopHead(ctx, w, why) // LAW-37: checked at every step
 	}
@@ -565,7 +605,7 @@ func (x Stewards) advanceRun(ctx context.Context, w *WorkItem) error {
 		}
 		near, err := x.Guard(hctx, w.Space, Output{Agent: h.Agent, Head: true, Text: text, Label: resp.Label})
 		if errors.Is(err, ErrRuleBlocked) {
-			w.Blocked = "rule"
+			w.Blocked = blockedBy(err)
 			x.askPerson(w, h, "A rule blocked step "+strconv.Itoa(a.Step)+". How should I go on?", "rule_blocked", a.Step)
 			return x.putWork(ctx, w)
 		}
@@ -1129,6 +1169,9 @@ func (x Stewards) SweepWork(ctx context.Context, now time.Time) ([]WorkNotice, e
 		h, why, err := x.HeadOf(ctx, w.Space, w.Role)
 		if err != nil {
 			return nil, err
+		}
+		if why == WhyHeadPaused {
+			continue // it waits for its head to be resumed
 		}
 		if why != "" {
 			if err := x.stopHead(ctx, &w, why); err != nil {

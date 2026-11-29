@@ -192,6 +192,7 @@ func LintAgents(lb LintBundle) []LintProblem {
 			bad("suite", "has no eval suite (%q)", d.Suite)
 		}
 		out = append(out, lintPrompt(lb, d, line)...)
+		out = append(out, lintHead(lb, d)...)
 		out = append(out, lintShadow(lb, d, line)...)
 	}
 	for _, a := range lb.Agents {
@@ -251,6 +252,32 @@ func lintPrompt(lb LintBundle, d AgentDef, line int) []LintProblem {
 				out = append(out, LintProblem{File: pfile, Line: i + 1, Rule: "tool", Msg: fmt.Sprintf("%s: the prompt names %q, which it doesn't list", d.Name, t)})
 			}
 		}
+	}
+	return out
+}
+
+var (
+	rulesByCode = regexp.MustCompile(`(?i)rules are checked by code`)
+	asksPerson  = regexp.MustCompile(`(?i)your person is asked|ask(s)? (your|its) person`)
+)
+
+// lintHead checks a head's prompt (SB-7302): it says the company's rules are checked by code,
+// and that its person is asked when it is unsure.
+func lintHead(lb LintBundle, d AgentDef) []LintProblem {
+	if !IsHead(d.Name) || lb.Prompt == nil {
+		return nil
+	}
+	b, ok := lb.Prompt(d.Prompt)
+	if !ok {
+		return nil // lintPrompt says so
+	}
+	pfile := "internal/core/prompts/set/" + d.Prompt + ".md"
+	var out []LintProblem
+	if !rulesByCode.Match(b) {
+		out = append(out, LintProblem{File: pfile, Line: 1, Rule: "head", Msg: d.Name + ": a head's prompt says the rules are checked by code"})
+	}
+	if !asksPerson.Match(b) {
+		out = append(out, LintProblem{File: pfile, Line: 1, Rule: "head", Msg: d.Name + ": a head's prompt says it asks its person when unsure"})
 	}
 	return out
 }

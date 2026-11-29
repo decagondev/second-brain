@@ -330,6 +330,13 @@
       "description": "Stewards may publish replies as notes into the docs: folder share (SB-1705).",
       "type": "boolean"
     },
+    "orchestrator_usd": {
+      "default": 10,
+      "description": "The most one orchestrator plan may spend, in USD (SB-7301).",
+      "maximum": 100,
+      "minimum": 0.5,
+      "type": "number"
+    },
     "pilot_group": {
       "description": "If set, only this IdP group may sign in.",
       "pattern": "^group:[A-Za-z0-9._-]+$",

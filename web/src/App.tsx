@@ -21,6 +21,7 @@ import { PlanCard } from "./Strategy";
 import { DecideCard, HealthCheckCard } from "./Decide";
 import { AskRecords, ControlsCard, OperatingCard, SetupCard } from "./Prove";
 import { MyAgents, WorkCard } from "./Work";
+import { ChiefReply, MorningBrief, PlanView, type TalkReply } from "./Chief";
 import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
 import { SharedRoutines, SkillHint } from "./Shape";
@@ -78,7 +79,8 @@ const searchable = new Set(["EUNAVAIL", "EBUDGET"]);
 // q is a search from the address bar (SB-3806): with tab documents, it runs at once.
 // space opens it in a space, from an inbox item's link (?space=finance; SB-4301).
 // pause, with space, offers Pause this agent here from a notice's link (SB-5107).
-export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pause, sharedLink }: { fetcher?: Fetch; share?: string; tab?: string; q?: string; space?: string; pause?: string; sharedLink?: string }) {
+export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pause, sharedLink, plan }: { fetcher?: Fetch; share?: string; tab?: string; q?: string; space?: string; pause?: string; sharedLink?: string; plan?: string }) {
+  const [chief, setChief] = useState<TalkReply>(); // SB-7303: @chief in the ask box
   const [sharedIn, setSharedIn] = useState(sharedLink); // SB-6405: a link or text shared to the app
   const stopper = useRef<AbortController | null>(null); // SB-6402: Stop
   const [question, setQuestion] = useState("");
@@ -251,6 +253,15 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
     e.preventDefault();
     const q = question.trim();
     if (!q || busy) return;
+    if (/^@chief\b/i.test(q)) { // SB-7303: to the orchestrator; a plan runs only on Run
+      try {
+        setChief((await call(fetcher ?? fetch, "POST", "/v1/orchestrator", { text: q })) as unknown as TalkReply);
+        setQuestion("");
+      } catch (err) {
+        setChief({ kind: "status", lines: [err instanceof Error ? err.message : String(err)] });
+      }
+      return;
+    }
     await run(q, branch && space ? space + BRANCH : space, conversation);
   }
 
@@ -379,6 +390,8 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         ))}
       </div>
       <div role="tabpanel" id={`${base}-panel-answer`} aria-labelledby={`${base}-tab-answer`} hidden={tab !== "answer"}>
+        {chief && <ChiefReply reply={chief} fetcher={fetcher} />}
+        {plan && !chief && <PlanView id={plan} fetcher={fetcher} />}
         {/* A space's home (SB-4106): policies, goals, updates, requests and what changed, in that order; each hidden when empty. */}
         {space && turns.length === 0 && <PoliciesToRead space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <PlanCard space={space} fetcher={fetcher} />}
@@ -729,6 +742,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {tab === "legwork" && <LegworkView fetcher={fetcher} space={space || undefined} />}
       </div>
       <div role="tabpanel" id={`${base}-panel-questions`} aria-labelledby={`${base}-tab-questions`} hidden={tab !== "questions"}>
+        {tab === "questions" && <MorningBrief fetcher={fetcher} />}
         {tab === "questions" && <MyAgents fetcher={fetcher} />}
         {tab === "questions" && <QuestionsView fetcher={fetcher} />}
       </div>

@@ -39,6 +39,17 @@ when {
    resource.name == "incident-review" || resource.name == "procedure-step")
 };
 
+// The heads (SB-7302): read-only like a department agent, each only in a space of its own
+// template, and only as its role's one holder who let it (LAW-37); tenant policies may narrow
+// them by group or space.
+permit (principal, action == Action::"use_agent", resource is Agent)
+when {
+  principal.tenant == resource.tenant && resource has enabled && resource.enabled && !resource.consequential &&
+  (resource.name == "head-engineering" || resource.name == "head-product" || resource.name == "head-design" || resource.name == "head-sales" ||
+   resource.name == "head-marketing" || resource.name == "head-support" || resource.name == "head-people" || resource.name == "head-finance" ||
+   resource.name == "head-legal" || resource.name == "head-it-security" || resource.name == "head-operations" || resource.name == "head-executive")
+};
+
 // Stewards (SB-1201): a member of one of a space's stewards groups may propose a change to
 // that space; the kernel puts the asker's groups, as group:NAME, in context.groups.
 permit (principal, action == Action::"propose_space", resource is SpaceConfig)

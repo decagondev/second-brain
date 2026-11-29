@@ -199,6 +199,10 @@ The lead and members add to the decision log (`POST /v1/projects/ID/decisions`, 
 
 A space whose role names a head (sb-departments(7), A head for a role) has a **Work** board on its home: the head's work items queued, working, waiting on a person and done this week, each titled only for a member who can open its source and otherwise counted (LAW-35). An accepted item becomes a **precedent** once a steward publishes its draft (`type: precedent`), and the head follows a precedent of the same kind before it plans anew, citing it; a precedent whose sources changed is stale and never followed. Rules (`type: rule`) of a space apply to it and every team under it, so a team only adds rules (LAW-24, LAW-40).
 
+### Handoffs between heads (SB-7304)
+
+A head's item may go to another department's head once, as a new linked item that carries only what that head's person can open; the Work board, the orchestrator's report and the control room show the chain of spaces. A second handoff is put to the two holders, who agree who does it (LAW-38).
+
 ### Branch moderators (SB-5105)
 
 A steward of a space with spaces below it is a **branch moderator**: they may pause any agent in any space below theirs (sb-agents(7), Pause here), and `GET /v1/spaces/NAME/branch` shows them, for every space below, the agents it lists and whether each is paused there, the names of its skills and rhythms, and how many routines are shared there: `{ "space", "below": [{ "space", "parent", "agents": [{ "name", "paused" }], "skills", "rhythms", "shared_routines" }] }`. Names and counts only: never a skill's instruction, a routine's question or anything a space holds, so a moderator of a department sees nothing of a team they couldn't open. A pause they make is audited with the branch, "(branch moderator of NAME)" in its reason. A steward of a sibling space, or of a space below, can't pause there (`EPERM`). Branch moderation is a pilot feature, `branch-moderators` (sb-release(7), Feature rollouts).

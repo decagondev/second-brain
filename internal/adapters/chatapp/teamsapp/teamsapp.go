@@ -183,6 +183,10 @@ func (a *App) answer(ctx context.Context, act Activity) {
 		_ = a.reply(ctx, act, a.Rules.RaiseIssue(ctx, act.From.AADObjectID, channel, issue))
 		return
 	}
+	if text, ok := slackapp.ChiefText(q); ok { // SB-7303: @chief in a direct message
+		_ = a.reply(ctx, act, a.Rules.TalkToChief(ctx, act.From.AADObjectID, channel, text))
+		return
+	}
 	text := a.ask(ctx, act, q, channel, personal)
 	if personal {
 		_ = a.reply(ctx, act, text)

@@ -1,10 +1,14 @@
 package laws
 
 import (
+	"context"
 	"math/rand"
 	"testing"
+	"time"
 
 	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/ports"
+	"example.com/second-brain/internal/core/tenancy"
 )
 
 // SB-7203: a stand-in check that takes any holder's consent, or runs with two holders, is
@@ -48,5 +52,19 @@ func TestSelfARuleThatLetsUnknownPassIsCaught(t *testing.T) {
 		return law40(r, RuleGuard{Parse: ask.ParseRule, Blocks: ask.Blocks, Up: func(own map[string][]ask.Rule, chain []string) []ask.Rule {
 			return ask.RulesUp(own, chain[:1])
 		}})
+	})
+}
+
+// SB-7301, SB-7304: a planner that keeps a head that doesn't work, or a handoff check that
+// lets a chain grow, is caught.
+func TestSelfDelegationPastTwoLevelsIsCaught(t *testing.T) {
+	failsSomewhere(t, "a plan to a head that doesn't work", func(r *rand.Rand) error {
+		return law38(r, Delegator{MayHand: ask.MayHand, Plan: func(ctx context.Context, m ports.Model, s tenancy.Scope, in string, heads []ask.Head, now time.Time, z *time.Location) ([]ask.WorkPlanItem, error) {
+			items, err := ask.PlanWorkItems(ctx, m, s, in, heads, now, z)
+			return append(items, ask.WorkPlanItem{Space: "nowhere", Head: "head-nowhere", Bounds: ask.WorkPlanBounds{Spaces: []string{"nowhere"}, Actions: []string{}}}), err
+		}}, RealLentGate)
+	})
+	failsSomewhere(t, "a chain that grows", func(r *rand.Rand) error {
+		return law38(r, Delegator{Plan: ask.PlanWorkItems, MayHand: func(chain []string, to string) bool { return true }}, RealLentGate)
 	})
 }

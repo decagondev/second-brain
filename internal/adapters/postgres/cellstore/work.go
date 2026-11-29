@@ -40,3 +40,31 @@ func (t Traces) DeleteStandIn(ctx context.Context, tenant, id string) error {
 func (t Traces) StandIns(ctx context.Context, tenant string) ([]ask.StandIn, error) {
 	return list[ask.StandIn](ctx, t.Pool, tenant, "standin", "", "id")
 }
+
+// PutPlan implements ask.WorkStore (SB-7301): by its operator.
+func (t Traces) PutPlan(ctx context.Context, p ask.WorkPlan) error {
+	return put(ctx, t.Pool, p.Tenant, "plan", p.ID, meta{at: p.At, user: p.Owner}, p, false)
+}
+
+// GetPlan implements ask.WorkStore.
+func (t Traces) GetPlan(ctx context.Context, tenant, id string) (ask.WorkPlan, bool, error) {
+	return get[ask.WorkPlan](ctx, t.Pool, tenant, "plan", id, false)
+}
+
+// PlansOf implements ask.WorkStore.
+func (t Traces) PlansOf(ctx context.Context, tenant, owner string) ([]ask.WorkPlan, error) {
+	return list[ask.WorkPlan](ctx, t.Pool, tenant, "plan", "usr = $3", "at, id", owner)
+}
+
+// PutRehearsal implements ask.WorkStore (SB-7307): by its space.
+func (t Traces) PutRehearsal(ctx context.Context, r ask.Rehearsal) error {
+	return put(ctx, t.Pool, r.Tenant, "rehearsal", r.ID, meta{at: r.At, user: r.By, space: r.Space}, r, false)
+}
+
+// Rehearsals implements ask.WorkStore; "" is every space's.
+func (t Traces) Rehearsals(ctx context.Context, tenant, space string) ([]ask.Rehearsal, error) {
+	if space == "" {
+		return list[ask.Rehearsal](ctx, t.Pool, tenant, "rehearsal", "", "at, id")
+	}
+	return list[ask.Rehearsal](ctx, t.Pool, tenant, "rehearsal", "space = $3", "at, id", space)
+}

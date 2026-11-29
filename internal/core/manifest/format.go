@@ -189,6 +189,9 @@ func sorted[V any](m map[string]V) []string {
 
 // formatSettings writes the optional one-line settings, in sb-tenant(5) order.
 func formatSettings(t Tenant, line func(k, v string)) {
+	if t.OrchestratorUSD != 0 { // SB-7301
+		line("orchestrator_usd", strconv.FormatFloat(t.OrchestratorUSD, 'f', -1, 64))
+	}
 	if l := limitsLine(t); l != "" { // SB-5003
 		line("limits", l)
 	}

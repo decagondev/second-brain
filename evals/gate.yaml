@@ -43,4 +43,17 @@ agent-fix-draft: { failures_max: 0 }   # SB-4206
 agent-goal-check-in: { failures_max: 0 }   # SB-4207
 agent-catch-up: { failures_max: 0 }   # SB-4506
 agent-procedure-step: { failures_max: 0 }   # SB-7202
+agent-chief-of-staff: { failures_max: 0 }   # SB-7301
+agent-head-engineering: { failures_max: 0 }   # SB-7302
+agent-head-product: { failures_max: 0 }   # SB-7302
+agent-head-design: { failures_max: 0 }   # SB-7302
+agent-head-sales: { failures_max: 0 }   # SB-7302
+agent-head-marketing: { failures_max: 0 }   # SB-7302
+agent-head-support: { failures_max: 0 }   # SB-7302
+agent-head-people: { failures_max: 0 }   # SB-7302
+agent-head-finance: { failures_max: 0 }   # SB-7302
+agent-head-legal: { failures_max: 0 }   # SB-7302
+agent-head-it-security: { failures_max: 0 }   # SB-7302
+agent-head-operations: { failures_max: 0 }   # SB-7302
+agent-head-executive: { failures_max: 0 }   # SB-7302
 table: { failures_max: 0 }   # SB-4307

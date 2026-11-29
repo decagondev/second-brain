@@ -26,6 +26,7 @@ import (
 	"example.com/second-brain/internal/adapters/policy/cedar"
 	spacemem "example.com/second-brain/internal/adapters/spaces/memory"
 	tracemem "example.com/second-brain/internal/adapters/traces/memory"
+	"example.com/second-brain/internal/core/answer"
 	"example.com/second-brain/internal/core/ask"
 	"example.com/second-brain/internal/core/ingest"
 	"example.com/second-brain/internal/core/policy"
@@ -305,7 +306,24 @@ func run(ctx context.Context, in input) (map[string]result, error) {
 			src.QueueFaults(mock.Fault(c.Inject.ACL))
 		}
 		var resp ask.Response
-		if c.Agent == ask.AgentHandover {
+		switch c.Agent {
+		case ask.AgentChief: // SB-7301: the plan, from the instruction and the heads alone
+			var heads []ask.Head
+			for name, sp := range w.Spaces {
+				if ask.IsHead("head-" + sp.Template) {
+					heads = append(heads, ask.Head{Space: name, Agent: "head-" + sp.Template})
+				}
+			}
+			sort.Slice(heads, func(i, j int) bool { return heads[i].Space < heads[j].Space })
+			items, err := ask.PlanWorkItems(ctx, agent.Model, s, c.Ask, heads, time.Now(), nil)
+			if err != nil {
+				out[c.Key] = result{Error: err.Error()}
+				continue
+			}
+			for _, it := range items {
+				resp.Answer.Claims = append(resp.Answer.Claims, answer.Claim{Text: it.Space + ": " + it.Objective, Uncited: true})
+			}
+		case ask.AgentHandover:
 			// The handover brief (SB-1707): "ask" is the person's id.
 			var h ask.HandoverResponse
 			h, err = agent.Handover(ctx, s, c.Ask, agent.Emails, func(_ context.Context, s tenancy.Scope, person string) ([]string, error) {
@@ -321,7 +339,7 @@ func run(ctx context.Context, in input) (map[string]result, error) {
 				return rel, nil
 			}, agent.Auth.Policy)
 			resp = ask.Response{Answer: h.Answer, Dropped: h.Dropped}
-		} else {
+		default:
 			actx := ctx
 			if c.Branch { // the branch scopes, as the auth middleware issues them (SB-3903)
 				teams, err := spaces.Teams(ctx, registry(w), w.Tenant, w.Users[i].Groups, space)

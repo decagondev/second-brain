@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-29 W72: One Orchestrator, Every Department
+
+**Wave/slice:** W72 / S72.1 and S72.2 (SB-7301 to SB-7307) · **Status:** Done
+
+**What:** Twelve bundled heads, one a template, each with its own prompt and suite, triage each work item by code: a procedure whose `triggers:` take it, then a precedent, then a question to their person. An operator, or a member of a restricted executive space, gives `chief-of-staff` an instruction; it plans at most ten items for the heads that work now from the instruction and the list of heads alone, and nothing runs until Run; each item is done as its head's person, and the report shows each accepted result only where the operator can open every cite. The orchestrator answers `@chief` in the ask box, in a direct message in Slack, Teams or Mattermost and over MCP: what waits on you and how a topic is going are counted by code, and anything else is a plan with a link. A head's item may be handed to another head once; a second handoff goes to both holders (LAW-38). Each working morning the operator gets a brief put together by code; the control room shows every head's work, cost, waiting questions, rules blocked and minutes saved, with Pause; and a rehearsal replays a space's answered requests through its head as shadow runs.
+
+**Why this way:** The orchestrator never sees a document, so it can't leak one into a plan or be steered by one; a plan the model can't give falls back to one item a head, which is always safe because each head works only as its person. Results come back only once a person accepted them and only to an operator who can open every cite, so the report is never wider than the departments' own people (LAW-31). Handoffs are limited by a check on the chain of spaces, which the law tests directly. The morning brief and the control room are counts and states the code already keeps, so they cost no model call. A paused head keeps its items queued rather than handing them to the stewards, because a pause is meant to be lifted.
+
+**Learned:** `Plan`, `PlanItem`, `MaxPlanItems` and `MaxInstruction` already meant a strategy's plan and a draft's instruction, so the orchestrator's are `WorkPlan` and friends. A head shares its owner group's name with the department agent at first, which an owners test caught; heads have owner groups of their own. The console's Pause needs a reason. The i18n check catches a literal answer text sent from a button, so the one-tap answer is the catalog's **Go on**.
+
+**Laws:** LAW-01, LAW-06, LAW-09, LAW-10, LAW-14, LAW-15, LAW-26, LAW-29, LAW-31, LAW-35, LAW-37, LAW-38 (new). Every law test is green except LAW-23, as before.
+
 ## 2026-11-29 W71: Agents That Follow the Book
 
 **Wave/slice:** W71 / S71.1 to S71.3 (SB-7201 to SB-7207) · **Status:** Done
