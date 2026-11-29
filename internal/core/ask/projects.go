@@ -84,6 +84,8 @@ type Project struct {
 	Closed     *time.Time        `json:"closed,omitempty"`
 	Kickoff    string            `json:"kickoff,omitempty"`
 	CloseOut   string            `json:"close_out,omitempty"`
+	// Supports names the plan's target or priority the project serves (SB-6904).
+	Supports string `json:"supports,omitempty"`
 }
 
 // ProjectStore keeps projects.
@@ -98,6 +100,7 @@ type ProjectInput struct {
 	Name      string   `json:"name"`
 	Members   []string `json:"members"`   // emails
 	Documents []string `json:"documents"` // KIND:ID
+	Supports  string   `json:"supports"`  // the plan's target it serves (SB-6904)
 }
 
 // DecisionInput is POST /v1/projects/ID/decisions, and a lesson at close-out.
@@ -214,7 +217,7 @@ func (x Rhythms) StartProject(ctx context.Context, s tenancy.Scope, space string
 		return ProjectView{}, err
 	}
 	now := x.now()
-	p := Project{ID: x.Stewards.NewID("pj_"), Tenant: x.Stewards.Agent.Tenant, Space: space, Name: name, Lead: s.User(),
+	p := Project{ID: x.Stewards.NewID("pj_"), Tenant: x.Stewards.Agent.Tenant, Space: space, Name: name, Lead: s.User(), Supports: cut(firstLine(in.Supports), 80),
 		Collection: cv.ID, State: ProjectOpen, At: now}
 	lead := s.User()
 	if es, err := x.Stewards.Agent.emailsOf(ctx, s.User()); err == nil && len(es) > 0 {

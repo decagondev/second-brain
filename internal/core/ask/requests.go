@@ -48,6 +48,14 @@ func (x Stewards) Request(ctx context.Context, s tenancy.Scope, name, category, 
 // RequestWith is Request sharing cites with the stewards (SB-4502): at most MaxShared, each
 // one the sender can open now.
 func (x Stewards) RequestWith(ctx context.Context, s tenancy.Scope, name, category, text string, cites []string) (StewardQuestion, error) {
+	return x.RequestTo(ctx, s, name, category, text, cites, "")
+}
+
+// RequestTo is RequestWith sent to role of the space (to_role, SB-6901): it waits in the
+// space's queue as any request does, and the role's holders see it in their own list for
+// as long as they hold the role, so it follows the role when its holders change. "" is a
+// request to the stewards.
+func (x Stewards) RequestTo(ctx context.Context, s tenancy.Scope, name, category, text string, cites []string, role string) (StewardQuestion, error) {
 	q, err := question(s, x.Agent.Tenant, text)
 	if err != nil {
 		return StewardQuestion{}, err
@@ -71,6 +79,17 @@ func (x Stewards) RequestWith(ctx context.Context, s tenancy.Scope, name, catego
 	if cat == "" {
 		return StewardQuestion{}, fmt.Errorf("%w: category must be one of %s", ErrInvalid, strings.Join(cats, ", "))
 	}
+	var to *RoleRef
+	if role = strings.ToLower(strings.TrimSpace(role)); role != "" {
+		roles, err := x.Roles(ctx, s, name)
+		if err != nil {
+			return StewardQuestion{}, err
+		}
+		if !hasRole(roles.Roles, name, role) {
+			return StewardQuestion{}, fmt.Errorf("%w: space %s has no role %q you can open", ErrInvalid, name, role)
+		}
+		to = &RoleRef{Name: role}
+	}
 	shared, err := x.shared(ctx, s, cites)
 	if err != nil {
 		return StewardQuestion{}, err
@@ -81,7 +100,7 @@ func (x Stewards) RequestWith(ctx context.Context, s tenancy.Scope, name, catego
 	}
 	now := x.Now().UTC()
 	sq := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: s.User(), Question: q, Space: key, At: now,
-		Request: &RequestMeta{Category: cat, DueDays: due, Due: AddWorkingDays(now, due, x.Zone)}, Shared: shared}
+		Request: &RequestMeta{Category: cat, DueDays: due, Due: AddWorkingDays(now, due, x.Zone)}, Shared: shared, Role: to}
 	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "access", Subject: sq.ID, State: "asked",
 		PayloadSHA256: hashOf(q), Reason: "request to stewards", Space: name}); err != nil {
 		return StewardQuestion{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)

@@ -14,6 +14,21 @@ func (h Questions) registerBusiness(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/spaces/{name}/issues", h.issues)
 	mux.HandleFunc("POST /v1/spaces/{name}/issues", h.raiseIssue)
 	mux.HandleFunc("PUT /v1/spaces/{name}/issues/{id}", h.changeIssue)
+	mux.HandleFunc("GET /v1/spaces/{name}/plan", h.plan) // SB-6903, SB-6904
+}
+
+// plan is GET /v1/spaces/NAME/plan: the space's plan on one page and what supports it.
+func (h Questions) plan(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	p, err := h.Service.Plan(r.Context(), s, r.PathValue("name"))
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", p)
 }
 
 // scorecard is GET /v1/spaces/NAME/scorecard[?format=csv].

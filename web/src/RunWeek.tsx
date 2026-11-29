@@ -18,6 +18,13 @@ export interface MetricRow {
   latest?: number;
   green?: boolean;
   red_twice?: boolean;
+  formula?: string;
+  drivers?: { name: string; from: number; to: number; share: number }[];
+  drivers_hidden?: number;
+  pace?: number;
+  off_pace?: boolean;
+  usual?: number[];
+  out_of_range?: boolean;
 }
 
 interface Scorecard {
@@ -25,6 +32,28 @@ interface Scorecard {
   metrics: MetricRow[];
   hidden: number;
   problems: { cite: string; title: string; reasons: string[] }[];
+  that_week?: { note: string; items: { title: string; cite: string }[]; hidden: number };
+  methods?: Record<string, string>;
+}
+
+// Signals are a row's computed signals, each with how it was worked out (SB-6905, SB-6906).
+function Signals({ m, methods }: { m: MetricRow; methods?: Record<string, string> }) {
+  const lines: { text: string; how?: string }[] = [];
+  if (m.pace !== undefined && m.off_pace) lines.push({ text: t("On pace for {value} by the quarter's end", { value: String(m.pace) }), how: methods?.pace });
+  if (m.out_of_range && m.usual?.length === 2) lines.push({ text: t("Outside its usual range of {lo} to {hi}", { lo: String(m.usual[0]), hi: String(m.usual[1]) }), how: methods?.usual });
+  if (m.drivers && m.drivers.length > 0)
+    lines.push({ text: t("Moved most by {drivers}", { drivers: m.drivers.map((d) => `${d.name} (${Math.round(d.share * 100)}%)`).join(", ") }), how: methods?.drivers });
+  if ((m.drivers_hidden ?? 0) > 0) lines.push({ text: tn(m.drivers_hidden ?? 0, "{n} driver you can't open, so no shares are worked out", "{n} drivers you can't open, so no shares are worked out") });
+  if (lines.length === 0) return null;
+  return (
+    <ul className="meta">
+      {lines.map((l) => (
+        <li key={l.text} title={l.how}>
+          {l.text}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 // Scorecard: each metric's newest value against its target, and its last weeks (SB-6603).
@@ -33,7 +62,19 @@ export function ScorecardCard({ space, fetcher = fetch }: { space: string; fetch
   useEffect(() => {
     let live = true;
     call(fetcher, "GET", `/v1/spaces/${encodeURIComponent(space)}/scorecard`)
-      .then((x) => live && Array.isArray(x.metrics) && setD({ space, metrics: x.metrics as MetricRow[], hidden: Number(x.hidden ?? 0), problems: Array.isArray(x.problems) ? (x.problems as Scorecard["problems"]) : [] }))
+      .then(
+        (x) =>
+          live &&
+          Array.isArray(x.metrics) &&
+          setD({
+            space,
+            metrics: x.metrics as MetricRow[],
+            hidden: Number(x.hidden ?? 0),
+            problems: Array.isArray(x.problems) ? (x.problems as Scorecard["problems"]) : [],
+            that_week: x.that_week as Scorecard["that_week"],
+            methods: x.methods as Scorecard["methods"],
+          }),
+      )
       .catch(() => undefined);
     return () => {
       live = false;
@@ -70,6 +111,7 @@ export function ScorecardCard({ space, fetcher = fetch }: { space: string; fetch
                   {m.latest === undefined ? t("No value yet") : `${m.latest} ${m.unit}`}
                   {m.green === false && <span className="meta"> · {t(m.red_twice ? "Off target two periods running" : "Off target")}</span>}
                   {m.green === true && <span className="meta"> · {t("On target")}</span>}
+                  <Signals m={m} methods={d.methods} />
                 </td>
                 <td>{m.target}</td>
                 <td>{m.owner}</td>
@@ -77,6 +119,18 @@ export function ScorecardCard({ space, fetcher = fetch }: { space: string; fetch
             ))}
           </tbody>
         </table>
+      )}
+      {d.that_week && (d.that_week.items.length > 0 || d.that_week.hidden > 0) && (
+        <div>
+          <h3>{t("That week")}</h3>
+          <p className="meta">{d.that_week.note}</p>
+          <ul>
+            {d.that_week.items.map((i) => (
+              <li key={i.cite}>{i.title}</li>
+            ))}
+          </ul>
+          {d.that_week.hidden > 0 && <p className="refused">{tn(d.that_week.hidden, "and {n} you can't open", "and {n} you can't open")}</p>}
+        </div>
       )}
       {d.hidden > 0 && <p className="refused">{tn(d.hidden, "{n} metric is not shown because you can't open it or what it is counted from.", "{n} metrics are not shown because you can't open them or what they are counted from.")}</p>}
       {d.problems.length > 0 && (

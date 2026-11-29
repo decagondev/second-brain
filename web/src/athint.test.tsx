@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { AtHint, atWord, withoutAt } from "./AtHint";
+import { AtHint, atWord, roleNames, withoutAt } from "./AtHint";
 import type { About, Fetch } from "./api";
 
 afterEach(cleanup);
@@ -39,5 +39,31 @@ describe("@ in the ask box (SB-5207)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask about Close checklist" }));
     expect(picked).toEqual({ key: "docs:fin/close.md", name: "Close checklist" });
     expect(calls.some((c) => c.startsWith("/v1/search?q=fi"))).toBe(true);
+  });
+
+  it("offers the space's roles after @role: and sends to the one picked (SB-6901)", async () => {
+    const f: Fetch = async (u) => {
+      if (u.endsWith("/roles"))
+        return new Response(JSON.stringify({ space: "finance", roles: [{ name: "finance-lead", under: [{ name: "payroll-owner" }] }], hidden: 0, vacant: 0 }), { status: 200 });
+      return new Response("{}", { status: 200 });
+    };
+    let sent: string | undefined;
+    render(
+      <AtHint
+        question="when is payday @role:pay"
+        space="finance"
+        spaces={[{ name: "finance" }] as never}
+        fetcher={f}
+        onSpace={() => undefined}
+        onDocument={() => undefined}
+        onPerson={() => undefined}
+        onRole={(r) => (sent = r)}
+      />,
+    );
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Send to the role finance-lead" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Send to the role payroll-owner" }));
+    expect(sent).toBe("payroll-owner");
+    expect(roleNames([{ name: "a", under: [{ name: "b" }, { name: "a" }] }])).toEqual(["a", "b"]);
   });
 });

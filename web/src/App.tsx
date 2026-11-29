@@ -10,12 +10,14 @@ import { DraftPanel } from "./Draft";
 import { DocumentsView } from "./Documents";
 import { SavedView, TurnTools } from "./Saved";
 import { AskStewards, QuestionsView } from "./Questions";
+import { call } from "./Steward";
 import { RhythmsCard, ProjectsCard } from "./Rhythms";
 import { ClarifyView } from "./Clarify";
 import { StartHere, WhatChanged, WhosWho } from "./Start";
 import { Goals, PoliciesToRead, Requests, TeamUpdates } from "./Company";
 import { IssuesCard, RaiseIssue, ScorecardCard } from "./RunWeek";
 import { ProceduresCard, RolesCard } from "./WhoDoes";
+import { PlanCard } from "./Strategy";
 import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
 import { SharedRoutines, SkillHint } from "./Shape";
@@ -114,6 +116,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
   const [consult, setConsult] = useState(false); // ask each department (SB-4501)
   // One file for the next ask only (SB-3802): sent with it and then let go, never kept.
   const [file, setFile] = useState<AskFile>();
+  const [roleSent, setRoleSent] = useState<string>(); // SB-6901
   const [fileError, setFileError] = useState<string>();
   const fileId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -290,6 +293,19 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
     setTimeout(() => askBox.current?.focus(), 0);
   }
 
+  // toRole sends the question, without its @word, to a role of the space (SB-6901).
+  async function toRole(role: string) {
+    const text = withoutAt(question).trim();
+    if (!space || space.endsWith(BRANCH) || !text) return;
+    try {
+      await call(fetcher ?? fetch, "POST", `/v1/spaces/${encodeURIComponent(space)}/roles/${encodeURIComponent(role)}/questions`, { text });
+      setQuestion("");
+      setRoleSent(t("Sent to {role}. Whoever holds it now will see it.", { role }));
+    } catch (e) {
+      setRoleSent(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   function theirDocuments(email: string) {
     setOwnerFor((o) => ({ email, n: (o?.n ?? 0) + 1 }));
     setTab("documents");
@@ -362,6 +378,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
       <div role="tabpanel" id={`${base}-panel-answer`} aria-labelledby={`${base}-tab-answer`} hidden={tab !== "answer"}>
         {/* A space's home (SB-4106): policies, goals, updates, requests and what changed, in that order; each hidden when empty. */}
         {space && turns.length === 0 && <PoliciesToRead space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <PlanCard space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <ScorecardCard space={space.replace(BRANCH, "")} fetcher={fetcher} />}
         {space && turns.length === 0 && <Goals space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <IssuesCard space={space} fetcher={fetcher} />}
@@ -570,7 +587,13 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
               setQuestion((q) => withoutAt(q));
               theirDocuments(email);
             }}
+            onRole={(role) => void toRole(role)}
           />
+          {roleSent && (
+            <p role="status" className="meta">
+              {roleSent}
+            </p>
+          )}
           {space && question === "" && suggested.length > 0 && (
             <div className="suggested" role="group" aria-label={t("Suggested questions")}>
               {suggested.map((x) => (

@@ -743,12 +743,13 @@ func (h Questions) request(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Category, Text string
 		Cites          []string // shared with the stewards (SB-4502)
+		ToRole         string   `json:"to_role"` // SB-6901
 	}
 	if !readJSON(r, &body) {
 		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body must be JSON with a category and text."))
 		return
 	}
-	q, err := h.Service.RequestWith(r.Context(), s, r.PathValue("name"), body.Category, body.Text, body.Cites)
+	q, err := h.Service.RequestTo(r.Context(), s, r.PathValue("name"), body.Category, body.Text, body.Cites, body.ToRole)
 	if err != nil {
 		h.fail(w, err)
 		return

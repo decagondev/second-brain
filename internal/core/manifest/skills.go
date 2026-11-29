@@ -99,6 +99,9 @@ func (c *checker) skill(v *node, f string) (Skill, bool) {
 			case SkillProblem(in) != "":
 				c.add(v.vals[j], fk, "the instruction %s", SkillProblem(in))
 				ok = false
+			case strings.HasSuffix(f, "."+AgendaSkill) && agendaProblem(in) != "": // SB-6902
+				c.add(v.vals[j], fk, "the instruction %s", agendaProblem(in))
+				ok = false
 			default:
 				sk.Instruction = strings.TrimSpace(in)
 			}
@@ -114,7 +117,7 @@ func (c *checker) skill(v *node, f string) (Skill, bool) {
 		c.add(v, f, "a skill needs an instruction")
 		ok = false
 	}
-	if sk.Cases == nil && ok {
+	if sk.Cases == nil && ok && !strings.HasSuffix(f, "."+AgendaSkill) { // the agenda's skill has no answers to test
 		c.add(v, f, "a skill needs at least %d cases", MinSkillCases)
 		ok = false
 	}

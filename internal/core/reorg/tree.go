@@ -38,6 +38,10 @@ type InFlight struct {
 	Projects  int      `json:"projects"`  // open
 	Routines  int      `json:"routines"`  // scheduled routines asked in it
 	Triggered []string `json:"triggered"` // its agents with a schedule or trigger
+	// Scheduled counts its procedures with a schedule, and Roles names its roles, which
+	// move with it (SB-6901).
+	Scheduled int      `json:"scheduled"`
+	Roles     []string `json:"roles"`
 }
 
 // SettingChange is one setting of a space that changes: what it inherits or loses.

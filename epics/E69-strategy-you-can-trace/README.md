@@ -27,10 +27,10 @@ Planned 2026-11-28 after W67, with the user. The concept is in [27-strategy-deci
 
 ## Exit gate
 
-- [ ] A goal, metric or project names the target it supports, and work that supports nothing is listed for the steward
-- [ ] Every driver share, pace and usual range is computed by code with its method shown, and the week's events are never called causes
-- [ ] The yearly plan waits for the stewards; nothing replaces the plan until they publish
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A goal, metric or project names the target it supports, and work that supports nothing is listed for the steward
+- [x] Every driver share, pace and usual range is computed by code with its method shown, and the week's events are never called causes
+- [x] The yearly plan waits for the stewards; nothing replaces the plan until they publish
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

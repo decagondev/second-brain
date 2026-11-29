@@ -72,7 +72,7 @@ summary: Epics, waves, slices and tickets.
 | W65 Run the Week | 7 | 0 | 0 | Planned 2026-11-28 with the user (E66), built: metrics, numbers from where they live, a scorecard per space, key results that move themselves, an issues list, the weekly team meeting, the meeting closes its own loop ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W66 Who Does What | 7 | 0 | 0 | Planned 2026-11-28 with the user (E67), built: roles and the accountability chart, ask a role, procedures you run, procedures on a schedule, a role changes hands, procedures that drift, empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W67 Dates, Risks and Reports | 6 | 0 | 0 | Planned 2026-11-28 with the user (E68), built: key dates from contracts, an obligations calendar, a vendor register, a risk register, the monthly business review, the update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
-| W68 Strategy You Can Trace | 0 | 0 | 7 | Planned 2026-11-29 with the user (E69): Work to a role from anywhere, The meeting in a team's own words, The plan on one page, Every goal traces up, Numbers that explain themselves, Early warnings, The yearly plan ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
+| W68 Strategy You Can Trace | 7 | 0 | 0 | Planned 2026-11-29 with the user (E69), built: work to a role from anywhere, the meeting in a team's own words, the plan on one page, every goal traces up, numbers that explain themselves, early warnings, the yearly plan ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W69 Decide and Change | 0 | 0 | 7 | Planned 2026-11-29 with the user (E70): Who decides what, Proposals that end in a decision, Decide by consent, Decisions that come back, Tell the people it affects, Problem briefs and team agreements, The team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W70 Prove It Runs | 0 | 0 | 6 | Planned 2026-11-29 with the user (E71): Controls, Evidence as you go, The evidence pack, Is the system running?, Ask the records, Set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1191,13 +1191,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-6901](E69-strategy-you-can-trace/SB-6901-work-to-a-role.md) | S68.1 | E69 | Work to a role from anywhere | Open |
-| [SB-6902](E69-strategy-you-can-trace/SB-6902-meeting-own-words.md) | S68.1 | E69 | The meeting in a team's own words | Open |
-| [SB-6903](E69-strategy-you-can-trace/SB-6903-strategy.md) | S68.2 | E69 | The plan on one page | Open |
-| [SB-6904](E69-strategy-you-can-trace/SB-6904-supports.md) | S68.2 | E69 | Every goal traces up | Open |
-| [SB-6905](E69-strategy-you-can-trace/SB-6905-driver-trees.md) | S68.3 | E69 | Numbers that explain themselves | Open |
-| [SB-6906](E69-strategy-you-can-trace/SB-6906-early-warnings.md) | S68.3 | E69 | Early warnings | Open |
-| [SB-6907](E69-strategy-you-can-trace/SB-6907-yearly-plan.md) | S68.3 | E69 | The yearly plan | Open |
+| [SB-6901](E69-strategy-you-can-trace/SB-6901-work-to-a-role.md) | S68.1 | E69 | Work to a role from anywhere | Done |
+| [SB-6902](E69-strategy-you-can-trace/SB-6902-meeting-own-words.md) | S68.1 | E69 | The meeting in a team's own words | Done |
+| [SB-6903](E69-strategy-you-can-trace/SB-6903-strategy.md) | S68.2 | E69 | The plan on one page | Done |
+| [SB-6904](E69-strategy-you-can-trace/SB-6904-supports.md) | S68.2 | E69 | Every goal traces up | Done |
+| [SB-6905](E69-strategy-you-can-trace/SB-6905-driver-trees.md) | S68.3 | E69 | Numbers that explain themselves | Done |
+| [SB-6906](E69-strategy-you-can-trace/SB-6906-early-warnings.md) | S68.3 | E69 | Early warnings | Done |
+| [SB-6907](E69-strategy-you-can-trace/SB-6907-yearly-plan.md) | S68.3 | E69 | The yearly plan | Done |
 
 ### W69 Decide and Change
 

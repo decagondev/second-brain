@@ -76,6 +76,8 @@ type businessState struct {
 	// space's last business review's month (SB-6805).
 	Contracts map[string]bool   `json:"contracts"`
 	Reviews   map[string]string `json:"reviews"`
+	// Yearly is the year each space's yearly plan was last drafted for (SB-6907).
+	Yearly map[string]int `json:"yearly"`
 }
 
 type agendaRec struct {
@@ -89,7 +91,7 @@ func (c *Cell) businessPath() string { return filepath.Join(c.Config.State, "bus
 
 func (c *Cell) readBusiness() (businessState, error) {
 	st := businessState{Computed: map[string]string{}, Agendas: map[string]agendaRec{}, Transcripts: map[string]bool{}, Roles: map[string][]string{},
-		Contracts: map[string]bool{}, Reviews: map[string]string{}}
+		Contracts: map[string]bool{}, Reviews: map[string]string{}, Yearly: map[string]int{}}
 	b, err := os.ReadFile(c.businessPath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return st, nil
@@ -118,6 +120,9 @@ func (c *Cell) readBusiness() (businessState, error) {
 	if st.Reviews == nil {
 		st.Reviews = map[string]string{}
 	}
+	if st.Yearly == nil {
+		st.Yearly = map[string]int{}
+	}
 	return st, nil
 }
 
@@ -143,6 +148,12 @@ func (c *Cell) RunBusiness(ctx context.Context, now time.Time) ([]notify.AgentAl
 			return nil, err
 		}
 		out = append(out, more...)
+		if err = c.strategy(ctx, m, name, now, &st); err != nil { // SB-6903 to SB-6907
+			return nil, err
+		}
+	}
+	if _, err := c.Parts().Stewards.ProposeWaitIssues(ctx); err != nil { // SB-6902
+		return nil, err
 	}
 	return out, writeJSONFile(c.businessPath(), st)
 }
@@ -172,6 +183,18 @@ func (c *Cell) runWeek(ctx context.Context, m manifest.Tenant, name string, now 
 		meta, problems, _ := ask.ParseMetric(ch.Text)
 		snap := snaps[ch.Kind+":"+ch.SourceID]
 		n := len(snap.Points)
+		if len(problems) == 0 && snap.Doc == ch.Kind+":"+ch.SourceID { // early warnings for the owner (SB-6906)
+			for _, w := range ask.WarningsOf(meta, name, snap, now) {
+				owner, err := c.ownerEmail(ctx, name, meta.Owner)
+				if err != nil {
+					return nil, err
+				}
+				if ids, err := c.activeByEmail(ctx, owner); err == nil && len(ids) == 1 {
+					out = append(out, notify.AgentAlert{Kind: notify.KindGoal, Key: "metric-" + hashKey(ch.Kind+":"+ch.SourceID) + "-" + w.Key, To: ids,
+						Text: w.Text, Space: name})
+				}
+			}
+		}
 		if len(problems) > 0 || n < 2 || meta.Green(snap.Points[n-1].Value) || meta.Green(snap.Points[n-2].Value) {
 			continue
 		}
@@ -228,11 +251,30 @@ func (c *Cell) computeMetrics(ctx context.Context, name string, now time.Time) e
 	}
 	next := map[string]ask.MetricSnapshot{}
 	x := c.Parts().Stewards
+	// Formula metrics last, from the values this run kept for the metrics they name
+	// (SB-6905).
+	sort.SliceStable(metrics, func(i, j int) bool {
+		mi, _, _ := ask.ParseMetric(metrics[i].Text)
+		mj, _, _ := ask.ParseMetric(metrics[j].Text)
+		return mi.Source != "formula" && mj.Source == "formula"
+	})
+	kept := false
 	for _, ch := range metrics {
 		k := ch.Kind + ":" + ch.SourceID
 		meta, problems, _ := ask.ParseMetric(ch.Text)
 		if len(problems) > 0 {
 			continue
+		}
+		if meta.Source == "formula" && !kept {
+			for k2, v := range was {
+				if _, ok := next[k2]; !ok {
+					next[k2] = v
+				}
+			}
+			if err := store.PutMetricSnapshots(ctx, c.Config.Tenant, key, next); err != nil {
+				return err
+			}
+			kept = true
 		}
 		next[k] = was[k]
 		owner, err := c.ownerEmail(ctx, name, meta.Owner) // SB-6702: a role's first active holder

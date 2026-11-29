@@ -263,6 +263,16 @@ func (x Stewards) PolicyStatuses(ctx context.Context, s tenancy.Scope, name stri
 	if x.Policies == nil || x.Members == nil || x.ScopeOf == nil {
 		return nil, fmt.Errorf("%w: this cell keeps no policies", ErrUnavailable)
 	}
+	return x.policyStatuses(ctx, name)
+}
+
+// policyStatuses are PolicyStatuses with no steward to check: for the brain's own measure
+// policy_read_share, which shows only a share (SB-6902). A cell that keeps no policies has
+// none.
+func (x Stewards) policyStatuses(ctx context.Context, name string) ([]PolicyStatus, error) {
+	if x.Policies == nil || x.Members == nil || x.ScopeOf == nil {
+		return nil, nil
+	}
 	ps, err := x.Policies.Policies(ctx, x.Agent.Tenant, name)
 	if err != nil {
 		return nil, fmt.Errorf("%w: policies: %v", ErrUnavailable, err)

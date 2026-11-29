@@ -98,6 +98,8 @@ type Space struct {
 	Contracts []string `json:"contracts,omitempty"`
 	// BusinessReview drafts a business review for the stewards each month (SB-6805).
 	BusinessReview bool `json:"business_review,omitempty"`
+	// YearlyPlan is the day (MM-DD) next year's plan is drafted for the stewards (SB-6907).
+	YearlyPlan string `json:"yearly_plan,omitempty"`
 }
 
 // MeetingDays are the values of a space's meeting.
@@ -112,6 +114,10 @@ func (s Space) Uses(r string) bool { return contains(s.Retrieval, r) }
 
 // mailboxRE is one email address, the shared mailbox a space names.
 var mailboxRE = regexp.MustCompile(`^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
+
+// yearDayRE is a yearly_plan day, MM-DD (SB-6907); a day a month lacks falls through to the
+// next.
+var yearDayRE = regexp.MustCompile(`^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$`)
 
 // viewRE is a Zendesk view id (SB-6505).
 var viewRE = regexp.MustCompile(`^[0-9]{1,20}$`)
@@ -342,7 +348,7 @@ const (
 
 var spaceName = regexp.MustCompile(spaceNameRe)
 
-var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review"}
+var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan"}
 
 var fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -462,7 +468,7 @@ func (c *checker) space(name string, n *node, p string) {
 			s.IncidentLabels = c.incidentLabels(v, f)
 		case "skills": // SB-4601
 			s.Skills, sn.skills = c.skills(v, f), v
-		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review": // SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506, SB-6606, SB-6801, SB-6805
+		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan": // SB-6907, SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506, SB-6606, SB-6801, SB-6805
 			c.rhythmField(k.value, v, f, &s)
 		case "review_after_days":
 			if s.ReviewAfterDays = c.intIn(v, f, MinRetentionDays, MaxRetentionDays); s.ReviewAfterDays == DefaultReviewAfterDays {

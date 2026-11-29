@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Strategy you can trace (SB-6903 to SB-6906): `GET /v1/spaces/NAME/plan`, for a member, with what supports each target checked as them and the rest counted; the scorecard's `drivers`, `pace`, `usual`, `that_week` and `methods` (sb-departments(7), Strategy you can trace).
+
 Who does what (SB-6701 to SB-6705): `GET /v1/spaces/NAME/roles`, `POST /v1/spaces/NAME/roles/ROLE/questions` and `GET /v1/spaces/NAME/procedures`, for a member; `GET /v1/me/roles` and `POST /v1/spaces/NAME/roles/ROLE/questions/ID/reply`, for the role's holders; `POST /v1/spaces/NAME/runs` and `GET /v1/spaces/NAME/runs/ID`, for a member (a steward starts an offered run); and `POST /v1/spaces/NAME/handovers/ID/move`, for a steward (sb-departments(7), Who does what).
 
 Dates, risks and reports (SB-6801 to SB-6806): `POST /v1/me/dates/ID/confirm`, for a contract's owner; `GET /v1/spaces/NAME/calendar` (`?format=ics`), `POST /v1/spaces/NAME/calendar/done`, `GET /v1/spaces/NAME/vendors` and `GET /v1/spaces/NAME/risks`, for a member; and `POST /v1/spaces/NAME/questions/ID/update`, for a steward (sb-departments(7), Dates, risks and reports).

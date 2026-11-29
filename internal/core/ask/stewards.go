@@ -200,6 +200,15 @@ type Stewards struct {
 	// connector's kind for vendors' spend (SB-6803); nil and "" keep and read none.
 	Done       DoneStore
 	Accounting string
+	// AgendaSkill is the instruction of space name's team-meeting skill, "" for none, which
+	// renames and reorders its agenda's sections (SB-6902); nil keeps the usual ones.
+	AgendaSkill func(name string) string
+	// Asks are the traces the brain's own measure found_nothing counts (SB-6902); nil counts
+	// none.
+	Asks ReviewSource
+	// ProjectsIn are a space's projects, for the targets of its plan they support (SB-6904);
+	// nil lists none.
+	ProjectsIn func(ctx context.Context, name string) ([]Project, error)
 }
 
 // ErrNotSteward is a caller who isn't a steward of the space (EPERM).

@@ -228,6 +228,9 @@ func (c *Cell) withSkillCases(ctx context.Context, cases []ask.EvalCase) ([]ask.
 			return nil, err
 		}
 		for skill, sk := range sp.Skills {
+			if skill == "team-meeting" { // manifest.AgendaSkill: shapes an agenda, not answers (SB-6902)
+				continue
+			}
 			for q, doc := range sk.Cases {
 				id := ask.SkillCaseID(key, skill, q)
 				want[id] = ask.EvalCase{ID: id, Tenant: c.Config.Tenant, Space: key, Question: "/" + skill + " " + q, Expect: doc, By: by}

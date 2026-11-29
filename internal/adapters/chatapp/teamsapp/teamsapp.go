@@ -179,6 +179,10 @@ func (a *App) answer(ctx context.Context, act Activity) {
 		}
 		channel = strings.TrimPrefix(act.ChannelData.Channel.Name, "#")
 	}
+	if issue, ok := slackapp.IssueText("", q); ok { // SB-6902: /issue in a space's channel
+		_ = a.reply(ctx, act, a.Rules.RaiseIssue(ctx, act.From.AADObjectID, channel, issue))
+		return
+	}
 	text := a.ask(ctx, act, q, channel, personal)
 	if personal {
 		_ = a.reply(ctx, act, text)

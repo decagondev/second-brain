@@ -37,6 +37,9 @@ type Wait struct {
 	Until  string    `json:"until"`
 	By     string    `json:"by,omitempty"`
 	At     time.Time `json:"at,omitzero"`
+	// Role is a role of the space waited on (SB-6901): its holders when the wait is past
+	// its date, not when it was marked, are told with that space's stewards.
+	Role string `json:"role,omitempty"`
 }
 
 // WaitMark is PUT /v1/spaces/NAME/waits.
@@ -46,6 +49,7 @@ type WaitMark struct {
 	On     string `json:"on"`
 	Reason string `json:"reason"`
 	Until  string `json:"until"`
+	Role   string `json:"role,omitempty"`
 }
 
 // WaitItem is one wait as a reader of a space's home sees it.
@@ -57,6 +61,7 @@ type WaitItem struct {
 	On       string `json:"on"`
 	Reason   string `json:"reason"`
 	Until    string `json:"until"`
+	Role     string `json:"role,omitempty"`
 	Overdue  bool   `json:"overdue,omitempty"`
 	CanClear bool   `json:"can_clear,omitempty"`
 }
@@ -75,6 +80,8 @@ type WaitsResponse struct {
 type OverdueWait struct {
 	Key, Kind, From, On, Until string
 	To                         []string // space names
+	// People are the active holders, by user id, of the role the wait names (SB-6901).
+	People []string
 }
 
 // waitRec is one waiting item as the cell holds it.
@@ -106,13 +113,17 @@ func waitOverdue(day string, now time.Time, zone *time.Location) bool {
 	return ok && now.After(AddWorkingDays(t, 1, zone))
 }
 
-// goalWait reads a goal's waiting_on, waiting_reason and waiting_until; nil for none.
+// goalWait reads a goal's waiting_on, waiting_reason, waiting_until and waiting_role; nil
+// for none.
 func goalWait(fm map[string]string) *Wait {
 	on := strings.ToLower(strings.TrimSpace(fm["waiting_on"]))
 	if on == "" {
 		return nil
 	}
 	w := &Wait{On: on, Reason: cut(firstLine(fm["waiting_reason"]), MaxWaitReason)}
+	if r := RoleOf("role:" + fm["waiting_role"]); r != "" { // SB-6901
+		w.Role = r
+	}
 	if _, ok := parseUntil(fm["waiting_until"], nil); ok {
 		w.Until = strings.TrimSpace(fm["waiting_until"])
 	}
@@ -211,6 +222,14 @@ func (x Stewards) SetWait(ctx context.Context, s tenancy.Scope, name string, m W
 		return Wait{}, fmt.Errorf("%w: a wait is on another space of the tenant", ErrInvalid)
 	}
 	w := Wait{On: on, Reason: reason, Until: strings.TrimSpace(m.Until), By: s.User(), At: now}
+	if role := strings.ToLower(strings.TrimSpace(m.Role)); role != "" {
+		if _, found, err := x.RoleHolders(ctx, on, role); err != nil {
+			return Wait{}, err
+		} else if !found {
+			return Wait{}, fmt.Errorf("%w: space %s has no role %q", ErrInvalid, on, role)
+		}
+		w.Role = role
+	}
 	if err := x.markWait(ctx, s, name, m.Kind, m.ID, &w); err != nil {
 		return Wait{}, err
 	}
@@ -329,7 +348,7 @@ func (x Stewards) Waits(ctx context.Context, s tenancy.Scope, name string) (Wait
 	}
 	now := x.Now().UTC()
 	for _, r := range recs {
-		it := WaitItem{Kind: r.kind, ID: r.id, Space: r.space, On: r.wait.On, Reason: r.wait.Reason, Until: r.wait.Until, Overdue: waitOverdue(r.wait.Until, now, x.Zone)}
+		it := WaitItem{Kind: r.kind, ID: r.id, Space: r.space, On: r.wait.On, Reason: r.wait.Reason, Until: r.wait.Until, Role: r.wait.Role, Overdue: waitOverdue(r.wait.Until, now, x.Zone)}
 		switch {
 		case r.kind == WaitGoal && open[r.id] != "":
 			it.Title = open[r.id]
@@ -435,6 +454,11 @@ func (x Stewards) OverdueWaits(ctx context.Context) ([]OverdueWait, error) {
 			} else {
 				o.To = []string{r.space, r.wait.On}
 			}
+			if r.wait.Role != "" {
+				if o.People, err = x.roleUsers(ctx, r.wait.On, r.wait.Role); err != nil {
+					return nil, err
+				}
+			}
 			out = append(out, o)
 		}
 	}
@@ -447,3 +471,61 @@ func zoneOr(z *time.Location) *time.Location {
 	}
 	return z
 }
+
+// roleUsers are the user ids of role's active holders in space name now (SB-6901).
+func (x Stewards) roleUsers(ctx context.Context, name, role string) ([]string, error) {
+	holders, _, err := x.RoleHolders(ctx, name, role)
+	if err != nil || x.Owner == nil {
+		return nil, err
+	}
+	var out []string
+	for _, h := range holders {
+		id, ok, err := x.Owner(ctx, h)
+		if err != nil {
+			return nil, fmt.Errorf("%w: directory: %v", ErrUnavailable, err)
+		}
+		if ok {
+			out = append(out, id)
+		}
+	}
+	return out, nil
+}
+
+// WaitIssueDays is how many working days past its date a wait proposes an issue.
+const WaitIssueDays = 5
+
+// ProposeWaitIssues proposes, once per wait and date, an issue to the stewards of each space
+// whose item has waited WaitIssueDays working days past its date (SB-6902): it names the
+// space waited on, the date and the kind of item, never the item's text or reason.
+func (x Stewards) ProposeWaitIssues(ctx context.Context) (int, error) {
+	names, err := x.spaceNames(ctx)
+	if err != nil {
+		return 0, err
+	}
+	now := x.Now().UTC()
+	n := 0
+	for _, sp := range names {
+		rs, err := x.waitsIn(ctx, sp)
+		if err != nil {
+			return n, err
+		}
+		for _, r := range rs {
+			t, ok := parseUntil(r.wait.Until, x.Zone)
+			if !ok || !now.After(AddWorkingDays(t, WaitIssueDays, x.Zone)) {
+				continue
+			}
+			from := "wait:" + r.kind + ":" + r.id + ":" + r.wait.Until
+			text := fmt.Sprintf("Still waiting on %s, %d working days past %s (%s)", r.wait.On, WaitIssueDays, r.wait.Until, waitKind[r.kind])
+			proposed, err := x.ProposeIssue(ctx, r.space, from, text)
+			if err != nil {
+				return n, err
+			}
+			if proposed {
+				n++
+			}
+		}
+	}
+	return n, nil
+}
+
+var waitKind = map[string]string{WaitRequest: "a request", WaitAction: "an action item", WaitGoal: "a goal"}

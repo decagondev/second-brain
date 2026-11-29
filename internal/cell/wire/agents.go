@@ -833,6 +833,9 @@ func spaceSkills(m manifest.Tenant, name string) []ask.Skill {
 	eff := m.Effective(name)
 	out := make([]ask.Skill, 0, len(eff.Skills))
 	for n, sk := range eff.Skills {
+		if n == manifest.AgendaSkill { // shapes the agenda code drafts, not an answer (SB-6902)
+			continue
+		}
 		from := ""
 		if _, own := sp.Skills[n]; !own {
 			from = sp.Parent

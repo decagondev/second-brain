@@ -710,9 +710,9 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			}})
 		savers = append(savers, rules)
 	}
-	c.teams(public, agent) // SB-5904
-	c.jiraHook(public)     // SB-6205
-	c.gitlabHook(public)   // SB-6503
+	teamsRules := c.teams(public, agent) // SB-5904
+	c.jiraHook(public)                   // SB-6205
+	c.gitlabHook(public)                 // SB-6503
 	if cfg.Web != "" {
 		api.Web{Files: os.DirFS(cfg.Web), Base: cfg.BaseURL, Language: func() string { return c.Manifest().Language }}.Register(public)
 	}
@@ -743,6 +743,9 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		Rescope:     c.rescope,                                          // SB-4602
 		Saved:       c.Traces,                                           // SB-4603
 		Done:        c.obligationsDone(), Accounting: accountingKind(m), // SB-6802, SB-6803
+		Asks:        c.Traces,       // SB-6902: found_nothing
+		ProjectsIn:  c.projectsIn,   // SB-6904
+		AgendaSkill: agendaSkill(m), // SB-6902
 		Requests: func(name string) ([]string, int, bool) { // SB-4104
 			if r := m.Spaces[name].Requests; r != nil {
 				return r.Categories, r.DueDays, true
@@ -774,7 +777,9 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	for _, app := range savers {
 		app.Saver = stewards
 		app.LeftOff = legwork.LeftOff // SB-5805: a direct message's first of the day
+		app.Issues = stewards         // SB-6902: /issue
 	}
+	withIssues(teamsRules, stewards)
 	api.Legwork{Service: legwork, Release: c.Release, NewID: newID}.Register(mux)
 	rhythms := c.rhythms(m, stewards, legwork, newID) // SB-4801 to SB-4804
 	api.Rhythms{Service: rhythms, Release: c.Release, NewID: newID}.Register(mux)
@@ -1445,6 +1450,26 @@ func (c *Cell) inFlight(m manifest.Tenant) func(ctx context.Context, spaces []st
 					}
 				}
 			}
+			procs, err := c.recordDocs(ctx, ask.SpaceKey(sp), ask.RecordProcedure)
+			if err != nil {
+				return nil, err
+			}
+			for _, ch := range procs {
+				if ask.ScheduleOf(ch.Text) != "" {
+					in.Scheduled++
+				}
+			}
+			roles, err := c.recordDocs(ctx, ask.SpaceKey(sp), ask.RecordRole)
+			if err != nil {
+				return nil, err
+			}
+			in.Roles = []string{}
+			for _, ch := range roles {
+				if r, ok := ask.ParseRole(ch.Text, ch.SourceID); ok {
+					in.Roles = append(in.Roles, r.Name)
+				}
+			}
+			sort.Strings(in.Roles)
 			e := m.Effective(sp)
 			if e.Brief != nil {
 				in.Triggered = append(in.Triggered, "brief")

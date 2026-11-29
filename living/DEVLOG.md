@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-29 W68: Strategy You Can Trace
+
+**Wave/slice:** W68 / S68.1 to S68.3 (SB-6901 to SB-6907) · **Status:** Done
+
+**What:** Work reaches a role from anywhere: `@role:` in the ask box, a request's `to_role` and a wait's `role`, each resolved when it is needed; the tree plan counts scheduled procedures and names the roles that move. `/issue` raises an issue from a space's channel in Slack, Mattermost and Teams; a `team-meeting` skill renames and reorders the agenda's sections, never drops one; a wait 5 working days late proposes an issue; `policy_read_share` and `found_nothing` are measures. A `type: strategy` document is a space's plan on one page, shown on its home with the plans above it, each target with the goals, metrics and projects that `support:` it and, for stewards, the goals that support nothing. A `source: formula` metric is computed by code from its drivers, which the scorecard ranks by share of the change, with the week's decisions and updates beside it as context; every metric gets a pace to the quarter's end and a usual range, and its owner is warned when it is off either. A space's `yearly_plan` day drafts next year's plan by code for its stewards.
+
+**Why this way:** Driver shares are worked out by substitution, one driver moved at a time, because it is arithmetic a person can redo by hand and it needs no model; the shares of drivers that interact needn't add up to one, and the method says so. A reader who can't see one driver gets no shares at all, since the others' shares would let them work out the missing one. The early warnings tell the owner without naming the metric or a number, because a notice may go to chat; the scorecard has both. The team-meeting skill rides on the skills that exist rather than a new setting, and is kept out of the answer skills and their eval cases.
+
+**Learned:** Formula metrics must be computed after the metrics they name in the same tick, so the tick stores the others first. `quarterOf` already existed for times; the period one is `periodQuarter`. Heredocs with backticks in them broke the shell; edits went through a spec file instead.
+
+**Laws:** LAW-01, LAW-12, LAW-14, LAW-16, LAW-24, LAW-29, LAW-35. Every law test is green except LAW-23, as before.
+
 ## 2026-11-28 W67: Dates, Risks and Reports
 
 **Wave/slice:** W67 / S67.1 and S67.2 (SB-6801 to SB-6806) · **Status:** Done

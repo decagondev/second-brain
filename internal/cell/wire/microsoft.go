@@ -57,10 +57,10 @@ func (c *Cell) unmappedLabels() map[string]int {
 }
 
 // teams mounts the Teams bot (SB-5904) when sb-cell(5) teams names its app.
-func (c *Cell) teams(mux *http.ServeMux, agent ask.Agent) {
+func (c *Cell) teams(mux *http.ServeMux, agent ask.Agent) *slackapp.App {
 	cfg := c.Config
 	if cfg.Teams.AppID == "" {
-		return
+		return nil
 	}
 	dir := &msgraph.Directory{Graph: c.graph()}
 	rules := &slackapp.App{Tenant: cfg.Tenant, Users: c.Directory, Groups: c.Directory.GroupsOf, Issuer: c.Auth.Issuer, Spaces: c.Spaces,
@@ -71,6 +71,7 @@ func (c *Cell) teams(mux *http.ServeMux, agent ask.Agent) {
 	}
 	(&teamsapp.App{Tenant: cfg.Tenant, AppID: cfg.Teams.AppID, OpenID: cfg.Teams.OpenID, Login: cfg.Teams.Login, HTTP: hc, Creds: c.Secret("teams"),
 		Rules: rules, Agent: agent, Masked: func(ctx context.Context, n int) { c.masked(ctx, "teams", n) }}).Register(mux)
+	return rules // its Issues is the stewards' service, set once that is built (SB-6902)
 }
 
 func (c *Cell) mailDir() string { return filepath.Join(c.Config.State, "mail") }

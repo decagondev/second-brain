@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"example.com/second-brain/internal/core/audit"
+	"example.com/second-brain/internal/core/manifest"
 	"example.com/second-brain/internal/core/ports"
 	"example.com/second-brain/internal/core/retrieve"
 	"example.com/second-brain/internal/core/tenancy"
@@ -122,7 +123,13 @@ func (x Stewards) DraftAgenda(ctx context.Context, s tenancy.Scope, name string,
 		}
 		b.counted(AgendaActions, closed, "action item")
 	}
-	text := b.text()
+	var order []manifest.AgendaSection
+	if x.AgendaSkill != nil {
+		if in := x.AgendaSkill(name); in != "" {
+			order, _ = manifest.AgendaOrder(in) // checked when the manifest was applied
+		}
+	}
+	text := b.textIn(order)
 	if text == "" {
 		text = "Nothing is off target, at risk, new, open or due this week."
 	}
@@ -145,6 +152,7 @@ type agendaBuilder struct {
 	lines   map[string][]string
 	more    map[string]int
 	sources []string
+	names   map[string]string // a section's heading, when a skill renames it
 }
 
 func (b *agendaBuilder) line(section, text, cite string) {
@@ -190,6 +198,21 @@ func (b *agendaBuilder) text() string {
 	return b.textOf([]string{AgendaOpen, AgendaOffTarget, AgendaAtRisk, AgendaHeadlines, AgendaIssues, AgendaActions})
 }
 
+// textIn is the agenda in the order and with the names of the space's team-meeting skill
+// (SB-6902): every section, renamed or not, none dropped.
+func (b *agendaBuilder) textIn(order []manifest.AgendaSection) string {
+	if len(order) == 0 {
+		return b.text()
+	}
+	secs := make([]string, 0, len(order))
+	b.names = map[string]string{}
+	for _, o := range order {
+		secs = append(secs, o.Section)
+		b.names[o.Section] = o.Name
+	}
+	return b.textOf(secs)
+}
+
 // textOf is the sections in order, each with its heading; an empty one is left out.
 func (b *agendaBuilder) textOf(sections []string) string {
 	var out []string
@@ -201,7 +224,11 @@ func (b *agendaBuilder) textOf(sections []string) string {
 		if m := b.more[sec]; m > 0 {
 			ls = append(ls, fmt.Sprintf("- and %d more", m))
 		}
-		out = append(out, "## "+sec+"\n"+strings.Join(ls, "\n"))
+		head := sec
+		if n := b.names[sec]; n != "" {
+			head = n
+		}
+		out = append(out, "## "+head+"\n"+strings.Join(ls, "\n"))
 	}
 	t := strings.Join(out, "\n\n")
 	if rs := []rune(t); len(rs) > MaxReply {

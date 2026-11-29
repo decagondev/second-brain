@@ -71,7 +71,9 @@ type App struct {
 	// stands (SB-3207); nil is none.
 	Notice func(ctx context.Context) string
 	// Saver keeps saved threads, and Thread reads one (SB-3703); nil saves none.
-	Saver  Saver
+	Saver Saver
+	// Issues raises /issue in a space's channel (SB-6902); nil raises none.
+	Issues Issues
 	Thread func(ctx context.Context, channel, ts string) ([]RawMessage, error)
 	// Replies answers follow-ups in threads (SB-5801) and offers the save reaction's choice
 	// (SB-5806); nil answers none. SaveReaction is sb-cell(5) chat.save_reaction, "" brain.
@@ -214,6 +216,10 @@ func (a *App) command(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	question := strings.TrimSpace(form.Get("text"))
+	if text, ok := IssueText(form.Get("command"), question); ok { // SB-6902
+		reply(w, Message{ResponseType: "ephemeral", Text: a.RaiseIssue(r.Context(), form.Get("user_id"), form.Get("channel_name"), text)})
+		return
+	}
 	if question == "" {
 		reply(w, Message{ResponseType: "ephemeral", Text: MsgUsage})
 		return

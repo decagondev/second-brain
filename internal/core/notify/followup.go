@@ -179,6 +179,15 @@ func (j Job) waits(ctx context.Context, now time.Time) ([]outgoing, []func() err
 				out = append(out, outgoing{p, Message{Kind: KindQuestions, Text: text, Link: j.stewardLink(key)}})
 			}
 		}
+		for _, id := range w.People { // the holders of the role it waits on (SB-6901)
+			p, ok, err := j.person(ctx, id)
+			if err != nil {
+				return nil, nil, err
+			}
+			if ok {
+				out = append(out, outgoing{p, Message{Kind: KindQuestions, Text: text, Link: j.stewardLink(ask.SpaceKey(w.On))}})
+			}
+		}
 	}
 	return out, marks, nil
 }

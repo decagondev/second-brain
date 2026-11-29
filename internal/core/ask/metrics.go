@@ -26,10 +26,10 @@ var (
 	MetricUnits      = []string{"count", "percent", "currency", "days"}
 	MetricDirections = []string{"up", "down"}
 	MetricCadences   = []string{"weekly", "monthly"}
-	MetricSources    = []string{"sheet", "quickbooks", "hubspot", "tickets", "brain"}
+	MetricSources    = []string{"sheet", "quickbooks", "hubspot", "tickets", "brain", "formula"}
 	MetricOps        = []string{OpSum, OpCount, OpAverage, OpMin, OpMax, "last"}
 	// BrainMeasures are the brain's own counts a metric may track, for its space.
-	BrainMeasures = []string{"requests_overdue", "questions_open", "goals_at_risk", "first_reply_days"}
+	BrainMeasures = []string{"requests_overdue", "questions_open", "goals_at_risk", "first_reply_days", "policy_read_share", "found_nothing"}
 )
 
 // MetricPeriods is how many weeks (or months) a metric keeps and a scorecard shows.
@@ -54,7 +54,7 @@ func ParseMetric(text string) (MetricMeta, []string, bool) {
 	}
 	m := MetricMeta{Owner: strings.ToLower(fm["owner"]), Unit: strings.ToLower(fm["unit"]), Direction: strings.ToLower(fm["direction"]),
 		Cadence: strings.ToLower(fm["cadence"]), Source: strings.ToLower(fm["source"]), Params: map[string]string{}}
-	for _, k := range []string{"sheet", "sheet_name", "column", "op", "date_column", "where", "connector", "report", "line", "object", "field", "label", "status", "measure"} {
+	for _, k := range []string{"sheet", "sheet_name", "column", "op", "date_column", "where", "connector", "report", "line", "object", "field", "label", "status", "measure", "formula"} {
 		if v := strings.TrimSpace(fm[k]); v != "" {
 			m.Params[k] = v
 		}
@@ -150,6 +150,14 @@ func sourceProblems(m *MetricMeta) []string {
 			out = append(out, "status must be open or closed")
 		}
 		return out
+	case "formula": // SB-6905: computed from other metrics of the space
+		if p["formula"] == "" {
+			return need("formula")
+		}
+		if _, _, err := ParseFormula(p["formula"]); err != nil {
+			return []string{err.Error()}
+		}
+		return nil
 	case "brain":
 		if !contains(BrainMeasures, p["measure"]) {
 			return []string{"measure must be one of " + strings.Join(BrainMeasures, ", ")}
@@ -229,8 +237,22 @@ type MetricRow struct {
 	Latest   *float64 `json:"latest,omitempty"`
 	Green    *bool    `json:"green,omitempty"`
 	RedTwice bool     `json:"red_twice,omitempty"`
-	key      string
-	meta     MetricMeta
+	// Formula is a formula metric's expression, Drivers its top three drivers' shares of
+	// its latest change and DriversHidden the drivers the reader can't see, whose shares
+	// aren't worked out (SB-6905).
+	Formula       string        `json:"formula,omitempty"`
+	Drivers       []DriverShare `json:"drivers,omitempty"`
+	DriversHidden int           `json:"drivers_hidden,omitempty"`
+	// Pace is the value on pace for the quarter's end and OffPace whether it misses the
+	// target; Usual is the usual range and OutOfRange whether the latest is outside it
+	// (SB-6906).
+	Pace       *float64  `json:"pace,omitempty"`
+	OffPace    bool      `json:"off_pace,omitempty"`
+	Usual      []float64 `json:"usual,omitempty"`
+	OutOfRange bool      `json:"out_of_range,omitempty"`
+	key        string
+	name       string
+	meta       MetricMeta
 }
 
 // MetricProblem is a metric that can't be shown with a value, for its owner.
@@ -248,6 +270,11 @@ type ScorecardResponse struct {
 	// document they can't open: counted, never shown (LAW-35).
 	Hidden   int             `json:"hidden"`
 	Problems []MetricProblem `json:"problems"`
+	// ThatWeek is what was published in the space the week a number moved, shown as
+	// context, never as a cause; Methods say how each computed signal is worked out
+	// (SB-6905, SB-6906).
+	ThatWeek *ThatWeek         `json:"that_week,omitempty"`
+	Methods  map[string]string `json:"methods"`
 }
 
 // Scorecard is space name's metrics, and its teams' the person is a member of, with their
@@ -257,7 +284,8 @@ func (x Stewards) Scorecard(ctx context.Context, s tenancy.Scope, name string) (
 	if err != nil {
 		return ScorecardResponse{}, err
 	}
-	out := ScorecardResponse{Space: name, Metrics: []MetricRow{}, Problems: []MetricProblem{}, Hidden: hidden}
+	out := ScorecardResponse{Space: name, Metrics: []MetricRow{}, Problems: []MetricProblem{}, Hidden: hidden,
+		Methods: map[string]string{"drivers": MethodShares, "pace": MethodPace, "usual": MethodRange}}
 	snaps := map[string]map[string]MetricSnapshot{}
 	var mine map[string]bool
 	for _, r := range recs {
@@ -289,6 +317,31 @@ func (x Stewards) Scorecard(ctx context.Context, s tenancy.Scope, name string) (
 		}
 		out.Metrics = append(out.Metrics, row)
 	}
+	// Driver shares from the rows the reader sees, and what else happened (SB-6905).
+	byName := map[string]MetricRow{}
+	moved := false
+	for _, r := range out.Metrics {
+		if r.Space == name {
+			byName[r.name] = r
+		}
+		moved = moved || r.OutOfRange || (r.Green != nil && !*r.Green)
+	}
+	for i, r := range out.Metrics {
+		if r.Formula != "" {
+			out.Metrics[i].Drivers, out.Metrics[i].DriversHidden = driverShares(r, byName)
+		}
+	}
+	if moved {
+		heads, hidden, err := x.headlines(ctx, s, name, x.Agent.now().Add(-7*24*time.Hour))
+		if err != nil {
+			return out, err
+		}
+		tw := &ThatWeek{Note: ThatWeekNote, Items: []WeekItem{}, Hidden: hidden}
+		for _, h := range heads {
+			tw.Items = append(tw.Items, WeekItem{Title: titleOrID(h), Cite: h.Cite})
+		}
+		out.ThatWeek = tw
+	}
 	sort.SliceStable(out.Metrics, func(i, j int) bool {
 		if out.Metrics[i].Space != out.Metrics[j].Space {
 			return out.Metrics[i].Space == name || (out.Metrics[j].Space != name && out.Metrics[i].Space < out.Metrics[j].Space)
@@ -316,7 +369,8 @@ func (a Agent) MetricRowOf(ctx context.Context, s tenancy.Scope, c ports.Chunk, 
 		title = c.Cite
 	}
 	row := MetricRow{Cite: c.Cite, Title: title, URL: res.URL, Space: space, Owner: m.Owner, Unit: m.Unit, Direction: m.Direction,
-		Cadence: m.Cadence, Target: m.Target, Points: []MetricPoint{}, key: c.Kind + ":" + c.SourceID, meta: m}
+		Cadence: m.Cadence, Target: m.Target, Points: []MetricPoint{}, key: c.Kind + ":" + c.SourceID, meta: m,
+		name: metricName(c.SourceID, c.Text), Formula: m.Params["formula"]}
 	if snap.Doc == row.key {
 		row.Points = append(row.Points, snap.Points...)
 	}
@@ -325,6 +379,7 @@ func (a Agent) MetricRowOf(ctx context.Context, s tenancy.Scope, c ports.Chunk, 
 		g := m.Green(v)
 		row.Latest, row.Green = &v, &g
 		row.RedTwice = n >= 2 && !g && !m.Green(row.Points[n-2].Value)
+		row.warnings(a.now()) // SB-6906
 	}
 	return row, nil, true, nil
 }
@@ -348,8 +403,38 @@ func (x Stewards) emailSet(ctx context.Context, user string) map[string]bool {
 // brainMeasure is one of the brain's own counts for space name now (SB-6602), and the
 // documents it was counted from: the open requests past due, the open questions, the goals
 // at risk or off track (or whose key results are), and the median working days to a first
-// reply over the last 28 days.
+// reply over the last 28 days; and (SB-6902) the share of the branch's members, in percent,
+// who have read the current version of the space's policies they can open, and the asks
+// in the space over the last 7 days that found nothing.
 func (x Stewards) brainMeasure(ctx context.Context, name, measure string, now time.Time) (float64, []string, bool, error) {
+	switch measure {
+	case "policy_read_share":
+		sts, err := x.policyStatuses(ctx, name)
+		if err != nil || len(sts) == 0 {
+			return 0, nil, false, err
+		}
+		read, all := 0, 0
+		var refs []string
+		for _, st := range sts {
+			read += st.ReadCount
+			all += st.ReadCount + len(st.NotRead)
+			refs = append(refs, st.Doc)
+		}
+		if all == 0 {
+			return 0, nil, false, nil
+		}
+		sort.Strings(refs)
+		return math.Round(1000*float64(read)/float64(all)) / 10, uniq(refs), true, nil
+	case "found_nothing":
+		if x.Asks == nil {
+			return 0, nil, false, nil
+		}
+		ts, err := x.Asks.Between(ctx, x.Agent.Tenant, now.Add(-7*24*time.Hour), now)
+		if err != nil {
+			return 0, nil, false, fmt.Errorf("%w: traces: %v", ErrUnavailable, err)
+		}
+		return float64(FoundNothingBySpace(ts, now.Add(-7*24*time.Hour), now)[SpaceKey(name)]), nil, true, nil
+	}
 	if measure == "goals_at_risk" {
 		lk, ok := x.Agent.Index.(ports.DocLookup)
 		if !ok {
@@ -453,6 +538,8 @@ func (x Stewards) measure(ctx context.Context, s tenancy.Scope, c ports.Chunk, s
 		return x.Agent.reportMetric(ctx, s, m)
 	case "hubspot", "tickets":
 		return x.Agent.recordsMetric(ctx, s, space, m, now)
+	case "formula":
+		return x.formulaMetric(ctx, s, space, m)
 	case "brain":
 		v, refs, ok, err := x.brainMeasure(ctx, space, m.Params["measure"], now)
 		if err != nil || !ok {
