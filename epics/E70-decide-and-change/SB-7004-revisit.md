@@ -13,7 +13,7 @@ summary: "A decision is never looked at again, even when the facts behind it cha
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md) |
 | Laws | LAW-14, LAW-26 |
 | Depends on | SB-7002, SB-6601 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,25 @@ A decision is never looked at again, even when the facts behind it change.
 
 ## Acceptance criteria
 
-- [ ] `revisit_by:` or `revisit_if:` asks the decider to Keep, Change or Retire
-- [ ] `revisit_if:` is checked by code at each metric computation
-- [ ] Decisions with no decider or past their date are on the review list
+- [x] `revisit_by:` or `revisit_if:` asks the decider to Keep, Change or Retire
+- [x] `revisit_if:` is checked by code at each metric computation
+- [x] Decisions with no decider or past their date are on the review list
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The revisit fields
-- [ ] The decider's item
-- [ ] The review list
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The revisit fields
+- [x] The decider's item
+- [x] The review list
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-29: planned.
+
+2026-11-29: built. `ask.ParseRevisitIf`, `revisitReason`, `Stewards.RevisitDecisions` (by code against the metric's newest value), `decisionsDue` for stewards, `Stewards.Revisit` (keep, change drafts a proposal, retire asks the stewards), `POST /v1/me/proposals/ID/revisit`. Tested in TestRevisitIfAndSummary and TestDecideAndChangeThroughARunningCell.
 
 ## Definition of done
 

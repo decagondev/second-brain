@@ -743,9 +743,10 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		Rescope:     c.rescope,                                          // SB-4602
 		Saved:       c.Traces,                                           // SB-4603
 		Done:        c.obligationsDone(), Accounting: accountingKind(m), // SB-6802, SB-6803
-		Asks:        c.Traces,       // SB-6902: found_nothing
-		ProjectsIn:  c.projectsIn,   // SB-6904
-		AgendaSkill: agendaSkill(m), // SB-6902
+		Asks:        c.Traces,                                                                                      // SB-6902: found_nothing
+		ProjectsIn:  c.projectsIn,                                                                                  // SB-6904
+		AgendaSkill: agendaSkill(m),                                                                                // SB-6902
+		Health:      c.healthFiles(), HealthOn: func(name string) bool { return m.Spaces[name].HealthCheck != "" }, // SB-7007
 		Requests: func(name string) ([]string, int, bool) { // SB-4104
 			if r := m.Spaces[name].Requests; r != nil {
 				return r.Categories, r.DueDays, true

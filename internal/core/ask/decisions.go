@@ -390,5 +390,5 @@ func (x Stewards) noteFront(ctx context.Context, s tenancy.Scope, q StewardQuest
 	if doc != "" {
 		front = append(front, "supersedes: "+doc)
 	}
-	return front, nil
+	return append(front, q.Thread.Front...), nil // SB-7002
 }

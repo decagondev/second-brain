@@ -636,3 +636,7 @@ func TestLAW34_NothingShowsBeforeItsChecked(t *testing.T) {
 func TestLAW35_ANumberShowsOnlyToWhoCouldCountIt(t *testing.T) {
 	Check(t, "LAW-35", runs, func(r *rand.Rand) error { return law35(r, RealMetricView) })
 }
+
+func TestLAW36_ATeamsOwnAnswersAreOnlyCounted(t *testing.T) {
+	Check(t, "LAW-36", runs, func(r *rand.Rand) error { return law36(r, RealHealthRecorder) })
+}

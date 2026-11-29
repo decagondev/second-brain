@@ -1597,10 +1597,10 @@ gantt
 
 **Exit gate**
 
-- [ ] Every proposal ends with a named decider's decision, or passes by consent only where the chart allows it
-- [ ] A decision comes back to its decider on its date or condition, and the people it informs confirm it
-- [ ] A team health check shows only totals from five answers or more, and keeps no person's ratings (LAW-36 green)
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every proposal ends with a named decider's decision, or passes by consent only where the chart allows it
+- [x] A decision comes back to its decider on its date or condition, and the people it informs confirm it
+- [x] A team health check shows only totals from five answers or more, and keeps no person's ratings (LAW-36 green)
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

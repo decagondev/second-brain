@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { MyDatesCard } from "./DatesRisks";
+import { MyProposalsCard } from "./Decide";
 import type { FormEvent } from "react";
 import {
   AskError,
@@ -276,6 +277,7 @@ export function QuestionsView({ fetcher }: { fetcher?: Fetch }) {
         </ul>
       )}
       <MyDatesCard fetcher={fetcher} />
+      <MyProposalsCard fetcher={fetcher} />
       <StewardQuestions space="me" own fetcher={fetcher} />
       <NotifySettings fetcher={fetcher} />
       <AboutMe fetcher={fetcher} />

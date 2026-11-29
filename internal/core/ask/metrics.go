@@ -275,6 +275,10 @@ type ScorecardResponse struct {
 	// (SB-6905, SB-6906).
 	ThatWeek *ThatWeek         `json:"that_week,omitempty"`
 	Methods  map[string]string `json:"methods"`
+	// Agreements are the service agreements the space is a side of, measured by code, and
+	// Health its latest health check's totals, shown from enough answers (SB-7006, SB-7007).
+	Agreements []AgreementRow `json:"agreements,omitempty"`
+	Health     *HealthTotals  `json:"health,omitempty"`
 }
 
 // Scorecard is space name's metrics, and its teams' the person is a member of, with their
@@ -316,6 +320,19 @@ func (x Stewards) Scorecard(ctx context.Context, s tenancy.Scope, name string) (
 			continue
 		}
 		out.Metrics = append(out.Metrics, row)
+	}
+	if out.Agreements, err = x.agreements(ctx, s, name); err != nil { // SB-7006
+		return out, err
+	}
+	if x.Health != nil && x.HealthOn != nil && x.HealthOn(name) { // SB-7007
+		rs, err := x.Health.HealthRounds(ctx, x.Agent.Tenant, SpaceKey(name))
+		if err != nil {
+			return out, fmt.Errorf("%w: health: %v", ErrUnavailable, err)
+		}
+		if len(rs) > 0 {
+			t := totalsOf(rs[len(rs)-1])
+			out.Health = &t
+		}
 	}
 	// Driver shares from the rows the reader sees, and what else happened (SB-6905).
 	byName := map[string]MetricRow{}

@@ -25,10 +25,10 @@ Planned 2026-11-28 after W67, with the user. The concept is in [27-strategy-deci
 
 ## Exit gate
 
-- [ ] Every proposal ends with a named decider's decision, or passes by consent only where the chart allows it
-- [ ] A decision comes back to its decider on its date or condition, and the people it informs confirm it
-- [ ] A team health check shows only totals from five answers or more, and keeps no person's ratings (LAW-36 green)
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every proposal ends with a named decider's decision, or passes by consent only where the chart allows it
+- [x] A decision comes back to its decider on its date or condition, and the people it informs confirm it
+- [x] A team health check shows only totals from five answers or more, and keeps no person's ratings (LAW-36 green)
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 
@@ -36,7 +36,7 @@ Planned 2026-11-28 after W67, with the user. The concept is in [27-strategy-deci
 |---|---|---|---|
 | [SB-7001](SB-7001-decision-rights.md) | W69 / S69.1 | Who decides what | LAW-01, LAW-24 |
 | [SB-7002](SB-7002-proposals.md) | W69 / S69.1 | Proposals that end in a decision | LAW-09, LAW-16, LAW-29 |
-| [SB-7003](SB-7003-consent.md) | W69 / S69.1 | Decide by consent | LAW-29, LAW-36 |
+| [SB-7003](SB-7003-consent.md) | W69 / S69.1 | Decide by consent | LAW-29 |
 | [SB-7004](SB-7004-revisit.md) | W69 / S69.1 | Decisions that come back | LAW-14, LAW-26 |
 | [SB-7005](SB-7005-informs.md) | W69 / S69.2 | Tell the people it affects | LAW-01, LAW-15 |
 | [SB-7006](SB-7006-briefs-agreements.md) | W69 / S69.2 | Problem briefs and team agreements | LAW-14, LAW-28, LAW-29 |

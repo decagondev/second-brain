@@ -13,7 +13,7 @@ summary: "An issue goes to the meeting with no one-page view of it, and service 
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md), [`sb-api(3)`](../../manual/sb-api.3.md) |
 | Laws | LAW-14, LAW-28, LAW-29 |
 | Depends on | SB-6605, SB-4507 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,25 @@ An issue goes to the meeting with no one-page view of it, and service levels bet
 
 ## Acceptance criteria
 
-- [ ] An issue drafts a one-page brief with computed numbers and cited causes marked as suggestions
-- [ ] A `type: agreement` between two spaces is measured by code from the requests between them
-- [ ] It shows on both spaces' scorecards
+- [x] An issue drafts a one-page brief with computed numbers and cited causes marked as suggestions
+- [x] A `type: agreement` between two spaces is measured by code from the requests between them
+- [x] It shows on both spaces' scorecards
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The brief
-- [ ] `ask.ParseAgreement`
-- [ ] Both scorecards
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The brief
+- [x] `ask.ParseAgreement`
+- [x] Both scorecards
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-29: planned.
+
+2026-11-29: built. `Stewards.BriefIssue` by code (kind `brief`), `POST /v1/spaces/NAME/issues/ID/brief`; `type: agreement` (`ask.ParseAgreement`), `Stewards.agreements`/`measureAgreement`, `ScorecardResponse.Agreements`. Fixes BUG-0034: a steward who isn't a member no longer stops the business tick. Tested in TestDecideAndChangeThroughARunningCell.
 
 ## Definition of done
 

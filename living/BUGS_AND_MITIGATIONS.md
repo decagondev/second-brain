@@ -480,6 +480,20 @@ Every defect gets an entry, including design defects found in review. Each entry
 
 **Caught by now:** `TestWorkAndMailDraftsArePut`, and `TestMicrosoft365ThroughARunningCell` drafts a mail end to end.
 
+## BUG-0034 A steward who isn't a member stopped the whole business tick
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-11-29, building SB-7006 | Medium | SB-6604 | Fixed |
+
+**Symptom:** In a cell where a space's first steward isn't one of its members, the business tick failed with "not a member of this space" and no space's metrics, meetings, reviews or reminders ran that day.
+
+**Root cause:** The tick runs each space's goals-at-risk check as its first steward, and the goals list asks for a member. Every test fixture made its stewards members too.
+
+**Fix:** The goals-at-risk check skips a steward who isn't a member: they see no goals, and the tick goes on.
+
+**Caught by now:** `TestDecideAndChangeThroughARunningCell`, whose `ops` steward is not a member of `ops`.
+
 ## BUG-0033 A goal's check-in couldn't be published to a folder share
 
 | Found | Severity | Ticket | Status |

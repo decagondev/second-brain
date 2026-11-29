@@ -73,7 +73,7 @@ summary: Epics, waves, slices and tickets.
 | W66 Who Does What | 7 | 0 | 0 | Planned 2026-11-28 with the user (E67), built: roles and the accountability chart, ask a role, procedures you run, procedures on a schedule, a role changes hands, procedures that drift, empty seats ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W67 Dates, Risks and Reports | 6 | 0 | 0 | Planned 2026-11-28 with the user (E68), built: key dates from contracts, an obligations calendar, a vendor register, a risk register, the monthly business review, the update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W68 Strategy You Can Trace | 7 | 0 | 0 | Planned 2026-11-29 with the user (E69), built: work to a role from anywhere, the meeting in a team's own words, the plan on one page, every goal traces up, numbers that explain themselves, early warnings, the yearly plan ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
-| W69 Decide and Change | 0 | 0 | 7 | Planned 2026-11-29 with the user (E70): Who decides what, Proposals that end in a decision, Decide by consent, Decisions that come back, Tell the people it affects, Problem briefs and team agreements, The team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
+| W69 Decide and Change | 7 | 0 | 0 | Planned 2026-11-29 with the user (E70), built: who decides what, proposals that end in a decision, decide by consent, decisions that come back, tell the people it affects, problem briefs and team agreements, the team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W70 Prove It Runs | 0 | 0 | 6 | Planned 2026-11-29 with the user (E71): Controls, Evidence as you go, The evidence pack, Is the system running?, Ask the records, Set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1203,13 +1203,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7001](E70-decide-and-change/SB-7001-decision-rights.md) | S69.1 | E70 | Who decides what | Open |
-| [SB-7002](E70-decide-and-change/SB-7002-proposals.md) | S69.1 | E70 | Proposals that end in a decision | Open |
-| [SB-7003](E70-decide-and-change/SB-7003-consent.md) | S69.1 | E70 | Decide by consent | Open |
-| [SB-7004](E70-decide-and-change/SB-7004-revisit.md) | S69.1 | E70 | Decisions that come back | Open |
-| [SB-7005](E70-decide-and-change/SB-7005-informs.md) | S69.2 | E70 | Tell the people it affects | Open |
-| [SB-7006](E70-decide-and-change/SB-7006-briefs-agreements.md) | S69.2 | E70 | Problem briefs and team agreements | Open |
-| [SB-7007](E70-decide-and-change/SB-7007-health-check.md) | S69.2 | E70 | The team health check | Open |
+| [SB-7001](E70-decide-and-change/SB-7001-decision-rights.md) | S69.1 | E70 | Who decides what | Done |
+| [SB-7002](E70-decide-and-change/SB-7002-proposals.md) | S69.1 | E70 | Proposals that end in a decision | Done |
+| [SB-7003](E70-decide-and-change/SB-7003-consent.md) | S69.1 | E70 | Decide by consent | Done |
+| [SB-7004](E70-decide-and-change/SB-7004-revisit.md) | S69.1 | E70 | Decisions that come back | Done |
+| [SB-7005](E70-decide-and-change/SB-7005-informs.md) | S69.2 | E70 | Tell the people it affects | Done |
+| [SB-7006](E70-decide-and-change/SB-7006-briefs-agreements.md) | S69.2 | E70 | Problem briefs and team agreements | Done |
+| [SB-7007](E70-decide-and-change/SB-7007-health-check.md) | S69.2 | E70 | The team health check | Done |
 
 ### W70 Prove It Runs
 

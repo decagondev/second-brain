@@ -173,6 +173,9 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "yearly_plan": // SB-6907
 		s.YearlyPlan = c.match(v, f, yearDayRE, "must be a day of the year, MM-DD, such as 11-15")
 		return
+	case "health_check": // SB-7007
+		s.HealthCheck = c.oneOf(v, f, []string{"quarterly"})
+		return
 	}
 	s.Rhythms = c.rhythms(v, f)
 }
@@ -218,6 +221,9 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.YearlyPlan != "" { // SB-6907
 		out += fmt.Sprintf("    yearly_plan: \"%s\"%s", sp.YearlyPlan, nl)
+	}
+	if sp.HealthCheck != "" { // SB-7007
+		out += fmt.Sprintf("    health_check: %s%s", sp.HealthCheck, nl)
 	}
 	if sp.Onboarding != nil {
 		out += fmt.Sprintf("    onboarding: %t%s", *sp.Onboarding, nl)

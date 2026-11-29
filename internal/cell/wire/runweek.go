@@ -76,8 +76,10 @@ type businessState struct {
 	// space's last business review's month (SB-6805).
 	Contracts map[string]bool   `json:"contracts"`
 	Reviews   map[string]string `json:"reviews"`
-	// Yearly is the year each space's yearly plan was last drafted for (SB-6907).
-	Yearly map[string]int `json:"yearly"`
+	// Yearly is the year each space's yearly plan was last drafted for (SB-6907), and Health
+	// the quarter each space's health check was last opened (SB-7007).
+	Yearly map[string]int    `json:"yearly"`
+	Health map[string]string `json:"health"`
 }
 
 type agendaRec struct {
@@ -91,7 +93,7 @@ func (c *Cell) businessPath() string { return filepath.Join(c.Config.State, "bus
 
 func (c *Cell) readBusiness() (businessState, error) {
 	st := businessState{Computed: map[string]string{}, Agendas: map[string]agendaRec{}, Transcripts: map[string]bool{}, Roles: map[string][]string{},
-		Contracts: map[string]bool{}, Reviews: map[string]string{}, Yearly: map[string]int{}}
+		Contracts: map[string]bool{}, Reviews: map[string]string{}, Yearly: map[string]int{}, Health: map[string]string{}}
 	b, err := os.ReadFile(c.businessPath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return st, nil
@@ -123,6 +125,9 @@ func (c *Cell) readBusiness() (businessState, error) {
 	if st.Yearly == nil {
 		st.Yearly = map[string]int{}
 	}
+	if st.Health == nil {
+		st.Health = map[string]string{}
+	}
 	return st, nil
 }
 
@@ -151,6 +156,10 @@ func (c *Cell) RunBusiness(ctx context.Context, now time.Time) ([]notify.AgentAl
 		if err = c.strategy(ctx, m, name, now, &st); err != nil { // SB-6903 to SB-6907
 			return nil, err
 		}
+		if more, err = c.decide(ctx, m, name, now, &st); err != nil { // SB-7002 to SB-7007
+			return nil, err
+		}
+		out = append(out, more...)
 	}
 	if _, err := c.Parts().Stewards.ProposeWaitIssues(ctx); err != nil { // SB-6902
 		return nil, err
@@ -212,6 +221,9 @@ func (c *Cell) runWeek(ctx context.Context, m manifest.Tenant, name string, now 
 	}
 	// Goals whose key results are red two periods running (SB-6604, SB-6605).
 	risky, err := x.GoalsAtRisk(ctx, s, name)
+	if errors.Is(err, ask.ErrNotMember) { // BUG-0034: a steward who isn't a member sees no goals; the tick goes on
+		risky, err = nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}

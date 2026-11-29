@@ -18,6 +18,7 @@ import { Goals, PoliciesToRead, Requests, TeamUpdates } from "./Company";
 import { IssuesCard, RaiseIssue, ScorecardCard } from "./RunWeek";
 import { ProceduresCard, RolesCard } from "./WhoDoes";
 import { PlanCard } from "./Strategy";
+import { DecideCard, HealthCheckCard } from "./Decide";
 import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
 import { SharedRoutines, SkillHint } from "./Shape";
@@ -379,6 +380,8 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {/* A space's home (SB-4106): policies, goals, updates, requests and what changed, in that order; each hidden when empty. */}
         {space && turns.length === 0 && <PoliciesToRead space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <PlanCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <DecideCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <HealthCheckCard space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <ScorecardCard space={space.replace(BRANCH, "")} fetcher={fetcher} />}
         {space && turns.length === 0 && <Goals space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <IssuesCard space={space} fetcher={fetcher} />}

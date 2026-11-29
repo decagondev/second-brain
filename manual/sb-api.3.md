@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Decide and change (SB-7001 to SB-7007): `GET /v1/spaces/NAME/decision-rights`, `GET /v1/spaces/NAME/open-proposals` and `GET|POST /v1/spaces/NAME/health-check`, for a member; `GET /v1/spaces/NAME/informed`, for a decision's decider or a steward; `POST /v1/spaces/NAME/issues/ID/brief`, for a steward; `POST /v1/me/proposals/ID/input|answer|decide|revisit|got-it`, on an item of the caller's own queue (sb-departments(7), Decide and change).
+
 Strategy you can trace (SB-6903 to SB-6906): `GET /v1/spaces/NAME/plan`, for a member, with what supports each target checked as them and the rest counted; the scorecard's `drivers`, `pace`, `usual`, `that_week` and `methods` (sb-departments(7), Strategy you can trace).
 
 Who does what (SB-6701 to SB-6705): `GET /v1/spaces/NAME/roles`, `POST /v1/spaces/NAME/roles/ROLE/questions` and `GET /v1/spaces/NAME/procedures`, for a member; `GET /v1/me/roles` and `POST /v1/spaces/NAME/roles/ROLE/questions/ID/reply`, for the role's holders; `POST /v1/spaces/NAME/runs` and `GET /v1/spaces/NAME/runs/ID`, for a member (a steward starts an offered run); and `POST /v1/spaces/NAME/handovers/ID/move`, for a steward (sb-departments(7), Who does what).

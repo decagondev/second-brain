@@ -32,6 +32,7 @@ LAW-31 lent access lasts one run             LAW-32 a label never drops
 LAW-33 a model call stays in its region
 LAW-34 nothing shows before it's checked
 LAW-35 a number shows only to who could count it
+LAW-36 a team's own answers are only counted
 ```
 
 ## DESCRIPTION
@@ -260,6 +261,12 @@ While an answer is written, the asker sees only what can't mislead them: the ste
 A metric's value (SB-6601 to SB-6604) reaches a person only when the source allows them, now, to open the metric and every document its value was counted from: on a scorecard, a key result, an agenda, a business review and an answer's passage. Anyone else sees the metric counted, never named or valued. The value is computed by code as the metric's owner, and what is kept of it is numbers and document ids only (LAW-07); a person changes a number by changing its source.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW35_ANumberShowsOnlyToWhoCouldCountIt`: random worlds of metrics whose values were counted from random documents, looked at by every user; SB-6603) · Selftest (`TestSelfAValueCountedFromClosedDocumentsIsCaught`: a scorecard that checks the metric but not what it was counted from goes red) · Cell (`TestRunTheWeekThroughARunningCell`).
+
+### LAW-36: A team's own answers are only counted {#law-36}
+
+What a team answers about itself in a health check (SB-7007) is kept as each statement's counts and the set of who has answered, never who rated what, and a comment is only counted. The kept round is the same whoever gave which answers and in whatever order, and its counts show to anyone only from 5 answers. A person answers once a quarter.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW36_ATeamsOwnAnswersAreOnlyCounted`: random rounds of members answering random ratings, with the answers traded between two people and the order shuffled; SB-7007) · Selftest (`TestSelfAHealthCheckThatKeepsWhoAnsweredWhatIsCaught`: a store that keeps a person's ratings, and totals shown from fewer than 5, go red) · Cell (`TestDecideAndChangeThroughARunningCell`).
 
 ### External review (SB-612)
 

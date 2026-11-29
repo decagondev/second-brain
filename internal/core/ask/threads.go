@@ -32,6 +32,9 @@ type SavedThread struct {
 	// SB-4006): the agent, and brief or decisions. It ran as Asker, so only they see Text.
 	Agent string `json:"agent,omitempty"`
 	Kind  string `json:"kind,omitempty"`
+	// Front are front matter lines a decisions draft publishes with (SB-7002): its decider,
+	// the proposal and who it informs.
+	Front []string `json:"front,omitempty"`
 	// Doc is a decisions draft's transcript (KIND:ID), and Actions its action items, seen
 	// only by Asker until they confirm them (SB-4203).
 	Doc     string        `json:"doc,omitempty"`

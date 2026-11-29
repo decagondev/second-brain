@@ -13,7 +13,7 @@ summary: "A written proposal has no decider or deadline, so it never ends."
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md), [`sb-api(3)`](../../manual/sb-api.3.md) |
 | Laws | LAW-09, LAW-16, LAW-29 |
 | Depends on | SB-7001, SB-4902, SB-3702 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,25 @@ A written proposal has no decider or deadline, so it never ends.
 
 ## Acceptance criteria
 
-- [ ] A document with `type: proposal` asks its consulted for input through their queue
-- [ ] At `decide_by` the decider gets a summary by code and decides Agree, Decline or Rework
-- [ ] Agree or Decline drafts a decision note the decider publishes; a `kind` takes the decider from the chart
+- [x] A document with `type: proposal` asks its consulted for input through their queue
+- [x] At `decide_by` the decider gets a summary by code and decides Agree, Decline or Rework
+- [x] Agree or Decline drafts a decision note the decider publishes; a `kind` takes the decider from the chart
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] `ask.ParseProposal`
-- [ ] Input items and the summary
-- [ ] The decision draft
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] `ask.ParseProposal`
+- [x] Input items and the summary
+- [x] The decision draft
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-29: planned.
+
+2026-11-29: built. `ask.ParseProposal`, `ProposalMeta` on `StewardQuestion` and `StewardItem`, `Stewards.OpenProposal` (the business tick, `Cell.decide`), `GiveInput`, `DueProposals`, `DecideProposal`, `decisionDraft` (kind `decisions`, `SavedThread.Front` with `decider`, `proposal`, `informs`), `OpenProposals`, `POST /v1/me/proposals/ID/input|decide`, `GET /v1/spaces/NAME/open-proposals`; web `MyProposalsCard`. Deviation: the decision is published by a steward, as every note is (W16), not by the decider. Tested in TestDecideAndChangeThroughARunningCell and decide.test.tsx.
 
 ## Definition of done
 

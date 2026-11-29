@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-29 W69: Decide and Change
+
+**Wave/slice:** W69 / S69.1 and S69.2 (SB-7001 to SB-7007) · **Status:** Done
+
+**What:** A `type: decision-rights` chart says who decides each kind of decision, who agrees, who is consulted and who is told, and a team inherits its department's rows. A `type: proposal` asks its consulted people for input in their own queues; on its day the decider gets the input summed up by code and agrees, declines or sends it back, and the decision is drafted for the stewards to publish as `type: decision` with its decider. Where the chart allows it, a proposal passes by consent when no objection stands; an objection goes to the author, who answers or amends it, three rounds at most. A decision's `revisit_by` or `revisit_if` brings it back to its decider; its `informs:` tells the people it affects, whose Got it counts as a read. An issue gets a problem brief by code, an agreement between two teams is measured on both scorecards, and a team health check keeps only its totals, shown from five answers (LAW-36).
+
+**Why this way:** Every part of a proposal is an item in someone's own queue, so input, objections and decisions reuse the queue, its notifications and its retention rather than a store of their own. The decision note is published by a steward because every note is (W16); the decider decides, the steward publishes. A role is looked up in its space and then up the tree, so a company chart can name company roles for every team. The health check keeps who has answered as a sorted set, so the kept round is the same whoever gave which answers, which is what LAW-36 tests.
+
+**Learned:** A space whose steward wasn't a member stopped the whole business tick (BUG-0034); every earlier fixture made stewards members. `cut` collapses new lines, so a summary with one line per person keeps its own limit. A health check's `answered` field contains "red", so the law checks quoted ratings only.
+
+**Laws:** LAW-01, LAW-09, LAW-14, LAW-15, LAW-16, LAW-24, LAW-26, LAW-28, LAW-29, LAW-30, LAW-36 (new). Every law test is green except LAW-23, as before.
+
 ## 2026-11-29 W68: Strategy You Can Trace
 
 **Wave/slice:** W68 / S68.1 to S68.3 (SB-6901 to SB-6907) · **Status:** Done

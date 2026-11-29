@@ -102,6 +102,10 @@ type StewardQuestion struct {
 	Offer    *RunOffer     `json:"offer,omitempty"`
 	// Dates marks a contract's dates read for its owner to confirm (SB-6801).
 	Dates *ContractDates `json:"dates,omitempty"`
+	// Proposal marks a proposal in its space's queue, and a person's part in one (input,
+	// decide, answer), a decision to look at again or one to know, in their own (SB-7002 to
+	// SB-7005).
+	Proposal *ProposalMeta `json:"proposal,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -209,6 +213,10 @@ type Stewards struct {
 	// ProjectsIn are a space's projects, for the targets of its plan they support (SB-6904);
 	// nil lists none.
 	ProjectsIn func(ctx context.Context, name string) ([]Project, error)
+	// Health keeps each space's health check counts, and HealthOn says whether a space runs
+	// one (SB-7007); nil runs none.
+	Health   HealthStore
+	HealthOn func(name string) bool
 }
 
 // ErrNotSteward is a caller who isn't a steward of the space (EPERM).
@@ -274,6 +282,7 @@ type StewardItem struct {
 	Handover *RoleHandover  `json:"handover,omitempty"`
 	Offer    *RunOffer      `json:"offer,omitempty"`
 	Dates    *ContractDates `json:"dates,omitempty"`
+	Proposal *ProposalMeta  `json:"proposal,omitempty"`
 }
 
 // SpaceKey is a space name as a record's space: spc_NAME, or company.
@@ -415,6 +424,9 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 			if q.Thread.Kind == DraftLent { // LAW-31: a lent draft for any steward who can open every cite, and no one else
 				hide = x.lentHidden(ctx, s, q.Thread)
 			}
+			if q.Thread.Agent == ProposalAsker { // SB-7002: a decision drafted by code from a proposal, for every steward to publish
+				hide = false
+			}
 			if q.Thread.Agent != "" && hide {
 				it.Thread.Text, it.Thread.Hidden, it.Thread.Actions, it.Thread.Supersede, it.Thread.Trace = "", true, nil, nil, ""
 				it.Thread.Versions, it.Thread.Diff, it.Thread.Sections, it.Thread.Comments, it.Thread.Changed = nil, nil, nil, nil, nil
@@ -422,7 +434,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 			}
 		}
 		it.Draft, it.Request, it.Rhythm, it.Project, it.Issue = q.Draft, q.Request, q.Rhythm, q.Project, q.Issue
-		it.Role, it.Handover, it.Offer, it.Dates = q.Role, q.Handover, q.Offer, q.Dates
+		it.Role, it.Handover, it.Offer, it.Dates, it.Proposal = q.Role, q.Handover, q.Offer, q.Dates, q.Proposal
 		if it.Shared, it.SharedHidden, err = x.sharedView(ctx, s, q.Shared); err != nil {
 			return nil, err
 		}
