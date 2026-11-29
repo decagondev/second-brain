@@ -747,6 +747,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		ProjectsIn:  c.projectsIn,                                                                                  // SB-6904
 		AgendaSkill: agendaSkill(m),                                                                                // SB-6902
 		Health:      c.healthFiles(), HealthOn: func(name string) bool { return m.Spaces[name].HealthCheck != "" }, // SB-7007
+		AccessReviews: c.accessReviews, MeetingOf: func(name string) string { return m.Spaces[name].Meeting }, // SB-7101, SB-7106
 		Requests: func(name string) ([]string, int, bool) { // SB-4104
 			if r := m.Spaces[name].Requests; r != nil {
 				return r.Categories, r.DueDays, true
@@ -816,6 +817,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		AIUsage:   c.aiUsage,                        // SB-5001
 		AIClients: c.aiClients,                      // SB-6006
 		Checks:    c.Checks, Inventory: c.Inventory, // SB-5005, SB-5007
+		Evidence:    c.evidencePack,                          // SB-7103
 		AgentRecord: c.AgentRecord,                           // SB-4707
 		AgentReach:  c.AgentReach, Sensitive: c.SensitiveMap, // SB-5406, SB-5407
 		AgentHistory: c.agentHistory, Restore: c.restore, // SB-5104
@@ -852,6 +854,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	public.HandleFunc("GET /v1/cell/rollouts", c.rolloutsCP)                 // SB-5106
 	public.HandleFunc("POST /v1/cell/rollouts/{feature}/{op}", c.rolloutsCP) // SB-5106
 	public.HandleFunc("GET /v1/cell/inventory", c.inventoryCP)               // SB-5007
+	public.HandleFunc("GET /v1/cell/evidence", c.evidenceCP)                 // SB-7103
 	public.HandleFunc("GET /v1/cell/package", c.packageHandler)
 	public.Handle("/v1/", c.Auth.Middleware(mux))
 	return &Parts{Manifest: m, SHA256: digest, Connectors: conns, Agent: agent, Bus: bus, Retention: ret, Stewards: stewards,

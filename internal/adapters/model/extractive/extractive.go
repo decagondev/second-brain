@@ -25,6 +25,9 @@ func (m Model) Complete(_ context.Context, req ports.ModelRequest) (ports.ModelR
 	if strings.Contains(req.System, "for the table tool") { // SB-4307: plan from the words alone
 		return ports.ModelResponse{Text: tablePlan(last)}, nil
 	}
+	if strings.Contains(req.System, "into one filter") { // SB-7105: a records filter from the words alone
+		return ports.ModelResponse{Text: recordsFilter(last)}, nil
+	}
 	bs := block.FindAllStringSubmatch(last, -1)
 	type cl struct {
 		Text     string   `json:"text"`

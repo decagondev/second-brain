@@ -13,7 +13,7 @@ summary: "Missing evidence is found at audit time."
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md) |
 | Laws | LAW-15 |
 | Depends on | SB-7101, SB-6804 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,24 @@ Missing evidence is found at audit time.
 
 ## Acceptance criteria
 
-- [ ] A control missing evidence two weeks before a period ends reminds its owner once
-- [ ] A missed period proposes an issue, two a risk
-- [ ] A vacant owner role sends it to the stewards
+- [x] A control missing evidence two weeks before a period ends reminds its owner once
+- [x] A missed period proposes an issue, two a risk
+- [x] A vacant owner role sends it to the stewards
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The reminder
-- [ ] Issues and risks
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The reminder
+- [x] Issues and risks
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-29: planned.
+
+2026-11-29: built. `Stewards.ControlsDue` in the business tick (`Cell.prove`): a reminder to the owner role's holders, or the stewards for a vacant one, in a period's last 14 days (notify kind `due`); an issue for a missed period and a risk for two (`ProposeIssue`, `ProposeRisk`), each once. Tested in TestProveItRunsThroughARunningCell (the reasons) and TestParseControlAndPeriods.
 
 ## Definition of done
 

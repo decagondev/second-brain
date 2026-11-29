@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Fetch } from "./api";
 import { call } from "./Steward";
-import { t, tn } from "./i18n";
+import { msg, t, tn } from "./i18n";
+
+const kinds: Record<string, string> = { goal: msg("goal"), metric: msg("metric"), project: msg("project") };
 
 // The plan on one page (SB-6903, SB-6904): the space's plan first on its home, the plans
 // above it, each target with the goals, metrics and projects that support it, and, for its
@@ -64,7 +66,7 @@ function Items({ items, section }: { items: PlanItem[]; section: "year" | "quart
               <ul aria-label={t("What supports {target}", { target: i.name })}>
                 {i.under.map((s) => (
                   <li key={s.kind + s.title + s.space}>
-                    {s.title} <span className="meta">· {t(s.kind)}{s.status ? ` · ${s.status}` : ""}</span>
+                    {s.title} <span className="meta">· {t(kinds[s.kind] ?? s.kind)}{s.status ? ` · ${s.status}` : ""}</span>
                   </li>
                 ))}
               </ul>

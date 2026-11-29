@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-29 W70: Prove It Runs
+
+**Wave/slice:** W70 / S70.1 and S70.2 (SB-7101 to SB-7106) · **Status:** Done
+
+**What:** A `type: control` names its owner role, how often it must be shown, its frameworks as free text and its evidence; each period its status is computed by code from the brain's own records (procedure runs, policy reads, people reviews, review marks). A control short of evidence reminds its owner near the period's end, then proposes an issue, then a risk. An admin exports a signed evidence pack for a framework and span, ids, dates, people and counts only, which `sb evidence verify` checks offline. A space's operating view counts ten parts of its operating system over the quarter for it and its teams, naming no one, and the admin's week counts the spaces with a part below half. A question about the records is turned into a filter by the small tier, shown, and run by code over the records the asker can open. A space with parts missing gets a starter for each, drafted by code from what its steward can open and marked as the brain's.
+
+**Why this way:** Evidence comes only from what the brain already records, so a control's status can't be argued with and needs no upload store; a person's own attachment would be a second source of truth. The pack is signed like an agent's record so an auditor checks it the same way. For the records, the model only turns words into a filter, which the person sees; it never sees a value, and every row is the code's, so a wrong filter is visible rather than a wrong answer. The offline model learned to write simple filters so the whole path runs without a provider.
+
+**Learned:** Two helpers of the same name existed already (`pct`, `containsFold`), so these are `percentOf` and `anyFold`. Escapes typed through the shell were turned into the characters they name, so files with backslash escapes in them went through the editor instead. The web suite isn't part of `make check`, and W68 and W69 went out with five web tests red: labels the UI picks at run time (a supporter's kind, a decision, a rating) need `msg()` so the catalog check sees them, and the records box's Ask button clashed with the ask box's. Both are fixed here, and all 233 web tests are green.
+
+**Laws:** LAW-01, LAW-07, LAW-14, LAW-15, LAW-24, LAW-28, LAW-29, LAW-30, LAW-35. Every law test is green except LAW-23, as before.
+
 ## 2026-11-29 W69: Decide and Change
 
 **Wave/slice:** W69 / S69.1 and S69.2 (SB-7001 to SB-7007) · **Status:** Done

@@ -25,10 +25,10 @@ Planned 2026-11-28 after W67, with the user. The concept is in [27-strategy-deci
 
 ## Exit gate
 
-- [ ] A control's status is computed from the brain's own records each period, and the evidence pack holds no document text and verifies
-- [ ] The operating view names no person, and a record a viewer can't open is counted, never shown
-- [ ] Every starter draft is marked as AI-written and waits for a steward
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A control's status is computed from the brain's own records each period, and the evidence pack holds no document text and verifies
+- [x] The operating view names no person, and a record a viewer can't open is counted, never shown
+- [x] Every starter draft is marked as AI-written and waits for a steward
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

@@ -134,6 +134,8 @@ type Admin struct {
 	Checks func(space string) ([]ask.Check, error)
 	// Inventory is the signed AI inventory (SB-5007); nil is EUNAVAIL.
 	Inventory func(ctx context.Context) (inventory.Signed, error)
+	// Evidence is a framework's signed evidence pack over a span (SB-7103); nil is EUNAVAIL.
+	Evidence func(ctx context.Context, framework string, from, to time.Time) (ask.SignedPack, error)
 }
 
 // SpaceSpend is one space's model spend in a month: its own and its teams' (the branch),
@@ -199,6 +201,7 @@ func (h Admin) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/admin/checks", h.guard(h.checks))                                   // SB-5005
 	mux.HandleFunc("GET /v1/admin/checks/{id}", h.guard(h.check))                               // SB-5005
 	mux.HandleFunc("GET /v1/admin/inventory", h.guard(h.inventory))                             // SB-5007
+	mux.HandleFunc("GET /v1/admin/evidence", h.guard(h.evidence))                               // SB-7103
 	mux.HandleFunc("GET /v1/admin/tokens", h.guard(h.listTokens))
 	mux.HandleFunc("DELETE /v1/admin/tokens/{id}", h.guard(h.revokeToken))
 	mux.HandleFunc("POST /v1/admin/notifications/test", h.guard(h.notifyTest))

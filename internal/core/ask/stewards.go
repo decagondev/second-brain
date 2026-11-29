@@ -217,6 +217,11 @@ type Stewards struct {
 	// one (SB-7007); nil runs none.
 	Health   HealthStore
 	HealthOn func(name string) bool
+	// AccessReviews are the cell's people reviews, for a control's evidence (SB-7101); nil
+	// has none.
+	AccessReviews func(ctx context.Context) ([]AccessReviewFact, error)
+	// MeetingOf is a space's meeting day, "" for none, for its setup (SB-7106).
+	MeetingOf func(name string) string
 }
 
 // ErrNotSteward is a caller who isn't a steward of the space (EPERM).

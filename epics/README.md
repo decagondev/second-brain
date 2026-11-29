@@ -74,7 +74,7 @@ summary: Epics, waves, slices and tickets.
 | W67 Dates, Risks and Reports | 6 | 0 | 0 | Planned 2026-11-28 with the user (E68), built: key dates from contracts, an obligations calendar, a vendor register, a risk register, the monthly business review, the update to everyone ([26-week-roles-dates.md](../docs/26-week-roles-dates.md)) |
 | W68 Strategy You Can Trace | 7 | 0 | 0 | Planned 2026-11-29 with the user (E69), built: work to a role from anywhere, the meeting in a team's own words, the plan on one page, every goal traces up, numbers that explain themselves, early warnings, the yearly plan ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | W69 Decide and Change | 7 | 0 | 0 | Planned 2026-11-29 with the user (E70), built: who decides what, proposals that end in a decision, decide by consent, decisions that come back, tell the people it affects, problem briefs and team agreements, the team health check ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
-| W70 Prove It Runs | 0 | 0 | 6 | Planned 2026-11-29 with the user (E71): Controls, Evidence as you go, The evidence pack, Is the system running?, Ask the records, Set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
+| W70 Prove It Runs | 6 | 0 | 0 | Planned 2026-11-29 with the user (E71), built: controls, evidence as you go, the evidence pack, is the system running?, ask the records, set up in an afternoon ([27-strategy-decide-prove.md](../docs/27-strategy-decide-prove.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1215,9 +1215,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7101](E71-prove-it-runs/SB-7101-controls.md) | S70.1 | E71 | Controls | Open |
-| [SB-7102](E71-prove-it-runs/SB-7102-evidence-reminders.md) | S70.1 | E71 | Evidence as you go | Open |
-| [SB-7103](E71-prove-it-runs/SB-7103-evidence-pack.md) | S70.1 | E71 | The evidence pack | Open |
-| [SB-7104](E71-prove-it-runs/SB-7104-operating.md) | S70.2 | E71 | Is the system running? | Open |
-| [SB-7105](E71-prove-it-runs/SB-7105-ask-records.md) | S70.2 | E71 | Ask the records | Open |
-| [SB-7106](E71-prove-it-runs/SB-7106-setup.md) | S70.2 | E71 | Set up in an afternoon | Open |
+| [SB-7101](E71-prove-it-runs/SB-7101-controls.md) | S70.1 | E71 | Controls | Done |
+| [SB-7102](E71-prove-it-runs/SB-7102-evidence-reminders.md) | S70.1 | E71 | Evidence as you go | Done |
+| [SB-7103](E71-prove-it-runs/SB-7103-evidence-pack.md) | S70.1 | E71 | The evidence pack | Done |
+| [SB-7104](E71-prove-it-runs/SB-7104-operating.md) | S70.2 | E71 | Is the system running? | Done |
+| [SB-7105](E71-prove-it-runs/SB-7105-ask-records.md) | S70.2 | E71 | Ask the records | Done |
+| [SB-7106](E71-prove-it-runs/SB-7106-setup.md) | S70.2 | E71 | Set up in an afternoon | Done |

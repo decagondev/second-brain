@@ -13,7 +13,7 @@ summary: "Questions across records ('vendors renewing before March over $10k') c
 | Manual | [`sb-ask(3)`](../../manual/sb-ask.3.md), [`sb-api(3)`](../../manual/sb-api.3.md) |
 | Laws | LAW-01, LAW-14, LAW-35 |
 | Depends on | SB-4307, SB-4405 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,25 @@ Questions across records ("vendors renewing before March over $10k") can't be an
 
 ## Acceptance criteria
 
-- [ ] The small tier turns a question into a filter the person sees
-- [ ] Code runs it over records the person can open, answering with a cited table; others are counted
-- [ ] A filter the code can't run is said, never guessed; `GET /v1/records` takes it directly
+- [x] The small tier turns a question into a filter the person sees
+- [x] Code runs it over records the person can open, answering with a cited table; others are counted
+- [x] A filter the code can't run is said, never guessed; `GET /v1/records` takes it directly
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The filter and its parser
-- [ ] `GET /v1/records`
-- [ ] The ask's records answer
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The filter and its parser
+- [x] `GET /v1/records`
+- [x] The ask's records answer
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-29: planned.
+
+2026-11-29: built. the bundled `records` prompt, `Stewards.AskRecords` (the small tier writes only the filter), `RecordFilter`, `ParseWhere`, `Condition.holds` (numbers, dates, words), `Stewards.Records` over every space the person is a member of, `GET /v1/records`, `POST /v1/records/ask`; the offline model's `recordsFilter`; web `AskRecords`. Deviation: fields are the records' front matter; a vendor's renewal comes from its own front matter, not yet from its contract's confirmed dates. Tested in TestRecordConditions, TestRecordsFilterFromTheWords and TestProveItRunsThroughARunningCell.
 
 ## Definition of done
 

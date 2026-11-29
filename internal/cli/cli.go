@@ -250,7 +250,7 @@ func (e *env) boxCommand(name string, args []string) (code int, ok bool) {
 }
 
 func hasSub(cmd string) bool {
-	if cmd == "tenant" || cmd == "agents" || cmd == "space" || cmd == "index" || cmd == "selfhost" || cmd == "cell" || cmd == "secrets" || cmd == "backup" || cmd == "recovery" || cmd == "tree" || cmd == "inventory" || cmd == "rollout" || cmd == "retrieval" {
+	if cmd == "tenant" || cmd == "agents" || cmd == "space" || cmd == "index" || cmd == "selfhost" || cmd == "cell" || cmd == "secrets" || cmd == "backup" || cmd == "recovery" || cmd == "tree" || cmd == "inventory" || cmd == "evidence" || cmd == "rollout" || cmd == "retrieval" {
 		return true
 	}
 	for k := range planned {
@@ -904,6 +904,10 @@ func (e *env) signedCommand(name string, args []string) (int, bool) {
 		return e.agentsRecord(args), true
 	case "inventory export":
 		return e.inventoryExport(args), true
+	case "evidence export": // SB-7103
+		return e.evidenceExport(args), true
+	case "evidence verify":
+		return e.evidenceVerify(args), true
 	case "rollout list": // SB-5106
 		return e.rollout("list", args), true
 	case "rollout hold":

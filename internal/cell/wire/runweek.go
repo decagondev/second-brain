@@ -160,6 +160,10 @@ func (c *Cell) RunBusiness(ctx context.Context, now time.Time) ([]notify.AgentAl
 			return nil, err
 		}
 		out = append(out, more...)
+		if more, err = c.prove(ctx, m, name, now); err != nil { // SB-7102
+			return nil, err
+		}
+		out = append(out, more...)
 	}
 	if _, err := c.Parts().Stewards.ProposeWaitIssues(ctx); err != nil { // SB-6902
 		return nil, err

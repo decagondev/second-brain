@@ -245,7 +245,12 @@ func (c *Cell) adminLines(ctx context.Context, m manifest.Tenant, from, to, now 
 	if err != nil {
 		return nil, err
 	}
-	out = append(out, c.rolloutLines(from, to)...)   // SB-5106
+	out = append(out, c.rolloutLines(from, to)...)           // SB-5106
+	if ls, err := c.operatingLine(ctx, m, now); err != nil { // SB-7104
+		return nil, err
+	} else {
+		out = append(out, ls...)
+	}
 	if n, err := c.vacantRoles(ctx, m); err != nil { // SB-6707
 		return nil, err
 	} else if n > 0 {

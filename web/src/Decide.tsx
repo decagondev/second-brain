@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import type { Fetch } from "./api";
 import { call } from "./Steward";
-import { t, tn } from "./i18n";
+import { msg, t, tn } from "./i18n";
+
+const decisions: Record<string, string> = { agree: msg("agree"), decline: msg("decline"), "passed by consent": msg("passed by consent") };
+const colours: Record<string, string> = { green: msg("green"), amber: msg("amber"), red: msg("red") };
 
 // Decide and change (SB-7001 to SB-7007): who decides what and the space's proposals on its
 // home, a person's part in proposals and decisions in their own questions, and the team
@@ -94,7 +97,7 @@ export function DecideCard({ space, fetcher = fetch }: { space: string; fetcher?
               <li key={p.doc}>
                 {p.title}{" "}
                 <span className="meta">
-                  · {p.decision ? t(p.decision.decision) : t("decided by {day}", { day: p.decide_by })}
+                  · {p.decision ? t(decisions[p.decision.decision] ?? p.decision.decision) : t("decided by {day}", { day: p.decide_by })}
                   {p.mode === "consent" && ` · ${t("by consent")}`} · {tn(p.inputs?.length ?? 0, "{n} input", "{n} inputs")}
                 </span>
               </li>
@@ -270,7 +273,7 @@ export function HealthCheckCard({ space, fetcher = fetch }: { space: string; fet
                       setRatings(next);
                     }}
                   />
-                  {t(c)}
+                  {t(colours[c] ?? c)}
                 </label>
               ))}
             </fieldset>

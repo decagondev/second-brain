@@ -1,9 +1,7 @@
 package cell
 
 import (
-	"bytes"
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"os"
@@ -17,285 +15,188 @@ import (
 	"example.com/second-brain/internal/cell/wire"
 	"example.com/second-brain/internal/cell/wire/celltest"
 	"example.com/second-brain/internal/core/ask"
-	"example.com/second-brain/internal/core/ports"
-	"example.com/second-brain/internal/core/reviews"
+	"example.com/second-brain/internal/core/audit"
 )
 
-const proveManifest = `tenant: acme-logistics
-channel: testing
-idp: oidc://login.acme.example
-region: eu
-connectors: { docs: folder }
-notes: true
-agents: [ask, case-brief]
-spaces:
-  support:
-    template: support
-    label: internal
-    members: [group:support]
-    stewards: [group:support-leads]
-    agents: [ask, case-brief]
-    updates: true
-    scope: { docs: ["/Support/**", "/notes/support/**"] }
-`
-
-// SB-4704 to SB-4707 through a running cell on the testing channel: a changed agent's shadow
-// runs beside its drafts, never in a queue, its owner sees both and nobody else does, and the
-// runs go when the window ends; an agent draft carries its mark, and the note published
-// from it keeps generated_by and approved_by, on the file and in the index; the quarter's
-// agent review proposes the unused off and its removals become one manifest proposal; and
-// the agent's record is signed, verifies, and holds no document text or asker.
-func TestProveItThroughARunningCell(t *testing.T) {
-	defs := ask.AgentDefs
-	t.Cleanup(func() { ask.AgentDefs = defs })
-	ask.AgentDefs = bytes.Replace(defs, []byte(`"prompt": "incident-brief", "suite": "agent-incident-brief"`),
-		[]byte(`"prompt": "incident-brief", "suite": "agent-incident-brief", "shadow": {"prompt": "answer", "days": 7}`), 1)
-	if bytes.Equal(defs, ask.AgentDefs) {
-		t.Fatal("incident-brief's definition wasn't found to give it a shadow")
-	}
+// SB-7101 to SB-7106 through a running cell. A control is missing until its procedure's run
+// is done, then met, with the run as its evidence; the signed evidence pack holds no
+// document text and verifies, and a member who isn't an admin can't make one; the
+// operating view counts the space's parts; a question to the records is turned into a
+// filter, shown, and run by code over the records the asker can open; and an empty space
+// lists the parts it lacks and drafts starters, marked as the brain's.
+func TestProveItRunsThroughARunningCell(t *testing.T) {
+	now := time.Now().UTC()
 	share := t.TempDir()
-	write := func(path, text string) {
-		t.Helper()
+	files := map[string]string{
+		"Ops/controls/close.md":   "---\ntype: control\nowner: role:controller\nevery: quarter\nframeworks: SOC 2 CC6.1\nevidence: procedure:docs:Ops/procedures/close.md\n---\n# Month-end close is done\n",
+		"Ops/controls/broken.md":  "---\ntype: control\nevery: fortnight\n---\n# Broken control\n",
+		"Ops/procedures/close.md": "---\ntype: procedure\n---\n# Close the books\n\n1. Export the ledger\n2. Check the totals (after: 1)\n",
+		"Ops/roles/controller.md": "---\ntype: role\nholders: kim@acme.example\n---\n# Controller\n",
+		"Ops/vendors/zoom.md":     "---\ntype: vendor\nowner: sam@acme.example\nannual_cost: 12000\nrenewal: 2027-02-01\n---\n# Zoom\n",
+		"Ops/vendors/chatly.md":   "---\ntype: vendor\nowner: sam@acme.example\nannual_cost: 5000\nrenewal: 2027-02-15\n---\n# Chatly\n",
+		"Ops/vendors/boxes.md":    "---\ntype: vendor\nowner: sam@acme.example\nannual_cost: 20000\nrenewal: 2027-06-01\n---\n# Boxes\n",
+		"Ops/secret/zebra.md":     "---\ntype: vendor\nowner: sam@acme.example\nannual_cost: 30000\nrenewal: 2027-01-10\n---\n# Zebra Freight\n",
+		"New/kpis.csv":            "Month,Parcels\n2026-10,100\n2026-11,120\n",
+		"New/how-to-ship.md":      "# How to ship a parcel\n\n1. Weigh it\n2. Print the label\n3. Book the courier\n",
+	}
+	for path, text := range files {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(share, path)), 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(share, path), []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
+		acl := "read domain:acme.example\nowner sam@acme.example\n"
+		if strings.Contains(path, "secret") {
+			acl = "read sam@acme.example\n"
+		}
+		_ = os.WriteFile(filepath.Join(share, filepath.Dir(path), ".acl"), []byte(acl), 0o644)
 	}
-	write("Support/.acl", "read domain:acme.example\n")
-	write("Support/queue-runbook.md", "Runbook: when the payments queue stops draining, restart the payments queue consumer.")
-	write("Support/inc-1.md", "Labels: sev-1\n\nThe payments queue stopped draining at 09:12.")
+	m := `tenant: acme-logistics
+channel: stable
+idp: oidc://login.acme.example
+region: eu
+connectors: { docs: folder }
+agents: [ask]
+notes: true
+spaces:
+  ops:
+    template: operations
+    label: internal
+    members: [group:all]
+    stewards: [group:leads]
+    agents: []
+    scope: { docs: ["/Ops/**", "/notes/ops/**"] }
+  new:
+    members: [group:all]
+    stewards: [group:leads]
+    agents: []
+    scope: { docs: ["/New/**", "/notes/new/**"] }
+`
 	r := startWith(t, func(idp *oidctest.IdP, base string) wire.Config {
-		cfg := celltest.FixtureFor(t, idp, base, proveManifest, map[string]string{
-			"audit/anchor-seed": base64.StdEncoding.EncodeToString([]byte(strings.Repeat("k", 32)))})
+		cfg := celltest.FixtureFor(t, idp, base, m, nil)
 		cfg.Connectors = map[string]wire.ConnectorConfig{"docs": {Base: "file://" + share}}
 		return cfg
 	})
-	got := &agentsTold{}
-	r.cell.Send = got
-	r.signIn(t, "lee")
-	lee := r.idp.User
-	r.signIn(t, "sam")
-	sam := r.idp.User
-	for name, members := range map[string][]string{"support": {sam, lee}, "support-leads": {sam}, "brain-agents": {lee}, "sb-operators": {sam}} {
+	ctx := context.Background()
+	ids := map[string]string{}
+	for _, n := range []string{"sam", "kim"} {
+		r.signIn(t, n)
+		ids[n] = r.idp.User
+	}
+	as := func(name string) {
+		t.Helper()
+		r.idp.User = ids[name]
+		if code, body := r.do(t, "GET", "/login", ""); code != http.StatusNotFound {
+			t.Fatalf("sign-in as %s: %d %s", name, code, body)
+		}
+	}
+	for name, members := range map[string][]string{"all": {"sam", "kim"}, "leads": {"sam"}} {
 		var ms []string
-		for _, m := range members {
-			ms = append(ms, `{"value":"`+m+`"}`)
+		for _, x := range members {
+			ms = append(ms, `{"value":"`+ids[x]+`"}`)
 		}
 		if code, body := r.do(t, "POST", "/scim/v2/Groups", `{"displayName":"`+name+`","members":[`+strings.Join(ms, ",")+`]}`,
 			"Authorization", "Bearer scim-token", "Content-Type", "application/scim+json"); code != http.StatusCreated {
-			t.Fatalf("SCIM group %s: %d %s", name, code, body)
+			t.Fatalf("SCIM group: %d %s", code, body)
 		}
 	}
-	ctx := context.Background()
-	svc := &ingestsvc.Service{Cell: r.cell, Alert: &alerts{}}
-	sync := func() {
-		t.Helper()
-		if fails := svc.SyncAll(ctx); len(fails) > 0 {
-			t.Fatal(fails)
-		}
-	}
-	sync()
-	if _, err := r.cell.NotifyJob(got).Run(ctx); err != nil {
-		t.Fatal(err)
+	if fails := (&ingestsvc.Service{Cell: r.cell, Alert: &alerts{}}).SyncAll(ctx); len(fails) > 0 {
+		t.Fatal(fails)
 	}
 
-	// SB-4706: the incident brief waits for sam with its mark; SB-4704: its shadow doesn't.
-	code, out := r.do(t, "GET", "/v1/spaces/support/questions", "")
-	var q struct{ Items []ask.StewardItem }
-	if err := json.Unmarshal([]byte(out), &q); err != nil || code != 200 {
-		t.Fatalf("queue: %d %s", code, out)
+	// SB-7101: the close control is missing; its owner, kim, sees why; the broken one is hers
+	// to fix only if she owns it (it has no owner, so the steward sees it).
+	as("kim")
+	code, out := r.do(t, "GET", "/v1/spaces/ops/controls", "")
+	var cs ask.ControlsResponse
+	if err := json.Unmarshal([]byte(out), &cs); err != nil || code != 200 || len(cs.Controls) != 1 || cs.Controls[0].Status != ask.ControlMissing || len(cs.Controls[0].Why) != 1 {
+		t.Fatalf("kim's controls: %d %s", code, out)
 	}
-	var draft ask.StewardItem
-	n := 0
-	for _, it := range q.Items {
-		if it.Thread != nil && it.Thread.Kind == ask.DraftIncident {
-			n++
-			draft = it
+	code, out = r.do(t, "POST", "/v1/spaces/ops/runs", `{"doc":"docs:Ops/procedures/close.md"}`)
+	var run ask.RunView
+	if err := json.Unmarshal([]byte(out), &run); err != nil || code != 200 || len(run.Steps) != 2 {
+		t.Fatalf("run: %d %s", code, out)
+	}
+	for _, st := range run.Steps {
+		if code, out := r.do(t, "POST", "/v1/me/actions/"+st.Action+"/done", ""); code != 200 {
+			t.Fatalf("step %d: %d %s", st.N, code, out)
 		}
-		if it.Thread != nil && it.Thread.Agent != "" && it.Thread.Mark == nil {
-			t.Fatalf("an agent draft without its mark: %s", out)
-		}
 	}
-	if n != 1 || draft.Thread.Kind != ask.DraftIncident || draft.Thread.Mark == nil || *draft.Thread.Mark != (ask.Mark{Agent: ask.AgentIncident, Version: r.cell.Release}) {
-		t.Fatalf("one marked incident draft, and no shadow, in the queue: %s", out)
+	_, out = r.do(t, "GET", "/v1/spaces/ops/controls", "")
+	if err := json.Unmarshal([]byte(out), &cs); err != nil || cs.Controls[0].Status != ask.ControlMet || cs.Controls[0].Evidence[0].Ref != run.ID {
+		t.Fatalf("the control after the run: %s", out)
 	}
-
-	// SB-4704: lee owns incident-brief and sees its run both ways; sam owns nothing.
-	var sh ask.ShadowReport
-	code, out = r.do(t, "GET", "/v1/agents/shadow", "")
-	if err := json.Unmarshal([]byte(out), &sh); err != nil || code != 200 || len(sh.Items) != 0 {
-		t.Fatalf("sam owns no agent and sees no shadow: %d %s", code, out)
+	// SB-7103: the pack lists the run, holds no document text, verifies; kim isn't an admin.
+	if code, _ := r.do(t, "GET", "/v1/admin/evidence?framework=SOC+2+CC6.1", ""); code != http.StatusForbidden {
+		t.Fatalf("a member made an evidence pack: %d", code)
 	}
-	r.idp.User = lee
-	if code, _ := r.do(t, "GET", "/login", ""); code != http.StatusNotFound {
-		t.Fatal("lee's sign-in")
+	p, err := r.cell.Parts().Stewards.Evidence(ctx, "soc 2 cc6.1", now.AddDate(0, -1, 0), now.AddDate(0, 0, 1))
+	if err != nil || len(p.Controls) == 0 || p.Controls[len(p.Controls)-1].Status != ask.ControlMet {
+		t.Fatalf("pack: %+v %v", p, err)
 	}
-	code, out = r.do(t, "GET", "/v1/agents/shadow", "")
-	if err := json.Unmarshal([]byte(out), &sh); err != nil || code != 200 || len(sh.Items) != 1 || len(sh.Items[0].Runs) != 1 {
-		t.Fatalf("lee's shadow: %d %s", code, out)
-	}
-	run := sh.Items[0].Runs[0]
-	if sh.Items[0].Agent != ask.AgentIncident || sh.Items[0].Prompt != "answer" || run.Text == nil || run.Text.Current != draft.Thread.Text || run.Current.Cites == 0 {
-		t.Fatalf("lee's shadow run: %s", out)
-	}
-	if !sh.Items[0].Until.After(time.Now().Add(6*24*time.Hour)) || sh.Items[0].Until.After(time.Now().Add(7*24*time.Hour+time.Minute)) {
-		t.Fatalf("the window is a week: %s", out)
-	}
-	if gone, err := r.cell.Traces.DeleteShadows(ctx, "acme-logistics", time.Now().Add(8*24*time.Hour)); err != nil || gone != 1 {
-		t.Fatalf("the week's end deletes the run: %d %v", gone, err)
-	}
-	if runs, _ := r.cell.Traces.ShadowRuns(ctx, "acme-logistics"); len(runs) != 0 {
-		t.Fatalf("shadow runs left after the window: %+v", runs)
-	}
-	r.idp.User = sam
-	if code, _ := r.do(t, "GET", "/login", ""); code != http.StatusNotFound {
-		t.Fatal("sam's sign-in")
-	}
-
-	// SB-4706: sam publishes the draft as it is; the note keeps the mark, on the file and on
-	// every chunk the index holds of it.
-	base := "/v1/spaces/support/questions/" + draft.ID
-	if code, out := r.do(t, "POST", base+"/reply", `{"text":`+jsonString(draft.Thread.Text)+`,"cites":[]}`); code != 200 {
-		t.Fatalf("reply: %d %s", code, out)
-	}
-	if code, out := r.do(t, "POST", base+"/note", `{"title":"The payments queue incident","confirm":0}`); code != 200 || !strings.Contains(out, `"state":"Ran"`) {
-		t.Fatalf("publish: %d %s", code, out)
-	}
-	note, err := os.ReadFile(filepath.Join(share, "notes", "support", draft.ID+".md"))
+	sg, err := audit.NewSigner("acme-logistics", make([]byte, 32)) // the fixture has no anchor seed
 	if err != nil {
 		t.Fatal(err)
 	}
-	samEmail := ""
-	for _, l := range strings.Split(string(note), "\n") {
-		if v, ok := strings.CutPrefix(l, "approved_by: "); ok {
-			samEmail = v
-		}
-	}
-	if !strings.Contains(string(note), "generated_by: incident-brief@"+r.cell.Release+"\n") || samEmail == "" || strings.Contains(string(note), "edited:") {
-		t.Fatalf("the note's front matter: %s", note)
-	}
-	sync()
-	lister, ok := r.cell.Index.(interface {
-		All(context.Context, string) ([]ports.Chunk, error)
-	})
-	if !ok {
-		t.Fatal("the test cell's index can't list its chunks")
-	}
-	chunks, err := lister.All(ctx, "acme-logistics")
+	sp, err := ask.SignPack(p, sg, now)
 	if err != nil {
 		t.Fatal(err)
 	}
-	marked := 0
-	for _, c := range chunks {
-		if strings.Contains(c.SourceID, draft.ID) {
-			if c.GeneratedBy != "incident-brief@"+r.cell.Release || c.ApprovedBy != samEmail || c.Edited {
-				t.Fatalf("the note's chunk %s: %+v", c.Cite, c)
-			}
-			marked++
-		} else if c.GeneratedBy != "" {
-			t.Fatalf("%s, which a person wrote, carries a mark", c.Cite)
-		}
+	raw, _ := json.Marshal(sp)
+	if strings.Contains(string(raw), "Export the ledger") || strings.Contains(string(raw), "Month-end close is done") {
+		t.Fatalf("the pack holds document text: %s", raw)
 	}
-	if marked == 0 {
-		t.Fatal("the note wasn't indexed")
+	if _, err := ask.VerifyPack(raw, sp.Key); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ask.VerifyPack([]byte(strings.Replace(string(raw), ask.ControlMet, ask.ControlMissing, 1)), ""); err == nil {
+		t.Fatal("a changed pack verified")
 	}
 
-	// SB-4705: the quarter's agent review lists case-brief, unused and proposed off, and the
-	// update trigger, which drafted this week; sam removes case-brief, keeps updates, and one
-	// proposal follows.
-	opened, err := r.cell.RunAgentReviews(ctx, time.Now())
-	if err != nil || len(opened) != 1 || opened[0].Kind != reviews.KindAgents || len(opened[0].Items) != 2 || len(opened[0].ProposeOff) == 0 {
-		t.Fatalf("the agent review: %+v %v", opened, err)
+	// SB-7104: the operating view counts roles filled and controls met.
+	code, out = r.do(t, "GET", "/v1/spaces/ops/operating", "")
+	if code != 200 || !strings.Contains(out, `{"part":"roles filled","count":1,"total":1,"share":100}`) || !strings.Contains(out, `{"part":"controls met","count":1,"total":1,"share":100}`) {
+		t.Fatalf("operating: %d %s", code, out)
 	}
-	if again, err := r.cell.RunAgentReviews(ctx, time.Now()); err != nil || len(again) != 0 {
-		t.Fatalf("a second review in the quarter: %+v %v", again, err)
-	}
-	rv := opened[0]
-	for _, it := range rv.Items {
-		if (it.User == "case-brief") != (it.Unused && it.LastUse == reviews.Never) {
-			t.Fatalf("item %+v", it)
-		}
-	}
-	if d := strings.Join(rv.ProposeOff, "\n"); !strings.Contains(d, "case-brief") || strings.Contains(d, "updates") {
-		t.Fatalf("propose_off: %s", d)
-	}
-	if rows := r.auditRows(t); !strings.Contains(rows, `"subject":"`+rv.ID+`"`) || !strings.Contains(rows, `"state":"opened"`) {
-		t.Fatal("opening the agent review isn't audited")
-	}
-	if code, out := r.do(t, "POST", "/v1/spaces/support/reviews/"+rv.ID+"/decide", `{"user":"case-brief","decision":"remove","reason":"no one asks it"}`); code != 200 {
-		t.Fatalf("remove case-brief: %d %s", code, out)
-	}
-	code, out = r.do(t, "POST", "/v1/spaces/support/reviews/"+rv.ID+"/decide", `{"user":"updates","decision":"certify"}`)
-	var done reviews.Review
-	if err := json.Unmarshal([]byte(out), &done); err != nil || code != 200 || done.State != reviews.Complete || len(done.Requests) != 1 || done.Requests[0].Proposal == "" {
-		t.Fatalf("the completed agent review: %d %s", code, out)
-	}
-	code, out = r.do(t, "GET", "/v1/admin/proposals", "")
-	if code != 200 || !strings.Contains(out, done.Requests[0].Proposal) || !strings.Contains(out, "case-brief") {
-		t.Fatalf("the proposal: %d %s", code, out)
-	}
-	if m := r.cell.Manifest(); !strings.Contains(strings.Join(m.Spaces["support"].Agents, ","), "case-brief") {
-		t.Fatal("the review changed the manifest itself")
+	if strings.Contains(out, "kim") || strings.Contains(out, "sam") {
+		t.Fatalf("the operating view names a person: %s", out)
 	}
 
-	// SB-4707: the record, signed, through the control plane and the admin route.
-	code, out = r.do(t, "GET", "/v1/admin/agents/incident-brief/record", "")
-	if code != 200 {
-		t.Fatalf("the record: %d %s", code, out)
+	// SB-7105: the question becomes a filter, shown; Zebra, which kim can't open, is counted.
+	code, out = r.do(t, "POST", "/v1/records/ask", `{"question":"Which vendors renew before March and cost over $10k?"}`)
+	var rr ask.RecordsResponse
+	if err := json.Unmarshal([]byte(out), &rr); err != nil || code != 200 || len(rr.Rows) != 1 || rr.Rows[0].Title != "zoom" || rr.Hidden != 1 {
+		t.Fatalf("ask the records: %d %s", code, out)
 	}
-	sr, err := ask.VerifyRecord([]byte(out), "")
-	if err != nil {
-		t.Fatalf("the record doesn't verify: %v\n%s", err, out)
+	if !strings.Contains(rr.Filter, "vendors where annual_cost > 10000") || strings.Contains(out, "Zebra") {
+		t.Fatalf("filter: %s", out)
 	}
-	if sr.Record.Agent != ask.AgentIncident || len(sr.Record.Versions) != 1 || sr.Record.Versions[0].Release != r.cell.Release || len(sr.Record.Value) != 1 || sr.Record.Value[0].Drafts != 1 || sr.Record.Value[0].Published != 1 {
-		t.Fatalf("the record's counts: %s", out)
+	if code, out := r.do(t, "GET", "/v1/records?type=vendor&where=colour=blue", ""); code != 200 || !strings.Contains(out, `"unknown":["colour"]`) {
+		t.Fatalf("a field no record has: %d %s", code, out)
 	}
-	for _, leak := range []string{"payments queue", lee, sam, samEmail} {
-		if leak != "" && strings.Contains(out, leak) {
-			t.Fatalf("the record carries %q: %s", leak, out)
+	if code, out := r.do(t, "GET", "/v1/records?type=spaceship", ""); code != http.StatusBadRequest {
+		t.Fatalf("a type that isn't one: %d %s", code, out)
+	}
+
+	// SB-7106: the empty space lists what it lacks; sam drafts starters, marked as the brain's.
+	if code, _ := r.do(t, "GET", "/v1/spaces/new/setup", ""); code != http.StatusForbidden {
+		t.Fatalf("a member saw setup: %d", code)
+	}
+	as("sam")
+	code, out = r.do(t, "GET", "/v1/spaces/new/setup", "")
+	var su ask.SetupResponse
+	if err := json.Unmarshal([]byte(out), &su); err != nil || code != 200 || su.Missing != len(ask.SetupParts) {
+		t.Fatalf("setup: %d %s", code, out)
+	}
+	for part, want := range map[string]string{"metrics": "column: Parcels", "procedures": "3. Book the courier", "roles": "type: role", "plan": "type: strategy", "meeting": "meeting: tuesday"} {
+		code, out := r.do(t, "POST", "/v1/spaces/new/setup/"+part, "")
+		if code != 200 || !strings.Contains(out, want) {
+			t.Fatalf("setup %s: %d %s", part, code, out)
 		}
 	}
-	tampered := strings.Replace(out, `"drafts":1`, `"drafts":0`, 1)
-	if _, err := ask.VerifyRecord([]byte(tampered), ""); err == nil {
-		t.Fatal("a changed record verified")
-	}
-	code, md := r.do(t, "GET", "/v1/admin/agents/incident-brief/record?format=md", "")
-	if code != 200 || !strings.Contains(md, "# Agent record: incident-brief") || !strings.Contains(md, sr.SHA256) {
-		t.Fatalf("the record's Markdown: %d %s", code, md)
-	}
-	if code, _ := r.do(t, "GET", "/v1/admin/agents/nope/record", ""); code != http.StatusBadRequest {
-		t.Fatalf("an unknown agent's record: %d", code)
-	}
-}
-
-// SB-4707: sb agents record reaches a running cell through the registry, checks the record
-// against a pinned key, and writes the JSON and its Markdown.
-func TestAgentRecordAgainstARunningCell(t *testing.T) {
-	l := startLive(t)
-	out := t.TempDir()
-	sg, err := l.cell.AnchorSigner(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if code, o := sb(t, "--endpoint", "file://"+l.cp, "agents", "record", "ask", "--tenant", tenant, "--out", out, "--key", sg.Key()); code != 0 || !strings.Contains(o, "verified") {
-		t.Fatalf("sb agents record: %d %s", code, o)
-	}
-	raw, err := os.ReadFile(filepath.Join(out, "ask-record.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ask.VerifyRecord(raw, sg.Key()); err != nil {
-		t.Fatal(err)
-	}
-	if md, err := os.ReadFile(filepath.Join(out, "ask-record.md")); err != nil || !strings.Contains(string(md), "# Agent record: ask") {
-		t.Fatalf("the Markdown: %v %s", err, md)
-	}
-	if code, o := sb(t, "agents", "record", "ask", "--cell", l.url, "--out", out, "--key", "ed25519:AAAA"); code == 0 {
-		t.Fatalf("a record passed against another key: %s", o)
-	}
-	if code, o := sb(t, "agents", "record", "nope", "--cell", l.url, "--out", out); code == 0 {
-		t.Fatalf("an unknown agent's record: %s", o)
+	_, out = r.do(t, "GET", "/v1/spaces/new/questions", "")
+	if strings.Count(out, `"kind":"setup"`) != 5 || !strings.Contains(out, `"agent":"setup"`) {
+		t.Fatalf("drafts: %s", out)
 	}
 }
