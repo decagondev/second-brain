@@ -798,6 +798,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		app.LeftOff = legwork.LeftOff // SB-5805: a direct message's first of the day
 		app.Issues = stewards         // SB-6902: /issue
 		app.Chief = legwork           // SB-7303: @chief in a direct message
+		app.Door = stewards           // SB-8103: request: in a direct message
 	}
 	withIssues(teamsRules, stewards, legwork)
 	api.Legwork{Service: legwork, Release: c.Release, NewID: newID, Paused: c.Kill.Paused}.Register(mux)

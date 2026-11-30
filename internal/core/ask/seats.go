@@ -143,7 +143,12 @@ type Briefing struct {
 	People   []string   `json:"people"`
 	Regrant  []string   `json:"grants_to_sign_again"`
 	Acts     int        `json:"agent_acts"`
-	Text     string     `json:"text"`
+	// LastHolders are who held the role before, and Handover the documents they own that
+	// the new holder can open now, newest first (SB-8105); HandoverHidden counts the rest.
+	LastHolders    []string   `json:"last_holders"`
+	Handover       []PackLine `json:"handover"`
+	HandoverHidden int        `json:"handover_hidden"`
+	Text           string     `json:"text"`
 }
 
 // RoleBriefing is role's briefing for s, one of its active holders (SB-8005).
@@ -162,7 +167,11 @@ func (x Stewards) RoleBriefing(ctx context.Context, s tenancy.Scope, name, role 
 	if err != nil {
 		return Briefing{}, err
 	}
-	b := Briefing{Space: name, Role: role, Agent: m.Agent, Open: []string{}, Coverage: []string{}, Pack: []PackLine{}, People: []string{}, Regrant: []string{}, Hidden: pack.Hidden}
+	b := Briefing{Space: name, Role: role, Agent: m.Agent, Open: []string{}, Coverage: []string{}, Pack: []PackLine{}, People: []string{}, Regrant: []string{}, Hidden: pack.Hidden,
+		LastHolders: []string{}, Handover: []PackLine{}}
+	if err := x.lastHandover(ctx, s, name, role, &b); err != nil { // SB-8105
+		return Briefing{}, err
+	}
 	for _, l := range pack.Lines {
 		switch l.Kind {
 		case PackPerson:
@@ -237,6 +246,17 @@ func briefingText(b Briefing) string {
 	}
 	list("Documents to read", docs)
 	list("People", b.People)
+	if len(b.LastHolders) > 0 { // SB-8105
+		hand := make([]string, 0, len(b.Handover))
+		for _, l := range b.Handover {
+			hand = append(hand, l.Title)
+		}
+		list("From "+strings.Join(b.LastHolders, ", ")+", who held the role before you: documents they own", hand)
+		if b.HandoverHidden > 0 {
+			fmt.Fprintf(&t, "%d more of their documents are ones you can't open.\n\n", b.HandoverHidden)
+		}
+		t.WriteString("If they are still here, they can write you a handover brief from the Handover tab.\n\n")
+	}
 	list("Grants to sign again (a grant covers only its signer)", b.Regrant)
 	if b.Agent != "" {
 		fmt.Fprintf(&t, "%s has acted %d times for this role; its record has each act.\n", b.Agent, b.Acts)

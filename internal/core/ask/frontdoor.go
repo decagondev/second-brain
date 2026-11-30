@@ -48,7 +48,24 @@ type DoorResponse struct {
 	Due     *time.Time   `json:"due,omitempty"`
 	Choices []DoorChoice `json:"choices"`
 	Why     string       `json:"why,omitempty"`
+	// By says how the role was chosen: code (shared words) or model (the small tier, when
+	// no words matched), or the asker (SB-8103).
+	By string `json:"by,omitempty"`
+	// Stewards is the space whose stewards got a request nothing matched, as a question
+	// (SB-8103); Question is its id.
+	Stewards string `json:"stewards,omitempty"`
+	Question string `json:"question,omitempty"`
 }
+
+// How the front door chose.
+const (
+	DoorByCode  = "code"
+	DoorByModel = "model"
+	DoorByAsker = "asker"
+)
+
+// DoorPrompt is the prompt the small tier chooses a role with when no words matched.
+const DoorPrompt = "front-door"
 
 // doorWords are a text's words of four letters or more, cut to their first five, so that
 // "invoice" and "invoices" meet.
@@ -71,25 +88,39 @@ func (x Stewards) FrontDoor(ctx context.Context, s tenancy.Scope, req DoorReques
 	if strings.TrimSpace(req.Text) == "" {
 		return DoorResponse{}, fmt.Errorf("%w: a request has text", ErrInvalid)
 	}
-	choices, err := x.doorChoices(ctx, s, req.Text)
+	choices, err := x.doorChoices(ctx, s, req.Text, false)
 	if err != nil {
 		return DoorResponse{}, err
 	}
-	out := DoorResponse{Choices: []DoorChoice{}}
+	out := DoorResponse{Choices: []DoorChoice{}, By: DoorByCode}
 	var pick *DoorChoice
+	if len(choices) == 0 && req.Space == "" && req.Role == "" { // SB-8103: the small tier, then the asker's own stewards
+		all, err := x.doorChoices(ctx, s, req.Text, true)
+		if err != nil {
+			return DoorResponse{}, err
+		}
+		if c, why, ok := x.doorByModel(ctx, req.Text, all); ok {
+			pick, out.By, out.Why = &c, DoorByModel, why
+		} else {
+			return x.doorToStewards(ctx, s, req.Text)
+		}
+	}
 	switch {
+	case pick != nil:
 	case req.Space != "" || req.Role != "":
-		for i := range choices {
-			if choices[i].Space == req.Space && choices[i].Role == req.Role {
-				pick = &choices[i]
+		all, err := x.doorChoices(ctx, s, req.Text, true) // the asker may choose any role the model could have
+		if err != nil {
+			return DoorResponse{}, err
+		}
+		for i := range all {
+			if all[i].Space == req.Space && all[i].Role == req.Role {
+				pick = &all[i]
 			}
 		}
 		if pick == nil {
 			return DoorResponse{}, fmt.Errorf("%w: %s/%s doesn't take requests like this from you", ErrInvalid, req.Space, req.Role)
 		}
-	case len(choices) == 0:
-		out.Why = "no role you can send requests to says it does this; ask a space directly"
-		return out, nil
+		out.By = DoorByAsker
 	case len(choices) > 1 && choices[0].score == choices[1].score:
 		out.Why = "more than one role does this; choose one"
 		for i := 0; i < len(choices) && i < MaxDoorChoices; i++ {
@@ -116,8 +147,8 @@ func (x Stewards) FrontDoor(ctx context.Context, s tenancy.Scope, req DoorReques
 
 // doorChoices are the roles whose responsibilities take text, best first: in each space s
 // is a member of that takes requests, each responsibility with a request trigger that shares
-// a word with text, scored by the words shared.
-func (x Stewards) doorChoices(ctx context.Context, s tenancy.Scope, text string) ([]DoorChoice, error) {
+// a word with text, scored by the words shared; with all, those that share none too.
+func (x Stewards) doorChoices(ctx context.Context, s tenancy.Scope, text string, all bool) ([]DoorChoice, error) {
 	if x.Requests == nil {
 		return nil, nil
 	}
@@ -177,7 +208,7 @@ func (x Stewards) doorChoices(ctx context.Context, s tenancy.Scope, text string)
 							score++
 						}
 					}
-					if score > 0 {
+					if score > 0 || all {
 						out = append(out, DoorChoice{Space: name, Role: m.Name, Responsibility: resp.Text, Category: category, score: score})
 					}
 				}

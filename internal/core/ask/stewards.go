@@ -561,7 +561,7 @@ func (x Stewards) ReplyBoth(ctx context.Context, s tenancy.Scope, name, id, text
 }
 
 func (x Stewards) reply(ctx context.Context, s tenancy.Scope, name, id, text string, cites []string) (StewardQuestion, error) {
-	if _, _, err := x.steward(ctx, s, name); err != nil {
+	if _, _, _, err := x.stewardFor(ctx, s, name, id); err != nil { // SB-8107: or the holder its duty draft is for
 		return StewardQuestion{}, err
 	}
 	if _, err := x.question(ctx, name, id); err != nil {
@@ -722,7 +722,7 @@ func (x Stewards) Note(ctx context.Context, s tenancy.Scope, name, id string, re
 	if x.Bus == nil || x.Readers == nil {
 		return NoteResult{}, fmt.Errorf("%w: this cell doesn't publish notes (sb-tenant(5), notes)", ErrInvalid)
 	}
-	stewards, label, err := x.steward(ctx, s, name)
+	stewards, label, holder, err := x.stewardFor(ctx, s, name, id) // SB-8107
 	if err != nil {
 		return NoteResult{}, err
 	}
@@ -806,6 +806,9 @@ func (x Stewards) Note(ctx context.Context, s tenancy.Scope, name, id string, re
 	for _, g := range s.Groups() {
 		groups = append(groups, "group:"+g)
 	}
+	if holder { // SB-8107: the holder counts as a steward of this one draft (stewardFor added them to stewards)
+		groups = append(groups, "user:"+s.User())
+	}
 	a, err := x.Bus.Invoke(ctx, s, toolbus.Call{Agent: "steward", Tool: NoteTool, Target: p.Path, Payload: payload,
 		Context: map[string]any{"stewards": stewards, "groups": groups}})
 	if err != nil {
@@ -821,6 +824,11 @@ func (x Stewards) Note(ctx context.Context, s tenancy.Scope, name, id string, re
 			return nil
 		}); err != nil {
 			return out, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
+		}
+		if holder && !republish { // SB-8107: the stewards are told once, and may retire it
+			if err := x.tellDutyPublished(ctx, name, owner, title, a.Receipt); err != nil {
+				return out, err
+			}
 		}
 	}
 	return out, nil

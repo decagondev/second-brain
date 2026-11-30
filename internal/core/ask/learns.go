@@ -30,6 +30,9 @@ var stepAskedRe = regexp.MustCompile(`(?i)\bStep (\d+)\b`)
 // DraftProcedureChange is a change to a procedure suggested from its runs (SB-8001).
 const DraftProcedureChange = "procedure-change"
 
+// CodeDraftedNote ends a draft code wrote because no model could (SB-8102).
+const CodeDraftedNote = "(Drafted by code: no model could write the change.)"
+
 // ProcedureChanges is the monthly part for procedures (SB-8001), on the month's first days:
 // a step that was skipped, or that its person was asked about (a failed check, nothing to
 // cite, a rule), in at least MinStepRuns of last month's runs gets a change suggested to the
@@ -118,10 +121,13 @@ func (x Stewards) ProcedureChanges(ctx context.Context, now time.Time) ([]WorkNo
 				}
 				text := fmt.Sprintf("Step %d of %s was skipped, or its person was asked about it, in %d runs in %s: %s. Its procedure's owner may change the step; publishing it runs the procedure's gate again, and agents don't run it until it passes.",
 					n, proc, len(rs), month, strings.Join(rs, ", "))
-				q := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: RuleAsker, Space: SpaceKey(name), At: now.UTC(), Question: title,
-					Thread: &SavedThread{Text: text, Kind: DraftProcedureChange, Sources: []string{proc}}}
-				if err := x.Store.PutStewardQuestion(ctx, q); err != nil {
-					return nil, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
+				q, ok := x.changeByModel(ctx, name, proc, n, title, text) // SB-8102: the sop-steps agent writes the change
+				if !ok {
+					q = StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: RuleAsker, Space: SpaceKey(name), At: now.UTC(), Question: title,
+						Thread: &SavedThread{Text: text + " " + CodeDraftedNote, Kind: DraftProcedureChange, Sources: []string{proc}}}
+					if err := x.Store.PutStewardQuestion(ctx, q); err != nil {
+						return nil, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
+					}
 				}
 				queue = append(queue, q)
 				if to := x.usersOf(ctx, x.stewardEmails(ctx, name)); len(to) > 0 {
@@ -360,6 +366,8 @@ func (x Stewards) bindingDecisions(ctx context.Context, name string, a AgentAct,
 
 // StaffingLine is one role without an agent and what says an agent would help (SB-8007).
 type StaffingLine struct {
+	// Space is the role's space, on the company-wide list and in planning (SB-8104).
+	Space      string   `json:"space,omitempty"`
 	Role       string   `json:"role"`
 	Gated      []string `json:"procedures_passed"` // its procedures that passed their gate
 	Triggers   int      `json:"responsibilities_with_triggers"`
@@ -384,6 +392,11 @@ func (x Stewards) Staffing(ctx context.Context, s tenancy.Scope, name string) (S
 	if _, _, err := x.steward(ctx, s, name); err != nil {
 		return StaffingList{}, err
 	}
+	return x.staffing(ctx, name)
+}
+
+// staffing is space name's staffing list, for a reader already checked.
+func (x Stewards) staffing(ctx context.Context, name string) (StaffingList, error) {
 	out := StaffingList{Space: name, Lines: []StaffingLine{}, Method: StaffingMethod}
 	cand, err := x.candidates(ctx, []string{name}, RecordRole)
 	if err != nil {
@@ -410,7 +423,7 @@ func (x Stewards) Staffing(ctx context.Context, s tenancy.Scope, name string) (S
 		if err != nil {
 			return StaffingList{}, err
 		}
-		l := StaffingLine{Role: m.Name}
+		l := StaffingLine{Space: name, Role: m.Name}
 		words := ""
 		for _, c := range lines {
 			words += " " + c.Text

@@ -24,6 +24,7 @@ func (h Legwork) registerOrchestrator(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/orchestrator/plans/{id}/stop", h.stopPlan)
 	mux.HandleFunc("GET /v1/orchestrator/brief", h.brief)
 	mux.HandleFunc("GET /v1/admin/work", h.controlRoom)
+	mux.HandleFunc("GET /v1/admin/staffing", h.companyStaffing) // SB-8104
 	mux.HandleFunc("POST /v1/me/work/{id}/hand", h.hand)
 	mux.HandleFunc("POST /v1/spaces/{name}/heads/rehearse", h.rehearse)
 	mux.HandleFunc("GET /v1/spaces/{name}/heads/rehearsals", h.rehearsals)
@@ -161,6 +162,24 @@ func (h Legwork) brief(w http.ResponseWriter, r *http.Request) {
 	out, err := h.Service.MorningBrief(r.Context(), s, since)
 	if err != nil {
 		h.orchFail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", out)
+}
+
+// companyStaffing is where an agent would help next across the company, for operators (SB-8104).
+func (h Legwork) companyStaffing(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	out, err := h.Service.CompanyStaffing(r.Context(), s)
+	if err != nil {
+		if errors.Is(err, ask.ErrNotOperator) {
+			h.k().out().fail(w, "", errs.New(errs.EPERM, "You need the operator role for this."))
+			return
+		}
+		h.fail(w, err)
 		return
 	}
 	h.k().out().ok(w, "", out)

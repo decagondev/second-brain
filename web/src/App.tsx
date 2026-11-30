@@ -16,7 +16,7 @@ import { ClarifyView } from "./Clarify";
 import { StartHere, WhatChanged, WhosWho } from "./Start";
 import { Goals, PoliciesToRead, Requests, TeamUpdates } from "./Company";
 import { IssuesCard, RaiseIssue, ScorecardCard } from "./RunWeek";
-import { ProceduresCard, RolesCard } from "./WhoDoes";
+import { DutiesCard, ProceduresCard, RolesCard, StaffingCard } from "./WhoDoes";
 import { PlanCard } from "./Strategy";
 import { DecideCard, HealthCheckCard } from "./Decide";
 import { AskRecords, ControlsCard, OperatingCard, SetupCard } from "./Prove";
@@ -420,6 +420,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {space && turns.length === 0 && <WhosWho space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <RolesCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <ProceduresCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <StaffingCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <CalendarCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <VendorsCard space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <RisksCard space={space.replace(BRANCH, "")} fetcher={fetcher} />}
@@ -744,6 +745,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
       <div role="tabpanel" id={`${base}-panel-questions`} aria-labelledby={`${base}-tab-questions`} hidden={tab !== "questions"}>
         {tab === "questions" && <MorningBrief fetcher={fetcher} />}
         {tab === "questions" && <MyAgents fetcher={fetcher} />}
+        {tab === "questions" && <DutiesCard fetcher={fetcher} />}
         {tab === "questions" && <QuestionsView fetcher={fetcher} />}
       </div>
       <div role="tabpanel" id={`${base}-panel-handover`} aria-labelledby={`${base}-tab-handover`} hidden={tab !== "handover"}>

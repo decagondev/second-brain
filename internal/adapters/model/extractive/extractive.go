@@ -31,6 +31,12 @@ func (m Model) Complete(_ context.Context, req ports.ModelRequest) (ports.ModelR
 	if strings.Contains(req.System, "second pair of eyes") { // SB-7404: every quoted phrase of the criteria in the output
 		return ports.ModelResponse{Text: checkerVerdict(last)}, nil
 	}
+	if strings.Contains(req.System, "for a knowledge check") { // SB-8102
+		return ports.ModelResponse{Text: knowledgeQuestion(last)}, nil
+	}
+	if strings.Contains(req.System, "front door to the role that handles") { // SB-8103
+		return ports.ModelResponse{Text: doorRole(last)}, nil
+	}
 	bs := block.FindAllStringSubmatch(last, -1)
 	type cl struct {
 		Text     string   `json:"text"`

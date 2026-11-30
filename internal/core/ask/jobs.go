@@ -340,6 +340,9 @@ func (x Stewards) staffFirst(ctx context.Context, w *WorkItem, h Head) (bool, er
 
 // withJobBrief puts the generic job agent's job description before question q (SB-7501).
 func (x Stewards) withJobBrief(ctx context.Context, h Head, q string) (string, error) {
+	if hire, err := x.hiredFor(ctx, h.Space, h.Role, h.Agent); err == nil && hire != nil && hire.Induction != nil && len(hire.Induction.Cites) > 0 {
+		q = PackLine0 + strings.Join(docKeys(hire.Induction.Cites), ", ") + "\n" + q // SB-8102: the pack's cites, never its text
+	}
 	if h.Agent != AgentJob {
 		return q, nil
 	}
@@ -352,3 +355,6 @@ func (x Stewards) withJobBrief(ctx context.Context, h Head, q string) (string, e
 	}
 	return q, nil
 }
+
+// PackLine0 opens the line a hired agent's question carries with its induction pack's cites.
+const PackLine0 = "Your induction pack's sources, to cite where they apply: "

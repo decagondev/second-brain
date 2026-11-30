@@ -1785,14 +1785,14 @@ gantt
 
 #### W80 Close the Loops
 
-*Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. Planned 2026-11-30 with the user, every recommended decision ([31-close-prove-team.md](31-close-prove-team.md)).*
+*Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. Planned 2026-11-30 with the user, every recommended decision ([31-close-prove-team.md](31-close-prove-team.md)); built 2026-11-30.*
 
 **Exit gate**
 
-- [ ] Propose the hire and a delegate are set from the web, using only built endpoints
-- [ ] Knowledge questions, procedure changes and duty drafts are model-drafted with cites checked by code, and fall back when the model is off
-- [ ] A request nothing matches reaches the asker's own stewards; Slack, Mattermost and Teams take requests
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Propose the hire and a delegate are set from the web, using only built endpoints
+- [x] Knowledge questions, procedure changes and duty drafts are model-drafted with cites checked by code, and fall back when the model is off
+- [x] A request nothing matches reaches the asker's own stewards; Slack, Mattermost and Teams take requests
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

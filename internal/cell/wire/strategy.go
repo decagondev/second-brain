@@ -64,6 +64,6 @@ func agendaSkill(m manifest.Tenant) func(name string) string {
 // /issue (SB-6902).
 func withIssues(rules *slackapp.App, x ask.Stewards, chief slackapp.Chief) {
 	if rules != nil {
-		rules.Issues, rules.Chief = x, chief // SB-6902, SB-7303
+		rules.Issues, rules.Chief, rules.Door = x, chief, x // SB-6902, SB-7303, SB-8103
 	}
 }

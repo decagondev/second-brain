@@ -219,6 +219,8 @@ type Induction struct {
 type KnowledgeQuestion struct {
 	Question string   `json:"question"`
 	Expect   []string `json:"expect"`
+	// By says who drafted it: the small tier (model) or code, when no model could (SB-8102).
+	By string `json:"by,omitempty"`
 }
 
 // Knowledge is a hiring's knowledge check: its questions and its last result.
@@ -315,7 +317,7 @@ func (x Stewards) ConfirmInduction(ctx context.Context, s tenancy.Scope, name, i
 	}
 	h.Induction = &Induction{By: s.User(), At: x.Now().UTC(), Cites: p.Cites()}
 	if h.Knowledge == nil || len(h.Knowledge.Questions) == 0 {
-		h.Knowledge = &Knowledge{Questions: draftKnowledge(p)}
+		h.Knowledge = &Knowledge{Questions: x.draftKnowledgeQuestions(ctx, name, p)}
 	}
 	if err := x.auditHire(ctx, s.User(), h, "induction_confirmed"); err != nil {
 		return Hire{}, err
@@ -467,7 +469,7 @@ func (x Stewards) EndProbations(ctx context.Context, now time.Time) ([]WorkNotic
 			if err != nil {
 				return nil, err
 			}
-			k := &Knowledge{Questions: draftKnowledge(p)}
+			k := &Knowledge{Questions: x.draftKnowledgeQuestions(ctx, h.Space, p)}
 			if len(k.Questions) == 0 {
 				k.Questions = h.Knowledge.Questions
 			}

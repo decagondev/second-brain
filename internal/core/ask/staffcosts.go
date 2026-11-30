@@ -6,6 +6,7 @@ import (
 	"math"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"example.com/second-brain/internal/core/audit"
@@ -31,6 +32,8 @@ type StaffRow struct {
 	Minutes    int     `json:"minutes_saved"`
 	PerItemUSD float64 `json:"cost_per_accepted_usd"`
 	Doubled    bool    `json:"doubled,omitempty"`
+	// Tiers counts its items' model calls by tier (SB-8106).
+	Tiers map[string]int `json:"tiers,omitempty"`
 }
 
 // StaffCosts is GET /v1/admin/staff/costs.
@@ -73,6 +76,12 @@ func (x Stewards) staffRows(ctx context.Context, from, to time.Time) ([]StaffRow
 		}
 		r := row(w.Space, w.Head)
 		r.CostUSD += w.CostUSD
+		for t, n := range w.Tiers {
+			if r.Tiers == nil {
+				r.Tiers = map[string]int{}
+			}
+			r.Tiers[t] += n
+		}
 		if w.State == WorkDone {
 			r.Done++
 		}
@@ -472,6 +481,34 @@ type StaffDouble struct {
 	Row            StaffRow
 	PrevPerItemUSD float64
 	GrantsChanged  int // grants signed or withdrawn for it in that space during the month
+	PrevTiers      map[string]int
+}
+
+// TierMix is a count of model calls by tier as shares, small, main and deep first, e.g.
+// "small 60%, main 40%"; "" with none (SB-8106).
+func TierMix(m map[string]int) string {
+	total := 0
+	for _, n := range m {
+		total += n
+	}
+	if total == 0 {
+		return ""
+	}
+	order := []string{TierSmall, TierMain, TierDeep}
+	var rest []string
+	for t := range m {
+		if t != TierSmall && t != TierMain && t != TierDeep {
+			rest = append(rest, t)
+		}
+	}
+	sort.Strings(rest)
+	var parts []string
+	for _, t := range append(order, rest...) {
+		if m[t] > 0 {
+			parts = append(parts, fmt.Sprintf("%s %d%%", t, int(math.Round(float64(m[t])*100/float64(total)))))
+		}
+	}
+	return strings.Join(parts, ", ")
 }
 
 // DoubledCosts are last month's doubled agents (SB-7804), from the same books as SB-7705.
@@ -491,8 +528,10 @@ func (x Stewards) DoubledCosts(ctx context.Context, now time.Time) ([]StaffDoubl
 	}
 	DoubledRows(rows, prev)
 	before := map[string]float64{}
+	beforeTiers := map[string]map[string]int{}
 	for _, p := range prev {
 		before[p.Space+"/"+p.Agent] = p.PerItemUSD
+		beforeTiers[p.Space+"/"+p.Agent] = p.Tiers
 	}
 	gs, err := x.Work.Grants(ctx, x.Agent.Tenant)
 	if err != nil {
@@ -503,7 +542,7 @@ func (x Stewards) DoubledCosts(ctx context.Context, now time.Time) ([]StaffDoubl
 		if !r.Doubled {
 			continue
 		}
-		d := StaffDouble{Month: from.Format("2006-01"), Row: r, PrevPerItemUSD: before[r.Space+"/"+r.Agent]}
+		d := StaffDouble{Month: from.Format("2006-01"), Row: r, PrevPerItemUSD: before[r.Space+"/"+r.Agent], PrevTiers: beforeTiers[r.Space+"/"+r.Agent]}
 		for _, g := range gs {
 			if g.Head != r.Agent || g.Space != r.Space {
 				continue
@@ -519,6 +558,16 @@ func (x Stewards) DoubledCosts(ctx context.Context, now time.Time) ([]StaffDoubl
 
 // Text is the notice to the agent's owner.
 func (d StaffDouble) Text() string {
-	return fmt.Sprintf("%s in %s cost $%.2f per accepted item in %s, up from $%.2f the month before (%d items done, %d accepted unedited, %d grants signed or withdrawn that month). Its monthly review has the detail.",
-		d.Row.Agent, d.Row.Space, d.Row.PerItemUSD, d.Month, d.PrevPerItemUSD, d.Row.Done, d.Row.Unedited, d.GrantsChanged)
+	mix := ""
+	if now, before := TierMix(d.Row.Tiers), TierMix(d.PrevTiers); now != "" || before != "" { // SB-8106
+		if now == "" {
+			now = "none recorded"
+		}
+		if before == "" {
+			before = "none recorded"
+		}
+		mix = " Model tiers: " + now + " in " + d.Month + ", " + before + " the month before."
+	}
+	return fmt.Sprintf("%s in %s cost $%.2f per accepted item in %s, up from $%.2f the month before (%d items done, %d accepted unedited, %d grants signed or withdrawn that month).%s Its monthly review has the detail.",
+		d.Row.Agent, d.Row.Space, d.Row.PerItemUSD, d.Month, d.PrevPerItemUSD, d.Row.Done, d.Row.Unedited, d.GrantsChanged, mix)
 }

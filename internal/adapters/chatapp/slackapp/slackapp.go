@@ -75,7 +75,9 @@ type App struct {
 	// Issues raises /issue in a space's channel (SB-6902); nil raises none.
 	Issues Issues
 	// Chief is the orchestrator, for @chief in a direct message (SB-7303); nil answers none.
-	Chief  Chief
+	Chief Chief
+	// Door is the front door, for "request:" in a direct message (SB-8103); nil takes none.
+	Door   Door
 	Thread func(ctx context.Context, channel, ts string) ([]RawMessage, error)
 	// Replies answers follow-ups in threads (SB-5801) and offers the save reaction's choice
 	// (SB-5806); nil answers none. SaveReaction is sb-cell(5) chat.save_reaction, "" brain.
@@ -224,6 +226,10 @@ func (a *App) command(w http.ResponseWriter, r *http.Request) {
 	}
 	if text, ok := ChiefText(question); ok { // SB-7303
 		reply(w, Message{ResponseType: "ephemeral", Text: a.TalkToChief(r.Context(), form.Get("user_id"), form.Get("channel_name"), text)})
+		return
+	}
+	if text, ok := DoorText(question); ok { // SB-8103
+		reply(w, Message{ResponseType: "ephemeral", Text: a.SendRequest(r.Context(), form.Get("user_id"), form.Get("channel_name"), text)})
 		return
 	}
 	if question == "" {

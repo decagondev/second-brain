@@ -35,6 +35,9 @@ type RoleAgent struct {
 	StandsIn string `json:"stands_in,omitempty"`
 	// Coverage counts its role's responsibilities by who does them (SB-7502).
 	Coverage map[string]int `json:"coverage,omitempty"`
+	// Hirable is, for the space's stewards only, an agent with no decided hiring that may be
+	// proposed from the chart (SB-8101): a head in its window or a job agent not yet hired.
+	Hirable bool `json:"hirable,omitempty"`
 }
 
 // MarkAI is the mark every agent carries on the chart (LAW-28).
@@ -77,6 +80,9 @@ func (x Stewards) roleAgent(ctx context.Context, name string, m RoleMeta, stewar
 	}
 	if steward && why == "" {
 		ra.StandsIn = h.Email
+	}
+	if steward && hire == nil && ra.Status != StaffRetired && ra.Status != StaffPaused {
+		ra.Hirable = true // SB-8101
 	}
 	if x.Work != nil {
 		as, err := x.Work.Autonomies(ctx, x.Agent.Tenant)

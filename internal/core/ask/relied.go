@@ -28,6 +28,16 @@ type Relied struct {
 	Stale string `json:"stale,omitempty"`
 }
 
+// staleIn says whether any of rs is stale.
+func staleIn(rs []Relied) bool {
+	for _, r := range rs {
+		if r.Stale != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // WhyNothingToGoOn is an act that relied on no procedure, rule, precedent or decision.
 const WhyNothingToGoOn = "nothing to go on: it cites no procedure, rule, precedent or decision"
 

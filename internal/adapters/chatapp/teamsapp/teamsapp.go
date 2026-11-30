@@ -187,6 +187,10 @@ func (a *App) answer(ctx context.Context, act Activity) {
 		_ = a.reply(ctx, act, a.Rules.TalkToChief(ctx, act.From.AADObjectID, channel, text))
 		return
 	}
+	if text, ok := slackapp.DoorText(q); ok { // SB-8103: request: in a direct message
+		_ = a.reply(ctx, act, a.Rules.SendRequest(ctx, act.From.AADObjectID, channel, text))
+		return
+	}
 	text := a.ask(ctx, act, q, channel, personal)
 	if personal {
 		_ = a.reply(ctx, act, text)

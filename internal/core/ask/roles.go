@@ -283,6 +283,16 @@ type MyRole struct {
 	Space     string        `json:"space"`
 	Name      string        `json:"name"`
 	Questions []StewardItem `json:"questions"`
+	// Duties are the procedures drafted for its undocumented duties that its holder may
+	// edit and publish themselves (SB-8107).
+	Duties []DutyDraft `json:"duties"`
+}
+
+// DutyDraft is a duty's procedure draft as its holder sees it.
+type DutyDraft struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Text  string `json:"text"`
 }
 
 // MyRoles are the roles the person holds now in the spaces they are a member of, with the
@@ -316,10 +326,17 @@ func (x Stewards) MyRoles(ctx context.Context, s tenancy.Scope) ([]MyRole, error
 					return nil, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
 				}
 			}
-			mr := MyRole{Space: name, Name: m.Name, Questions: []StewardItem{}}
+			mr := MyRole{Space: name, Name: m.Name, Questions: []StewardItem{}, Duties: []DutyDraft{}}
 			for _, q := range qs {
 				if q.Role != nil && q.Role.Name == m.Name && q.Reply == nil {
 					mr.Questions = append(mr.Questions, StewardItem{ID: q.ID, Question: q.Question, At: q.At, State: "open", Role: q.Role})
+				}
+				if strings.HasPrefix(q.Question, "Procedure for "+m.Name+": ") && x.dutyHolderOf(ctx, s, q) && (q.Reply == nil || q.Reply.Note == "") {
+					text := q.Thread.Text
+					if q.Reply != nil {
+						text = q.Reply.Text
+					}
+					mr.Duties = append(mr.Duties, DutyDraft{ID: q.ID, Title: q.Question, Text: text})
 				}
 			}
 			out = append(out, mr)

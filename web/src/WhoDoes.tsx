@@ -29,6 +29,7 @@ interface RoleAgent {
   owner?: string;
   does?: string;
   stands_in?: string;
+  hirable?: boolean;
 }
 
 // statusText is an agent's status in the reader's language.
@@ -49,7 +50,7 @@ function statusText(status: string): string {
   }
 }
 
-function RoleList({ roles, onAsk, onCover }: { roles: Role[]; onAsk: (r: Role) => void; onCover: (r: Role) => void }) {
+function RoleList({ roles, onAsk, onCover, onHire }: { roles: Role[]; onAsk: (r: Role) => void; onCover: (r: Role) => void; onHire: (r: Role) => void }) {
   return (
     <ul>
       {roles.map((r) => (
@@ -72,6 +73,11 @@ function RoleList({ roles, onAsk, onCover }: { roles: Role[]; onAsk: (r: Role) =
                   {t("Cover this seat")}
                 </button>
               )}
+              {r.agent.hirable && (
+                <button type="button" onClick={() => onHire(r)} aria-label={t("Propose the hire of {agent} for {role}", { agent: r.agent.name, role: r.title })}>
+                  {t("Propose the hire")}
+                </button>
+              )}
             </p>
           )}
           {r.responsibilities && r.responsibilities.length > 0 && (
@@ -81,7 +87,7 @@ function RoleList({ roles, onAsk, onCover }: { roles: Role[]; onAsk: (r: Role) =
               ))}
             </ul>
           )}
-          {r.under && r.under.length > 0 && <RoleList roles={r.under} onAsk={onAsk} onCover={onCover} />}
+          {r.under && r.under.length > 0 && <RoleList roles={r.under} onAsk={onAsk} onCover={onCover} onHire={onHire} />}
         </li>
       ))}
     </ul>
@@ -113,6 +119,11 @@ export function RolesCard({ space, fetcher = fetch }: { space: string; fetcher?:
       setStatus(t("Only the one holder of the role it reports to can cover this seat."));
     }
   }
+  // SB-8101: a steward proposes an agent's hire from the chart; the decider decides it.
+  async function hire(r: Role) {
+    if (!r.agent) return;
+    setStatus(await proposeHire(fetcher, base, r.name, r.agent.name, r.title));
+  }
   async function send() {
     if (!asking) return;
     try {
@@ -128,7 +139,7 @@ export function RolesCard({ space, fetcher = fetch }: { space: string; fetcher?:
   return (
     <section aria-label={t("Who does what")} className="start">
       <h2>{t("Who does what")}</h2>
-      <RoleList roles={d.roles} onAsk={setAsking} onCover={(r) => void cover(r)} />
+      <RoleList roles={d.roles} onAsk={setAsking} onCover={(r) => void cover(r)} onHire={(r) => void hire(r)} />
       {d.vacant > 0 && <p className="meta overdue">{tn(d.vacant, "{n} role has no holder; its work goes to the stewards.", "{n} roles have no holder; their work goes to the stewards.")}</p>}
       {d.hidden > 0 && <p className="refused">{tn(d.hidden, "{n} role is not shown because you can't open it.", "{n} roles are not shown because you can't open them.")}</p>}
       {asking && (
@@ -146,6 +157,128 @@ export function RolesCard({ space, fetcher = fetch }: { space: string; fetcher?:
           </button>
         </form>
       )}
+      {status && <p role="status">{status}</p>}
+    </section>
+  );
+}
+
+// proposeHire opens a hiring proposal for role with agent (SB-7504, SB-8101), and says how it went.
+async function proposeHire(fetcher: Fetch, base: string, role: string, agent: string, title: string): Promise<string> {
+  try {
+    await call(fetcher, "POST", `${base}/roles/${encodeURIComponent(role)}/hire`, { agent });
+    return t("The hire of {agent} for {role} is proposed; the space's decider decides it.", { agent, role: title });
+  } catch {
+    return t("Only a steward of the space can propose a hire, and not twice.");
+  }
+}
+
+interface StaffingLine {
+  role: string;
+  procedures_passed: string[];
+  minutes_declared: number;
+  open_items: number;
+  suggest?: string;
+  suggest_why?: string;
+}
+
+// Where an agent would help next (SB-8007), for the space's stewards, each line with
+// Propose the hire (SB-8101). Others get nothing back and see nothing.
+export function StaffingCard({ space, fetcher = fetch }: { space: string; fetcher?: Fetch }) {
+  const [lines, setLines] = useState<StaffingLine[]>([]);
+  const [status, setStatus] = useState<string>();
+  const base = `/v1/spaces/${encodeURIComponent(space)}`;
+  useEffect(() => {
+    let live = true;
+    call(fetcher, "GET", `${base}/staffing`)
+      .then((x) => live && setLines(Array.isArray(x.lines) ? (x.lines as StaffingLine[]) : []))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [base, fetcher]);
+  if (lines.length === 0) return null;
+  return (
+    <section aria-label={t("Where an agent would help next")} className="start">
+      <h2>{t("Where an agent would help next")}</h2>
+      <ul>
+        {lines.map((l) => (
+          <li key={l.role}>
+            {l.role}{" "}
+            <span className="meta">
+              · {tn((l.procedures_passed ?? []).length, "{n} procedure passed its gate", "{n} procedures passed their gate")} · {tn(l.open_items ?? 0, "{n} open item", "{n} open items")}
+            </span>{" "}
+            {l.suggest && (
+              <button type="button" onClick={() => void proposeHire(fetcher, base, l.role, l.suggest ?? "", l.role).then(setStatus)} aria-label={t("Propose the hire of {agent} for {role}", { agent: l.suggest, role: l.role })}>
+                {t("Propose the hire")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {status && <p role="status">{status}</p>}
+    </section>
+  );
+}
+
+interface DutyDraft {
+  id: string;
+  title: string;
+  text: string;
+}
+
+// Your duties to write down (SB-8107): the procedures drafted for your own roles'
+// undocumented duties, which you edit and publish yourself; the gate still runs, and the
+// space's stewards are told.
+export function DutiesCard({ fetcher = fetch }: { fetcher?: Fetch }) {
+  const [duties, setDuties] = useState<(DutyDraft & { space: string })[]>([]);
+  const [texts, setTexts] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    call(fetcher, "GET", "/v1/me/roles")
+      .then((x) => {
+        if (!live || !Array.isArray(x.roles)) return;
+        const out: (DutyDraft & { space: string })[] = [];
+        for (const r of x.roles as { space: string; duties?: DutyDraft[] }[]) for (const d of r.duties ?? []) out.push({ ...d, space: r.space });
+        setDuties(out);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [fetcher]);
+  async function publish(d: DutyDraft & { space: string }) {
+    const base = `/v1/spaces/${encodeURIComponent(d.space)}/questions/${encodeURIComponent(d.id)}`;
+    const title = d.title.replace(/^Procedure for /, "");
+    try {
+      await call(fetcher, "POST", `${base}/reply`, { text: (texts[d.id] ?? d.text).trim(), cites: [] });
+      const p = await call(fetcher, "POST", `${base}/note`, { title });
+      await call(fetcher, "POST", `${base}/note`, { title, confirm: Number(p.narrower ?? 0) });
+      setDuties(duties.filter((x) => x.id !== d.id));
+      setStatus(t("Published. Its gate runs before any agent uses it, and the space's stewards are told."));
+    } catch {
+      setStatus(t("It couldn't be published."));
+    }
+  }
+  if (duties.length === 0 && !status) return null;
+  return (
+    <section aria-label={t("Your duties to write down")} className="start">
+      <h2>{t("Your duties to write down")}</h2>
+      {duties.map((d) => (
+        <form
+          key={d.id}
+          aria-label={d.title}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void publish(d);
+          }}
+        >
+          <label>
+            {d.title} <textarea value={texts[d.id] ?? d.text} onChange={(e) => setTexts({ ...texts, [d.id]: e.target.value })} maxLength={4000} />
+          </label>
+          <button type="submit">{t("Publish the procedure")}</button>
+        </form>
+      ))}
       {status && <p role="status">{status}</p>}
     </section>
   );

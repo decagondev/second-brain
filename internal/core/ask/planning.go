@@ -193,6 +193,9 @@ type PlanningResponse struct {
 	Quarter  string            `json:"quarter"`
 	Teams    []PlanningTeam    `json:"teams"`
 	Overlaps []PlanningOverlap `json:"overlaps"`
+	// Staffing is where an agent would help next in the space and those of its teams the
+	// steward stewards too (SB-8104).
+	Staffing []StaffingLine `json:"staffing"`
 }
 
 // Planning is the proposed goals of a space and its teams, for its stewards: each team's
@@ -210,7 +213,12 @@ func (x Rhythms) Planning(ctx context.Context, s tenancy.Scope, space string) (P
 	if err != nil {
 		return PlanningResponse{}, fmt.Errorf("%w: rhythms: %v", ErrUnavailable, err)
 	}
-	out := PlanningResponse{Space: space, Quarter: nextQuarter(x.now()), Teams: []PlanningTeam{}, Overlaps: []PlanningOverlap{}}
+	out := PlanningResponse{Space: space, Quarter: nextQuarter(x.now()), Teams: []PlanningTeam{}, Overlaps: []PlanningOverlap{}, Staffing: []StaffingLine{}}
+	for _, sp := range spaces { // SB-8104: where an agent would help next, as a section of planning
+		if st, err := x.Stewards.Staffing(ctx, s, sp); err == nil {
+			out.Staffing = append(out.Staffing, st.Lines...)
+		}
+	}
 	for _, sp := range spaces {
 		var latest *RhythmRun
 		for i := range runs {

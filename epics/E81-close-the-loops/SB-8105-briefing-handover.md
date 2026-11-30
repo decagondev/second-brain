@@ -13,7 +13,7 @@ summary: "A new holder's briefing doesn't attach the last holder's handover, dra
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md) |
 | Laws | LAW-12, LAW-14, LAW-30, LAW-37 |
 | Depends on | SB-8005, SB-1707, SB-8006, SB-7904 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,22 +21,24 @@ A new holder's briefing doesn't attach the last holder's handover, drafts don't 
 
 ## Acceptance criteria
 
-- [ ] The briefing attaches the last holder's handover brief, drafted if they agree
-- [ ] Drafts touching a binding decision's subjects cite it
-- [ ] The control room counts acts held by stale sources
+- [x] The briefing attaches the last holder's handover brief, drafted if they agree
+- [x] Drafts touching a binding decision's subjects cite it
+- [x] The control room counts acts held by stale sources
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Handover in the briefing
-- [ ] Binding decisions cited in drafts
-- [ ] Control room count
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Handover in the briefing
+- [x] Binding decisions cited in drafts
+- [x] Control room count
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: proposed. The full description is in [31-close-prove-team.md](../../docs/31-close-prove-team.md#the-twenty-features).
+
+2026-11-30: built. `lastHandover` from the space's last `RoleHandover` for the role, `Agent.ownedOpenable`, `Briefing.LastHolders/Handover/HandoverHidden` and its text; `bindingDecisions` on a work item's draft; `HeadRow.HeldStale` (`staleIn`). The handover is the last holder's documents the new holder can open, by code: a model-written handover brief is guarded by `brief_handover`, which doesn't cover a successor, so the briefing says how to ask for one. Tested in TestCloseTheLoopsThroughARunningCell.
 
 ## Definition of done
 

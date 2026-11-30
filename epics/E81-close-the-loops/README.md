@@ -25,10 +25,10 @@ Planned 2026-11-30 after W79, with the user. The concept is in [31-close-prove-t
 
 ## Exit gate
 
-- [ ] Propose the hire and a delegate are set from the web, using only built endpoints
-- [ ] Knowledge questions, procedure changes and duty drafts are model-drafted with cites checked by code, and fall back when the model is off
-- [ ] A request nothing matches reaches the asker's own stewards; Slack, Mattermost and Teams take requests
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Propose the hire and a delegate are set from the web, using only built endpoints
+- [x] Knowledge questions, procedure changes and duty drafts are model-drafted with cites checked by code, and fall back when the model is off
+- [x] A request nothing matches reaches the asker's own stewards; Slack, Mattermost and Teams take requests
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

@@ -94,8 +94,10 @@ type WorkItem struct {
 	WaitsOn []string `json:"waits_on,omitempty"`
 	Due     string   `json:"due,omitempty"`
 	CostUSD float64  `json:"cost_usd"`
-	Outcome string   `json:"outcome,omitempty"`
-	Parent  string   `json:"parent,omitempty"`
+	// Tiers counts the model calls its runs made by tier (small, main, deep) (SB-8106).
+	Tiers   map[string]int `json:"tiers,omitempty"`
+	Outcome string         `json:"outcome,omitempty"`
+	Parent  string         `json:"parent,omitempty"`
 	// Question is the one question it waits on, Asked how many it asked, and Answer its
 	// person's latest answer until the work that needed it has used it (SB-7205).
 	Question *HeadQuestion `json:"question,omitempty"`
@@ -562,6 +564,10 @@ func (x Stewards) workOn(ctx context.Context, w *WorkItem) error {
 		x.askPerson(w, h, "My draft is near the limit of "+near[0].Rule.Title+". Shall I go on with it?", "near_limit", 0)
 		return x.putWork(ctx, w)
 	}
+	if bound, why, err := x.bindingDecisions(ctx, w.Space, AgentAct{Target: w.Title, Cites: cites}, ActPayload{Text: text}); err == nil && len(bound) > 0 {
+		cites = uniq(append(cites, bound...)) // SB-8105: a draft touching a binding decision cites it
+		text += "\n- " + strings.TrimSuffix(why, ": a person taps it") + "."
+	}
 	w.Result = &WorkResult{Text: text, Cites: cites, Label: resp.Label}
 	w.State, w.WaitsOn, w.Question = WorkWaiting, []string{h.Email}, nil
 	return x.putWork(ctx, w)
@@ -585,6 +591,14 @@ func (x Stewards) addCost(ctx context.Context, w *WorkItem, trace string) {
 	}
 	if t, ok, err := x.Agent.Store.GetTrace(ctx, x.Agent.Tenant, trace); err == nil && ok {
 		w.CostUSD += t.CostUSD
+		tier := t.Tier
+		if tier == "" {
+			tier = TierMain // a cell with one model answers on its main tier
+		}
+		if w.Tiers == nil {
+			w.Tiers = map[string]int{}
+		}
+		w.Tiers[tier]++ // SB-8106
 	}
 }
 
@@ -1162,6 +1176,9 @@ type MyAgent struct {
 	Agent   string `json:"agent"`
 	Working bool   `json:"working"`
 	Single  bool   `json:"single"`
+	// Delegate is who taps for them while they are away (SB-8004), shown so they can change
+	// it from the web (SB-8101).
+	Delegate string `json:"delegate,omitempty"`
 }
 
 // MyAgents are the roles s holds now that name a head (SB-7203).
@@ -1192,10 +1209,29 @@ func (x Stewards) MyAgents(ctx context.Context, s tenancy.Scope) ([]MyAgent, err
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, MyAgent{Space: name, Role: m.Name, Agent: m.Agent, Single: len(active) == 1, Working: why == "" && h.User == s.User()})
+			my := MyAgent{Space: name, Role: m.Name, Agent: m.Agent, Single: len(active) == 1, Working: why == "" && h.User == s.User()}
+			my.Delegate = x.delegateOf(ctx, name, m.Name, s.User())
+			out = append(out, my)
 		}
 	}
 	return out, nil
+}
+
+// delegateOf is the delegate user named for role of space name by its stand-in user.
+func (x Stewards) delegateOf(ctx context.Context, name, role, user string) string {
+	if x.Work == nil {
+		return ""
+	}
+	cs, err := x.Work.StandIns(ctx, x.Agent.Tenant)
+	if err != nil {
+		return ""
+	}
+	for _, c := range cs {
+		if c.ID == name+"/"+role && c.User == user && !c.Cover {
+			return c.Delegate
+		}
+	}
+	return ""
 }
 
 // LetWork is s pressing "Let the agent work as me" for role of space name: they must be its

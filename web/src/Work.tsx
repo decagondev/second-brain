@@ -96,6 +96,15 @@ interface MyAgent {
   agent: string;
   working: boolean;
   single: boolean;
+  delegate?: string;
+}
+
+interface DelegatedAct {
+  id: string;
+  tool: string;
+  head: string;
+  space: string;
+  payload_sha256: string;
 }
 
 export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
@@ -103,7 +112,13 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
   const [items, setItems] = useState<Item[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [acts, setActs] = useState<Act[]>([]);
+  const [delegated, setDelegated] = useState<DelegatedAct[]>([]);
+  const [naming, setNaming] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<string>();
   const load = () => {
+    call(fetcher, "GET", "/v1/me/acts/delegated")
+      .then((x) => Array.isArray(x.acts) && setDelegated(x.acts as DelegatedAct[]))
+      .catch(() => undefined);
     call(fetcher, "GET", "/v1/me/acts")
       .then((x) => Array.isArray(x.acts) && setActs(x.acts as Act[]))
       .catch(() => undefined);
@@ -115,8 +130,17 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
       .catch(() => undefined);
   };
   useEffect(load, [fetcher]);
-  if (roles.length === 0 && items.length === 0 && acts.length === 0) return null;
+  if (roles.length === 0 && items.length === 0 && acts.length === 0 && delegated.length === 0) return null;
   const act = (method: string, path: string, body?: unknown) => call(fetcher, method, path, body).then(load).catch(() => undefined);
+  // SB-8101: name or clear who taps for you while you're away (SB-8004); the cell refuses
+  // anyone who can't open what you can in the role's space.
+  const delegate = (r: MyAgent, email: string) =>
+    call(fetcher, "PUT", `/v1/me/agents/${encodeURIComponent(r.space)}/${encodeURIComponent(r.role)}/delegate`, { email })
+      .then(() => {
+        setStatus(email ? t("{person} taps for you while you're away.", { person: email }) : t("No one taps for you while you're away; your agent only drafts."));
+        load();
+      })
+      .catch(() => setStatus(t("That person can't open what you can in this space, so they can't be your delegate.")));
   return (
     <section aria-label={t("Your agents")} className="start">
       <h2>{t("Your agents")}</h2>
@@ -131,6 +155,38 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
                 {r.working ? t("Stop it working as me") : t("Let the agent work as me")}
               </button>
             )}
+            {(r.working || r.delegate) && (
+              <form
+                aria-label={t("Your delegate for {role}", { role: r.role })}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void delegate(r, (naming[`${r.space}/${r.role}`] ?? r.delegate ?? "").trim());
+                }}
+              >
+                <label>
+                  {t("Who taps for you while you're away")}{" "}
+                  <input type="email" value={naming[`${r.space}/${r.role}`] ?? r.delegate ?? ""} onChange={(e) => setNaming({ ...naming, [`${r.space}/${r.role}`]: e.target.value })} />
+                </label>{" "}
+                <button type="submit">{t("Name the delegate")}</button>
+                {r.delegate && (
+                  <button type="button" onClick={() => void delegate(r, "")}>
+                    {t("Clear the delegate")}
+                  </button>
+                )}
+              </form>
+            )}
+          </li>
+        ))}
+      </ul>
+      {status && <p role="status">{status}</p>}
+      {delegated.length > 0 && <h3>{t("Waiting on you as a delegate")}</h3>}
+      <ul>
+        {delegated.map((a) => (
+          <li key={a.id}>
+            {a.tool} <span className="meta">· {a.head} · {a.space}</span>{" "}
+            <button type="button" onClick={() => act("POST", `/v1/me/acts/${encodeURIComponent(a.id)}/do`, { payload_sha256: a.payload_sha256 })} aria-label={t("Do {tool} for its holder", { tool: a.tool })}>
+              {t("Do it")}
+            </button>
           </li>
         ))}
       </ul>

@@ -243,6 +243,9 @@ type HeadRow struct {
 	States map[string]int `json:"states"`
 	USD    float64        `json:"usd"`
 	Paused bool           `json:"paused,omitempty"`
+	// HeldStale counts its acts waiting for a tap because a source they relied on is stale
+	// (SB-7904, SB-8105).
+	HeldStale int `json:"held_stale,omitempty"`
 }
 
 // ControlItem is one item on the control room: its title only where the reader can open its
@@ -324,6 +327,20 @@ func (l Legwork) ControlRoom(ctx context.Context, s tenancy.Scope, paused func(a
 				out.Saved.Minutes += m
 				out.Saved.Items++
 			}
+		}
+	}
+	if acts, err := x.Work.ActsIn(ctx, l.Agent.Tenant, ""); err != nil { // SB-8105: acts held by stale sources
+		return ControlRoom{}, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+	} else {
+		for _, a := range acts {
+			if a.State != ActProposed || !staleIn(a.ReliedOn) {
+				continue
+			}
+			key := a.Space + "/" + a.Head
+			if rows[key] == nil {
+				rows[key] = &HeadRow{Space: a.Space, Head: a.Head, States: map[string]int{}, Paused: paused != nil && paused(a.Head, a.Space)}
+			}
+			rows[key].HeldStale++
 		}
 	}
 	for _, r := range rows {

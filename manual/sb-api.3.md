@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Close the loops (SB-8101 to SB-8107): `GET /v1/admin/staffing`, for operators; roles on the chart gain `hirable`, for stewards; `GET /v1/me/agents` gains `delegate`, `GET /v1/me/roles` gains `duties`, `GET /v1/spaces/NAME/planning` gains `staffing`; `POST /v1/requests` answers with `by`, `stewards` and `question`; a holder may reply to and publish their own duty's procedure draft (sb-agents(7), Close the loops).
+
 The company learns (SB-8001 to SB-8007): `GET /v1/spaces/NAME/relied` and `GET /v1/spaces/NAME/staffing`, for its stewards; `PUT /v1/me/agents/SPACE/ROLE/delegate` and `GET /v1/me/acts/delegated`, as the caller; `GET /v1/spaces/NAME/roles/ROLE/briefing`, for the role's holders; acts gain `bound` and `delegate` (sb-agents(7), The company learns).
 
 Agents that know the company (SB-7901 to SB-7907): `GET /v1/spaces/NAME/roles/ROLE/induction`, for a member; `POST /v1/spaces/NAME/hires/ID/induction` and `PUT /v1/spaces/NAME/hires/ID/knowledge`, for the role's holder; `POST /v1/spaces/NAME/hires/ID/knowledge/run`, for the holder or a steward; `POST /v1/requests`, for anyone signed in; `POST /v1/me/work/ID/consult`, for the person a job agent's item waits on; acts gain `relied_on` and `relied_hidden` (sb-agents(7), Agents that know the company).

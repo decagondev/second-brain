@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 W80: Close the Loops
+
+**Wave/slice:** W80 / S80.1 and S80.2 (SB-8101 to SB-8107) · **Status:** Done
+
+**What:** Stewards propose an agent's hire from the chart and the staffing list, and holders name or clear their delegate from the web app, where a delegate also taps the acts waiting on them. The knowledge check's questions are drafted by the small tier, one a document of the pack, each answered from the passage it was shown; procedure changes are written by the `sop-steps` agent as the procedure's owner; a hired agent's work starts with its pack's cites. A request no role's words match is routed by the small tier, or goes to the stewards of the asker's own space, and Slack, Mattermost and Teams take `request:` in a direct message. Quarterly planning carries the staffing list, and operators see it across spaces with the ones they can't open only counted. A new holder's briefing names who held the role before and lists their documents; drafts touching a binding decision cite it; the control room counts acts held by stale sources. Work items keep their model tiers, and the doubled-cost notice gives the mix. A holder publishes the procedure drafted for their own duty, and the stewards are told.
+
+**Why this way:** Every model draft has a code fallback and a check by code: a knowledge question must cite only the passage it was shown, and the front door's model may only pick a role it was listed, so nothing it says widens what anyone sees. Duty drafts were already written by the `sop-steps` agent (SB-7802), so only procedure changes moved. The handover in a briefing is the last holder's documents the new holder can open, put together by code; a written handover brief stays the last holder's to ask for (SB-1707), since the policy that guards it (`brief_handover`) doesn't cover a successor. A holder publishing their own duty counts as a steward of that one draft only: the note tool's policy is unchanged, and the cell adds the holder to both sides of its check for that draft.
+
+**Learned:** The extractive model now drafts knowledge questions and front-door choices from the words alone, so cell tests reach the model paths. A holder whose agent isn't hired yet still has a stand-in, so their delegate shows whether or not the agent works.
+
+**Laws:** LAW-14, LAW-28, LAW-29, LAW-31, LAW-35, LAW-37, LAW-39. Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 W79: The Company Learns
 
 **Wave/slice:** W79 / S79.1 to S79.3 (SB-8001 to SB-8007) · **Status:** Done

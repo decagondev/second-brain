@@ -84,7 +84,7 @@ summary: Epics, waves, slices and tickets.
 | W77 Finish the Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E78), built: Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings, Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W78 Agents That Know the Company | 7 | 0 | 0 | Planned 2026-11-30 with the user (E79), built: An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W79 The Company Learns | 7 | 0 | 0 | Planned 2026-11-30 with the user (E80), built: Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
-| W80 Close the Loops | 0 | 0 | 7 | Planned 2026-11-30 with the user (E81): Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere, Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
+| W80 Close the Loops | 7 | 0 | 0 | Planned 2026-11-30 with the user (E81), built: Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere, Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W81 Proven, and What's Missing | 0 | 0 | 7 | Planned 2026-11-30 with the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W82 The Staff Works as a Team | 0 | 0 | 6 | Planned 2026-11-30 with the user (E83): A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1377,13 +1377,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8101](E81-close-the-loops/SB-8101-hire-delegate-web.md) | S80.1 | E81 | Hire and name a delegate from the web | Open |
-| [SB-8102](E81-close-the-loops/SB-8102-model-drafts.md) | S80.1 | E81 | Questions and changes drafted by a model | Open |
-| [SB-8103](E81-close-the-loops/SB-8103-front-door-everywhere.md) | S80.1 | E81 | The front door everywhere | Open |
-| [SB-8104](E81-close-the-loops/SB-8104-hiring-in-planning.md) | S80.2 | E81 | Where to hire, in quarterly planning | Open |
-| [SB-8105](E81-close-the-loops/SB-8105-briefing-handover.md) | S80.2 | E81 | The briefing carries the handover | Open |
-| [SB-8106](E81-close-the-loops/SB-8106-tier-mix.md) | S80.2 | E81 | The tier mix in the cost notice | Open |
-| [SB-8107](E81-close-the-loops/SB-8107-holders-publish.md) | S80.2 | E81 | Holders publish their own duties | Open |
+| [SB-8101](E81-close-the-loops/SB-8101-hire-delegate-web.md) | S80.1 | E81 | Hire and name a delegate from the web | Done |
+| [SB-8102](E81-close-the-loops/SB-8102-model-drafts.md) | S80.1 | E81 | Questions and changes drafted by a model | Done |
+| [SB-8103](E81-close-the-loops/SB-8103-front-door-everywhere.md) | S80.1 | E81 | The front door everywhere | Done |
+| [SB-8104](E81-close-the-loops/SB-8104-hiring-in-planning.md) | S80.2 | E81 | Where to hire, in quarterly planning | Done |
+| [SB-8105](E81-close-the-loops/SB-8105-briefing-handover.md) | S80.2 | E81 | The briefing carries the handover | Done |
+| [SB-8106](E81-close-the-loops/SB-8106-tier-mix.md) | S80.2 | E81 | The tier mix in the cost notice | Done |
+| [SB-8107](E81-close-the-loops/SB-8107-holders-publish.md) | S80.2 | E81 | Holders publish their own duties | Done |
 
 ### W81 Proven, and What's Missing
 
