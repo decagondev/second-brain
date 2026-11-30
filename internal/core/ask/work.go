@@ -301,13 +301,22 @@ func (x Stewards) headOf(ctx context.Context, name string, m RoleMeta, hired boo
 	if x.Work == nil || x.Owner == nil {
 		return h, "this cell keeps no stand-ins", nil
 	}
-	if hired && IsJob(m.Agent) {
+	if hired && IsStaff(m.Agent) {
 		hi, err := x.hiredFor(ctx, name, m.Name, m.Agent)
 		if err != nil {
 			return Head{}, "", err
 		}
-		if hi == nil {
+		if hi == nil && IsJob(m.Agent) {
 			return h, WhyNotHired, nil
+		}
+		if hi == nil { // a head: unhired, it works until the window ends (SB-7801)
+			over, err := x.headGraceOver(ctx)
+			if err != nil {
+				return Head{}, "", err
+			}
+			if over {
+				return h, WhyNotHired, nil
+			}
 		}
 	}
 	cs, err := x.Work.StandIns(ctx, x.Agent.Tenant)
@@ -628,7 +637,8 @@ func (x Stewards) advanceRun(ctx context.Context, w *WorkItem) error {
 	for _, a := range steps {
 		done[a.Step] = a.DoneAt != nil
 	}
-	for _, a := range steps {
+	for i := range steps {
+		a := steps[i]
 		if a.DoneAt != nil {
 			continue
 		}
@@ -697,7 +707,7 @@ func (x Stewards) advanceRun(ctx context.Context, w *WorkItem) error {
 		if err := x.Actions.PutAction(ctx, a); err != nil {
 			return fmt.Errorf("%w: actions: %v", ErrUnavailable, err)
 		}
-		done[a.Step] = true
+		done[a.Step], steps[i] = true, a // BUG-0035: the result had only the steps of earlier passes
 		w.Answer, w.NearOK, w.Question = "", false, nil
 	}
 	var b strings.Builder
@@ -1288,6 +1298,13 @@ func (x Stewards) SweepWork(ctx context.Context, now time.Time) ([]WorkNotice, e
 		}
 		if why == WhyHeadPaused {
 			continue // it waits for its head to be resumed
+		}
+		if why == WhyNotHired && IsHead(w.Head) { // SB-7801: to its role's holder
+			if err := x.handToHolder(ctx, &w, why); err != nil {
+				return nil, err
+			}
+			out = append(out, WorkNotice{To: x.usersOf(ctx, w.WaitsOn), Text: "A head stopped in " + w.Space + " because no one hired it: an item waits on you.", Key: w.ID + "/stopped"})
+			continue
 		}
 		if why != "" {
 			if err := x.stopHead(ctx, &w, why); err != nil {

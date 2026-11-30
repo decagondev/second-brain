@@ -253,6 +253,9 @@ func recordActing(r *AgentRecord, in RecordInputs, name string) {
 	}
 	roles := map[string]bool{}
 	for _, h := range in.Hires {
+		if h.ID == HeadGraceID && IsHead(name) { // SB-7801: the window an unhired head worked in
+			r.Hires = append(r.Hires, RecordHire{ID: h.ID, State: h.State, Probation: h.Probation})
+		}
 		if h.Agent == name {
 			r.Hires = append(r.Hires, RecordHire{ID: h.ID, Space: h.Space, Role: h.Role, State: h.State, DecidedBy: h.DecidedBy, Probation: h.Probation})
 			roles[h.Space+"/"+h.Role] = true

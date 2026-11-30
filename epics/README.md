@@ -81,7 +81,7 @@ summary: Epics, waves, slices and tickets.
 | W74 An Agent for Every Job | 7 | 0 | 0 | Planned 2026-11-30 with the user (E75), built: The job catalogue, A job description it works from, Heads route to their team, Hire an agent, Cover an empty seat, The AI staff on the org chart, Workload ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | W75 Act Wherever the Work Is | 3 | 4 | 0 | Planned 2026-11-30 with the user (E76), built: Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)); SB-7603 to SB-7606 wait for real vendor accounts |
 | W76 The Company Runs on Its Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E77), built: Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
-| W77 Finish the Staff | 0 | 0 | 6 | Planned 2026-11-30 with the user (E78): Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings, Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
+| W77 Finish the Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E78), built: Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings, Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W78 Agents That Know the Company | 0 | 0 | 7 | Planned 2026-11-30 with the user (E79): An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W79 The Company Learns | 0 | 0 | 7 | Planned 2026-11-30 with the user (E80): Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1330,12 +1330,12 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7801](E78-finish-the-staff/SB-7801-hire-the-heads.md) | S77.1 | E78 | Hire the heads | Open |
-| [SB-7802](E78-finish-the-staff/SB-7802-duties-proposed.md) | S77.1 | E78 | Undocumented duties proposed to their holder | Open |
-| [SB-7803](E78-finish-the-staff/SB-7803-warning-plans.md) | S77.1 | E78 | Plans for early warnings | Open |
-| [SB-7804](E78-finish-the-staff/SB-7804-cost-doubled-notice.md) | S77.2 | E78 | Tell the owner when cost per item doubles | Open |
-| [SB-7805](E78-finish-the-staff/SB-7805-stop-incident-review.md) | S77.2 | E78 | Stop opens an incident review | Open |
-| [SB-7806](E78-finish-the-staff/SB-7806-hire-to-start.md) | S77.2 | E78 | Hire to start, end to end | Open |
+| [SB-7801](E78-finish-the-staff/SB-7801-hire-the-heads.md) | S77.1 | E78 | Hire the heads | Done |
+| [SB-7802](E78-finish-the-staff/SB-7802-duties-proposed.md) | S77.1 | E78 | Undocumented duties proposed to their holder | Done |
+| [SB-7803](E78-finish-the-staff/SB-7803-warning-plans.md) | S77.1 | E78 | Plans for early warnings | Done |
+| [SB-7804](E78-finish-the-staff/SB-7804-cost-doubled-notice.md) | S77.2 | E78 | Tell the owner when cost per item doubles | Done |
+| [SB-7805](E78-finish-the-staff/SB-7805-stop-incident-review.md) | S77.2 | E78 | Stop opens an incident review | Done |
+| [SB-7806](E78-finish-the-staff/SB-7806-hire-to-start.md) | S77.2 | E78 | Hire to start, end to end | Done |
 
 ### W78 Agents That Know the Company
 

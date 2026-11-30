@@ -160,8 +160,8 @@ func (x Stewards) ProposeHire(ctx context.Context, s tenancy.Scope, name, role, 
 	if x.Work == nil {
 		return Hire{}, fmt.Errorf("%w: this cell keeps no hirings", ErrUnavailable)
 	}
-	if !IsJob(agent) {
-		return Hire{}, fmt.Errorf("%w: %q isn't a job agent of this release", ErrInvalid, agent)
+	if !IsStaff(agent) {
+		return Hire{}, fmt.Errorf("%w: %q isn't a head or job agent of this release", ErrInvalid, agent)
 	}
 	m, _, found, err := x.roleMeta(ctx, name, role)
 	if err != nil {

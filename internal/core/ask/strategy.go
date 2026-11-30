@@ -155,6 +155,9 @@ type PlanItem struct {
 	Under    []Supporter `json:"under"`
 	Nothing  bool        `json:"nothing,omitempty"` // nothing the reader can see supports it
 	MetricOK *bool       `json:"metric_on_target,omitempty"`
+	// Warning is an early warning on its metric: off pace for the quarter or outside its
+	// usual range (SB-6906), which gets a plan drafted like an off-target one (SB-7803).
+	Warning bool `json:"early_warning,omitempty"`
 }
 
 // PlanView is one plan as its reader sees it.
@@ -300,10 +303,14 @@ func (x Stewards) Plan(ctx context.Context, s tenancy.Scope, name string) (PlanR
 			}
 			if it.Metric != "" {
 				for _, r := range sc.Metrics {
-					if (norm(r.Title) == norm(it.Metric) || strings.HasSuffix(norm(r.key), norm(it.Metric))) && r.Green != nil {
+					if norm(r.Title) != norm(it.Metric) && !strings.HasSuffix(norm(r.key), norm(it.Metric)) {
+						continue
+					}
+					if r.Green != nil {
 						g := *r.Green
 						it.MetricOK = &g
 					}
+					it.Warning = it.Warning || (r.Pace != nil && r.OffPace) || (r.OutOfRange && len(r.Usual) == 2)
 				}
 			}
 			it.Nothing = len(it.Under) == 0

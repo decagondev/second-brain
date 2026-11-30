@@ -13,7 +13,7 @@ summary: "The twelve heads work without being hired, so the department agents wi
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md), [`sb-approvals(7)`](../../manual/sb-approvals.7.md) |
 | Laws | LAW-37, LAW-39 |
 | Depends on | SB-7504, SB-7302 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,24 +21,26 @@ The twelve heads work without being hired, so the department agents with the wid
 
 ## Acceptance criteria
 
-- [ ] A head on a role is hired through the same proposal, checklist and probation as a job agent
-- [ ] Heads working when this ships keep working 30 days; stewards are told once with a prefilled proposal
-- [ ] On day 31 an unhired head stops at its next step and its items move to its holder; the window is on its signed record
+- [x] A head on a role is hired through the same proposal, checklist and probation as a job agent
+- [x] Heads working when this ships keep working 30 days; stewards are told once with a prefilled proposal
+- [x] On day 31 an unhired head stops at its next step and its items move to its holder; the window is on its signed record
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Hiring for `head-NAME` in `ask.ProposeHire` and `headOf`
-- [ ] Grandfather window and the stewards' notice in the business tick
-- [ ] Stop on day 31 and move the open items
-- [ ] Record lines for the window
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Hiring for `head-NAME` in `ask.ProposeHire` and `headOf`
+- [x] Grandfather window and the stewards' notice in the business tick
+- [x] Stop on day 31 and move the open items
+- [x] Record lines for the window
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: planned. The full description is in [30-finish-know-learn.md](../../docs/30-finish-know-learn.md#the-twenty-features).
+
+2026-11-30: built. `ask.HireHeads` in the business tick (one window, `HeadGraceID`, state `grace`, `HeadGraceDays` 30, audited `head_grace`; a notice to the stewards once for each unhired head, and once when it stopped), `headGraceOver` in `headOf` for heads, `handToHolder` in `SweepWork` for an unhired head's items, `ProposeHire` taking `IsStaff`, the window on every head's record (`recordActing`). Tested in TestTheHeadsWindowIsOnEveryHeadsRecord and TestFinishTheStaffThroughARunningCell. The web app has no Propose the hire button yet: the notice names the endpoint.
 
 ## Definition of done
 

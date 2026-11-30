@@ -41,6 +41,8 @@ A procedure that crosses departments, like hire to start, runs as separate piece
 
 2026-11-30: built. Step syntax `[agent role:SPACE/ROLE]` (`ProcedureStep.Elsewhere`, `Action.Elsewhere`), `elsewhereOwner` at the run's start, `elsewhereScope` in `advanceRun` (asked as that role's agent's person in its space, guarded by that space's rules), the run's result showing a step done elsewhere only where the run's person can open every cite. Tested in TestAStepCanBeDoneInAnotherDepartment; a cell test across departments waits for a procedure fixture with its five gate cases in two spaces.
 
+2026-11-30: the cell test across departments is TestFinishTheStaffThroughARunningCell (SB-7806).
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

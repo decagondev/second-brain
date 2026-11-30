@@ -464,3 +464,61 @@ func (x Stewards) ReviewsDue(ctx context.Context, now time.Time) ([]WorkNotice, 
 	}
 	return out, nil
 }
+
+// StaffDouble is one agent whose cost per accepted item doubled last month (SB-7804), for a
+// notice to its owner: both months' numbers and what changed in its grants between them.
+type StaffDouble struct {
+	Month          string
+	Row            StaffRow
+	PrevPerItemUSD float64
+	GrantsChanged  int // grants signed or withdrawn for it in that space during the month
+}
+
+// DoubledCosts are last month's doubled agents (SB-7804), from the same books as SB-7705.
+func (x Stewards) DoubledCosts(ctx context.Context, now time.Time) ([]StaffDouble, error) {
+	if x.Work == nil {
+		return nil, nil
+	}
+	to := time.Date(now.UTC().Year(), now.UTC().Month(), 1, 0, 0, 0, 0, time.UTC)
+	from := to.AddDate(0, -1, 0)
+	rows, err := x.staffRows(ctx, from, to)
+	if err != nil {
+		return nil, err
+	}
+	prev, err := x.staffRows(ctx, from.AddDate(0, -1, 0), from)
+	if err != nil {
+		return nil, err
+	}
+	DoubledRows(rows, prev)
+	before := map[string]float64{}
+	for _, p := range prev {
+		before[p.Space+"/"+p.Agent] = p.PerItemUSD
+	}
+	gs, err := x.Work.Grants(ctx, x.Agent.Tenant)
+	if err != nil {
+		return nil, fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+	}
+	var out []StaffDouble
+	for _, r := range rows {
+		if !r.Doubled {
+			continue
+		}
+		d := StaffDouble{Month: from.Format("2006-01"), Row: r, PrevPerItemUSD: before[r.Space+"/"+r.Agent]}
+		for _, g := range gs {
+			if g.Head != r.Agent || g.Space != r.Space {
+				continue
+			}
+			if !g.At.Before(from) && g.At.Before(to) || g.Withdrawn != nil && !g.Withdrawn.Before(from) && g.Withdrawn.Before(to) {
+				d.GrantsChanged++
+			}
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
+
+// Text is the notice to the agent's owner.
+func (d StaffDouble) Text() string {
+	return fmt.Sprintf("%s in %s cost $%.2f per accepted item in %s, up from $%.2f the month before (%d items done, %d accepted unedited, %d grants signed or withdrawn that month). Its monthly review has the detail.",
+		d.Row.Agent, d.Row.Space, d.Row.PerItemUSD, d.Month, d.PrevPerItemUSD, d.Row.Done, d.Row.Unedited, d.GrantsChanged)
+}

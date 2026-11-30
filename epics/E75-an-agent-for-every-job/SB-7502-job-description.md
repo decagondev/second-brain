@@ -42,6 +42,8 @@ Nobody can see which parts of a job an agent does, which it only drafts, and whi
 
 2026-11-30: built. `ask.Responsibility`, `ParseResponsibility` (`[procedure: NAME]`, `[triggers: …]`, `[person]`), `Responsibilities`, `Stewards.Coverage` and `coverage`, `procName`, `GET /v1/spaces/NAME/roles/ROLE/coverage`; the chart shows responsibilities without their marks. Tested in TestResponsibilitiesReadTheirMarks and TestAnAgentForEveryJobThroughARunningCell. Not yet: a gap is shown as `gap` on the coverage but isn't proposed to the holder as a procedure draft.
 
+2026-11-30: a gap is now proposed to the holder as a procedure draft (SB-7802).
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

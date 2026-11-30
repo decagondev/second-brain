@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 W77: Finish the Staff
+
+**Wave/slice:** W77 / S77.1 and S77.2 (SB-7801 to SB-7806) · **Status:** Done
+
+**What:** Heads are hired like job agents. The first business tick opens one 30-day window for the cell's unhired heads, telling each space's stewards once; after it, an unhired head stops at its next step and its open items wait on its role's holder. Each Monday a role's undocumented duty gets a procedure drafted for its one holder, once (quiet 90 days after a discard), and a target whose metric has an early warning gets a plan drafted like an off-target one. An agent whose cost per accepted item doubled tells its owner once a month, with what changed in its grants. Stop this agent drafts an incident review from the act records for whoever stopped it. A cell test runs hire to start through People, IT and Finance.
+
+**Why this way:** One window for the whole cell, kept as a hiring record, needs no new store, and is on every head's signed record; a cell that hasn't had a tick since the update keeps its heads working rather than stopping them unannounced. The duty's draft goes where every agent draft goes, the steward queue, as its holder, so it sees only what they can open and nothing publishes itself. The incident review is written by code, not a model, so it says only what the records say and costs nothing.
+
+**Learned:** A procedure run's result was built from the steps as they were before the pass, so the steps done in the same pass were missing from it (BUG-0035); the cross-department test was the first to read the result's text. Unmarshalling into a struct that already holds a value keeps fields the new JSON omits, so the test reads each answer into a fresh value.
+
+**Laws:** LAW-05, LAW-14, LAW-26, LAW-29, LAW-31, LAW-35, LAW-37, LAW-38, LAW-39, LAW-41. Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 W76: The Company Runs on Its Staff
 
 **Wave/slice:** W76 / S76.1 and S76.2 (SB-7701 to SB-7706) · **Status:** Done

@@ -11,6 +11,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Added
 
+- Finish the staff: heads are hired too, after a 30-day window for heads already working (SB-7801); undocumented duties drafted as procedures for their holder (SB-7802); plans for early warnings and `early_warning` on the plan (SB-7803); the owner told when an agent's cost per accepted item doubles (SB-7804); Stop this agent drafts an incident review, `review` and `review_space` (SB-7805); hire to start across three departments in a cell test (SB-7806).
 - The company runs on its staff: standing orders with `PUT|DELETE /v1/orchestrator/plans/ID/standing` (SB-7701); plans drafted on Mondays for off-target targets and `POST /v1/orchestrator/plans/ID/dismiss` (SB-7702); procedure steps `[agent role:SPACE/ROLE]` (SB-7703); `POST /v1/agents/stop/AGENT` and `POST /v1/agents/undo-all/AGENT` (SB-7704, LAW-41); `GET /v1/admin/staff/costs` and the business review's AI staff section (SB-7705); `GET|POST /v1/spaces/NAME/roles/ROLE/review` (SB-7706).
 - Act wherever the work is: acts in cells with information barriers, each placed by its target's space (SB-7601); decision rights `actions:` and `POST /v1/me/grants/ID/cosign`, and grants, hirings, levels, covers and acts on the agent's record (SB-7602); `crm-note`, `crm-task`, `crm-field` and sb-space(5) `crm_fields` (SB-7603); `support-tag`, `support-priority`, `support-assign`, `support-note`, `support-reply` (SB-7604); `doc-draft` and sb-space(5) `drafts_folder` (SB-7605); `issue-comment`, `issue-label`, `draft-pr` (SB-7606); sb-cell(5) `mcp_tools`, `mcp:SERVER/TOOL` and `sb record mcp` (SB-7607, LAW-42).
 - An agent for every job: 36 `job-NAME` agents and the generic `job` agent (SB-7501); role responsibilities with `[procedure:]`, `[triggers:]` and `[person]` and `GET /v1/spaces/NAME/roles/ROLE/coverage` (SB-7502); heads route items to job agents, and LAW-38 now allows three levels (SB-7503); `POST /v1/spaces/NAME/roles/ROLE/hire`, `GET /v1/spaces/NAME/hires` and `POST /v1/spaces/NAME/hires/ID/decide`, with 28 days of probation (SB-7504); `PUT|DELETE /v1/me/agents/SPACE/ROLE/cover` (SB-7505); the role's `agent` on the chart and `staff` on who's who (SB-7506); sb-space(5) `max_working` and the control room's `workload` (SB-7507).
@@ -139,6 +140,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Fixed
 
+- BUG-0035: a procedure run's result now includes the steps done in the same pass, not only earlier ones (SB-7806).
 - BUG-0034: a space whose first steward isn't one of its members no longer stops the business tick for every space (SB-7006).
 - BUG-0033: goal check-ins couldn't be published to a folder share; notes may now go under `goals/`, `meetings/`, `reviews/` and `risks/` too (SB-6805).
 - A new pull request or ticket in a space with `on: [pr-opened]` or `[ticket-filed]` now puts its draft in the stewards' queue; the draft kinds check had refused it (BUG-0031)

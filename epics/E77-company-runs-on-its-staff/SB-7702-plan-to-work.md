@@ -41,6 +41,8 @@ An off-track goal on the plan has no work behind it until someone notices and as
 
 2026-11-30: built. `Legwork.DraftFromPlan` on Mondays (a target whose metric is off target, no plan for it in `PlanQuietDays`), `draftFor` from the target's name only, `WorkPlan.Serves`, `DismissPlan`, `POST /v1/orchestrator/plans/ID/dismiss`; a plan drafted for its owner is theirs to see and run without being an operator (`ownPlan`, `Plans`). Early warnings without a metric off target aren't drafted for yet. Tested in TestTheCompanyRunsOnItsStaffThroughARunningCell.
 
+2026-11-30: early warnings get plans drafted too (SB-7803).
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

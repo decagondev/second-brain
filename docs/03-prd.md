@@ -1737,10 +1737,10 @@ gantt
 
 **Exit gate**
 
-- [ ] Every head and job agent on a role was hired through a decided proposal, or is inside its 30-day window
-- [ ] A gap, an unserved early warning and a doubled cost each reach their person once
-- [ ] Stop this agent opens an incident-review draft; hire to start runs across three departments in a cell test
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every head and job agent on a role was hired through a decided proposal, or is inside its 30-day window
+- [x] A gap, an unserved early warning and a doubled cost each reach their person once
+- [x] Stop this agent opens an incident-review draft; hire to start runs across three departments in a cell test
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

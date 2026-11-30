@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Finish the staff (SB-7801 to SB-7806): `POST /v1/spaces/NAME/roles/ROLE/hire` takes a head as well as a job agent; `POST /v1/agents/stop/AGENT` answers with the incident review it drafted, `review` and `review_space`; a plan item has `early_warning` (sb-agents(7), Finish the staff).
+
 The company runs on its staff (SB-7701 to SB-7706): `PUT|DELETE /v1/orchestrator/plans/ID/standing` and `POST /v1/orchestrator/plans/ID/dismiss`, for the plan's owner; `POST /v1/agents/stop/AGENT` and `POST /v1/agents/undo-all/AGENT`, for an operator, the agent's owner or a person it stands in for; `GET /v1/admin/staff/costs`, for operators; `GET|POST /v1/spaces/NAME/roles/ROLE/review`, for the agent's owner and the person it stands in for (sb-agents(7), The company runs on its staff).
 
 Act wherever the work is (SB-7601 to SB-7607): `POST /v1/me/grants/ID/cosign`, by the decider a grant needs (sb-agents(7), Agents that act); the new write tools and `mcp:SERVER/TOOL` through `POST /v1/me/work/ID/act` with `payload.arguments`.

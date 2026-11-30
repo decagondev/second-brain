@@ -111,10 +111,15 @@ func (c *Cell) runProcedureCases(ctx context.Context, by map[string][]ask.EvalCa
 // of procedures whose agent runs are held, told once a version (SB-7207).
 func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, error) {
 	x := c.Parts().Stewards
+	heads, err := x.HireHeads(ctx, now) // SB-7801: the window for unhired heads
+	if err != nil {
+		return nil, err
+	}
 	ns, err := x.SweepWork(ctx, now)
 	if err != nil {
 		return nil, err
 	}
+	ns = append(heads, ns...)
 	if err := x.SweepActs(ctx, now); err != nil { // SB-7403: holds that have passed
 		return nil, err
 	}
@@ -134,11 +139,27 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
+	duties, err := x.ProposeDuties(ctx, now) // SB-7802: Mondays
+	if err != nil {
+		return nil, err
+	}
+	reviews = append(reviews, duties...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
 	for _, n := range ns {
 		if len(n.To) > 0 {
 			out = append(out, notify.AgentAlert{Kind: notify.KindBusiness, Key: n.Key, To: n.To, Text: n.Text})
+		}
+	}
+	doubled, err := x.DoubledCosts(ctx, now) // SB-7804: told to the owner once a month
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range doubled {
+		to, err := c.ownerUsers(ctx, d.Row.Agent)
+		if err == nil && len(to) > 0 { // an owner group the directory doesn't have tells no one
+			out = append(out, notify.AgentAlert{Key: "cost-doubled/" + d.Month + "/" + d.Row.Space + "/" + d.Row.Agent, To: to,
+				Text: d.Text(), Agent: d.Row.Agent, Space: d.Row.Space})
 		}
 	}
 	morning, err := c.mornings(ctx, now) // SB-7305

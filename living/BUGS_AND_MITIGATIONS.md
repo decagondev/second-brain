@@ -480,6 +480,20 @@ Every defect gets an entry, including design defects found in review. Each entry
 
 **Caught by now:** `TestWorkAndMailDraftsArePut`, and `TestMicrosoft365ThroughARunningCell` drafts a mail end to end.
 
+## BUG-0035 A procedure run's result left out the steps it had just done
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-11-30, building SB-7806 | Medium | SB-7202 | Fixed |
+
+**Symptom:** When an agent run did several steps in one pass, the result its person was asked to accept held only the steps done in earlier passes: a run that finished in one pass came back with an empty result.
+
+**Root cause:** `advanceRun` ranged over a copy of each step, saved the copy, and then built the result from the original slice, whose outputs were still empty. The tests checked that a result existed, never what it said.
+
+**Fix:** Each step done in the pass is written back to the slice the result is built from.
+
+**Caught by now:** `TestFinishTheStaffThroughARunningCell` reads the result's text for every step.
+
 ## BUG-0034 A steward who isn't a member stopped the whole business tick
 
 | Found | Severity | Ticket | Status |

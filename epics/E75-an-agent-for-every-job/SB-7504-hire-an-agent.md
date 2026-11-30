@@ -44,6 +44,8 @@ Putting an agent on a role is a setting that nobody decides or answers for.
 
 2026-11-30: the hiring is on the agent's signed record (SB-7602).
 
+2026-11-30: heads are hired too, after a 30-day window (SB-7801).
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

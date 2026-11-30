@@ -236,7 +236,8 @@ func (l Legwork) DraftFromPlan(ctx context.Context, now time.Time) ([]WorkNotice
 			}
 			for _, it := range view.Plan.Items {
 				key := name + "/" + it.Name
-				if it.MetricOK == nil || *it.MetricOK || recent[key] {
+				off := it.MetricOK != nil && !*it.MetricOK
+				if !off && !it.Warning || recent[key] { // SB-7803: early warnings too
 					continue
 				}
 				p, err := l.draftFor(octx, os, user, key, it.Name, name, now)
@@ -247,7 +248,11 @@ func (l Legwork) DraftFromPlan(ctx context.Context, now time.Time) ([]WorkNotice
 					continue
 				}
 				recent[key] = true
-				out = append(out, WorkNotice{To: []string{user}, Text: "\"" + it.Name + "\" is off target in " + name + ": a plan is drafted for you to run, edit or dismiss.", Key: "plan-draft/" + p.ID})
+				what := "is off target"
+				if !off {
+					what = "has an early warning"
+				}
+				out = append(out, WorkNotice{To: []string{user}, Text: "\"" + it.Name + "\" " + what + " in " + name + ": a plan is drafted for you to run, edit or dismiss.", Key: "plan-draft/" + p.ID})
 			}
 		}
 	}

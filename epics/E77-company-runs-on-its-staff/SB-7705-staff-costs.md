@@ -42,6 +42,8 @@ Nobody can say what the AI staff costs against what it saves.
 
 2026-11-30: built. `ask.StaffRow`, `StaffCosts`, `staffRows`, `DoubledRows`, `StaffMethod`, `GET /v1/admin/staff/costs`, the business review's **AI staff** section (`ReviewStaff`). The doubled flag is on the books; telling the owner by notice waits. Tested in TestDoubledCostIsFlagged and TestTheCompanyRunsOnItsStaffThroughARunningCell.
 
+2026-11-30: the owner is told once a month (SB-7804).
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

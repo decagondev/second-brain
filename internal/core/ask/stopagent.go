@@ -69,6 +69,11 @@ type StopReport struct {
 	Cannot  []StopCannot `json:"cannot"`
 	Acts    []RecordAct  `json:"acts"` // its acts of the window, with receipts
 	Note    string       `json:"note,omitempty"`
+	// Review is the incident-review draft Stop this agent opened (SB-7805): the id of the
+	// draft in Space's steward queue, which only the person who stopped it sees until they
+	// publish it.
+	Review      string `json:"review,omitempty"`
+	ReviewSpace string `json:"review_space,omitempty"`
 }
 
 // StopCannot is an act that can't be undone, and whom to tell.
@@ -209,7 +214,73 @@ func (x Stewards) StopAgent(ctx context.Context, s tenancy.Scope, agent, reason 
 		return StopReport{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
 	}
 	out.Note = fmt.Sprintf("%d acts stopped; %d can be undone with Undo all; %d can't be undone.", len(plan.Stop), len(plan.Undo), len(plan.Cannot))
+	if err := x.stopReview(ctx, s, agent, reason, plan, by, &out); err != nil { // SB-7805
+		return StopReport{}, err
+	}
 	return out, nil
+}
+
+// stopReview opens an incident-review draft for a stopped agent (SB-7805), put together by
+// code from its act records: in the space where most of its acts in the window were (else the
+// first it was paused in), asked by whoever stopped it, so only they see it until they publish
+// it; a note in their own queue points to it.
+func (x Stewards) stopReview(ctx context.Context, s tenancy.Scope, agent, reason string, plan StopPlan, by map[string]AgentAct, out *StopReport) error {
+	count := map[string]int{}
+	space := ""
+	for _, a := range out.Acts {
+		count[a.Space]++
+		if space == "" || count[a.Space] > count[space] || count[a.Space] == count[space] && a.Space < space {
+			space = a.Space
+		}
+	}
+	if space == "" && len(out.Paused) > 0 {
+		space = out.Paused[0]
+	}
+	if space == "" {
+		return nil // it never acted and works nowhere: nothing to review
+	}
+	now := x.Now().UTC()
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Incident review: %s was stopped\n\n", agent)
+	fmt.Fprintf(&b, "Stopped %s by %s: %s. Put together by code from the agent's act records since %s; edit it before you publish it.\n\n", now.Format(time.RFC3339), s.User(), reason, out.Since)
+	b.WriteString("## What it did\n\n")
+	if len(out.Acts) == 0 {
+		b.WriteString("No acts in the window.\n")
+	}
+	for _, a := range out.Acts {
+		fmt.Fprintf(&b, "- %s %s in %s (%s): %s", a.At, a.Tool, a.Space, a.ID, a.State)
+		if a.Receipt != "" {
+			b.WriteString(", receipt " + a.Receipt)
+		}
+		b.WriteString("\n")
+	}
+	fmt.Fprintf(&b, "\n## What stopping it did\n\n- %d acts waiting in a hold or for a tap were stopped and never run.\n- Every level it had dropped to 0.\n", len(plan.Stop))
+	fmt.Fprintf(&b, "- %d acts can be undone with Undo all.\n", len(plan.Undo))
+	if len(plan.Cannot) > 0 {
+		b.WriteString("\n## What can't be undone\n\n")
+		for _, id := range plan.Cannot {
+			a := by[id]
+			fmt.Fprintf(&b, "- %s (%s): tell %s.\n", id, a.Tool, a.Email)
+		}
+	}
+	b.WriteString("\n## Why it happened\n\nTo be written by the reviewer.\n\n## What changes\n\nTo be written by the reviewer.\n")
+	title := "Review: " + agent + " was stopped"
+	sq := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: s.User(), Question: title, Space: SpaceKey(space), At: now,
+		Thread: &SavedThread{Text: b.String(), Agent: AgentReview, Kind: DraftReview}}
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "access", Subject: sq.ID, State: "drafted",
+		PayloadSHA256: hashOf(sq.Thread.Text), Reason: "an incident review of the stopped agent " + agent, Space: auditSpace(sq.Space)}); err != nil {
+		return fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	if err := x.Store.PutStewardQuestion(ctx, sq); err != nil {
+		return fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
+	}
+	out.Review, out.ReviewSpace = sq.ID, space
+	note := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: RuleAsker, Space: PersonKey(s.User()), At: now,
+		Question: cut(agent+" was stopped: "+out.Note+" An incident review is drafted for you in "+space+"'s queue ("+sq.ID+").", MaxQuestion)}
+	if err := x.Store.PutStewardQuestion(ctx, note); err != nil {
+		return fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
+	}
+	return nil
 }
 
 // UndoAll undoes every act of the agent in the window that its tool can undo, each through the
