@@ -1974,6 +1974,156 @@
 <td>Tested (extended)</td>
 <td>SB-7106: a space's starters are drafted by code and marked as the brain's, and wait for a steward (TestProveItRunsThroughARunningCell)</td>
 </tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-37</td>
+<td>Stated, Tested</td>
+<td>SB-7203: a head works only as its role's one active holder who agreed for that role, as the user they are now, checked at every step, and its result reaches others only through what they can open (TestLAW37_AnAgentStandsInForOnePerson, TestSelfAHeadThatReachesPastItsPersonIsCaught, TestAgentsFollowTheBookThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-40</td>
+<td>Stated, Tested</td>
+<td>SB-7201: every agent output is checked by code against the rules of its space and the spaces above it; a broken rule, a rule that can't be checked and a check that can't run all block, and a team only adds rules (TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves, TestSelfARuleThatLetsUnknownPassIsCaught, TestRulesBlockByCode, TestAgentsFollowTheBookThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-12</td>
+<td>Tested (extended)</td>
+<td>SB-7203: a deprovisioned holder's head stops at the next step and its items wait on the stewards (TestAgentsFollowTheBookThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-35</td>
+<td>Tested (extended)</td>
+<td>SB-7204: a work item whose source the viewer can't open is counted on the Work board, never titled (TestAgentsFollowTheBookThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-38</td>
+<td>Stated, Tested</td>
+<td>SB-7301, SB-7304: the orchestrator plans at most 10 items, each to a head that works now and bounded to its space, from the instruction alone; a chain holds one handoff and never loops; a result shows only to an operator who can open every cite (TestLAW38_DelegationIsTwoLevelsAndVisible, TestSelfDelegationPastTwoLevelsIsCaught, TestOneOrchestratorThroughARunningCell; renamed for three levels 2026-11-30)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-31</td>
+<td>Tested (extended)</td>
+<td>SB-7301, SB-7304: an orchestrator's report counts a result whose sources the operator can't open, and a handoff carries only the cites the receiving head's person can open (TestOneOrchestratorThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-15</td>
+<td>Tested (extended)</td>
+<td>SB-7303: an instruction in a direct message or the ask box makes a plan and a link; nothing runs until Run in the web app (TestTalkToChiefInADirectMessage, TestOneOrchestratorThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-39</td>
+<td>Stated, Tested</td>
+<td>SB-7401, SB-7402: an act runs without a tap only within an active grant its person signed for that head, action, space and limits, never for money, a decision about a named person, a confidential post to a channel or mail; a level is proposed only after four good weeks and dropped on a slip (TestLAW39_ActingIsGrantedNeverAssumed, TestSelfActingWithoutAGrantIsCaught, TestAgentsThatActThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-15</td>
+<td>Tested (extended)</td>
+<td>SB-7403: a person's tap approves exactly its act's payload hash; another hash is refused (TestAgentsThatActThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-05</td>
+<td>Tested (extended)</td>
+<td>SB-7405: an agent's act is done only with its tool's receipt, and its undo has a receipt of its own (TestAgentsThatActThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-04</td>
+<td>Tested (extended)</td>
+<td>SB-7405: an agent's act runs only through the tool bus, with its <code>Executing</code> row written first and naming its person's tap or grant; an unwritten row runs nothing; a call of a write tool's <code>Act</code> or <code>Undo</code> outside the bus fails the lint (TestAnOwnTapRunsInTheBusOrder, TestAuditFirstReceiptOrNothingAndOnce, TestAgentsThatActThroughARunningCell, <code>tools/check/toolbus.py</code> self-test)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-15</td>
+<td>Tested (extended)</td>
+<td>SB-7401, SB-7403: the bus runs an agent's act only on its own person's tap echoing exactly the payload's hash; another person's tap, another hash or an edited payload is <code>DidNotRun</code> and the tool never acts (TestOnlyItsOwnPersonsApprovalOfThisPayloadActs)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-39</td>
+<td>Tested (extended)</td>
+<td>SB-7401: a grant approves an act on the bus only while the grant check, run after the audit row, says it is signed by the act's person and still covers it; a withdrawn grant stops a held act (TestAGrantApprovesOnlyWhatItCovers, TestAgentsThatActThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>LAW-10</td>
+<td>Tested (extended)</td>
+<td>SB-7403: a kill switch stops an agent's act at the bus's first check or its re-check, and a Stop, or one that can't be read, ends a held act unrun (TestTheHoldItsStopAndTheKillSwitch)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-38</td>
+<td>Amended, Tested</td>
+<td>SB-7503: delegation is three levels: a head routes an item to a job agent of its department, one level down, and a job agent never routes, hands off or delegates (TestLAW38_DelegationIsThreeLevelsAndVisible, TestSelfDelegationPastThreeLevelsIsCaught, TestAnAgentForEveryJobThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-22</td>
+<td>Tested</td>
+<td>SB-7601: an agent's act is placed by its target's space and stays on its person's side of a barrier (TestLAW22_AgentActsStayOnTheirSideOfABarrier, TestSelf_AgentActsLawCatchesBadPlacement)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-42</td>
+<td>Stated, Tested</td>
+<td>SB-7607: a declared tool acts only with arguments its declared schema takes, only while the server lists it exactly as declared, and within a grant only when internal and reversible (TestLAW42_AToolActsOnlyAsItWasDeclared, TestSelfToolsPastTheirDeclarationAreCaught, TestActWhereverTheWorkIsThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-41</td>
+<td>Stated, Tested</td>
+<td>SB-7704: Stop this agent stops every waiting act of the agent and Undo all undoes every act its tools still can, listing the rest, touching nothing of another agent or another person's seats (TestLAW41_AnAgentsActsAreStoppedAndUndoneTogether, TestSelfAStopThatMissesAnActIsCaught, TestTheCompanyRunsOnItsStaffThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-31</td>
+<td>Tested</td>
+<td>SB-7806: a procedure step done in another department shows the run's person only a count of the sources they can't open, and no cite of it reaches their result (TestFinishTheStaffThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-37</td>
+<td>Tested</td>
+<td>SB-7801: an unhired head stops once the heads' window ends, and its items wait on its role's holder (TestFinishTheStaffThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-43</td>
+<td>Stated, Tested</td>
+<td>SB-7903, SB-7904: an act runs within a grant only when it relied on a procedure, rule, precedent or decision and none is stale (TestLAW43_EveryActShowsWhatItReliedOn, TestSelfActsWithNothingToGoOnAreCaught, TestAgentsThatKnowTheCompanyThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-27</td>
+<td>Tested</td>
+<td>SB-7906: a job agent's item asks another department's head as the item's person, at most twice, and the head asked can't ask on (TestAgentsThatKnowTheCompanyThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-15</td>
+<td>Tested</td>
+<td>SB-8004: a delegate's tap runs an act only while its person is away and named them, for exactly its payload, as its person (TestTheCompanyLearnsThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-35</td>
+<td>Tested</td>
+<td>SB-8104: an operator sees the company's staffing list with spaces they aren't a member of only counted (TestCloseTheLoopsThroughARunningCell)</td>
+</tr>
+<tr>
+<td>2026-11-30</td>
+<td>LAW-03</td>
+<td>Tested</td>
+<td>SB-8102, SB-8103: a model's knowledge question citing anything but its passage, or a front-door role it wasn't listed, is refused and code's answer stands (TestAKnowledgeQuestionCitesOnlyItsPassage, TestTheSmallTierChoosesOnlyAListedRole)</td>
+</tr>
 </tbody>
 </table><p class="srcline">Source: <code>living/ASSURANCE_LEDGER.md</code></p></main>
   

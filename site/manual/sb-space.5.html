@@ -213,6 +213,34 @@
 <td>(SB-7007) A team health check each quarter: eight statements rated by the members, only the team's totals kept and shown from 5 answers (sb-departments(7), Decide and change; LAW-36)</td>
 </tr>
 <tr>
+<td><code>consult</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>true</code></td>
+<td>(SB-7906) <code>false</code> stops the space's job agents asking other departments' heads (sb-agents(7), Agents that know the company)</td>
+</tr>
+<tr>
+<td><code>max_working</code></td>
+<td>int</td>
+<td>no</td>
+<td><code>5</code></td>
+<td>(SB-7507) 1 to 50. How many items each head and job agent of the space works at once; the rest queue, and an overdue queue tells the agent's person and owner once (sb-agents(7), Job agents)</td>
+</tr>
+<tr>
+<td><code>crm_fields</code></td>
+<td>list</td>
+<td>no</td>
+<td>none</td>
+<td>(SB-7603) The CRM fields the space's agents may update (<code>crm-field</code>, one tap each). A field that is an amount, a stage, an owner, a price, a discount, revenue or a close date is refused here, and never written whatever this lists</td>
+</tr>
+<tr>
+<td><code>drafts_folder</code></td>
+<td><code>KIND:/Folder/</code></td>
+<td>no</td>
+<td>none</td>
+<td>(SB-7605) Where the space's agents create new documents (<code>doc-draft</code>, sb-agents(7)): never anywhere else. It must be outside the space's own <code>scope</code>, so nothing there is retrieved until a person moves it out to publish</td>
+</tr>
+<tr>
 <td><code>meeting</code></td>
 <td><code>monday</code> to <code>friday</code></td>
 <td>no</td>

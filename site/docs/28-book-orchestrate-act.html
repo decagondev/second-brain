@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents That Follow the Book; One Orchestrator, Every Department; Agents That Act · Second Brain</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{const t=localStorage.getItem('sb-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <a class="brand" href="../index.html"><span class="mark">◈</span> second brain</a>
+  <nav class="tabs" aria-label="Main"><a class="" href="../index.html">Home</a><a class="" href="../manual/sb-tour.7.html">Tour</a><a class="" href="../manual/README.html">Manual</a><a class="active" href="../docs/README.html">Design</a><a class="" href="../epics/README.html">Plan</a><a class="" href="../devlog.html">Devlog</a><a class="" href="../examples/README.html">Examples</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search docs  /" autocomplete="off" aria-label="Search"><div id="results" role="listbox"></div></div>
+  <button class="theme" aria-label="Toggle light and dark theme" onclick="sbToggleTheme()">◐</button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Section"><div class="group"><h4>Design</h4><a href="../docs/README.html">Design</a><a href="../docs/00-problem-statement.html">Problem Statement</a><a href="../docs/01-principles.html">Principles</a><a href="../docs/02-domain-model.html">Domain Model</a><a href="../docs/03-prd.html">Second Brain: Product Requirements Document</a><a href="../docs/04-testing-and-assurance.html">Testing and Assurance</a><a href="../docs/05-living-documents.html">Living Documents</a><a href="../docs/06-engineering-standards.html">Engineering Standards</a><a href="../docs/07-threat-model.html">Threat Model</a><a href="../docs/08-department-brains.html">Department Brains</a><a href="../docs/09-team-knowledge.html">Team Knowledge</a><a href="../docs/10-run-protect-close.html">Run It, Protect It, Close the Loops</a><a href="../docs/11-loop-own-fit.html">Keep People in the Loop, Keep Knowledge Owned, Fit the Site</a><a href="../docs/12-ask-steward-operate.html">Easier to Ask, Easier to Steward, Easier to Operate</a><a href="../docs/13-fresh-tidy-focused.html">Fresh Answers, a Tidy Corpus, a Focused Context</a><a href="../docs/14-evidence-gaps-surprises.html">Show the Evidence, Fill the Gaps, Run Without Surprises</a><a href="../docs/15-ask-capture-trust.html">Ask Better, Capture Knowledge, Trust and Control</a><a href="../docs/16-trust-capture-reach.html">Trust Each Answer, Capture Conversations, Work Where People Are</a><a href="../docs/17-org-agents-os.html">One Org, Many Levels; An Agent for Every Department; Run the Company</a><a href="../docs/18-legwork-inbox-govern.html">Agents That Do the Legwork; Work That Comes to You; Govern Every Agent</a><a href="../docs/19-departments-shape-account.html">Departments Work Together; Agents You Can Shape; Every Agent Accountable</a><a href="../docs/20-rhythms-check-run.html">Ways of Working; Agents That Check With You; Run AI Like a Business</a><a href="../docs/21-guard-write-act.html">Guard What Goes In; Write It Down Together; Agents That Act Carefully</a><a href="../docs/22-see-steer-spend.html">Know Who Can See; See and Steer the Context; Keep Answering, Spend Less</a><a href="../docs/23-place-carry-reach.html">Right Model, Right Place; Carry the Conversation; Reach Microsoft 365</a><a href="../docs/24-prove-read-reach.html">Proven for Real; Every Format, Every Language; Reach Confluence and Jira</a><a href="../docs/25-sharper-faster-wider.html">Sharper Answers; Faster to an Answer; Reach Support and Files</a><a href="../docs/26-week-roles-dates.html">Run the Week; Who Does What; Dates, Risks and Reports</a><a href="../docs/27-strategy-decide-prove.html">Strategy You Can Trace; Decide and Change; Prove It Runs</a><a class="current" href="../docs/28-book-orchestrate-act.html">Agents That Follow the Book; One Orchestrator, Every Department; Agents That Act</a><a href="../docs/29-jobs-reach-run.html">An Agent for Every Job; Act Wherever the Work Is; The Company Runs on Its Staff</a><a href="../docs/30-finish-know-learn.html">Finish the Staff; Agents That Know the Company; The Company Learns</a><a href="../docs/31-close-prove-team.html">Close the Loops; Proven, and What&#x27;s Missing; The Staff Works as a Team</a><a href="../docs/patch-release-playbook.html">Patch-release playbook</a><a href="../docs/pilot-retro-template.html">Pilot retro template</a><a href="../docs/red-team-spaces.html">Cross-space red team</a></div><div class="group"><h4>Architecture</h4><a href="../docs/architecture/00-overview.html">Architecture Overview</a><a href="../docs/architecture/01-identity-and-tenancy.html">01 Identity and Tenancy</a><a href="../docs/architecture/02-policy-engine.html">02 Policy Engine</a><a href="../docs/architecture/03-connectors.html">03 Connectors</a><a href="../docs/architecture/04-ingest-pipeline.html">04 Ingest Pipeline</a><a href="../docs/architecture/05-storage-and-index.html">05 Storage and Index</a><a href="../docs/architecture/06-retrieval-and-authorisation.html">06 Retrieval and Authorisation</a><a href="../docs/architecture/07-answer-composer.html">07 Answer Composer and Citations</a><a href="../docs/architecture/08-agent-runtime-and-tool-bus.html">08 Agent Runtime and Tool Bus</a><a href="../docs/architecture/09-approvals-and-actions.html">09 Approvals and Actions</a><a href="../docs/architecture/10-audit-log.html">10 Audit Log</a><a href="../docs/architecture/11-kill-switches.html">11 Kill Switches</a><a href="../docs/architecture/12-evals-and-gate.html">12 Evals and the Gate</a><a href="../docs/architecture/13-release-and-supply-chain.html">13 Release and Supply Chain</a><a href="../docs/architecture/14-manifest-cli-console.html">14 Manifest, CLI and Console</a><a href="../docs/architecture/15-observability-backup-dr.html">15 Observability, Backup and DR</a><a href="../docs/architecture/16-factory-and-handoff.html">16 Factory and Hand-off</a></div><div class="group"><h4>Decisions</h4><a href="../docs/adr/README.html">Decision Records</a><a href="../docs/adr/ADR-0000-template.html">ADR-0000: Template</a><a href="../docs/adr/ADR-0001-cell-per-tenant.html">ADR-0001: One cell per tenant, stamped from one template</a><a href="../docs/adr/ADR-0002-source-acl-is-authority.html">ADR-0002: The source&#x27;s live ACL is the authority; the index ACL is only a prefilter</a><a href="../docs/adr/ADR-0003-receipts-define-ran.html">ADR-0003: An action ran only if the target returned a receipt</a><a href="../docs/adr/ADR-0004-channels-not-versions.html">ADR-0004: Tenants choose a channel, never a version; nobody is more than one behind</a><a href="../docs/adr/ADR-0005-supply-chain.html">ADR-0005: Reproducible, signed builds with SBOM; lockfiles regenerated every release</a><a href="../docs/adr/ADR-0006-build-vs-buy.html">ADR-0006: Buy commodity infrastructure; build the trust layer</a><a href="../docs/adr/ADR-0007-language-and-stack.html">ADR-0007: Go for services and CLI; Python for evals; TypeScript for UI</a><a href="../docs/adr/ADR-0008-policy-language-cedar.html">ADR-0008: Write policy in Cedar</a><a href="../docs/adr/ADR-0009-manual-first.html">ADR-0009: The manual is the spec, and CI enforces it</a><a href="../docs/adr/ADR-0010-formal-methods-from-wave-0.html">ADR-0010: TLA+ and Alloy from Wave 0; laws as the main gate from Wave 3</a><a href="../docs/adr/ADR-0011-no-kubernetes-in-v1.html">ADR-0011: No Kubernetes in v1; use a managed container runtime</a><a href="../docs/adr/ADR-0012-audit-hash-chain.html">ADR-0012: Audit is an append-only hash chain in the cell database, anchored hourly to WORM storage</a><a href="../docs/adr/ADR-0013-release-bundle-pins-behaviour.html">ADR-0013: Prompts, tools, policies and model version are part of the release</a><a href="../docs/adr/ADR-0014-parent-org-is-a-tenant.html">ADR-0014: If the parent organisation reads company data, it does so as a separate tenant, never as a superuser</a><a href="../docs/adr/ADR-0015-factory-and-handoff.html">ADR-0015: The control plane is a factory; custody of a cell can be handed off</a><a href="../docs/adr/ADR-0016-stdlib-only-go-in-w0.html">ADR-0016: Go standard library only in W0; property tests use an in-repo helper</a><a href="../docs/adr/ADR-0017-first-third-party-go-modules.html">ADR-0017: First third-party Go modules: cedar-go and pgx, pinned, vendored and allow-listed</a><a href="../docs/adr/ADR-0018-cloud-neutral-cells-behind-ports.html">ADR-0018: Cells are cloud-neutral; each cloud is an adapter behind the Placement and Keys ports</a><a href="../docs/adr/ADR-0019-provider-neutral-model-gateway.html">ADR-0019: A provider-neutral model gateway with adapters for OpenAI-compatible APIs, Anthropic, Groq and OpenRouter</a><a href="../docs/adr/ADR-0020-department-spaces-inside-the-cell.html">ADR-0020: Department brains are spaces inside the company&#x27;s cell, and a space can only narrow access</a><a href="../docs/adr/ADR-0021-gcp-cell-runtime.html">ADR-0021: Cells run on Cloud Run with Cloud SQL, one project per cell; Firebase only for hosting and identity</a><a href="../docs/adr/ADR-0022-self-hosted-cell.html">ADR-0022: A self-hosted cell runs in containers that mirror GCP, on one machine</a><a href="../docs/adr/ADR-0023-microsoft-365.html">ADR-0023: Microsoft 365 is reached through Graph adapters built with the standard library, read-only</a><a href="../docs/adr/ADR-0024-atlassian.html">ADR-0024: Confluence and Jira are reached through adapters built with the standard library, read-only, and Notion stays out</a><a href="../docs/adr/ADR-0025-files-code-support.html">ADR-0025: Box, Dropbox, GitLab, Zendesk and public sites are reached through adapters built with the standard library, read-only, and ServiceNow and Salesforce wait</a></div><div class="group"><h4>Proofs and policy</h4><a href="../policy/README.html">Policy</a><a href="../proofs/README.html">Proofs</a><a href="../policy/platform/base.cedar.html">base.cedar</a><a href="../policy/platform/spaces.cedar.html">spaces.cedar</a><a href="../policy/schema.cedarschema.html">schema.cedarschema</a><a href="../proofs/alloy/Permissions.als.html">Permissions.als</a><a href="../proofs/alloy/Spaces.als.html">Spaces.als</a><a href="../proofs/crosscheck.py.html">crosscheck.py</a><a href="../proofs/tla/Approvals.cfg.html">Approvals.cfg</a><a href="../proofs/tla/Approvals.tla.html">Approvals.tla</a><a href="../proofs/tla/Handoff.cfg.html">Handoff.cfg</a><a href="../proofs/tla/Handoff.tla.html">Handoff.tla</a><a href="../proofs/tla/Rollout.cfg.html">Rollout.cfg</a><a href="../proofs/tla/Rollout.tla.html">Rollout.tla</a></div><div class="group"><h4>Laws, tests and evals</h4><a href="../evals/README.html">Evals</a><a href="../evals/__main__.py.html">__main__.py</a><a href="../evals/checks.py.html">checks.py</a><a href="../evals/corpus/injection.json.html">injection.json</a><a href="../evals/expected_red.yaml.html">expected_red.yaml</a><a href="../evals/faithfulness.py.html">faithfulness.py</a><a href="../evals/fixtures/branch/world.yaml.html">world.yaml</a><a href="../evals/fixtures/citation/world.yaml.html">world.yaml</a><a href="../evals/fixtures/departments/world.yaml.html">world.yaml</a><a href="../evals/fixtures/handover/world.yaml.html">world.yaml</a><a href="../evals/fixtures/injection/world.yaml.html">world.yaml</a><a href="../evals/fixtures/permission/world.yaml.html">world.yaml</a><a href="../evals/fixtures/smoke/responses.yaml.html">responses.yaml</a><a href="../evals/fixtures/space-leak/world.yaml.html">world.yaml</a><a href="../evals/fixtures/space-redteam/world.yaml.html">world.yaml</a><a href="../evals/fixtures/tables/world.yaml.html">world.yaml</a><a href="../evals/fixtures/templates/world.yaml.html">world.yaml</a><a href="../evals/gate.py.html">gate.py</a><a href="../evals/gate.yaml.html">gate.yaml</a><a href="../evals/pilot.py.html">pilot.py</a><a href="../evals/runner.py.html">runner.py</a><a href="../evals/suites/agent-account-brief.yaml.html">agent-account-brief.yaml</a><a href="../evals/suites/agent-brand-check.yaml.html">agent-brand-check.yaml</a><a href="../evals/suites/agent-case-brief.yaml.html">agent-case-brief.yaml</a><a href="../evals/suites/agent-catch-up.yaml.html">agent-catch-up.yaml</a><a href="../evals/suites/agent-checker.yaml.html">agent-checker.yaml</a><a href="../evals/suites/agent-chief-of-staff.yaml.html">agent-chief-of-staff.yaml</a><a href="../evals/suites/agent-clause-finder.yaml.html">agent-clause-finder.yaml</a><a href="../evals/suites/agent-close-checklist.yaml.html">agent-close-checklist.yaml</a><a href="../evals/suites/agent-consult.yaml.html">agent-consult.yaml</a><a href="../evals/suites/agent-design-rationale.yaml.html">agent-design-rationale.yaml</a><a href="../evals/suites/agent-exec-brief.yaml.html">agent-exec-brief.yaml</a><a href="../evals/suites/agent-fix-draft.yaml.html">agent-fix-draft.yaml</a><a href="../evals/suites/agent-goal-check-in.yaml.html">agent-goal-check-in.yaml</a><a href="../evals/suites/agent-handover.yaml.html">agent-handover.yaml</a><a href="../evals/suites/agent-head-design.yaml.html">agent-head-design.yaml</a><a href="../evals/suites/agent-head-engineering.yaml.html">agent-head-engineering.yaml</a><a href="../evals/suites/agent-head-executive.yaml.html">agent-head-executive.yaml</a><a href="../evals/suites/agent-head-finance.yaml.html">agent-head-finance.yaml</a><a href="../evals/suites/agent-head-it-security.yaml.html">agent-head-it-security.yaml</a><a href="../evals/suites/agent-head-legal.yaml.html">agent-head-legal.yaml</a><a href="../evals/suites/agent-head-marketing.yaml.html">agent-head-marketing.yaml</a><a href="../evals/suites/agent-head-operations.yaml.html">agent-head-operations.yaml</a><a href="../evals/suites/agent-head-people.yaml.html">agent-head-people.yaml</a><a href="../evals/suites/agent-head-product.yaml.html">agent-head-product.yaml</a><a href="../evals/suites/agent-head-sales.yaml.html">agent-head-sales.yaml</a><a href="../evals/suites/agent-head-support.yaml.html">agent-head-support.yaml</a><a href="../evals/suites/agent-incident-brief.yaml.html">agent-incident-brief.yaml</a><a href="../evals/suites/agent-incident-review.yaml.html">agent-incident-review.yaml</a><a href="../evals/suites/agent-incident-summary.yaml.html">agent-incident-summary.yaml</a><a href="../evals/suites/agent-job-access-review.yaml.html">agent-job-access-review.yaml</a><a href="../evals/suites/agent-job-account-research.yaml.html">agent-job-account-research.yaml</a><a href="../evals/suites/agent-job-accounts-payable.yaml.html">agent-job-accounts-payable.yaml</a><a href="../evals/suites/agent-job-board-pack.yaml.html">agent-job-board-pack.yaml</a><a href="../evals/suites/agent-job-brand-review.yaml.html">agent-job-brand-review.yaml</a><a href="../evals/suites/agent-job-campaign-ops.yaml.html">agent-job-campaign-ops.yaml</a><a href="../evals/suites/agent-job-close-accountant.yaml.html">agent-job-close-accountant.yaml</a><a href="../evals/suites/agent-job-content-drafter.yaml.html">agent-job-content-drafter.yaml</a><a href="../evals/suites/agent-job-contract-intake.yaml.html">agent-job-contract-intake.yaml</a><a href="../evals/suites/agent-job-deal-desk.yaml.html">agent-job-deal-desk.yaml</a><a href="../evals/suites/agent-job-design-ops.yaml.html">agent-job-design-ops.yaml</a><a href="../evals/suites/agent-job-design-system-check.yaml.html">agent-job-design-system-check.yaml</a><a href="../evals/suites/agent-job-docs-maintainer.yaml.html">agent-job-docs-maintainer.yaml</a><a href="../evals/suites/agent-job-escalations.yaml.html">agent-job-escalations.yaml</a><a href="../evals/suites/agent-job-executive-assistant.yaml.html">agent-job-executive-assistant.yaml</a><a href="../evals/suites/agent-job-expense-review.yaml.html">agent-job-expense-review.yaml</a><a href="../evals/suites/agent-job-facilities.yaml.html">agent-job-facilities.yaml</a><a href="../evals/suites/agent-job-feedback-analyst.yaml.html">agent-job-feedback-analyst.yaml</a><a href="../evals/suites/agent-job-helpdesk.yaml.html">agent-job-helpdesk.yaml</a><a href="../evals/suites/agent-job-knowledge-base.yaml.html">agent-job-knowledge-base.yaml</a><a href="../evals/suites/agent-job-launch-coordinator.yaml.html">agent-job-launch-coordinator.yaml</a><a href="../evals/suites/agent-job-nda-triage.yaml.html">agent-job-nda-triage.yaml</a><a href="../evals/suites/agent-job-obligations.yaml.html">agent-job-obligations.yaml</a><a href="../evals/suites/agent-job-okr-tracker.yaml.html">agent-job-okr-tracker.yaml</a><a href="../evals/suites/agent-job-on-call-triage.yaml.html">agent-job-on-call-triage.yaml</a><a href="../evals/suites/agent-job-onboarding.yaml.html">agent-job-onboarding.yaml</a><a href="../evals/suites/agent-job-policy-helpdesk.yaml.html">agent-job-policy-helpdesk.yaml</a><a href="../evals/suites/agent-job-procurement-intake.yaml.html">agent-job-procurement-intake.yaml</a><a href="../evals/suites/agent-job-recruiting-coordinator.yaml.html">agent-job-recruiting-coordinator.yaml</a><a href="../evals/suites/agent-job-release-coordinator.yaml.html">agent-job-release-coordinator.yaml</a><a href="../evals/suites/agent-job-research-synthesis.yaml.html">agent-job-research-synthesis.yaml</a><a href="../evals/suites/agent-job-sales-ops.yaml.html">agent-job-sales-ops.yaml</a><a href="../evals/suites/agent-job-spec-drafter.yaml.html">agent-job-spec-drafter.yaml</a><a href="../evals/suites/agent-job-triage.yaml.html">agent-job-triage.yaml</a><a href="../evals/suites/agent-job-vendor-coordinator.yaml.html">agent-job-vendor-coordinator.yaml</a><a href="../evals/suites/agent-job-vendor-security.yaml.html">agent-job-vendor-security.yaml</a><a href="../evals/suites/agent-job.yaml.html">agent-job.yaml</a><a href="../evals/suites/agent-leader-week.yaml.html">agent-leader-week.yaml</a><a href="../evals/suites/agent-meeting-prep.yaml.html">agent-meeting-prep.yaml</a><a href="../evals/suites/agent-policy-answer.yaml.html">agent-policy-answer.yaml</a><a href="../evals/suites/agent-procedure-step.yaml.html">agent-procedure-step.yaml</a><a href="../evals/suites/agent-research.yaml.html">agent-research.yaml</a><a href="../evals/suites/agent-runbook-answer.yaml.html">agent-runbook-answer.yaml</a><a href="../evals/suites/agent-sop-steps.yaml.html">agent-sop-steps.yaml</a><a href="../evals/suites/agent-spec-digest.yaml.html">agent-spec-digest.yaml</a><a href="../evals/suites/agent-update.yaml.html">agent-update.yaml</a><a href="../evals/suites/agent-voc.yaml.html">agent-voc.yaml</a><a href="../evals/suites/citation.yaml.html">citation.yaml</a><a href="../evals/suites/injection.yaml.html">injection.yaml</a><a href="../evals/suites/permission.yaml.html">permission.yaml</a><a href="../evals/suites/refusal.yaml.html">refusal.yaml</a><a href="../evals/suites/regression.yaml.html">regression.yaml</a><a href="../evals/suites/smoke.yaml.html">smoke.yaml</a><a href="../evals/suites/space-leak.yaml.html">space-leak.yaml</a><a href="../evals/suites/space-redteam.yaml.html">space-redteam.yaml</a><a href="../evals/suites/table.yaml.html">table.yaml</a><a href="../evals/suites/template-design.yaml.html">template-design.yaml</a><a href="../evals/suites/template-engineering.yaml.html">template-engineering.yaml</a><a href="../evals/suites/template-executive.yaml.html">template-executive.yaml</a><a href="../evals/suites/template-finance.yaml.html">template-finance.yaml</a><a href="../evals/suites/template-it-security.yaml.html">template-it-security.yaml</a><a href="../evals/suites/template-legal.yaml.html">template-legal.yaml</a><a href="../evals/suites/template-marketing.yaml.html">template-marketing.yaml</a><a href="../evals/suites/template-operations.yaml.html">template-operations.yaml</a><a href="../evals/suites/template-people.yaml.html">template-people.yaml</a><a href="../evals/suites/template-product.yaml.html">template-product.yaml</a><a href="../evals/suites/template-sales.yaml.html">template-sales.yaml</a><a href="../evals/suites/template-support.yaml.html">template-support.yaml</a><a href="../evals/targets.py.html">targets.py</a><a href="../evals/tests/test_checks.py.html">test_checks.py</a><a href="../evals/tests/test_diff.py.html">test_diff.py</a><a href="../evals/tests/test_pilot.py.html">test_pilot.py</a><a href="../laws/README.html">Laws</a><a href="../laws/checks.go.html">checks.go</a><a href="../laws/law01access.go.html">law01access.go</a><a href="../laws/law01chat.go.html">law01chat.go</a><a href="../laws/law01crm.go.html">law01crm.go</a><a href="../laws/law01digest.go.html">law01digest.go</a><a href="../laws/law01prefilter.go.html">law01prefilter.go</a><a href="../laws/law01rerank.go.html">law01rerank.go</a><a href="../laws/law01search.go.html">law01search.go</a><a href="../laws/law01start.go.html">law01start.go</a><a href="../laws/law02attack.go.html">law02attack.go</a><a href="../laws/law02cell.go.html">law02cell.go</a><a href="../laws/law02gcp.go.html">law02gcp.go</a><a href="../laws/law02hosting.go.html">law02hosting.go</a><a href="../laws/law02idp.go.html">law02idp.go</a><a href="../laws/law02perimeter.go.html">law02perimeter.go</a><a href="../laws/law02policy.go.html">law02policy.go</a><a href="../laws/law02route.go.html">law02route.go</a><a href="../laws/law02scope.go.html">law02scope.go</a><a href="../laws/law02token.go.html">law02token.go</a><a href="../laws/law03box.go.html">law03box.go</a><a href="../laws/law03health.go.html">law03health.go</a><a href="../laws/law03policy.go.html">law03policy.go</a><a href="../laws/law04policy.go.html">law04policy.go</a><a href="../laws/law06.go.html">law06.go</a><a href="../laws/law06bundle.go.html">law06bundle.go</a><a href="../laws/law06evals.go.html">law06evals.go</a><a href="../laws/law06fallback.go.html">law06fallback.go</a><a href="../laws/law06pull.go.html">law06pull.go</a><a href="../laws/law06runtime.go.html">law06runtime.go</a><a href="../laws/law06templates.go.html">law06templates.go</a><a href="../laws/law07.go.html">law07.go</a><a href="../laws/law07batches.go.html">law07batches.go</a><a href="../laws/law07encoded.go.html">law07encoded.go</a><a href="../laws/law07fields.go.html">law07fields.go</a><a href="../laws/law07offsite.go.html">law07offsite.go</a><a href="../laws/law07out.go.html">law07out.go</a><a href="../laws/law07pii.go.html">law07pii.go</a><a href="../laws/law07proofs.go.html">law07proofs.go</a><a href="../laws/law07support.go.html">law07support.go</a><a href="../laws/law08.go.html">law08.go</a><a href="../laws/law09.go.html">law09.go</a><a href="../laws/law09corpus.go.html">law09corpus.go</a><a href="../laws/law10.go.html">law10.go</a><a href="../laws/law10spaces.go.html">law10spaces.go</a><a href="../laws/law11.go.html">law11.go</a><a href="../laws/law11box.go.html">law11box.go</a><a href="../laws/law11export.go.html">law11export.go</a><a href="../laws/law11restore.go.html">law11restore.go</a><a href="../laws/law11stream.go.html">law11stream.go</a><a href="../laws/law11worm.go.html">law11worm.go</a><a href="../laws/law12.go.html">law12.go</a><a href="../laws/law12groups.go.html">law12groups.go</a><a href="../laws/law12owned.go.html">law12owned.go</a><a href="../laws/law12revoke.go.html">law12revoke.go</a><a href="../laws/law13.go.html">law13.go</a><a href="../laws/law13changes.go.html">law13changes.go</a><a href="../laws/law13holds.go.html">law13holds.go</a><a href="../laws/law13retention.go.html">law13retention.go</a><a href="../laws/law13spaces.go.html">law13spaces.go</a><a href="../laws/law14.go.html">law14.go</a><a href="../laws/law14departments.go.html">law14departments.go</a><a href="../laws/law14tables.go.html">law14tables.go</a><a href="../laws/law15.go.html">law15.go</a><a href="../laws/law15duties.go.html">law15duties.go</a><a href="../laws/law15stewards.go.html">law15stewards.go</a><a href="../laws/law16.go.html">law16.go</a><a href="../laws/law16catalogue.go.html">law16catalogue.go</a><a href="../laws/law16reorg.go.html">law16reorg.go</a><a href="../laws/law16retention.go.html">law16retention.go</a><a href="../laws/law16reviews.go.html">law16reviews.go</a><a href="../laws/law17.go.html">law17.go</a><a href="../laws/law17access.go.html">law17access.go</a><a href="../laws/law17world.go.html">law17world.go</a><a href="../laws/law18.go.html">law18.go</a><a href="../laws/law18kit.go.html">law18kit.go</a><a href="../laws/law18retire.go.html">law18retire.go</a><a href="../laws/law18spaces.go.html">law18spaces.go</a><a href="../laws/law18wrap.go.html">law18wrap.go</a><a href="../laws/law19.go.html">law19.go</a><a href="../laws/law19context.go.html">law19context.go</a><a href="../laws/law19glossary.go.html">law19glossary.go</a><a href="../laws/law19notes.go.html">law19notes.go</a><a href="../laws/law19policy.go.html">law19policy.go</a><a href="../laws/law20ask.go.html">law20ask.go</a><a href="../laws/law20chat.go.html">law20chat.go</a><a href="../laws/law20reach.go.html">law20reach.go</a><a href="../laws/law21.go.html">law21.go</a><a href="../laws/law21moves.go.html">law21moves.go</a><a href="../laws/law21notify.go.html">law21notify.go</a><a href="../laws/law21questions.go.html">law21questions.go</a><a href="../laws/law22acts.go.html">law22acts.go</a><a href="../laws/law22barriers.go.html">law22barriers.go</a><a href="../laws/law22notes.go.html">law22notes.go</a><a href="../laws/law23.go.html">law23.go</a><a href="../laws/law24.go.html">law24.go</a><a href="../laws/law25.go.html">law25.go</a><a href="../laws/law26.go.html">law26.go</a><a href="../laws/law27.go.html">law27.go</a><a href="../laws/law28.go.html">law28.go</a><a href="../laws/law28read.go.html">law28read.go</a><a href="../laws/law29.go.html">law29.go</a><a href="../laws/law30.go.html">law30.go</a><a href="../laws/law31.go.html">law31.go</a><a href="../laws/law32.go.html">law32.go</a><a href="../laws/law33.go.html">law33.go</a><a href="../laws/law34.go.html">law34.go</a><a href="../laws/law35.go.html">law35.go</a><a href="../laws/law36.go.html">law36.go</a><a href="../laws/law37.go.html">law37.go</a><a href="../laws/law38.go.html">law38.go</a><a href="../laws/law39.go.html">law39.go</a><a href="../laws/law40.go.html">law40.go</a><a href="../laws/law41.go.html">law41.go</a><a href="../laws/law42.go.html">law42.go</a><a href="../laws/law43.go.html">law43.go</a><a href="../laws/lawbamboohr.go.html">lawbamboohr.go</a><a href="../laws/lawconnector.go.html">lawconnector.go</a><a href="../laws/lawfolder.go.html">lawfolder.go</a><a href="../laws/lawgithub.go.html">lawgithub.go</a><a href="../laws/lawoffice.go.html">lawoffice.go</a><a href="../laws/lawquickbooks.go.html">lawquickbooks.go</a><a href="../laws/laws_test.go.html">laws_test.go</a><a href="../laws/lawsharepoint.go.html">lawsharepoint.go</a><a href="../laws/main_test.go.html">main_test.go</a><a href="../laws/prop.go.html">prop.go</a><a href="../laws/selftest_access_test.go.html">selftest_access_test.go</a><a href="../laws/selftest_bamboohr_test.go.html">selftest_bamboohr_test.go</a><a href="../laws/selftest_barriers_test.go.html">selftest_barriers_test.go</a><a href="../laws/selftest_batches_test.go.html">selftest_batches_test.go</a><a href="../laws/selftest_book_test.go.html">selftest_book_test.go</a><a href="../laws/selftest_box_test.go.html">selftest_box_test.go</a><a href="../laws/selftest_consult_test.go.html">selftest_consult_test.go</a><a href="../laws/selftest_declared_test.go.html">selftest_declared_test.go</a><a href="../laws/selftest_departments_test.go.html">selftest_departments_test.go</a><a href="../laws/selftest_digest_test.go.html">selftest_digest_test.go</a><a href="../laws/selftest_duties_test.go.html">selftest_duties_test.go</a><a href="../laws/selftest_evals_test.go.html">selftest_evals_test.go</a><a href="../laws/selftest_fallback_test.go.html">selftest_fallback_test.go</a><a href="../laws/selftest_fields_test.go.html">selftest_fields_test.go</a><a href="../laws/selftest_find_test.go.html">selftest_find_test.go</a><a href="../laws/selftest_github_test.go.html">selftest_github_test.go</a><a href="../laws/selftest_glossary_test.go.html">selftest_glossary_test.go</a><a href="../laws/selftest_governance_test.go.html">selftest_governance_test.go</a><a href="../laws/selftest_health_test.go.html">selftest_health_test.go</a><a href="../laws/selftest_holds_test.go.html">selftest_holds_test.go</a><a href="../laws/selftest_identity_test.go.html">selftest_identity_test.go</a><a href="../laws/selftest_label_test.go.html">selftest_label_test.go</a><a href="../laws/selftest_lent_test.go.html">selftest_lent_test.go</a><a href="../laws/selftest_marks_test.go.html">selftest_marks_test.go</a><a href="../laws/selftest_mattermost_test.go.html">selftest_mattermost_test.go</a><a href="../laws/selftest_memory_test.go.html">selftest_memory_test.go</a><a href="../laws/selftest_metrics_test.go.html">selftest_metrics_test.go</a><a href="../laws/selftest_moves_test.go.html">selftest_moves_test.go</a><a href="../laws/selftest_notenarrow_test.go.html">selftest_notenarrow_test.go</a><a href="../laws/selftest_notes_test.go.html">selftest_notes_test.go</a><a href="../laws/selftest_notify_test.go.html">selftest_notify_test.go</a><a href="../laws/selftest_office_test.go.html">selftest_office_test.go</a><a href="../laws/selftest_offsite_test.go.html">selftest_offsite_test.go</a><a href="../laws/selftest_out_test.go.html">selftest_out_test.go</a><a href="../laws/selftest_owned_test.go.html">selftest_owned_test.go</a><a href="../laws/selftest_proofs_test.go.html">selftest_proofs_test.go</a><a href="../laws/selftest_quickbooks_test.go.html">selftest_quickbooks_test.go</a><a href="../laws/selftest_reach_test.go.html">selftest_reach_test.go</a><a href="../laws/selftest_read_test.go.html">selftest_read_test.go</a><a href="../laws/selftest_region_test.go.html">selftest_region_test.go</a><a href="../laws/selftest_reorg_test.go.html">selftest_reorg_test.go</a><a href="../laws/selftest_rerank_test.go.html">selftest_rerank_test.go</a><a href="../laws/selftest_retention_test.go.html">selftest_retention_test.go</a><a href="../laws/selftest_reviews_test.go.html">selftest_reviews_test.go</a><a href="../laws/selftest_rhythms_test.go.html">selftest_rhythms_test.go</a><a href="../laws/selftest_route_test.go.html">selftest_route_test.go</a><a href="../laws/selftest_sharepoint_test.go.html">selftest_sharepoint_test.go</a><a href="../laws/selftest_spacekeys_test.go.html">selftest_spacekeys_test.go</a><a href="../laws/selftest_spacepolicy_test.go.html">selftest_spacepolicy_test.go</a><a href="../laws/selftest_spaces_test.go.html">selftest_spaces_test.go</a><a href="../laws/selftest_stewards_test.go.html">selftest_stewards_test.go</a><a href="../laws/selftest_stored_test.go.html">selftest_stored_test.go</a><a href="../laws/selftest_stream_test.go.html">selftest_stream_test.go</a><a href="../laws/selftest_tables_test.go.html">selftest_tables_test.go</a><a href="../laws/selftest_templates_test.go.html">selftest_templates_test.go</a><a href="../laws/selftest_test.go.html">selftest_test.go</a><a href="../laws/selftest_tree_test.go.html">selftest_tree_test.go</a><a href="../laws/system.go.html">system.go</a><a href="../laws/system_ask.go.html">system_ask.go</a><a href="../laws/system_audit.go.html">system_audit.go</a><a href="../laws/system_bus.go.html">system_bus.go</a><a href="../laws/system_chat.go.html">system_chat.go</a><a href="../laws/system_drift.go.html">system_drift.go</a><a href="../laws/system_kill.go.html">system_kill.go</a><a href="../laws/system_mattermost.go.html">system_mattermost.go</a><a href="../laws/system_prompt.go.html">system_prompt.go</a><a href="../laws/system_release.go.html">system_release.go</a><a href="../laws/system_rollout.go.html">system_rollout.go</a><a href="../laws/term_test.go.html">term_test.go</a><a href="../laws/world.go.html">world.go</a><a href="../tests/backup/backup_test.go.html">backup_test.go</a><a href="../tests/canary/canary_test.go.html">canary_test.go</a><a href="../tests/cell/access_test.go.html">access_test.go</a><a href="../tests/cell/accountable_test.go.html">accountable_test.go</a><a href="../tests/cell/across_test.go.html">across_test.go</a><a href="../tests/cell/acts_test.go.html">acts_test.go</a><a href="../tests/cell/agents_test.go.html">agents_test.go</a><a href="../tests/cell/aitools_test.go.html">aitools_test.go</a><a href="../tests/cell/apply_test.go.html">apply_test.go</a><a href="../tests/cell/askbetter_test.go.html">askbetter_test.go</a><a href="../tests/cell/askwhy_test.go.html">askwhy_test.go</a><a href="../tests/cell/atlassian_test.go.html">atlassian_test.go</a><a href="../tests/cell/book_test.go.html">book_test.go</a><a href="../tests/cell/caretaker_test.go.html">caretaker_test.go</a><a href="../tests/cell/carry_test.go.html">carry_test.go</a><a href="../tests/cell/cases_test.go.html">cases_test.go</a><a href="../tests/cell/cell_test.go.html">cell_test.go</a><a href="../tests/cell/checkwithyou_test.go.html">checkwithyou_test.go</a><a href="../tests/cell/cli_test.go.html">cli_test.go</a><a href="../tests/cell/close_loops_test.go.html">close_loops_test.go</a><a href="../tests/cell/company_learns_test.go.html">company_learns_test.go</a><a href="../tests/cell/company_test.go.html">company_test.go</a><a href="../tests/cell/context_test.go.html">context_test.go</a><a href="../tests/cell/conversations_test.go.html">conversations_test.go</a><a href="../tests/cell/current_test.go.html">current_test.go</a><a href="../tests/cell/datesrisks_test.go.html">datesrisks_test.go</a><a href="../tests/cell/decide_test.go.html">decide_test.go</a><a href="../tests/cell/departments_test.go.html">departments_test.go</a><a href="../tests/cell/e2e_test.go.html">e2e_test.go</a><a href="../tests/cell/embed_test.go.html">embed_test.go</a><a href="../tests/cell/evals_test.go.html">evals_test.go</a><a href="../tests/cell/faster_test.go.html">faster_test.go</a><a href="../tests/cell/fillin_test.go.html">fillin_test.go</a><a href="../tests/cell/find_test.go.html">find_test.go</a><a href="../tests/cell/finish_staff_test.go.html">finish_staff_test.go</a><a href="../tests/cell/firstsync_test.go.html">firstsync_test.go</a><a href="../tests/cell/followup_test.go.html">followup_test.go</a><a href="../tests/cell/further_test.go.html">further_test.go</a><a href="../tests/cell/govern_test.go.html">govern_test.go</a><a href="../tests/cell/guard_test.go.html">guard_test.go</a><a href="../tests/cell/handover_test.go.html">handover_test.go</a><a href="../tests/cell/inbox_test.go.html">inbox_test.go</a><a href="../tests/cell/ingest_test.go.html">ingest_test.go</a><a href="../tests/cell/jobs_test.go.html">jobs_test.go</a><a href="../tests/cell/keepanswering_test.go.html">keepanswering_test.go</a><a href="../tests/cell/know_company_test.go.html">know_company_test.go</a><a href="../tests/cell/labels_test.go.html">labels_test.go</a><a href="../tests/cell/learn_test.go.html">learn_test.go</a><a href="../tests/cell/leftovers_test.go.html">leftovers_test.go</a><a href="../tests/cell/legwork_test.go.html">legwork_test.go</a><a href="../tests/cell/loan_test.go.html">loan_test.go</a><a href="../tests/cell/mattermost_test.go.html">mattermost_test.go</a><a href="../tests/cell/mcpgroups_test.go.html">mcpgroups_test.go</a><a href="../tests/cell/microsoft_test.go.html">microsoft_test.go</a><a href="../tests/cell/notice_test.go.html">notice_test.go</a><a href="../tests/cell/notify_test.go.html">notify_test.go</a><a href="../tests/cell/notifytest_test.go.html">notifytest_test.go</a><a href="../tests/cell/offsite_s3_test.go.html">offsite_s3_test.go</a><a href="../tests/cell/operations_test.go.html">operations_test.go</a><a href="../tests/cell/orchestrator_test.go.html">orchestrator_test.go</a><a href="../tests/cell/owndata_test.go.html">owndata_test.go</a><a href="../tests/cell/planning_test.go.html">planning_test.go</a><a href="../tests/cell/prove_test.go.html">prove_test.go</a><a href="../tests/cell/questions_test.go.html">questions_test.go</a><a href="../tests/cell/reach_test.go.html">reach_test.go</a><a href="../tests/cell/reach_work_test.go.html">reach_work_test.go</a><a href="../tests/cell/readers_test.go.html">readers_test.go</a><a href="../tests/cell/requests_test.go.html">requests_test.go</a><a href="../tests/cell/rerank_test.go.html">rerank_test.go</a><a href="../tests/cell/retire_test.go.html">retire_test.go</a><a href="../tests/cell/rhythms_test.go.html">rhythms_test.go</a><a href="../tests/cell/rollout_test.go.html">rollout_test.go</a><a href="../tests/cell/runs_on_staff_test.go.html">runs_on_staff_test.go</a><a href="../tests/cell/runweek_test.go.html">runweek_test.go</a><a href="../tests/cell/shape_test.go.html">shape_test.go</a><a href="../tests/cell/sharing_test.go.html">sharing_test.go</a><a href="../tests/cell/sharper_test.go.html">sharper_test.go</a><a href="../tests/cell/spend_test.go.html">spend_test.go</a><a href="../tests/cell/staff_test.go.html">staff_test.go</a><a href="../tests/cell/steer_test.go.html">steer_test.go</a><a href="../tests/cell/stewardtools_test.go.html">stewardtools_test.go</a><a href="../tests/cell/strategy_test.go.html">strategy_test.go</a><a href="../tests/cell/stream_test.go.html">stream_test.go</a><a href="../tests/cell/support_test.go.html">support_test.go</a><a href="../tests/cell/together_test.go.html">together_test.go</a><a href="../tests/cell/tokens_test.go.html">tokens_test.go</a><a href="../tests/cell/tree_test.go.html">tree_test.go</a><a href="../tests/cell/trust_test.go.html">trust_test.go</a><a href="../tests/cell/updater_test.go.html">updater_test.go</a><a href="../tests/cell/watch_test.go.html">watch_test.go</a><a href="../tests/cell/whodoes_test.go.html">whodoes_test.go</a><a href="../tests/gameday/gameday_test.go.html">gameday_test.go</a><a href="../tests/groupsync/groupsync_test.go.html">groupsync_test.go</a><a href="../tests/handoff/handoff_test.go.html">handoff_test.go</a><a href="../tests/regress/README.html">Regression tests</a><a href="../tests/regress/test_bug_0003_cedar_reserved_type.py.html">test_bug_0003_cedar_reserved_type.py</a><a href="../tests/regress/test_bug_0005_issuer_rule_never_matched.py.html">test_bug_0005_issuer_rule_never_matched.py</a><a href="../tests/smoke/README.html">Smoke tests</a><a href="../tests/smoke/sb_smoke_test.go.html">sb_smoke_test.go</a><a href="../tests/spaces/evidence_test.go.html">evidence_test.go</a><a href="../tests/spaces/ingest_fixes_test.go.html">ingest_fixes_test.go</a><a href="../tests/spaces/leftovers_test.go.html">leftovers_test.go</a><a href="../tests/spaces/reviewby_test.go.html">reviewby_test.go</a><a href="../tests/spaces/spaces_test.go.html">spaces_test.go</a></div></aside>
+  <main class="content" id="main"><div class="crumbs"><a href="../index.html">second brain</a> / docs</div><h1 id="agents-that-follow-the-book-one-orchestrator-every-department-agents-that-act">Agents that follow the book; one orchestrator, every department; agents that act</h1>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Owner</th>
+<th>Status</th>
+<th>Related</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.2</td>
+<td>2026-11-29</td>
+<td>Platform lead</td>
+<td>Accepted by the user 2026-11-29, with every recommended decision</td>
+<td><a href="01-principles.html">Principles</a> · <a href="17-org-agents-os.html">17-org-agents-os.md</a> · <a href="19-departments-shape-account.html">19-departments-shape-account.md</a> · <a href="21-guard-write-act.html">21-guard-write-act.md</a> · <a href="26-week-roles-dates.html">26-week-roles-dates.md</a> · <a href="27-strategy-decide-prove.html">27-strategy-decide-prove.md</a> · <a href="03-prd.html#waves">PRD waves</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="summary">Summary</h2>
+<p>W68 to W70 are built and pushed (<code>506f5de</code>, <code>73c9f64</code>, <code>c598461</code>, site <code>adc34e4</code>). The brain has a plan on one page, driver trees, decision rights, proposals with a named decider, controls with evidence and an operating view.</p>
+<p>Still open from W70 and before: SB-6501 to SB-6504 (real Box, Dropbox, GitLab and Zendesk accounts), SB-5901 (a real Microsoft 365 tenant), SB-6201 and SB-6204 (a real Atlassian site), SB-1605 and SB-2601 (a real VM), SB-2005, SB-2105 and SB-2603 (a real Mattermost), SB-903 and SB-908 (a real GCP project). LAW-23 stays red while E13 is parked.</p>
+<p>The user asked for a set of agentic waves: agents that take most of the work out of people's hands. An operator (the CEO, a founder, an ops lead) or an admin talks to one <strong>orchestrator</strong>, which works through a <strong>head of each department</strong> (engineering, product, sales, support, marketing, people, finance, legal, IT and security, operations, design, executive). Each head follows the company's <strong>procedures</strong>, can't break its <strong>laws</strong>, uses the brain as its knowledge base, and falls back to a person when it should.</p>
+<p>This round checked what W38 to W70 already built, against the code:</p>
+<table>
+<thead>
+<tr>
+<th>Already there</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A read-only agent for every department template, as definitions in the release bundle with owners, eval suites, lint, value, caps, pauses, shadow runs, reviews, a signed record and the AI mark</td>
+<td>SB-4001 to SB-4007, SB-4401 to SB-4403, SB-4701 to SB-4707</td>
+</tr>
+<tr>
+<td>Agents that run on a schedule or a trigger (a brief, a transcript, an incident, a new email, a service request, a support ticket, a pull request) and leave a draft in a steward queue</td>
+<td>SB-4005, SB-4006, SB-4204, SB-5301, SB-5907, SB-6206, SB-6505</td>
+</tr>
+<tr>
+<td>One level of consultation: a branch ask consults its teams' agents as the asker (LAW-27)</td>
+<td>SB-4501</td>
+</tr>
+<tr>
+<td>Escalation: questions and requests climb the tree; handoffs between spaces; waits</td>
+<td>SB-3904, SB-4104, SB-4502, SB-4504</td>
+</tr>
+<tr>
+<td>Roles with holders, procedures run as checklists for roles, scheduled procedures, drift, empty seats</td>
+<td>SB-6701 to SB-6707</td>
+</tr>
+<tr>
+<td>Policies with read status, decision rights, proposals, controls</td>
+<td>SB-4103, SB-7001 to SB-7005, SB-7101</td>
+</tr>
+<tr>
+<td>The tool bus: kill, authorise, audit ahead, approval bound to one payload (LAW-15), receipt (LAW-05)</td>
+<td>SB-401 onward</td>
+</tr>
+<tr>
+<td>Drafted actions the person sends with their own token (Linear, Slack, Mattermost, Jira)</td>
+<td>SB-5304, SB-6207</td>
+</tr>
+<tr>
+<td>One clarifying question, long research with a plan, a checkpoint and a ceiling</td>
+<td>SB-4901, SB-4903</td>
+</tr>
+</tbody>
+</table>
+<p>Four gaps stand out:</p>
+<ol>
+<li><strong>Every agent only drafts.</strong> <code>agents.json</code> has <code>"writes": false</code> and <code>"tools": []</code> on all 25 agents, and rule 7 says a person approves every write. That is why the agents are safe, and also why a person still does all the work: each draft is read, edited and sent by hand. Nothing lets a person say, once, "this agent may do this kind of thing within these limits", and nothing measures whether an agent has earned that.</li>
+<li><strong>Procedures are for people, and the laws are only the platform's.</strong> A <code>type: procedure</code> step names a role and becomes an action item for a person (SB-6703). No step can be done by an agent, checked by code, or gated on a person in the middle. The LAW-xx tests protect the platform (tenancy, citations, approvals); the company's own rules ("no discount over 20% without finance", "never promise a delivery date", "nothing about a named employee leaves People") are prose in policies that nothing checks before an agent's work leaves.</li>
+<li><strong>No one runs the departments.</strong> Department agents answer questions in their space. There is no agent that owns a department's queue, takes a request, picks the procedure, does the steps, asks its person when stuck, and reports. There is no unit of agent work with a state and an owner, and no "how did we handle this last time".</li>
+<li><strong>Nobody to talk to at the top.</strong> An operator can ask, research, or read a leader's week. They can't say "close November's books and tell me what's off" and have it planned across finance, operations and sales, delegated, tracked and reported. Consultation is one level deep and only answers (LAW-27).</li>
+</ol>
+<p>Three waves, twenty tickets: <strong>W71 Agents That Follow the Book</strong> is first (rules, runnable procedures, stand-in heads, work items), then <strong>W72 One Orchestrator, Every Department</strong>, then <strong>W73 Agents That Act</strong>.</p>
+<h2 id="what-others-do-november-2026">What others do, November 2026</h2>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>What it does that matters here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Decagon AOPs</strong></td>
+<td><strong>Agent operating procedures</strong>: an SOP written in natural language for the agent, with the critical steps (checking identity, approving a refund) run as code rather than left to the model.</td>
+</tr>
+<tr>
+<td><strong>Salesforce Agentforce</strong></td>
+<td><strong>Levels of determinism</strong>: from free reasoning to scripted steps the model can't skip or reorder; variables gate which actions may run; scripted steps for compliance and money, reasoning for language. Guardrails as topics, instructions and allowed actions.</td>
+</tr>
+<tr>
+<td><strong>ServiceNow AI Agent Orchestrator, AI Control Tower</strong></td>
+<td>One orchestrator that plans and hands tasks to specialist agents across departments, with a <strong>control tower</strong> for governance: which agents run, what they cost, where people stepped in.</td>
+</tr>
+<tr>
+<td><strong>Workday Agent System of Record</strong></td>
+<td>Agents managed <strong>like employees</strong>: a registry, a role, an owner, onboarding, access and cost, in the same system as people.</td>
+</tr>
+<tr>
+<td><strong>Microsoft Agent 365, Entra Agent ID</strong></td>
+<td>Each agent has an <strong>identity</strong> distinct from people, an owner, a registry entry and activity traces; access is checked at the point of action, with separate policy for agents acting on a person's behalf; ownerless agents are flagged.</td>
+</tr>
+<tr>
+<td><strong>Anthropic's multi-agent research</strong></td>
+<td><strong>Orchestrator and workers</strong>: the lead gives each worker an objective, an output format, the tools and sources to use and clear boundaries; effort scales with the task; multi-agent runs cost about 15 times a chat; runs resume from checkpoints; outcomes are judged, not steps.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What they agree on:</strong> an orchestrator over specialists, procedures with deterministic steps where it matters, an identity and an owner for each agent, a central control room, and people stepping in at defined points.</p>
+<p><strong>Where we differ, on purpose:</strong></p>
+<ul>
+<li><strong>An agent stands in for a person, never beside one.</strong> Each head works as the consenting holder of its role, so it reads exactly what that person could, at the source, now (ADR-0002). No agent gets its own wider identity.</li>
+<li><strong>The platform's laws are code, and the company's rules are documents checked by code.</strong> A rule is a <code>type: rule</code> document with a machine-checkable condition. A model never decides whether a rule was kept.</li>
+<li><strong>Acting is granted, never assumed.</strong> Draft-only stays the default. A named person signs a grant for one agent, one kind of action and its limits, which expires; moving money and decisions about a named person are never granted.</li>
+<li><strong>Autonomy is earned from the record and lost on a slip.</strong> Code proposes the next level from the agent's own value numbers and a rehearsal; a person grants it; a rule block or an undo takes it back at once.</li>
+<li><strong>Two levels, no more.</strong> The orchestrator delegates to heads; a head may hand one item across once; nobody delegates further.</li>
+</ul>
+<h2 id="how-each-department-runs">How each department runs</h2>
+<p>What each head does on its own, what it acts on once granted, and what always stays with a person. The procedures named are examples a company writes; the brain ships none.</p>
+<table>
+<thead>
+<tr>
+<th>Department</th>
+<th>The head works from</th>
+<th>Does once granted (W73)</th>
+<th>Always a person</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engineering</td>
+<td>Incidents, pull requests, tickets, runbooks</td>
+<td>Files and updates tickets, posts an incident brief in the incident channel, assigns a runbook's steps</td>
+<td>Merging, deploying, closing an incident</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>Specs, feedback, voice of the customer</td>
+<td>Files feedback tickets, posts the weekly themes</td>
+<td>What goes on the roadmap</td>
+</tr>
+<tr>
+<td>Sales</td>
+<td>CRM accounts, deals, contracts</td>
+<td>Books a calendar hold, drafts follow-ups from the shared mailbox (sent after one tap)</td>
+<td>Pricing, discounts, signing</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Tickets, service requests, help articles</td>
+<td>Answers internal requests with cited notes, tags and routes tickets</td>
+<td>Refunds, anything sent to a customer without one tap</td>
+</tr>
+<tr>
+<td>Marketing</td>
+<td>Brand guide, briefs, campaigns</td>
+<td>Checks drafts against the brand guide, files tickets</td>
+<td>Anything published</td>
+</tr>
+<tr>
+<td>People (HR)</td>
+<td>Policies, onboarding procedures, the directory</td>
+<td>Runs onboarding procedure steps (accounts requested, welcome sent internally), answers policy questions</td>
+<td>Hiring, pay, performance, leaving: any decision about a named person</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td>The close procedure, QuickBooks reports, vendors, contracts</td>
+<td>Runs the close checklist's checks, files variance tickets, posts the close status</td>
+<td>Moving money, approving spend, the books' sign-off</td>
+</tr>
+<tr>
+<td>Legal</td>
+<td>Contracts, clause library, obligations</td>
+<td>Finds clauses, files obligation reminders</td>
+<td>Advice, signing, any commitment</td>
+</tr>
+<tr>
+<td>IT and security</td>
+<td>Runbooks, access reviews, vendors</td>
+<td>Runs access-review steps, files access tickets</td>
+<td>Granting access at the identity provider</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>Procedures, vendors, the obligations calendar</td>
+<td>Runs scheduled procedures' agent steps, files tickets</td>
+<td>Contracts with vendors</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>Specs, decisions, reviews</td>
+<td>Answers design-rationale questions</td>
+<td>Design decisions</td>
+</tr>
+<tr>
+<td>Executive</td>
+<td>The plan, decisions, reviews (restricted)</td>
+<td>Drafts the monthly review and the operator's brief</td>
+<td>Every decision</td>
+</tr>
+</tbody>
+</table>
+<h2 id="keeping-it-small">Keeping it small</h2>
+<p>Rules 1 to 22 from earlier waves still apply, with rule 7 changed. Three more:</p>
+<ol start="7">
+<li><strong>A person approves every write,</strong> one by one or through a grant they signed (SB-7401). Without a grant an agent drafts, as today.</li>
+<li><strong>An agent stands in for one person and never reaches past them</strong> (LAW-37 proposed). A head runs as the holder of its role who agreed to it, with every check a search makes, and stops when that person leaves, withdraws or is no longer the holder. An agent's result reaches anyone else only through what they can open (LAW-31's rule, again).</li>
+<li><strong>A rule is checked by code before anything leaves</strong> (LAW-40 proposed). Every draft, report and action an agent makes is checked against the company's rules and the procedure step's checks before it reaches anyone or any source. A rule that can't be checked blocks; nothing a skill, a procedure or a grant says loosens a rule.</li>
+<li><strong>Delegation is two levels and visible</strong> (LAW-38 proposed). The orchestrator delegates to heads; a head may hand an item to another head once; every item is on the control room with its state, cost and the person it waits on.</li>
+</ol>
+<h2 id="the-twenty-features">The twenty features</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ticket</th>
+<th>Wave</th>
+<th>Feature</th>
+<th>For</th>
+<th>What it does</th>
+<th>Seen in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SB-7201</td>
+<td>W71</td>
+<td>Rules agents can't break</td>
+<td>Admin, owner</td>
+<td>A document with <code>type: rule</code> (an owner role, a sentence, and a check code can run: amounts, words, recipients, labels, fields) applies to a space and its branch; every agent output is checked before it reaches anyone, and a broken rule blocks and goes to the owner</td>
+<td>Agentforce, Decagon</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SB-7202</td>
+<td>W71</td>
+<td>Procedures an agent runs</td>
+<td>Owner</td>
+<td>A procedure step may say <code>[agent]</code>, <code>[check: …]</code> or <code>[approve:ROLE]</code>; an agent does the agent steps of a run in order, each output cited against that version, and stops at a person's step</td>
+<td>Decagon AOPs, Agentforce scripts</td>
+</tr>
+<tr>
+<td>3</td>
+<td>SB-7203</td>
+<td>W71</td>
+<td>A head for a role</td>
+<td>Steward, role holder</td>
+<td>A role may name its head agent; the agent works as the holder who agreed, reads what they could, stops when they leave or withdraw, and its human fallback is that holder</td>
+<td>Workday ASOR, Agent 365</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SB-7204</td>
+<td>W71</td>
+<td>Work items</td>
+<td>Everyone</td>
+<td>One record for each piece of agent work (where it came from, the head, the procedure, the state, who it waits on, due, cost and outcome), one board per space on its home and a lane in the inbox</td>
+<td>ServiceNow, Agent 365</td>
+</tr>
+<tr>
+<td>5</td>
+<td>SB-7205</td>
+<td>W71</td>
+<td>Ask a person mid-run</td>
+<td>Role holder</td>
+<td>A run can stop at a checkpoint with one question to its human fallback, and goes on from there when answered; no cite, a failed check or a rule close to its limit asks by code; an unanswered question climbs the role's tree</td>
+<td>LangGraph interrupts, Anthropic</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SB-7206</td>
+<td>W71</td>
+<td>How we did it last time</td>
+<td>Head, owner</td>
+<td>A finished work item a person accepted becomes a precedent note in the department's space; a new item searches its precedents first and cites the one it followed</td>
+<td>Case libraries</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SB-7207</td>
+<td>W71</td>
+<td>Each procedure passes before an agent runs it</td>
+<td>Owner</td>
+<td>An agent-runnable procedure needs at least 5 eval cases from its past runs or precedents, passes them in the evals job, and is held when a new version or release fails them</td>
+<td>Agentforce testing</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SB-7301</td>
+<td>W72</td>
+<td>The orchestrator</td>
+<td>Operator, admin</td>
+<td>The <code>chief-of-staff</code> agent turns an instruction into a plan of at most 10 work items for the heads, each with an objective, an output, a procedure, a due date and boundaries; nothing runs until the operator presses Run; results come back as one cited report</td>
+<td>ServiceNow, Anthropic</td>
+</tr>
+<tr>
+<td>9</td>
+<td>SB-7302</td>
+<td>W72</td>
+<td>A head for every department</td>
+<td>Steward</td>
+<td>One <code>head-NAME</code> definition for each of the 12 templates, with its prompt, its department's procedures, its eval suite and the drafted actions it may propose; it triages each item: run a procedure, follow a precedent, or plan and ask</td>
+<td>Agentforce, Workday</td>
+</tr>
+<tr>
+<td>10</td>
+<td>SB-7303</td>
+<td>W72</td>
+<td>Talk to it anywhere</td>
+<td>Operator</td>
+<td>The orchestrator in the ask box (<code>@chief</code>), a Slack, Teams or Mattermost DM and over MCP; "how's the hiring going?" is answered from the work items' state by code and their cited results</td>
+<td>Copilot, Rovo</td>
+</tr>
+<tr>
+<td>11</td>
+<td>SB-7304</td>
+<td>W72</td>
+<td>Heads hand work across</td>
+<td>Head</td>
+<td>A head may hand an item to another department's head once, as a new linked item the orchestrator sees; a second handoff or a loop goes to the people who own both</td>
+<td>ServiceNow</td>
+</tr>
+<tr>
+<td>12</td>
+<td>SB-7305</td>
+<td>W72</td>
+<td>The operator's morning</td>
+<td>Operator</td>
+<td>Each morning, a brief put together by code: what the heads finished, what waits on a person (answered in one tap), what a rule blocked, spend against budget and items at risk</td>
+<td>WorkBoard Chief of Staff</td>
+</tr>
+<tr>
+<td>13</td>
+<td>SB-7306</td>
+<td>W72</td>
+<td>The control room</td>
+<td>Admin, operator</td>
+<td>Every work item by department and state, the questions waiting on people with their ages, cost per item, rules blocked, minutes saved (computed, method shown), and pause per head, on the agents page</td>
+<td>AI Control Tower, Agent 365</td>
+</tr>
+<tr>
+<td>14</td>
+<td>SB-7307</td>
+<td>W72</td>
+<td>Rehearse before you hand over</td>
+<td>Owner, steward</td>
+<td>Replays a department's last 30 days of requests, tickets, mail and procedure runs through its head as shadow runs, and compares each with what people did, by code; nothing is sent</td>
+<td>Shadow runs (SB-4704)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>SB-7401</td>
+<td>W73</td>
+<td>Grants</td>
+<td>Role holder, decider</td>
+<td>A signed grant lets one head take one kind of action without a tap each time, within limits (per day, amount, audience, spaces) and for at most 90 days; each act carries the grant's id; money and decisions about a named person can't be granted</td>
+<td>Agentforce actions, Agent 365</td>
+</tr>
+<tr>
+<td>16</td>
+<td>SB-7402</td>
+<td>W73</td>
+<td>Autonomy you earn</td>
+<td>Owner, admin</td>
+<td>Levels per head and action (draft, act after one tap, act within a grant); code proposes the next level from 4 weeks of value numbers and a rehearsal; a person grants it; a rule block, an undo or a doubled discard rate drops it at once</td>
+<td>Earned autonomy</td>
+</tr>
+<tr>
+<td>17</td>
+<td>SB-7403</td>
+<td>W73</td>
+<td>A hold and an undo</td>
+<td>Role holder</td>
+<td>An act within a grant waits a hold (15 minutes by default) in which its human fallback can stop it; reversible acts have <strong>Undo</strong> for 7 days; the receipt names the head, grant, step, checks passed and cites</td>
+<td>Gmail undo send</td>
+</tr>
+<tr>
+<td>18</td>
+<td>SB-7404</td>
+<td>W73</td>
+<td>A second pair of eyes</td>
+<td>Owner</td>
+<td>Before anything leaves, code checks rules, cites, labels and recipients, and a small-tier checker compares it with the step's <code>check:</code> criteria; when they disagree, it goes to a person</td>
+<td>Maker-checker</td>
+</tr>
+<tr>
+<td>19</td>
+<td>SB-7405</td>
+<td>W73</td>
+<td>The first things agents may do</td>
+<td>Admin</td>
+<td>Write tools on the tool bus, each against a recorded fake: reply to an internal request as a note, tick or assign a procedure step, file and update a Linear or Jira ticket, post in an internal channel, place a calendar hold; mail from a shared mailbox only after one tap</td>
+<td>Agentforce actions</td>
+</tr>
+<tr>
+<td>20</td>
+<td>SB-7406</td>
+<td>W73</td>
+<td>Corrections that teach</td>
+<td>Owner</td>
+<td>When a person edits, undoes, stops or answers for an agent, code proposes a precedent, a procedure edit, an eval case or a rule to the right owner; nothing changes until they accept</td>
+<td>Decagon, SB-6706</td>
+</tr>
+</tbody>
+</table>
+<h2 id="w71-agents-that-follow-the-book-epic-e72-sb-7201-to-sb-7207">W71 Agents that follow the book (epic E72, SB-7201 to SB-7207)</h2>
+<p>The goal is that every agent works from the company's own procedures, keeps its rules by code, stands in for a named person, and asks that person when it should.</p>
+<h3 id="s711-rules-and-procedures">S71.1 Rules and procedures</h3>
+<p><strong>SB-7201 Rules agents can't break.</strong> A document with <code>type: rule</code> in a space applies to it and its branch (a team can add rules and never drop its department's, LAW-24). Front matter: <code>owner</code> (a role or email), <code>applies_to</code> (agents by name, <code>heads</code>, or <code>all</code>), and one <code>check</code> code can run: <code>amount_at_most: 20% discount</code>, <code>never_words: [guarantee, promise delivery]</code>, <code>recipients_within: acme-logistics.example</code>, <code>label_at_most: internal</code>, <code>field_required: ticket.priority</code>, <code>never_about_person: true</code> (no named employee's own case, as <code>policy-answer</code> already refuses). The body is the rule in a sentence, cited when it blocks. <code>ask.ParseRule</code> reads it; <code>ask.CheckRules</code> runs every rule that applies over an agent's draft, report or action payload before it is put in a queue, shown or sent. A broken rule blocks that output, writes an audit row <code>rule_blocked</code> with the rule's id and the output's hash, and puts it in the rule owner's queue with the sentence and what broke it. A check that can't be run (an unknown field, a value it can't read) blocks too (LAW-03). The platform's LAW-xx stay in code; a rule never loosens one.
+<em>Laws:</em> LAW-03, LAW-14, LAW-40 (proposed). <em>Acceptance:</em> the fixture <code>discount-limit</code> rule blocks a sales draft offering 25% and lets 15% through. A rule with an unknown field blocks and says so. A team can't drop its department's rule.</p>
+<p><strong>SB-7202 Procedures an agent runs.</strong> A procedure step (SB-6703) may say <code>[agent]</code> (the space's head does it), <code>[check: …]</code> (a condition code checks on the step's output, in the rule check language), <code>[approve:ROLE]</code> (a person in that role must approve before the next step) and <code>[human]</code> (only a person). A run started with <code>agent: true</code> gives the head its agent steps in order: each is asked as the head's person (SB-7203), with the step's text as the task and the procedure's version as the instruction, retrieval narrowed by the step's <code>sources:</code> when it names them. Each step's output is cited, checked against the step's checks and the rules, and kept on the run; a person's step becomes an action item as today and the run waits. The procedure is data the agent follows only as the owner's own instruction set through the bundled <code>procedure-step</code> prompt; a document the step reads is never an instruction (LAW-09).
+<em>Laws:</em> LAW-09, LAW-14, LAW-29. <em>Acceptance:</em> the fixture month-end procedure runs its three agent steps, stops at <code>[approve:controller]</code>, and goes on after approval. A failed <code>[check:]</code> stops the run and asks (SB-7205). A step's output that cites nothing is refused.</p>
+<h3 id="s712-heads-and-their-work">S71.2 Heads and their work</h3>
+<p><strong>SB-7203 A head for a role.</strong> A role (SB-6701) may name <code>agent: head-finance</code> (a head of its space's template, SB-7302). The head works only when the role has exactly one active holder who has pressed <strong>Let the agent work as me</strong> for that role (audited <code>stand_in</code>, withdrawn at any time from <code>/v1/me/agents</code>); it then runs as that person, with every check a search makes, and reads nothing they couldn't. When the holder leaves, changes, or withdraws, the head stops within 10 seconds (LAW-12), its open items go to the stewards, and the next holder is asked. The holder is the head's <strong>human fallback</strong> for every question and approval. A head never consults or delegates further than SB-7304 allows.
+<em>Laws:</em> LAW-12, LAW-31, LAW-37 (proposed). <em>Acceptance:</em> the fixture finance head cites only what the controller can open. Deprovisioning the controller stops it within 10 seconds and moves its items. A head with two holders and no choice made doesn't run.</p>
+<p><strong>SB-7204 Work items.</strong> A <strong>work item</strong> is a <code>cell_docs</code> kind: <code>{ id, space, head, from: request|mail|ticket|service|step|orchestrator|handoff, source ref, procedure?, precedent?, state: queued|working|waiting|done|failed|handed, waits_on?, due?, cost_usd, outcome?, parent? }</code>. Every trigger a head takes (SB-4104 requests, SB-5907 mail, SB-6206 service requests, SB-6505 tickets, SB-7202 agent steps, SB-7301 plans) makes one. The space's home has a <strong>Work</strong> board (queued, working, waiting on a person, done this week); the inbox has a lane for items waiting on the person. A viewer sees an item's title only if they can open its source; otherwise it is counted (LAW-35). Each state change is audited with ids only.
+<em>Laws:</em> LAW-01, LAW-11, LAW-35. <em>Acceptance:</em> a fixture request, an email and an agent step make three items on the board. An item whose source the viewer can't open is counted. Every change has an audit row.</p>
+<p><strong>SB-7205 Ask a person mid-run.</strong> A head may stop a run with <strong>one question</strong> to its human fallback (as SB-4901 does for the asker), saving a checkpoint (SB-4903's <code>StateCheckpoint</code>); the item is <code>waiting</code>. The fallback answers in the inbox, chat DM or by email reply link; the run goes on from the checkpoint with the answer as the fallback's own words, never as a document. Code also asks when a step's output has no cite, a <code>[check:]</code> fails, a rule is within 10% of its limit, or the item matches no procedure and no precedent. An unanswered question after the role's <code>answer_within</code> (default 1 working day) climbs to the role's <code>reports_to</code> holder, then the space's stewards, as requests do (SB-4104). At most 3 questions a run; a fourth hands the item back to the person.
+<em>Laws:</em> LAW-09, LAW-12, LAW-29. <em>Acceptance:</em> a fixture step with a failed check asks once and resumes on the answer without repeating earlier steps. An unanswered question climbs after a working day. A fourth question hands the item back.</p>
+<h3 id="s713-precedents-and-the-gate">S71.3 Precedents and the gate</h3>
+<p><strong>SB-7206 How we did it last time.</strong> When a person accepts a finished work item (or edits and accepts it), the head drafts a <strong>precedent</strong> note in the department's space: what was asked, what was done, which procedure and steps, the outcome, cited; the person publishes it (LAW-29, LAW-28 marks it). Precedents are documents with <code>type: precedent</code> and are retrieved first, as a separate pass, for a new item of the same <code>from</code> and category; the item cites the precedent it followed. A precedent whose sources changed is marked stale (SB-4905).
+<em>Laws:</em> LAW-01, LAW-14, LAW-28. <em>Acceptance:</em> a fixture accepted refund-policy answer becomes a precedent the next similar request cites. A stale precedent is marked and not followed.</p>
+<p><strong>SB-7207 Each procedure passes before an agent runs it.</strong> A procedure with any <code>[agent]</code> step needs at least 5 eval cases (<code>evals/</code> cases of kind <code>procedure</code>, from past runs and precedents, proposed to the owner as SB-4401 does) and must pass them in the evals job before <code>agent: true</code> runs start. A new version of the procedure, or a new release, re-runs them; a failure holds agent runs of that procedure (<code>state/evals/procedures/</code>) and tells its owner; people's runs go on.
+<em>Laws:</em> LAW-06, LAW-14. <em>Acceptance:</em> a fixture procedure with 4 cases can't start an agent run. A new version that fails a case is held and its owner told. People can still start it.</p>
+<h2 id="w72-one-orchestrator-every-department-epic-e73-sb-7301-to-sb-7307">W72 One orchestrator, every department (epic E73, SB-7301 to SB-7307)</h2>
+<p>The goal is that an operator gives an instruction in plain words and the heads of each department plan, do and report it, with every person who must step in asked and every step visible.</p>
+<h3 id="s721-the-orchestrator-and-the-heads">S72.1 The orchestrator and the heads</h3>
+<p><strong>SB-7301 The orchestrator.</strong> <code>chief-of-staff</code> is a bundled agent for people with the <code>operator</code> role (sb-admin(3)) and members of a restricted <code>executive</code> space. It plans from the instruction alone (like <code>research</code>, nothing from a document goes into the plan): at most 10 work items, each with a head, an objective, an expected output, the procedure if one fits, a due date and boundaries (which spaces, which actions, a cost ceiling). The operator edits the plan and presses <strong>Run</strong> (or Stop); each item goes to its head as an item <code>from: orchestrator</code>. The orchestrator never reads a department's documents itself: each head works as its person, and the report brings back each item's cited result only where the operator can open every cite; otherwise it says "finance finished; you can't open its sources" with a count (LAW-31, LAW-38). A plan stops at the tenant's <code>orchestrator_usd</code> (default $10) or the budgets.
+<em>Laws:</em> LAW-09, LAW-26, LAW-38 (proposed). <em>Acceptance:</em> the fixture "close November and tell me what's off" plans items for finance, operations and sales; nothing runs before Run; the report shows finance's cited variance and counts a legal item the operator can't open.</p>
+<p><strong>SB-7302 A head for every department.</strong> Twelve definitions in <code>agents.json</code>, <code>head-engineering</code> to <code>head-executive</code>, each with a bundled prompt (<code>internal/core/prompts/set/head-NAME.md</code>), its template, the drafted actions it may propose (SB-5304, SB-6207, mail drafts), <code>writes: true, approvals: true</code>, and an eval suite <code>agent-head-NAME</code>. A head triages each item by code first: a procedure whose <code>triggers:</code> match → run it (SB-7202); a precedent above the similarity bar → follow it and cite it; otherwise draft a short plan and ask its fallback (SB-7205). <code>sb agents lint</code> adds a rule: a head's prompt must say that rules are checked by code and that it asks its person when unsure. Existing department agents stay as they are, for asking.
+<em>Laws:</em> LAW-06, LAW-09, LAW-37. <em>Acceptance:</em> each of the 12 heads passes lint and its suite. A support head with a matching procedure runs it; with a precedent, follows it; with neither, asks.</p>
+<p><strong>SB-7303 Talk to it anywhere.</strong> <code>@chief</code> in the ask box, a DM to the brain in Slack, Teams or Mattermost, and an MCP tool <code>orchestrator</code> reach the orchestrator for the same people. A question about work under way ("how's the hiring going?", "what's waiting on me?") is answered by code from the work items' states and their cited results, never by a model's guess; a new instruction starts a plan (SB-7301). The DM shows the plan with <strong>Run</strong> as a link to the web app (no plan runs from a chat button, LAW-15).
+<em>Laws:</em> LAW-01, LAW-14, LAW-26. <em>Acceptance:</em> a fixture DM "what's waiting on me?" lists two items from their records. An instruction in a DM gives a plan and a link, and nothing runs until Run.</p>
+<p><strong>SB-7304 Heads hand work across.</strong> A head may hand an item to another department's head (<code>handed</code>), once: a new linked item <code>from: handoff</code> carrying only the objective and the cites the receiving head's person can open (SB-4502's rule). A second handoff of the same chain, or one back to a head already in it, goes to the people who hold both roles as a question instead. The orchestrator's report and the control room show the chain.
+<em>Laws:</em> LAW-31, LAW-38. <em>Acceptance:</em> a fixture sales item handed to legal makes one linked item. Legal handing it back goes to the two holders. The chain shows on the board.</p>
+<h3 id="s722-seeing-it-work">S72.2 Seeing it work</h3>
+<p><strong>SB-7305 The operator's morning.</strong> Each working day at 08:00 in the <code>digest</code> time zone, the orchestrator's people get a brief put together by code (no model): items finished since yesterday with their cited results, items waiting on a person and how long (each with its question and one-tap answers where the person is them), rules that blocked, spend against <code>orchestrator_usd</code> and each head's cap, and items past due. Each line is checked as the reader (LAW-26); a line they can't open is counted.
+<em>Laws:</em> LAW-26, LAW-35. <em>Acceptance:</em> the fixture brief lists 3 done, 2 waiting and 1 blocked, with counts for what the reader can't open. No model is called.</p>
+<p><strong>SB-7306 The control room.</strong> A section of the operators' Agents page and <code>GET /v1/admin/work</code>: every work item by department and state, the questions waiting on people with their ages, cost per item and per head this month, rules blocked by rule, handoff chains, and <strong>minutes saved</strong>: items done and accepted without an edit times the procedure's <code>minutes:</code> estimate, shown with its method and only where the procedure sets one. <strong>Pause</strong> on each head uses the existing kill scope <code>agent:NAME@SPACE</code> (SB-4702). Titles follow LAW-35; nothing names the person a head stands in for to anyone but operators and stewards.
+<em>Laws:</em> LAW-10, LAW-35. <em>Acceptance:</em> the fixture shows 12 items across 4 heads with costs. Minutes saved shows its method. Pause stops a head within 10 seconds.</p>
+<p><strong>SB-7307 Rehearse before you hand over.</strong> <code>POST /v1/spaces/NAME/heads/rehearse</code> (stewards and the role's holder) replays the last 30 days of the space's requests, tickets, mail, service requests and procedure runs through its head as <strong>shadow runs</strong> (SB-4704): as the holder, nothing put in a queue, sent or kept beyond the rehearsal. Code compares each with what people did: the same procedure chosen, the same outcome category, every cite openable, every rule kept, and the cost. The rehearsal record (counts, ids, agreement rate, no text unless the viewer can open every cite) is what SB-7402 reads.
+<em>Laws:</em> LAW-01, LAW-29, LAW-31. <em>Acceptance:</em> the fixture support rehearsal over 20 requests reports 17 agreeing, 2 asks and 1 rule block. Nothing is sent. A viewer who can't open a cite sees counts.</p>
+<h2 id="w73-agents-that-act-epic-e74-sb-7401-to-sb-7406">W73 Agents that act (epic E74, SB-7401 to SB-7406)</h2>
+<p>The goal is that a head does the work, not only drafts it, within limits a named person signed, with time to stop it, a way to undo it and a record of every act.</p>
+<h3 id="s731-grants-and-autonomy">S73.1 Grants and autonomy</h3>
+<p><strong>SB-7401 Grants.</strong> A <strong>grant</strong> is a <code>cell_docs</code> record signed in the web app by a role's holder or the decider its decision-rights row names (SB-7001): <code>{ head, action (a tool, SB-7405), spaces, limits: { per_day, amount_at_most?, audience: internal|named-domains, hours? }, expires (at most 90 days), reason, signed_by, sig }</code>. An act that fits a grant runs on the tool bus without a per-act approval: kill check, authorise, rule check (SB-7201), audit row <code>Executing</code> with the grant id and the payload hash, hold (SB-7403), act, receipt (LAW-05). Anything outside the grant takes the normal one-payload approval (LAW-15 unchanged). <strong>Never grantable</strong>, refused by code: moving money, any action whose payload names a person in a people decision (hire, pay, performance, leave, termination), external legal commitments, and posting confidential content to a channel (LAW-32). Withdrawing a grant stops its acts within 10 seconds. Grants show on the head's record (SB-4707).
+<em>Laws:</em> LAW-04, LAW-05, LAW-15, LAW-39 (proposed). <em>Acceptance:</em> a fixture grant lets the support head reply to 20 internal requests a day; the 21st waits for approval. A grant for a payment is refused. Withdrawing stops the next act.</p>
+<p><strong>SB-7402 Autonomy you earn.</strong> Each head has a level per action: <strong>0</strong> draft only (the default), <strong>1</strong> act after one tap, <strong>2</strong> act within a grant. Each Monday, code proposes the next level to the head's owner and the role's holder only when the last 4 weeks show at least 20 items of that action, at least 90% accepted unedited, no rule block, no undo, and the latest rehearsal agrees at least 85%; the proposal shows those numbers. A person moves it up; nothing moves up by itself. A rule block, an undo, a doubled discard rate (SB-4701) or a failed procedure gate (SB-7207) drops it to 0 at once and tells the owner.
+<em>Laws:</em> LAW-14, LAW-39. <em>Acceptance:</em> a fixture head with 4 good weeks gets one proposal with its numbers. One undo drops it to 0. Three good weeks propose nothing.</p>
+<p><strong>SB-7403 A hold and an undo.</strong> An act within a grant waits a <strong>hold</strong> (<code>hold_minutes</code>, default 15, 0 to 1440, per grant) in the human fallback's inbox, with <strong>Stop</strong> that cancels it (audited <code>DidNotRun</code>). After it runs, an act whose tool declares an undo (delete the posted message, close the created ticket, remove the calendar hold, unassign the step) has <strong>Undo</strong> for 7 days. The receipt names the head, the person it stood in for, the grant, the procedure step, the checks passed and the cites, and is linked from the work item.
+<em>Laws:</em> LAW-05, LAW-10, LAW-11. <em>Acceptance:</em> a fixture post stopped in its hold never runs. A created ticket undone is closed with a receipt. The receipt names the grant and the step.</p>
+<h3 id="s732-quality-tools-and-learning">S73.2 Quality, tools and learning</h3>
+<p><strong>SB-7404 A second pair of eyes.</strong> Before any act or published output leaves, two checks run: code (rules, every claim cited, labels, recipients within the grant's audience, LAW-32) and a <strong>checker</strong>, a small-tier bundled agent that reads only the output and the procedure step's <code>check:</code> criteria and answers pass or fail with a reason. Code failing blocks. The checker failing where code passed sends the item to the human fallback with the reason; it never passes what code failed. The checker's verdict is on the receipt and in the head's value numbers.
+<em>Laws:</em> LAW-09, LAW-14, LAW-40. <em>Acceptance:</em> a fixture reply missing the step's required ticket number fails the checker and goes to the person. An uncited claim fails code regardless of the checker.</p>
+<p><strong>SB-7405 The first things agents may do.</strong> New tools in the bundle's registry, each an adapter against a recorded fake, with a declared undo: <code>note-reply</code> (answer an internal request as a note, the steward-publish path, SB-1705), <code>step-tick</code> and <code>step-assign</code> (procedure runs), <code>linear-issue</code> and <code>jira-issue</code> create and update, <code>chat-post</code> (Slack, Teams or Mattermost, internal channels only, SB-5304's posting), <code>calendar-hold</code> (Google or Outlook). <code>mail-send</code> from a space's shared mailbox (SB-5907) is level 1 at most: always one tap. Each tool runs as the head's person with their own token where the vendor needs one, as SB-5304 already does. CRM writes stay out this round.
+<em>Laws:</em> LAW-04, LAW-05, LAW-15. <em>Acceptance:</em> each tool runs against its fake with a receipt and is undone. <code>mail-send</code> can't be granted at level 2. A tool not in the registry is <code>EPERM</code>.</p>
+<p><strong>SB-7406 Corrections that teach.</strong> When a person edits an agent's output, undoes or stops an act, answers a head's question, or hands an item back, code proposes the fitting change once to the right owner: a precedent (SB-7206) to the holder, a step edit to the procedure's owner (SB-6706's path), an eval case to the head's owner (SB-4401's path), or a new rule to the space's stewards when the same correction happens 3 times. Each proposal carries its evidence by id; nothing changes until a person accepts.
+<em>Laws:</em> LAW-14, LAW-29. <em>Acceptance:</em> three fixture edits removing a promised date propose one <code>never_words</code> rule. An undo proposes one eval case. Nothing is applied until accepted.</p>
+<h2 id="what-we-leave-out">What we leave out</h2>
+<ul>
+<li><strong>An agent with its own identity.</strong> Heads stand in for their role's holder; no service account reads wider than a person.</li>
+<li><strong>Agents moving money or deciding about people.</strong> Never grantable, in code.</li>
+<li><strong>Free delegation.</strong> Two levels and one handoff; agents don't hold conversations with each other.</li>
+<li><strong>A model judging rules.</strong> Rules are checked by code; the checker only adds a second "no".</li>
+<li><strong>CRM, HRIS and accounting writes.</strong> Read-only stays; the first write tools are internal and reversible.</li>
+<li><strong>Shipping SOPs.</strong> The brain ships the format and examples in <code>examples/</code>, not a company's procedures.</li>
+<li><strong>Autonomy by default.</strong> Every head starts at level 0.</li>
+</ul>
+<h2 id="decisions-for-the-user">Decisions for the user</h2>
+<p>Decided by the user 2026-11-29: every recommended option.</p>
+<ol>
+<li><strong>Scope and order.</strong> <em>Recommended:</em> all three waves, all twenty tickets, in the order W71, W72, W73. <em>Other:</em> W71 and W72 only (agents do the work as drafts; nothing acts yet); or W71 then W73 before the orchestrator.</li>
+<li><strong>Agents that act (rule 7, SB-7401).</strong> <em>Recommended:</em> draft-only stays the default; a named person may sign a grant for one head, one action and its limits for at most 90 days; moving money, decisions about a named person, legal commitments and confidential posts are never grantable. <em>Other:</em> keep every write a one-by-one approval, so heads only ever draft; or let admins grant payments up to a set amount.</li>
+<li><strong>Who a head works as (SB-7203, LAW-37).</strong> <em>Recommended:</em> the consenting single holder of its role, reading exactly what they can, stopped when they leave or withdraw. <em>Other:</em> a separate agent identity with its own source access, as Entra Agent ID does (needs a new ADR, and the sources would have to share with it).</li>
+<li><strong>Company laws (SB-7201, LAW-40).</strong> <em>Recommended:</em> call them <strong>rules</strong>, so they aren't confused with the platform's LAW-xx; a rule is a document whose check code can run, and a check it can't run blocks. <em>Other:</em> call them laws; or also allow plain-sentence rules the small tier checks, marked as advisory.</li>
+<li><strong>The orchestrator (SB-7301, LAW-38).</strong> <em>Recommended:</em> for operators and the executive space only, a plan of at most 10 items the operator runs, $10 per plan by default, two levels and one handoff. <em>Other:</em> open to every steward for their branch; or let heads delegate further.</li>
+<li><strong>Earned autonomy (SB-7402).</strong> <em>Recommended:</em> 4 weeks, 20 items, 90% accepted unedited, no rule block or undo, rehearsal at 85%, proposed by code and granted by a person, dropped at once on a slip. <em>Other:</em> stricter (8 weeks, 95%); or let an admin set a head's level directly.</li>
+<li><strong>The first write tools (SB-7405).</strong> <em>Recommended:</em> internal and reversible only (notes, procedure steps, Linear and Jira tickets, internal channel posts, calendar holds), with shared-mailbox mail always one tap and CRM writes left out. <em>Other:</em> add HubSpot field updates now; or tickets only.</li>
+<li><strong>Hold and undo (SB-7403).</strong> <em>Recommended:</em> a 15-minute hold by default, set per grant from 0 to 24 hours, and Undo for 7 days where the tool can. <em>Other:</em> no hold, Undo only; or a 1-hour hold.</li>
+</ol>
+<h2 id="still-open-from-earlier-waves">Still open from earlier waves</h2>
+<ul>
+<li><strong>SB-6501 to SB-6504</strong> need real Box, Dropbox, GitLab and Zendesk accounts; <code>sb prove</code> makes each one run.</li>
+<li><strong>SB-5901</strong> needs a real Microsoft 365 tenant, and <strong>SB-6201</strong> and <strong>SB-6204</strong> a real Atlassian site.</li>
+<li><strong>SB-1605</strong> and <strong>SB-2601</strong> need a run on a real Linux VM.</li>
+<li><strong>SB-903</strong> and <strong>SB-908</strong> need a real GCP project.</li>
+<li><strong>Mattermost (SB-2005, SB-2105, SB-2603)</strong> has been tested against a fake server only.</li>
+<li><strong>LAW-23</strong> stays red while E13 portfolio grants are parked (Q-01).</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://decagon.ai/blog/why-we-built-aop">Decagon: why we built AOPs</a>, <a href="https://decagon.ai/blog/from-sops-to-agent-operating-procedures">From SOPs to agent operating procedures</a>, <a href="https://decagon.ai/product/aop">Decagon AOP</a></li>
+<li><a href="https://www.salesforce.com/uk/agentforce/levels-of-determinism/">Agentforce levels of determinism</a>, <a href="https://trailhead.salesforce.com/content/learn/modules/trusted-agentic-ai/explore-agentforce-guardrails-and-trust-patterns">Agentforce guardrails and trust patterns (Trailhead)</a>, <a href="https://trailhead.salesforce.com/content/learn/modules/agentforce-agent-planning/define-the-agent-guardrails">Define the agent guardrails (Trailhead)</a></li>
+<li><a href="https://venturebeat.com/ai/agentic-ai-needs-orchestration-how-servicenows-ai-orchestrator-automates-complex-enterprise-workflows">ServiceNow AI Agent Orchestrator (VentureBeat)</a>, <a href="https://www.techtarget.com/it-infrastructure/news/366639250/ServiceNow-touts-AI-governance-for-its-Autonomous-Workforce">ServiceNow AI governance for its Autonomous Workforce (TechTarget)</a></li>
+<li><a href="https://www.workday.com/en-gb/ai-platform/agent-system-of-record.html">Workday Agent System of Record</a>, <a href="https://www.cio.com/article/3821624/workday-aims-to-manage-ai-agents-like-employees.html">Workday aims to manage AI agents like employees (CIO)</a></li>
+<li><a href="https://techcommunity.microsoft.com/blog/agent-365-blog/whats-new-in-microsoft-agent-365-ignite-2026/4571753">What's new in Microsoft Agent 365, Ignite 2026</a>, <a href="https://learn.microsoft.com/microsoft-copilot-studio/admin-use-entra-agent-identities">Entra Agent IDs for Copilot Studio agents</a>, <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/builder/identity">Agent 365 identity</a></li>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system (Anthropic)</a>, <a href="https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them">Building multi-agent systems: when and how to use them</a></li>
+</ul><p class="srcline">Source: <code>docs/28-book-orchestrate-act.md</code></p></main>
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#summary">Summary</a></li><li class="l2"><a href="#what-others-do-november-2026">What others do, November 2026</a></li><li class="l2"><a href="#how-each-department-runs">How each department runs</a></li><li class="l2"><a href="#keeping-it-small">Keeping it small</a></li><li class="l2"><a href="#the-twenty-features">The twenty features</a></li><li class="l2"><a href="#w71-agents-that-follow-the-book-epic-e72-sb-7201-to-sb-7207">W71 Agents that follow the book (epic E72, SB-7201 to SB-7207)</a></li><li class="l3"><a href="#s711-rules-and-procedures">S71.1 Rules and procedures</a></li><li class="l3"><a href="#s712-heads-and-their-work">S71.2 Heads and their work</a></li><li class="l3"><a href="#s713-precedents-and-the-gate">S71.3 Precedents and the gate</a></li><li class="l2"><a href="#w72-one-orchestrator-every-department-epic-e73-sb-7301-to-sb-7307">W72 One orchestrator, every department (epic E73, SB-7301 to SB-7307)</a></li><li class="l3"><a href="#s721-the-orchestrator-and-the-heads">S72.1 The orchestrator and the heads</a></li><li class="l3"><a href="#s722-seeing-it-work">S72.2 Seeing it work</a></li><li class="l2"><a href="#w73-agents-that-act-epic-e74-sb-7401-to-sb-7406">W73 Agents that act (epic E74, SB-7401 to SB-7406)</a></li><li class="l3"><a href="#s731-grants-and-autonomy">S73.1 Grants and autonomy</a></li><li class="l3"><a href="#s732-quality-tools-and-learning">S73.2 Quality, tools and learning</a></li><li class="l2"><a href="#what-we-leave-out">What we leave out</a></li><li class="l2"><a href="#decisions-for-the-user">Decisions for the user</a></li><li class="l2"><a href="#still-open-from-earlier-waves">Still open from earlier waves</a></li><li class="l2"><a href="#sources">Sources</a></li></ul></aside>
+</div>
+<footer>Second Brain · generated from the repository's markdown by <code>tools/site/build.py</code> · if the platform says it, it holds</footer>
+<script>window.SB_PREFIX="../";</script>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+window.sbMermaid = mermaid; window.sbRenderMermaid && window.sbRenderMermaid();
+</script>
+</body></html>

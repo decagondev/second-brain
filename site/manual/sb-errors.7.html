@@ -206,6 +206,7 @@
 <li><code>ELABEL</code> and <code>EBARRIER</code> follow the same rule as <code>EPERM</code>: they are reasons in traces and refusal counts, and a user is never told which chunk a label or barrier refused (sb-permissions(7), Spaces, labels and barriers).</li>
 <li>The web UI shows an error by its code, in the person's language (SB-2301; sb-tenant(5) <code>language</code>): in English the cell's own <code>message</code> and <code>remedy</code>, which say the most, and in German or French the code's message and remedy from the UI's catalog. A code the UI doesn't know is shown as "Something went wrong" with its trace. The code, never the message, is what the UI acts on.</li>
 <li><code>ERATE</code> carries <code>retry_after</code>, whole seconds, in the error body and as <code>Retry-After</code> (SB-2305); the UI says how long to wait in the person's language.</li>
+<li>A company rule that blocks an agent's output (sb-departments(7), Rules agents can't break; SB-7201) is <code>EPERM</code> with the rule's sentence in <code>message</code>; the output's words are never in it.</li>
 <li>A refused source inside an answer is not an error; it's reported through <code>refused</code> and <code>notice</code> (<a href="sb-ask.3.html">sb-ask(3)</a>).</li>
 </ul>
 <h2 id="see-also">SEE ALSO</h2>

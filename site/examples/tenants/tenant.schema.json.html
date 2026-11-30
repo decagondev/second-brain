@@ -124,7 +124,8 @@
               &quot;goal-check-in&quot;,
               &quot;catch-up&quot;,
               &quot;leader-week&quot;,
-              &quot;update&quot;
+              &quot;update&quot;,
+              &quot;procedure-step&quot;
             ]
           },
           &quot;required&quot;: [
@@ -348,6 +349,13 @@
       &quot;default&quot;: false,
       &quot;description&quot;: &quot;Stewards may publish replies as notes into the docs: folder share (SB-1705).&quot;,
       &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;orchestrator_usd&quot;: {
+      &quot;default&quot;: 10,
+      &quot;description&quot;: &quot;The most one orchestrator plan may spend, in USD (SB-7301).&quot;,
+      &quot;maximum&quot;: 100,
+      &quot;minimum&quot;: 0.5,
+      &quot;type&quot;: &quot;number&quot;
     },
     &quot;pilot_group&quot;: {
       &quot;description&quot;: &quot;If set, only this IdP group may sign in.&quot;,
