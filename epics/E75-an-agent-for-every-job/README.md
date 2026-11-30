@@ -46,4 +46,4 @@ Planned 2026-11-30 after W73, with the user. The concept is in [29-jobs-reach-ru
 
 ## Decisions for the user
 
-Waiting on the user ([29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#decisions-for-the-user)); the tickets assume every recommended option.
+Approved by the user on 2026-11-30 ([29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#decisions-for-the-user)), every recommended decision.

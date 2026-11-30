@@ -1680,7 +1680,7 @@ gantt
 
 #### W74 An Agent for Every Job
 
-*Every role in the company can have its own agent, put there by a named person's decision, working as the person it stands in for, visible on the chart with its work. Proposed 2026-11-30, waiting on the user's decisions ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
+*Every role in the company can have its own agent, put there by a named person's decision, working as the person it stands in for, visible on the chart with its work. Planned 2026-11-30 with the user, every recommended decision ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
 
 **Exit gate**
 
@@ -1697,7 +1697,7 @@ gantt
 
 #### W75 Act Wherever the Work Is
 
-*Agents can act in every cell and in the systems where each job's work happens, with every act placed, signed for, reversible where it can be and proved against a recording. Proposed 2026-11-30, waiting on the user's decisions ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
+*Agents can act in every cell and in the systems where each job's work happens, with every act placed, signed for, reversible where it can be and proved against a recording. Planned 2026-11-30 with the user, every recommended decision ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
 
 **Exit gate**
 
@@ -1714,7 +1714,7 @@ gantt
 
 #### W76 The Company Runs on Its Staff
 
-*Work starts from the company's plan, its rhythms and its procedures, not only from someone typing, and the people in charge can see, stop, cost and review their AI staff like any other. Proposed 2026-11-30, waiting on the user's decisions ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
+*Work starts from the company's plan, its rhythms and its procedures, not only from someone typing, and the people in charge can see, stop, cost and review their AI staff like any other. Planned 2026-11-30 with the user, every recommended decision ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
 
 **Exit gate**
 

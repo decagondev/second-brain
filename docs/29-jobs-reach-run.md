@@ -1,13 +1,13 @@
 ---
 title: An Agent for Every Job; Act Wherever the Work Is; The Company Runs on Its Staff
-summary: Concept for W74 to W76 (proposed 2026-11-30): twenty features that take the brain from a head for each department to an agent for every job. A catalogue of job agents and a generic one that works from a role's own documents, coverage of each job description, heads that route work to their team, hiring an agent through a decision with probation, cover for an empty seat, the AI staff on the org chart and its workload; acts in cells with barriers, grants a decider signs and the signed record, and write tools for the CRM, the support desk, documents, the code host and a company's own MCP servers; standing orders, work drawn from the plan, procedures that cross departments, one button that stops and undoes everything an agent did, what the AI staff costs and saves, and a monthly review for every agent. No new service, store or Go module.
+summary: Concept for W74 to W76 (accepted 2026-11-30): twenty features that take the brain from a head for each department to an agent for every job. A catalogue of job agents and a generic one that works from a role's own documents, coverage of each job description, heads that route work to their team, hiring an agent through a decision with probation, cover for an empty seat, the AI staff on the org chart and its workload; acts in cells with barriers, grants a decider signs and the signed record, and write tools for the CRM, the support desk, documents, the code host and a company's own MCP servers; standing orders, work drawn from the plan, procedures that cross departments, one button that stops and undoes everything an agent did, what the AI staff costs and saves, and a monthly review for every agent. No new service, store or Go module.
 ---
 
 # An agent for every job; act wherever the work is; the company runs on its staff
 
 | Version | Date | Owner | Status | Related |
 |---|---|---|---|---|
-| 0.1 | 2026-11-30 | Platform lead | Proposed; waiting on the user's decisions below | [Principles](01-principles.md) · [17-org-agents-os.md](17-org-agents-os.md) · [26-week-roles-dates.md](26-week-roles-dates.md) · [27-strategy-decide-prove.md](27-strategy-decide-prove.md) · [28-book-orchestrate-act.md](28-book-orchestrate-act.md) · [PRD waves](03-prd.md#waves) |
+| 0.2 | 2026-11-30 | Platform lead | Accepted by the user 2026-11-30, with every recommended decision | [Principles](01-principles.md) · [17-org-agents-os.md](17-org-agents-os.md) · [26-week-roles-dates.md](26-week-roles-dates.md) · [27-strategy-decide-prove.md](27-strategy-decide-prove.md) · [28-book-orchestrate-act.md](28-book-orchestrate-act.md) · [PRD waves](03-prd.md#waves) |
 
 ## Summary
 
@@ -213,7 +213,7 @@ The goal is that work starts from the company's plan, its rhythms and its proced
 
 ## Decisions for the user
 
-Waiting on the user. The recommended option is first; the plan above assumes it.
+Decided by the user 2026-11-30: every recommended option.
 
 1. **Scope and order.** *Recommended:* all three waves, all twenty tickets, in the order W74, W75, W76. *Other:* W74 and W76 only (more agents, no new places to act); or W75 first, to unblock barrier cells before adding agents.
 2. **Job agents (SB-7501).** *Recommended:* a catalogue of 36 bundled job agents, three for each department, plus a generic `job` agent that works from a role's own responsibilities and procedures. *Other:* the catalogue only; or the generic agent only.
