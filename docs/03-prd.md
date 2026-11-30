@@ -373,6 +373,9 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W74 | An Agent for Every Job | — | Every role in the company can have its own agent, put there by a named person's decision, working as the person it stands in for, visible on the chart with its work. |
 | W75 | Act Wherever the Work Is | — | Agents can act in every cell and in the systems where each job's work happens, with every act placed, signed for, reversible where it can be and proved against a recording. |
 | W76 | The Company Runs on Its Staff | — | Work starts from the company's plan, its rhythms and its procedures, not only from someone typing, and the people in charge can see, stop, cost and review their AI staff like any other. |
+| W77 | Finish the Staff | — | Every loose end of W74 to W76 is tied: every agent hired, every gap proposed, every warning planned for, every doubled cost told, every stop reviewed, and a procedure across departments proved in a running cell. |
+| W78 | Agents That Know the Company | — | Every agent is shown to know its job from the company's own knowledge before it starts, says what it relied on for every act, slows down when that knowledge goes stale, and helps the brain learn what it didn't know. |
+| W79 | The Company Learns | — | The company's procedures, jobs and knowledge get better from the work its AI staff does, agents keep working well as people come and go, and the people in charge see where an agent would help next. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -1727,6 +1730,55 @@ gantt
 |---|---|---|---|
 | S76.1 | Work that starts itself | Standing orders, From the plan to the work, Procedures across departments | [SB-7701](../epics/E77-company-runs-on-its-staff/SB-7701-standing-orders.md), [SB-7702](../epics/E77-company-runs-on-its-staff/SB-7702-plan-to-work.md), [SB-7703](../epics/E77-company-runs-on-its-staff/SB-7703-cross-procedures.md) |
 | S76.2 | Managing the AI staff | Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent | [SB-7704](../epics/E77-company-runs-on-its-staff/SB-7704-stop-and-undo.md), [SB-7705](../epics/E77-company-runs-on-its-staff/SB-7705-staff-costs.md), [SB-7706](../epics/E77-company-runs-on-its-staff/SB-7706-agent-review.md) |
+
+#### W77 Finish the Staff
+
+*Every loose end of W74 to W76 is tied: every agent hired, every gap proposed, every warning planned for, every doubled cost told, every stop reviewed, and a procedure across departments proved in a running cell. Proposed 2026-11-30, waiting on the user's decisions ([30-finish-know-learn.md](30-finish-know-learn.md)).*
+
+**Exit gate**
+
+- [ ] Every head and job agent on a role was hired through a decided proposal, or is inside its 30-day window
+- [ ] A gap, an unserved early warning and a doubled cost each reach their person once
+- [ ] Stop this agent opens an incident-review draft; hire to start runs across three departments in a cell test
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S77.1 | Every agent hired, every duty written | Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings | [SB-7801](../epics/E78-finish-the-staff/SB-7801-hire-the-heads.md), [SB-7802](../epics/E78-finish-the-staff/SB-7802-duties-proposed.md), [SB-7803](../epics/E78-finish-the-staff/SB-7803-warning-plans.md) |
+| S77.2 | Watch, stop, prove | Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end | [SB-7804](../epics/E78-finish-the-staff/SB-7804-cost-doubled-notice.md), [SB-7805](../epics/E78-finish-the-staff/SB-7805-stop-incident-review.md), [SB-7806](../epics/E78-finish-the-staff/SB-7806-hire-to-start.md) |
+
+#### W78 Agents That Know the Company
+
+*Every agent is shown to know its job from the company's own knowledge before it starts, says what it relied on for every act, slows down when that knowledge goes stale, and helps the brain learn what it didn't know. Proposed 2026-11-30, waiting on the user's decisions ([30-finish-know-learn.md](30-finish-know-learn.md)).*
+
+**Exit gate**
+
+- [ ] No agent is hired or leaves probation without passing its knowledge check with the right cites
+- [ ] Every act's receipt cites what it relied on, and an act with none never runs within a grant (LAW-43 green)
+- [ ] A stale, superseded or retired source drops what relies on it to drafts; agents never publish to the brain
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S78.1 | Ready for the job | An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on | [SB-7901](../epics/E79-agents-know-the-company/SB-7901-induction-pack.md), [SB-7902](../epics/E79-agents-know-the-company/SB-7902-knowledge-check.md), [SB-7903](../epics/E79-agents-know-the-company/SB-7903-acts-cite.md) |
+| S78.2 | Knowledge at work | Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down | [SB-7904](../epics/E79-agents-know-the-company/SB-7904-stale-slows.md), [SB-7905](../epics/E79-agents-know-the-company/SB-7905-front-door.md), [SB-7906](../epics/E79-agents-know-the-company/SB-7906-consult-departments.md), [SB-7907](../epics/E79-agents-know-the-company/SB-7907-learned-notes.md) |
+
+#### W79 The Company Learns
+
+*The company's procedures, jobs and knowledge get better from the work its AI staff does, agents keep working well as people come and go, and the people in charge see where an agent would help next. Proposed 2026-11-30, waiting on the user's decisions ([30-finish-know-learn.md](30-finish-know-learn.md)).*
+
+**Exit gate**
+
+- [ ] Procedure and job changes are drafted from real runs and corrections, and change nothing until a person publishes or a release ships them
+- [ ] An away holder's taps reach only their named delegate; a new holder gets a briefing and signs grants again
+- [ ] A decision with subjects holds every act touching them; staffing and reliance lists are computed by code and show only what the reader can open
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S79.1 | Better every month | Procedures that get better, One job, one lesson, What the staff relies on | [SB-8001](../epics/E80-the-company-learns/SB-8001-procedures-improve.md), [SB-8002](../epics/E80-the-company-learns/SB-8002-one-lesson.md), [SB-8003](../epics/E80-the-company-learns/SB-8003-relied-on.md) |
+| S79.2 | People come and go | Cover while you're away, A new holder's first week | [SB-8004](../epics/E80-the-company-learns/SB-8004-cover-away.md), [SB-8005](../epics/E80-the-company-learns/SB-8005-first-week.md) |
+| S79.3 | Steering the staff | Decisions that bind the staff, Where an agent would help next | [SB-8006](../epics/E80-the-company-learns/SB-8006-binding-decisions.md), [SB-8007](../epics/E80-the-company-learns/SB-8007-where-to-hire.md) |
 
 #### Parked: Portfolio Department Grants
 

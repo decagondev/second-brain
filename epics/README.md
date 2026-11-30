@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-78 epics, 203 user stories and 571 tickets across 77 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+81 epics, 210 user stories and 591 tickets across 80 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -81,6 +81,9 @@ summary: Epics, waves, slices and tickets.
 | W74 An Agent for Every Job | 7 | 0 | 0 | Planned 2026-11-30 with the user (E75), built: The job catalogue, A job description it works from, Heads route to their team, Hire an agent, Cover an empty seat, The AI staff on the org chart, Workload ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | W75 Act Wherever the Work Is | 3 | 4 | 0 | Planned 2026-11-30 with the user (E76), built: Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)); SB-7603 to SB-7606 wait for real vendor accounts |
 | W76 The Company Runs on Its Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E77), built: Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
+| W77 Finish the Staff | 0 | 0 | 6 | Proposed 2026-11-30, waiting on the user (E78): Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings, Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
+| W78 Agents That Know the Company | 0 | 0 | 7 | Proposed 2026-11-30, waiting on the user (E79): An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
+| W79 The Company Learns | 0 | 0 | 7 | Proposed 2026-11-30, waiting on the user (E80): Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -268,6 +271,12 @@ flowchart LR
   E74 --> E75
   E75 --> E76
   E76 --> E77
+  E78["E78 Finish the Staff"]
+  E79["E79 Agents That Know the Company"]
+  E80["E80 The Company Learns"]
+  E77 --> E78
+  E78 --> E79
+  E79 --> E80
 ```
 
 ## Epics
@@ -352,6 +361,9 @@ flowchart LR
 | [E75 An Agent for Every Job](E75-an-agent-for-every-job/README.md) | Every role in the company can have its own agent, put there by a named person's decision, working as the person it stands in for, visible on the chart with its work. | W74 | 7 |
 | [E76 Act Wherever the Work Is](E76-act-wherever-the-work-is/README.md) | Agents can act in every cell and in the systems where each job's work happens, with every act placed, signed for, reversible where it can be and proved against a recording. | W75 | 7 |
 | [E77 The Company Runs on Its Staff](E77-company-runs-on-its-staff/README.md) | Work starts from the company's plan, its rhythms and its procedures, not only from someone typing, and the people in charge can see, stop, cost and review their AI staff like any other. | W76 | 6 |
+| [E78 Finish the Staff](E78-finish-the-staff/README.md) | Every loose end of W74 to W76 is tied: every agent hired, every gap proposed, every warning planned for, every doubled cost told, every stop reviewed, and a procedure across departments proved in a running cell. | W77 | 6 |
+| [E79 Agents That Know the Company](E79-agents-know-the-company/README.md) | Every agent is shown to know its job from the company's own knowledge before it starts, says what it relied on for every act, slows down when that knowledge goes stale, and helps the brain learn what it didn't know. | W78 | 7 |
+| [E80 The Company Learns](E80-the-company-learns/README.md) | The company's procedures, jobs and knowledge get better from the work its AI staff does, agents keep working well as people come and go, and the people in charge see where an agent would help next. | W79 | 7 |
 
 ## All tickets by wave
 
@@ -1313,3 +1325,38 @@ flowchart LR
 | [SB-7704](E77-company-runs-on-its-staff/SB-7704-stop-and-undo.md) | S76.2 | E77 | Stop and undo everything an agent did | Done |
 | [SB-7705](E77-company-runs-on-its-staff/SB-7705-staff-costs.md) | S76.2 | E77 | What the AI staff costs and saves | Done |
 | [SB-7706](E77-company-runs-on-its-staff/SB-7706-agent-review.md) | S76.2 | E77 | A review for every agent | Done |
+
+### W77 Finish the Staff
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7801](E78-finish-the-staff/SB-7801-hire-the-heads.md) | S77.1 | E78 | Hire the heads | Open |
+| [SB-7802](E78-finish-the-staff/SB-7802-duties-proposed.md) | S77.1 | E78 | Undocumented duties proposed to their holder | Open |
+| [SB-7803](E78-finish-the-staff/SB-7803-warning-plans.md) | S77.1 | E78 | Plans for early warnings | Open |
+| [SB-7804](E78-finish-the-staff/SB-7804-cost-doubled-notice.md) | S77.2 | E78 | Tell the owner when cost per item doubles | Open |
+| [SB-7805](E78-finish-the-staff/SB-7805-stop-incident-review.md) | S77.2 | E78 | Stop opens an incident review | Open |
+| [SB-7806](E78-finish-the-staff/SB-7806-hire-to-start.md) | S77.2 | E78 | Hire to start, end to end | Open |
+
+### W78 Agents That Know the Company
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7901](E79-agents-know-the-company/SB-7901-induction-pack.md) | S78.1 | E79 | An induction pack from the brain | Open |
+| [SB-7902](E79-agents-know-the-company/SB-7902-knowledge-check.md) | S78.1 | E79 | A knowledge check before it starts | Open |
+| [SB-7903](E79-agents-know-the-company/SB-7903-acts-cite.md) | S78.1 | E79 | Every act cites what it relied on | Open |
+| [SB-7904](E79-agents-know-the-company/SB-7904-stale-slows.md) | S78.2 | E79 | Stale sources slow an agent down | Open |
+| [SB-7905](E79-agents-know-the-company/SB-7905-front-door.md) | S78.2 | E79 | One front door | Open |
+| [SB-7906](E79-agents-know-the-company/SB-7906-consult-departments.md) | S78.2 | E79 | Ask another department's agent | Open |
+| [SB-7907](E79-agents-know-the-company/SB-7907-learned-notes.md) | S78.2 | E79 | What the agents learn, written down | Open |
+
+### W79 The Company Learns
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8001](E80-the-company-learns/SB-8001-procedures-improve.md) | S79.1 | E80 | Procedures that get better | Open |
+| [SB-8002](E80-the-company-learns/SB-8002-one-lesson.md) | S79.1 | E80 | One job, one lesson | Open |
+| [SB-8003](E80-the-company-learns/SB-8003-relied-on.md) | S79.1 | E80 | What the staff relies on | Open |
+| [SB-8004](E80-the-company-learns/SB-8004-cover-away.md) | S79.2 | E80 | Cover while you're away | Open |
+| [SB-8005](E80-the-company-learns/SB-8005-first-week.md) | S79.2 | E80 | A new holder's first week | Open |
+| [SB-8006](E80-the-company-learns/SB-8006-binding-decisions.md) | S79.3 | E80 | Decisions that bind the staff | Open |
+| [SB-8007](E80-the-company-learns/SB-8007-where-to-hire.md) | S79.3 | E80 | Where an agent would help next | Open |
