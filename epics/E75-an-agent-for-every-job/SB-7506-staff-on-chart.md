@@ -1,0 +1,45 @@
+---
+title: "SB-7506: The AI staff on the org chart"
+summary: "The org chart shows people only, so nobody can see which agent does what for which role."
+---
+
+# SB-7506: The AI staff on the org chart
+
+| Field | Value |
+|---|---|
+| Epic | [E75 An Agent for Every Job](README.md) |
+| Wave / slice | W74 / S74.3 |
+| Stories | US-75.3 |
+| Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md), [`sb-api(3)`](../../manual/sb-api.3.md), [`sb-agents(7)`](../../manual/sb-agents.7.md) |
+| Laws | LAW-28, LAW-35 |
+| Depends on | SB-6701, SB-7306, SB-7502 |
+| Status | Open |
+
+## Why
+
+The org chart shows people only, so nobody can see which agent does what for which role.
+
+## Acceptance criteria
+
+- [ ] The chart shows each role's agent with the AI mark, its levels, status and owner
+- [ ] Whom an agent stands in for is shown only to operators and stewards
+- [ ] Who's who says what the agent does for a role, from coverage, and `GET /v1/spaces/NAME/roles` gains `agent`
+
+## Subtasks
+
+- [ ] Update the man pages listed above first (manual first, P2)
+- [ ] Chart entries for agents
+- [ ] Status (probation, working, covering, paused, retired)
+- [ ] Who's who answers with coverage
+- [ ] Web: the chart and the role page
+- [ ] Tests
+- [ ] Write or extend the law tests
+- [ ] Devlog entry, ledger and changelog updated
+
+## Progress
+
+2026-11-30: planned. The full description is in [29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#the-twenty-features).
+
+## Definition of done
+
+See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

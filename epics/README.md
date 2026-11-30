@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-75 epics, 195 user stories and 551 tickets across 74 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+78 epics, 203 user stories and 571 tickets across 77 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -78,6 +78,9 @@ summary: Epics, waves, slices and tickets.
 | W71 Agents That Follow the Book | 7 | 0 | 0 | Planned 2026-11-29 with the user (E72), built: rules agents can't break, procedures an agent runs, a head for a role, work items, ask a person mid-run, how we did it last time, each procedure passes before an agent runs it ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W72 One Orchestrator, Every Department | 7 | 0 | 0 | Planned 2026-11-29 with the user (E73), built: the orchestrator, a head for every department, talk to it anywhere, heads hand work across, the operator's morning, the control room, rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W73 Agents That Act | 5 | 1 | 0 | Planned 2026-11-29 with the user (E74), built: grants, autonomy you earn, a hold and an undo, a second pair of eyes, the first things agents may do, corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)); SB-7405's vendor tools wait for real accounts |
+| W74 An Agent for Every Job | 0 | 0 | 7 | Proposed 2026-11-30, waiting on the user (E75): The job catalogue, A job description it works from, Heads route to their team, Hire an agent, Cover an empty seat, The AI staff on the org chart, Workload ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
+| W75 Act Wherever the Work Is | 0 | 0 | 7 | Proposed 2026-11-30, waiting on the user (E76): Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
+| W76 The Company Runs on Its Staff | 0 | 0 | 6 | Proposed 2026-11-30, waiting on the user (E77): Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -259,6 +262,12 @@ flowchart LR
   E71 --> E72
   E72 --> E73
   E73 --> E74
+  E75["E75 An Agent for Every Job"]
+  E76["E76 Act Wherever the Work Is"]
+  E77["E77 The Company Runs on Its Staff"]
+  E74 --> E75
+  E75 --> E76
+  E76 --> E77
 ```
 
 ## Epics
@@ -340,6 +349,9 @@ flowchart LR
 | [E72 Agents That Follow the Book](E72-agents-follow-the-book/README.md) | Every agent works from the company's own procedures, keeps its rules by code, stands in for a named person, and asks that person when it should. | W71 | 7 |
 | [E73 One Orchestrator, Every Department](E73-one-orchestrator-every-department/README.md) | An operator gives an instruction in plain words and the heads of each department plan, do and report it, with every person who must step in asked and every step visible. | W72 | 7 |
 | [E74 Agents That Act](E74-agents-that-act/README.md) | A head does the work, not only drafts it, within limits a named person signed, with time to stop it, a way to undo it and a record of every act. | W73 | 6 |
+| [E75 An Agent for Every Job](E75-an-agent-for-every-job/README.md) | Every role in the company can have its own agent, put there by a named person's decision, working as the person it stands in for, visible on the chart with its work. | W74 | 7 |
+| [E76 Act Wherever the Work Is](E76-act-wherever-the-work-is/README.md) | Agents can act in every cell and in the systems where each job's work happens, with every act placed, signed for, reversible where it can be and proved against a recording. | W75 | 7 |
+| [E77 The Company Runs on Its Staff](E77-company-runs-on-its-staff/README.md) | Work starts from the company's plan, its rhythms and its procedures, not only from someone typing, and the people in charge can see, stop, cost and review their AI staff like any other. | W76 | 6 |
 
 ## All tickets by wave
 
@@ -1266,3 +1278,38 @@ flowchart LR
 | [SB-7404](E74-agents-that-act/SB-7404-checker.md) | S73.2 | E74 | A second pair of eyes | Done |
 | [SB-7405](E74-agents-that-act/SB-7405-write-tools.md) | S73.2 | E74 | The first things agents may do | In review |
 | [SB-7406](E74-agents-that-act/SB-7406-corrections.md) | S73.2 | E74 | Corrections that teach | Done |
+
+### W74 An Agent for Every Job
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7501](E75-an-agent-for-every-job/SB-7501-job-catalogue.md) | S74.1 | E75 | The job catalogue | Open |
+| [SB-7502](E75-an-agent-for-every-job/SB-7502-job-description.md) | S74.1 | E75 | A job description it works from | Open |
+| [SB-7503](E75-an-agent-for-every-job/SB-7503-heads-route.md) | S74.1 | E75 | Heads route to their team | Open |
+| [SB-7504](E75-an-agent-for-every-job/SB-7504-hire-an-agent.md) | S74.2 | E75 | Hire an agent | Open |
+| [SB-7505](E75-an-agent-for-every-job/SB-7505-cover-a-seat.md) | S74.2 | E75 | Cover an empty seat | Open |
+| [SB-7506](E75-an-agent-for-every-job/SB-7506-staff-on-chart.md) | S74.3 | E75 | The AI staff on the org chart | Open |
+| [SB-7507](E75-an-agent-for-every-job/SB-7507-workload.md) | S74.3 | E75 | Workload | Open |
+
+### W75 Act Wherever the Work Is
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7601](E76-act-wherever-the-work-is/SB-7601-barrier-acts.md) | S75.1 | E76 | Acts in cells with barriers | Open |
+| [SB-7602](E76-act-wherever-the-work-is/SB-7602-decider-signs.md) | S75.1 | E76 | Deciders sign, and the record shows it | Open |
+| [SB-7603](E76-act-wherever-the-work-is/SB-7603-crm-acts.md) | S75.2 | E76 | Act in the CRM | Open |
+| [SB-7604](E76-act-wherever-the-work-is/SB-7604-support-acts.md) | S75.2 | E76 | Act in the support desk | Open |
+| [SB-7605](E76-act-wherever-the-work-is/SB-7605-doc-drafts.md) | S75.2 | E76 | Write documents as drafts | Open |
+| [SB-7606](E76-act-wherever-the-work-is/SB-7606-code-host-acts.md) | S75.2 | E76 | Act on the code host | Open |
+| [SB-7607](E76-act-wherever-the-work-is/SB-7607-own-mcp-tools.md) | S75.3 | E76 | Tools from your own MCP servers | Open |
+
+### W76 The Company Runs on Its Staff
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-7701](E77-company-runs-on-its-staff/SB-7701-standing-orders.md) | S76.1 | E77 | Standing orders | Open |
+| [SB-7702](E77-company-runs-on-its-staff/SB-7702-plan-to-work.md) | S76.1 | E77 | From the plan to the work | Open |
+| [SB-7703](E77-company-runs-on-its-staff/SB-7703-cross-procedures.md) | S76.1 | E77 | Procedures across departments | Open |
+| [SB-7704](E77-company-runs-on-its-staff/SB-7704-stop-and-undo.md) | S76.2 | E77 | Stop and undo everything an agent did | Open |
+| [SB-7705](E77-company-runs-on-its-staff/SB-7705-staff-costs.md) | S76.2 | E77 | What the AI staff costs and saves | Open |
+| [SB-7706](E77-company-runs-on-its-staff/SB-7706-agent-review.md) | S76.2 | E77 | A review for every agent | Open |

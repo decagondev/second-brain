@@ -370,6 +370,9 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W71 | Agents That Follow the Book | — | Every agent works from the company's own procedures, keeps its rules by code, stands in for a named person, and asks that person when it should. |
 | W72 | One Orchestrator, Every Department | — | An operator gives an instruction in plain words and the heads of each department plan, do and report it, with every person who must step in asked and every step visible. |
 | W73 | Agents That Act | — | A head does the work, not only drafts it, within limits a named person signed, with time to stop it, a way to undo it and a record of every act. |
+| W74 | An Agent for Every Job | — | Every role in the company can have its own agent, put there by a named person's decision, working as the person it stands in for, visible on the chart with its work. |
+| W75 | Act Wherever the Work Is | — | Agents can act in every cell and in the systems where each job's work happens, with every act placed, signed for, reversible where it can be and proved against a recording. |
+| W76 | The Company Runs on Its Staff | — | Work starts from the company's plan, its rhythms and its procedures, not only from someone typing, and the people in charge can see, stop, cost and review their AI staff like any other. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -1674,6 +1677,56 @@ gantt
 |---|---|---|---|
 | S73.1 | Grants and autonomy | Grants, Autonomy you earn, A hold and an undo | [SB-7401](../epics/E74-agents-that-act/SB-7401-grants.md), [SB-7402](../epics/E74-agents-that-act/SB-7402-autonomy.md), [SB-7403](../epics/E74-agents-that-act/SB-7403-hold-undo.md) |
 | S73.2 | Quality, tools and learning | A second pair of eyes, The first things agents may do, Corrections that teach | [SB-7404](../epics/E74-agents-that-act/SB-7404-checker.md), [SB-7405](../epics/E74-agents-that-act/SB-7405-write-tools.md), [SB-7406](../epics/E74-agents-that-act/SB-7406-corrections.md) |
+
+#### W74 An Agent for Every Job
+
+*Every role in the company can have its own agent, put there by a named person's decision, working as the person it stands in for, visible on the chart with its work. Proposed 2026-11-30, waiting on the user's decisions ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
+
+**Exit gate**
+
+- [ ] Each of the 36 job agents and the generic `job` agent passes lint and its eval suite
+- [ ] A job agent works only as its role's consenting holder or the manager covering its seat, and never routes or delegates (LAW-37 and the amended LAW-38 green)
+- [ ] No role gets an agent without a decided proposal, and every hire starts at level 0 on probation
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S74.1 | Job agents | The job catalogue, A job description it works from, Heads route to their team | [SB-7501](../epics/E75-an-agent-for-every-job/SB-7501-job-catalogue.md), [SB-7502](../epics/E75-an-agent-for-every-job/SB-7502-job-description.md), [SB-7503](../epics/E75-an-agent-for-every-job/SB-7503-heads-route.md) |
+| S74.2 | Hiring and seats | Hire an agent, Cover an empty seat | [SB-7504](../epics/E75-an-agent-for-every-job/SB-7504-hire-an-agent.md), [SB-7505](../epics/E75-an-agent-for-every-job/SB-7505-cover-a-seat.md) |
+| S74.3 | The staff you can see | The AI staff on the org chart, Workload | [SB-7506](../epics/E75-an-agent-for-every-job/SB-7506-staff-on-chart.md), [SB-7507](../epics/E75-an-agent-for-every-job/SB-7507-workload.md) |
+
+#### W75 Act Wherever the Work Is
+
+*Agents can act in every cell and in the systems where each job's work happens, with every act placed, signed for, reversible where it can be and proved against a recording. Proposed 2026-11-30, waiting on the user's decisions ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
+
+**Exit gate**
+
+- [ ] An act across a barrier, or whose target can't be placed, is refused; LAW-22 stays green with acts
+- [ ] Every new write tool runs against its recorded fake with a receipt and an undo where it has one; a tool without an undo, a reply a customer sees and a draft pull request are one tap
+- [ ] An outside tool runs only as declared and recorded, and a changed tool is held (LAW-42 green)
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S75.1 | Every act, every cell | Acts in cells with barriers, Deciders sign, and the record shows it | [SB-7601](../epics/E76-act-wherever-the-work-is/SB-7601-barrier-acts.md), [SB-7602](../epics/E76-act-wherever-the-work-is/SB-7602-decider-signs.md) |
+| S75.2 | Where the work is | Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host | [SB-7603](../epics/E76-act-wherever-the-work-is/SB-7603-crm-acts.md), [SB-7604](../epics/E76-act-wherever-the-work-is/SB-7604-support-acts.md), [SB-7605](../epics/E76-act-wherever-the-work-is/SB-7605-doc-drafts.md), [SB-7606](../epics/E76-act-wherever-the-work-is/SB-7606-code-host-acts.md) |
+| S75.3 | Your own tools | Tools from your own MCP servers | [SB-7607](../epics/E76-act-wherever-the-work-is/SB-7607-own-mcp-tools.md) |
+
+#### W76 The Company Runs on Its Staff
+
+*Work starts from the company's plan, its rhythms and its procedures, not only from someone typing, and the people in charge can see, stop, cost and review their AI staff like any other. Proposed 2026-11-30, waiting on the user's decisions ([29-jobs-reach-run.md](29-jobs-reach-run.md)).*
+
+**Exit gate**
+
+- [ ] A standing order runs only with its signed items and ceiling and acts only within grants (LAW-39 green)
+- [ ] Stop this agent stops its held acts and undoes every undoable act within 60 seconds, each with a receipt (LAW-41 green)
+- [ ] Costs, savings and reviews are computed by code and show only what the reader can open
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S76.1 | Work that starts itself | Standing orders, From the plan to the work, Procedures across departments | [SB-7701](../epics/E77-company-runs-on-its-staff/SB-7701-standing-orders.md), [SB-7702](../epics/E77-company-runs-on-its-staff/SB-7702-plan-to-work.md), [SB-7703](../epics/E77-company-runs-on-its-staff/SB-7703-cross-procedures.md) |
+| S76.2 | Managing the AI staff | Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent | [SB-7704](../epics/E77-company-runs-on-its-staff/SB-7704-stop-and-undo.md), [SB-7705](../epics/E77-company-runs-on-its-staff/SB-7705-staff-costs.md), [SB-7706](../epics/E77-company-runs-on-its-staff/SB-7706-agent-review.md) |
 
 #### Parked: Portfolio Department Grants
 
