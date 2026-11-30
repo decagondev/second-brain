@@ -82,7 +82,7 @@ summary: Epics, waves, slices and tickets.
 | W75 Act Wherever the Work Is | 3 | 4 | 0 | Planned 2026-11-30 with the user (E76), built: Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)); SB-7603 to SB-7606 wait for real vendor accounts |
 | W76 The Company Runs on Its Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E77), built: Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | W77 Finish the Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E78), built: Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings, Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
-| W78 Agents That Know the Company | 0 | 0 | 7 | Planned 2026-11-30 with the user (E79): An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
+| W78 Agents That Know the Company | 7 | 0 | 0 | Planned 2026-11-30 with the user (E79), built: An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W79 The Company Learns | 0 | 0 | 7 | Planned 2026-11-30 with the user (E80): Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1341,13 +1341,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7901](E79-agents-know-the-company/SB-7901-induction-pack.md) | S78.1 | E79 | An induction pack from the brain | Open |
-| [SB-7902](E79-agents-know-the-company/SB-7902-knowledge-check.md) | S78.1 | E79 | A knowledge check before it starts | Open |
-| [SB-7903](E79-agents-know-the-company/SB-7903-acts-cite.md) | S78.1 | E79 | Every act cites what it relied on | Open |
-| [SB-7904](E79-agents-know-the-company/SB-7904-stale-slows.md) | S78.2 | E79 | Stale sources slow an agent down | Open |
-| [SB-7905](E79-agents-know-the-company/SB-7905-front-door.md) | S78.2 | E79 | One front door | Open |
-| [SB-7906](E79-agents-know-the-company/SB-7906-consult-departments.md) | S78.2 | E79 | Ask another department's agent | Open |
-| [SB-7907](E79-agents-know-the-company/SB-7907-learned-notes.md) | S78.2 | E79 | What the agents learn, written down | Open |
+| [SB-7901](E79-agents-know-the-company/SB-7901-induction-pack.md) | S78.1 | E79 | An induction pack from the brain | Done |
+| [SB-7902](E79-agents-know-the-company/SB-7902-knowledge-check.md) | S78.1 | E79 | A knowledge check before it starts | Done |
+| [SB-7903](E79-agents-know-the-company/SB-7903-acts-cite.md) | S78.1 | E79 | Every act cites what it relied on | Done |
+| [SB-7904](E79-agents-know-the-company/SB-7904-stale-slows.md) | S78.2 | E79 | Stale sources slow an agent down | Done |
+| [SB-7905](E79-agents-know-the-company/SB-7905-front-door.md) | S78.2 | E79 | One front door | Done |
+| [SB-7906](E79-agents-know-the-company/SB-7906-consult-departments.md) | S78.2 | E79 | Ask another department's agent | Done |
+| [SB-7907](E79-agents-know-the-company/SB-7907-learned-notes.md) | S78.2 | E79 | What the agents learn, written down | Done |
 
 ### W79 The Company Learns
 

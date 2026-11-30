@@ -39,6 +39,7 @@ LAW-39 acting is granted, never assumed
 LAW-40 a rule is checked by code before anything leaves
 LAW-41 everything an agent did can be stopped and undone together
 LAW-42 a tool acts only as it was declared
+LAW-43 every act shows what it relied on
 ```
 
 ## DESCRIPTION
@@ -310,6 +311,12 @@ The tool bus calls only a tool in the release's registry or one the cell declare
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW42_AToolActsOnlyAsItWasDeclared`: random arguments, some missing a field, of a wrong type or with an extra one, and random listings, as declared, changed or missing, through the real schema check and the real MCP client against a fake server; random declarations through the real grant check; SB-7607) · Selftest (`TestSelfToolsPastTheirDeclarationAreCaught`: a check that takes anything, a client that ignores a changed listing, or every declared tool grantable, goes red) · Cell (`TestActWhereverTheWorkIsThroughARunningCell`).
 
+
+### LAW-43: Every act shows what it relied on {#law-43}
+
+An agent's act carries what it acted from, filled by code: the procedure its item runs, the precedent it followed, and every procedure, rule, precedent or decision it cited, each at its version. Its receipt shows them, checked again as whoever reads it; a source the reader can't open is counted, never shown. An act that relied on none of them, or on one that is retired, superseded, past its review date or changed since it was cited, never runs within a grant: it waits for its person's tap.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW43_EveryActShowsWhatItReliedOn`: random acts with random levels, grants, checker verdicts and sources, none, fit or stale, through the real check; SB-7903, SB-7904) · Selftest (`TestSelfActsWithNothingToGoOnAreCaught`: a check that takes an act relying on nothing or on a stale source, or a grant path that ignores what an act relied on, goes red) · Cell (`TestAgentsThatKnowTheCompanyThroughARunningCell`).
 ### External review (SB-612)
 
 Before the platform scales past friendly tenants, an independent team pen-tests it against staging, with test tenants only. The scope and rules of engagement are in `security/README.md`. Every finding goes in the register, `security/findings.yaml`, with its severity, the laws it touches, and (once fixed) its `BUG-nnnn` entry. A fixed finding is also named in the threat model. `make check` fails while any **critical** or **high** finding isn't fixed, so a release can't go out over one. Medium and lower findings may be `accepted` with a reason in the threat model's residual risks. When a finding shows that a law was violated, a law test that would have caught it is added before the fix, and it must go red first.

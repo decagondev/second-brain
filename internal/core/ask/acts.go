@@ -167,6 +167,10 @@ type AgentAct struct {
 	UndoReceipt   string          `json:"undo_receipt,omitempty"`
 	At            time.Time       `json:"at"`
 	RanAt         time.Time       `json:"ran_at,omitzero"`
+	// ReliedOn is what it acted from, filled by code (LAW-43, SB-7903), and ReliedHidden how
+	// many of those its reader can't open, counted as it is read.
+	ReliedOn     []Relied `json:"relied_on"`
+	ReliedHidden int      `json:"relied_hidden,omitempty"`
 }
 
 // ActPayload is the fields an act's payload may set that the checks read.
@@ -407,6 +411,9 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 		}
 		return a, err
 	}
+	if a.ReliedOn, err = x.reliedOn(ctx, w, cites); err != nil { // SB-7903, SB-7904
+		return AgentAct{}, err
+	}
 	a.Checker = x.check(ctx, p, criteria)
 	// SB-7401, SB-7402: within a grant and at level 2, held; otherwise one tap.
 	level, err := x.LevelOf(ctx, a.Space, a.Head, tool)
@@ -419,12 +426,15 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 	a.Level = level
 	if g, why, err := x.grantFor(ctx, a, p, label); err != nil {
 		return AgentAct{}, err
-	} else if g != nil && level >= 2 && a.Checker.Pass {
+	} else if UnderGrant(level, g != nil, a.Checker.Pass, a.ReliedOn) { // LAW-39, LAW-43
 		a.Grant, a.State, a.HoldUntil = g.ID, ActHeld, now.Add(time.Duration(g.HoldMinutes)*time.Minute)
 	} else {
 		a.Why = why
 		if !a.Checker.Pass {
 			a.Why = "the checker said: " + a.Checker.Reason
+		}
+		if ok, rwhy := ReliedOK(a.ReliedOn); !ok && g != nil && a.Checker.Pass {
+			a.Why = rwhy
 		}
 	}
 	if err := x.putAct(ctx, &a, "act_"+a.State); err != nil {
@@ -762,6 +772,9 @@ func (x Stewards) MyActs(ctx context.Context, s tenancy.Scope) ([]AgentAct, erro
 	}
 	for _, a := range acts {
 		if a.User == s.User() {
+			if a.ReliedOn, a.ReliedHidden, err = x.readerRelied(ctx, s, a.ReliedOn); err != nil { // LAW-26
+				return nil, err
+			}
 			out = append(out, a)
 		}
 	}

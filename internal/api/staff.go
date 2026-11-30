@@ -1,10 +1,12 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
 	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/tenancy"
 	"example.com/second-brain/internal/errs"
 )
 
@@ -19,16 +21,29 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/grants/{id}/cosign", h.cosign)         // SB-7602
 	mux.HandleFunc("POST /v1/agents/stop/{agent}", h.stopAgent(false)) // SB-7704
 	mux.HandleFunc("POST /v1/agents/undo-all/{agent}", h.stopAgent(true))
+	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/induction", h.induction) // SB-7901
+	mux.HandleFunc("POST /v1/spaces/{name}/hires/{id}/induction", h.hireStep("induction"))
+	mux.HandleFunc("PUT /v1/spaces/{name}/hires/{id}/knowledge", h.hireStep("knowledge")) // SB-7902
+	mux.HandleFunc("POST /v1/spaces/{name}/hires/{id}/knowledge/run", h.hireStep("run"))
+	mux.HandleFunc("POST /v1/requests", h.frontDoor)               // SB-7905
+	mux.HandleFunc("POST /v1/me/work/{id}/consult", h.consultWork) // SB-7906
 	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/cover", h.cover)
 	mux.HandleFunc("DELETE /v1/me/agents/{space}/{role}/cover", h.cover)
 }
 
 func (h Questions) coverage(w http.ResponseWriter, r *http.Request) {
+	h.roleRead(w, r, func(ctx context.Context, s tenancy.Scope, name, role string) (any, error) {
+		return h.Service.Coverage(ctx, s, name, role)
+	})
+}
+
+// roleRead serves one read of a role a member can open (SB-7502, SB-7901).
+func (h Questions) roleRead(w http.ResponseWriter, r *http.Request, read func(ctx context.Context, s tenancy.Scope, name, role string) (any, error)) {
 	s, ok := h.k().scope(w, r)
 	if !ok {
 		return
 	}
-	out, err := h.Service.Coverage(r.Context(), s, r.PathValue("name"), r.PathValue("role"))
+	out, err := read(r.Context(), s, r.PathValue("name"), r.PathValue("role"))
 	if err != nil {
 		if errors.Is(err, ask.ErrNotFound) {
 			h.k().out().fail(w, "", errs.New(errs.EPERM, "No role by that name that you can open."))
@@ -163,4 +178,80 @@ func (h Questions) stopAgent(undo bool) http.HandlerFunc {
 		}
 		h.k().out().ok(w, "", out)
 	}
+}
+
+// induction is a role's induction pack, as its reader may see it (SB-7901).
+func (h Questions) induction(w http.ResponseWriter, r *http.Request) {
+	h.roleRead(w, r, func(ctx context.Context, s tenancy.Scope, name, role string) (any, error) {
+		return h.Service.Induction(ctx, s, name, role)
+	})
+}
+
+// hireStep is a hiring's induction confirmed, its questions edited, or its check run
+// (SB-7901, SB-7902).
+func (h Questions) hireStep(step string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s, ok := h.k().scope(w, r)
+		if !ok {
+			return
+		}
+		name, id := r.PathValue("name"), r.PathValue("id")
+		var out ask.Hire
+		var err error
+		switch step {
+		case "induction":
+			out, err = h.Service.ConfirmInduction(r.Context(), s, name, id)
+		case "knowledge":
+			var body ask.KnowledgeEdit
+			if !decode(r, &body) {
+				h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body must be JSON with questions."))
+				return
+			}
+			out, err = h.Service.EditKnowledge(r.Context(), s, name, id, body.Questions)
+		default:
+			out, err = h.Service.RunKnowledge(r.Context(), s, name, id)
+		}
+		if err != nil {
+			if errors.Is(err, ask.ErrNotFound) {
+				h.k().out().fail(w, "", errs.New(errs.EPERM, "No hiring by that id in this space."))
+				return
+			}
+			h.fail(w, err)
+			return
+		}
+		h.k().out().ok(w, "", out)
+	}
+}
+
+// frontDoor sends a request to the role whose responsibilities take it (SB-7905).
+func (h Questions) frontDoor(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with text.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.DoorRequest) (ask.DoorResponse, error) {
+		return h.Service.FrontDoor(ctx, s, body)
+	})
+}
+
+// consultWork is an item's job agent asking another department, as the item's person (SB-7906).
+func (h Questions) consultWork(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with space and question.", h.workFail, func(ctx context.Context, s tenancy.Scope, body ask.ConsultRequest) (ask.ItemConsult, error) {
+		return h.Service.ConsultFor(ctx, s, r.PathValue("id"), body)
+	})
+}
+
+// serveJSON reads a JSON body T as the caller, calls call and answers its R.
+func serveJSON[T, R any](h Questions, w http.ResponseWriter, r *http.Request, bad string, fail func(http.ResponseWriter, error), call func(context.Context, tenancy.Scope, T) (R, error)) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	var body T
+	if !decode(r, &body) {
+		h.k().out().fail(w, "", errs.New(errs.EINVAL, "%s", bad))
+		return
+	}
+	out, err := call(r.Context(), s, body)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", out)
 }

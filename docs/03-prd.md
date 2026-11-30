@@ -1753,10 +1753,10 @@ gantt
 
 **Exit gate**
 
-- [ ] No agent is hired or leaves probation without passing its knowledge check with the right cites
-- [ ] Every act's receipt cites what it relied on, and an act with none never runs within a grant (LAW-43 green)
-- [ ] A stale, superseded or retired source drops what relies on it to drafts; agents never publish to the brain
-- [ ] Every law test still green; no new store, service or Go module
+- [x] No agent is hired or leaves probation without passing its knowledge check with the right cites
+- [x] Every act's receipt cites what it relied on, and an act with none never runs within a grant (LAW-43 green)
+- [x] A stale, superseded or retired source drops what relies on it to drafts; agents never publish to the brain
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

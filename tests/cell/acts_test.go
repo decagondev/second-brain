@@ -29,7 +29,7 @@ func TestAgentsThatActThroughARunningCell(t *testing.T) {
 	share := t.TempDir()
 	files := map[string]string{
 		"Sup/roles/support-lead.md": "---\ntype: role\nholders: kim@acme.example\nagent: head-support\n---\n# Support lead\n",
-		"Sup/queue.md":              "# Payments queue\n\nThe payments queue was fixed on Friday under OPS-17.\n",
+		"Sup/queue.md":              "---\ntype: decision\n---\n# Payments queue\n\nThe payments queue was fixed on Friday under OPS-17.\n",
 	}
 	for path, text := range files {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(share, path)), 0o755); err != nil {

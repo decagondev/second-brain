@@ -669,3 +669,7 @@ func TestLAW41_AnAgentsActsAreStoppedAndUndoneTogether(t *testing.T) {
 func TestLAW42_AToolActsOnlyAsItWasDeclared(t *testing.T) {
 	Check(t, "LAW-42", 60, func(r *rand.Rand) error { return law42(r, RealDeclaredTools) })
 }
+
+func TestLAW43_EveryActShowsWhatItReliedOn(t *testing.T) {
+	Check(t, "LAW-43", runs, func(r *rand.Rand) error { return law43(r, RealReliedActs) })
+}

@@ -58,6 +58,11 @@ type Hire struct {
 	// Probation is the last day of its probation, YYYY-MM-DD.
 	Probation string `json:"probation,omitempty"`
 	Retired   string `json:"retired,omitempty"` // why
+	// Induction is its role's pack its holder confirmed, and Knowledge its knowledge check
+	// (SB-7901, SB-7902); Retested is the probation end it was checked again at.
+	Induction *Induction `json:"induction,omitempty"`
+	Knowledge *Knowledge `json:"knowledge,omitempty"`
+	Retested  string     `json:"retested,omitempty"`
 }
 
 // HireCheck is one check of a hiring's checklist, run by code.
@@ -178,6 +183,7 @@ func (x Stewards) ProposeHire(ctx context.Context, s tenancy.Scope, name, role, 
 	if err != nil {
 		return Hire{}, err
 	}
+	h.Checks = append(h.Checks, knowledgeChecks(h)...) // SB-7901, SB-7902
 	if err := x.auditHire(ctx, s.User(), h, "hire_proposed"); err != nil {
 		return Hire{}, err
 	}
@@ -284,6 +290,7 @@ func (x Stewards) DecideHire(ctx context.Context, s tenancy.Scope, name, id stri
 	if h.Checks, err = x.hireChecks(ctx, m, name); err != nil {
 		return Hire{}, err
 	}
+	h.Checks = append(h.Checks, knowledgeChecks(*h)...) // SB-7901, SB-7902
 	now := x.Now().UTC()
 	if yes && !h.Passed() {
 		if err := x.Work.PutHire(ctx, *h); err != nil {

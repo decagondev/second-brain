@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Agents that know the company (SB-7901 to SB-7907): `GET /v1/spaces/NAME/roles/ROLE/induction`, for a member; `POST /v1/spaces/NAME/hires/ID/induction` and `PUT /v1/spaces/NAME/hires/ID/knowledge`, for the role's holder; `POST /v1/spaces/NAME/hires/ID/knowledge/run`, for the holder or a steward; `POST /v1/requests`, for anyone signed in; `POST /v1/me/work/ID/consult`, for the person a job agent's item waits on; acts gain `relied_on` and `relied_hidden` (sb-agents(7), Agents that know the company).
+
 Finish the staff (SB-7801 to SB-7806): `POST /v1/spaces/NAME/roles/ROLE/hire` takes a head as well as a job agent; `POST /v1/agents/stop/AGENT` answers with the incident review it drafted, `review` and `review_space`; a plan item has `early_warning` (sb-agents(7), Finish the staff).
 
 The company runs on its staff (SB-7701 to SB-7706): `PUT|DELETE /v1/orchestrator/plans/ID/standing` and `POST /v1/orchestrator/plans/ID/dismiss`, for the plan's owner; `POST /v1/agents/stop/AGENT` and `POST /v1/agents/undo-all/AGENT`, for an operator, the agent's owner or a person it stands in for; `GET /v1/admin/staff/costs`, for operators; `GET|POST /v1/spaces/NAME/roles/ROLE/review`, for the agent's owner and the person it stands in for (sb-agents(7), The company runs on its staff).

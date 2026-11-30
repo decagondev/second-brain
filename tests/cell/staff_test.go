@@ -191,6 +191,17 @@ spaces:
 	}
 	write("Fin/roles/ap-clerk.md", strings.Replace(clerk, " [procedure: ap-match]", "", 1))
 	sync()
+	// SB-7901, SB-7902: ana confirms the induction pack, sets the knowledge check and runs it.
+	as("ana")
+	if code, out := r.do(t, "POST", "/v1/spaces/fin/hires/"+hire.ID+"/induction", ""); code != 200 || !strings.Contains(out, `"induction":{`) {
+		t.Fatalf("induction: %d %s", code, out)
+	}
+	if code, out := r.do(t, "PUT", "/v1/spaces/fin/hires/"+hire.ID+"/knowledge", `{"questions":[{"question":"When are suppliers paid?","expect":["docs:Fin/suppliers.md"]}]}`); code != 200 {
+		t.Fatalf("knowledge: %d %s", code, out)
+	}
+	if code, out := r.do(t, "POST", "/v1/spaces/fin/hires/"+hire.ID+"/knowledge/run", ""); code != 200 || !strings.Contains(out, `"passed":1,"of":1`) {
+		t.Fatalf("knowledge check: %d %s", code, out)
+	}
 	as("sam")
 	code, out = r.do(t, "POST", "/v1/spaces/fin/hires/"+hire.ID+"/decide", `{"yes":true}`)
 	if err := json.Unmarshal([]byte(out), &hire); err != nil || code != 200 || hire.State != ask.HireHired || !hire.OnProbation(time.Now()) || hire.DecidedBy != ids["sam"] {

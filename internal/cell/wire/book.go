@@ -143,7 +143,15 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
-	reviews = append(reviews, duties...)
+	probations, err := x.EndProbations(ctx, now) // SB-7902
+	if err != nil {
+		return nil, err
+	}
+	stale, err := x.StaleNotices(ctx, now) // SB-7904
+	if err != nil {
+		return nil, err
+	}
+	reviews = append(append(append(reviews, duties...), probations...), stale...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
 	for _, n := range ns {
@@ -308,3 +316,12 @@ func ownTools(adapters map[string]ports.ActTool) map[string]toolbus.OwnTool {
 
 // RecordedTool is a vendor tool's recorded fake, for tests.
 func (c *Cell) RecordedTool(name string) *recorded.Tool { return c.recorded[name] }
+
+// consultOf says whether a space's job agents may ask other departments (sb-space(5)
+// consult, SB-7906): yes unless it says false.
+func consultOf(m manifest.Tenant) func(name string) bool {
+	return func(name string) bool {
+		c := m.Spaces[name].Consult
+		return c == nil || *c
+	}
+}

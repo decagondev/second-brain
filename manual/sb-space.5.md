@@ -57,6 +57,7 @@ A map from a space name to its definition. A space name is `[a-z][a-z0-9-]{1,30}
 | `business_review` | bool | no | `false` | (SB-6805) A business review of the month before, drafted by code for the stewards on the first working day of each month |
 | `yearly_plan` | `MM-DD` | no | | (SB-6907) The day next year's plan is drafted by code for the stewards, once a year (sb-departments(7), The yearly plan) |
 | `health_check` | `quarterly` | no | | (SB-7007) A team health check each quarter: eight statements rated by the members, only the team's totals kept and shown from 5 answers (sb-departments(7), Decide and change; LAW-36) |
+| `consult` | bool | no | `true` | (SB-7906) `false` stops the space's job agents asking other departments' heads (sb-agents(7), Agents that know the company) |
 | `max_working` | int | no | `5` | (SB-7507) 1 to 50. How many items each head and job agent of the space works at once; the rest queue, and an overdue queue tells the agent's person and owner once (sb-agents(7), Job agents) |
 | `crm_fields` | list | no | none | (SB-7603) The CRM fields the space's agents may update (`crm-field`, one tap each). A field that is an amount, a stage, an owner, a price, a discount, revenue or a close date is refused here, and never written whatever this lists |
 | `drafts_folder` | `KIND:/Folder/` | no | none | (SB-7605) Where the space's agents create new documents (`doc-draft`, sb-agents(7)): never anywhere else. It must be outside the space's own `scope`, so nothing there is retrieved until a person moves it out to publish |

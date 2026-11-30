@@ -13,7 +13,7 @@ summary: "Hiring checks agreement with past work, not whether the agent can find
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md), [`sb-evals(7)`](../../manual/sb-evals.7.md) |
 | Laws | LAW-14, LAW-37 |
 | Depends on | SB-7901, SB-6306, SB-7504 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,25 @@ Hiring checks agreement with past work, not whether the agent can find and use i
 
 ## Acceptance criteria
 
-- [ ] Ten questions with expected cites are drafted from the pack, and the holder edits them
-- [ ] The hiring checklist needs 8 of 10 answered with an expected cite and a passing citation check
-- [ ] Probation ends only on a passed retest and at least the space's median accepted-unedited rate, else 2 more weeks
+- [x] Ten questions with expected cites are drafted from the pack, and the holder edits them
+- [x] The hiring checklist needs 8 of 10 answered with an expected cite and a passing citation check
+- [x] Probation ends only on a passed retest and at least the space's median accepted-unedited rate, else 2 more weeks
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Question drafting on the small tier
-- [ ] The check in `hireChecks`
-- [ ] Probation retest and extension
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Question drafting on the small tier
+- [x] The check in `hireChecks`
+- [x] Probation retest and extension
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: planned. The full description is in [30-finish-know-learn.md](../../docs/30-finish-know-learn.md#the-twenty-features).
+
+2026-11-30: built. `ask.Knowledge`, `KnowledgeQuestion`, `draftKnowledge` (by code from the pack, not the small tier: a question per document, newest first), `EditKnowledge`, `RunKnowledge` as the agent's person, the `knowledge` check at `MinKnowledgeShare`, `EndProbations` in the business tick (retest on the pack as it stands, `belowMedian`, `ProbationExtendDays`); `PUT /v1/spaces/NAME/hires/ID/knowledge`, `POST /v1/spaces/NAME/hires/ID/knowledge/run`. Tested in TestKnowledgeQuestionsComeFromThePack and TestAgentsThatKnowTheCompanyThroughARunningCell.
 
 ## Definition of done
 

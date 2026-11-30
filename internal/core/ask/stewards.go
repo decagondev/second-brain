@@ -199,6 +199,9 @@ type Stewards struct {
 	// MaxWorking is how many items each agent of a space works at once, 0 for the default
 	// (SB-7507); nil is the default everywhere.
 	MaxWorking func(name string) int
+	// Consult says whether a space's agents may ask other departments (sb-space(5) consult,
+	// SB-7906); nil lets them.
+	Consult func(name string) bool
 	// Children are a department's team spaces, by name (SB-3905); nil is a flat cell.
 	Children func(name string) []string
 	// ReviewAfter is a space's review_after_days, for its row in a roll-up; nil uses the

@@ -78,3 +78,28 @@ func TestSelfAStopThatMissesAnActIsCaught(t *testing.T) {
 		}})
 	})
 }
+
+// SB-7903, SB-7904: a check that takes an act relying on nothing, or on a stale source, and a
+// grant path that ignores what an act relied on, are caught.
+func TestSelfActsWithNothingToGoOnAreCaught(t *testing.T) {
+	failsSomewhere(t, "an act relying on nothing", func(r *rand.Rand) error {
+		d := RealReliedActs
+		d.OK = func(rs []ask.Relied) (bool, string) {
+			if len(rs) == 0 {
+				return true, ""
+			}
+			return ask.ReliedOK(rs)
+		}
+		return law43(r, d)
+	})
+	failsSomewhere(t, "a stale source", func(r *rand.Rand) error {
+		d := RealReliedActs
+		d.OK = func(rs []ask.Relied) (bool, string) { return len(rs) > 0, "x" }
+		return law43(r, d)
+	})
+	failsSomewhere(t, "a grant path that ignores what it relied on", func(r *rand.Rand) error {
+		d := RealReliedActs
+		d.UnderGrant = func(level int, granted, checked bool, _ []ask.Relied) bool { return granted && level >= 2 && checked }
+		return law43(r, d)
+	})
+}

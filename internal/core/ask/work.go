@@ -103,6 +103,10 @@ type WorkItem struct {
 	Answer   string        `json:"answer,omitempty"`
 	// NearOK is its person's go-ahead for an output near a rule's limit.
 	NearOK bool `json:"near_ok,omitempty"`
+	// Consults are its job agent's questions to other departments (SB-7906), and Answered
+	// the questions its person answered (SB-7907).
+	Consults []ItemConsult      `json:"consults,omitempty"`
+	Answered []AnsweredQuestion `json:"answered,omitempty"`
 	// Result is what it made, waiting to be accepted; Blocked the rule that last blocked it.
 	Result  *WorkResult `json:"result,omitempty"`
 	Blocked string      `json:"blocked,omitempty"`
@@ -783,6 +787,9 @@ func (x Stewards) AnswerWork(ctx context.Context, s tenancy.Scope, id, text stri
 		return WorkItem{}, fmt.Errorf("%w: its head stopped; accept or discard it", ErrInvalid)
 	}
 	w.NearOK = w.Question.Why == "near_limit" || w.Question.Why == "check_failed"
+	if err := x.learn(ctx, s, &w, w.Question.Text, text); err != nil { // SB-7907
+		return WorkItem{}, err
+	}
 	w.Answer, w.Question, w.State = text, nil, WorkWorking
 	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "access", Subject: w.ID, State: "work_answered", Reason: "answered the head's question",
 		PayloadSHA256: hashOf(text), Space: auditSpace(SpaceKey(w.Space))}); err != nil {

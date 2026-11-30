@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 W78: Agents That Know the Company
+
+**Wave/slice:** W78 / S78.1 and S78.2 (SB-7901 to SB-7907) · **Status:** Done
+
+**What:** A role's induction pack is built by code from the brain (responsibilities, procedures, rules, precedents, decisions, terms and people) and confirmed by its holder before a hiring can be decided; one with a missing or stale procedure can't be. A knowledge check of up to ten questions drafted from the pack, edited by the holder, asked as the agent's person and passed at 80% with the right sources, is on the checklist, and again before probation ends, with the agent's accepted-unedited share against its space's median; failing either adds 14 days. Every act carries what it relied on; an act relying on nothing, or on a retired, superseded, overdue or changed source, never runs within a grant, and the stale source's owner is told (LAW-43). One front door matches a request to the role whose responsibilities take it. A job agent's item may ask another department's head two read-only questions as its person. The same question answered twice drafts a note for the stewards.
+
+**Why this way:** The pack and the questions are drafted by code, not a model, so they say only what the brain holds and cost nothing; the holder edits the questions, as they know the job. What an act relied on is filled by code from the item and its cites, never from what the agent says, so the law can be tested as a pure function. The front door matches by code too, and asks rather than guesses when two roles fit. A consult runs as the item's person through the same ask every person uses, so it can't reach further than they could.
+
+**Learned:** Every cell test with an act inside a grant had relied on a plain document, which LAW-43 now refuses; the W73 test's queue note became a decision. A checker that fails must keep its own reason on the act ahead of the newer one. Answers read into a value that already held one keep the old fields, again.
+
+**Laws:** LAW-14, LAW-26, LAW-27, LAW-28, LAW-29, LAW-31, LAW-35, LAW-37, LAW-38, LAW-39, LAW-43 (new). Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 W77: Finish the Staff
 
 **Wave/slice:** W77 / S77.1 and S77.2 (SB-7801 to SB-7806) · **Status:** Done
