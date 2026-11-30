@@ -80,7 +80,7 @@ func (x Stewards) SetLevel(ctx context.Context, s tenancy.Scope, space, role, ac
 	if why != "" || h.User != s.User() {
 		return Autonomy{}, fmt.Errorf("%w: only the role's holder whose head works as them sets its level", ErrNotMember)
 	}
-	t, ok := AgentTools[action]
+	t, ok := ToolOf(action)
 	if !ok {
 		return Autonomy{}, ErrNotInRegistry
 	}
@@ -209,7 +209,7 @@ func (x Stewards) ProposeLevels(ctx context.Context, now time.Time) error {
 		if err != nil {
 			return err
 		}
-		if !n.Earned() || cur >= AgentTools[k.action].MaxLevel {
+		if !n.Earned() || cur >= toolMax(k.action) {
 			continue
 		}
 		as, err := x.Work.Autonomies(ctx, x.Agent.Tenant)

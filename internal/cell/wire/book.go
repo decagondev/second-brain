@@ -230,7 +230,9 @@ func (c *Cell) mornings(ctx context.Context, now time.Time) ([]notify.AgentAlert
 
 // VendorTools are the write tools whose vendors are adapters (SB-7405): until an account proves
 // a real one, each is its recorded fake.
-var VendorTools = []string{"linear-issue", "jira-issue", "chat-post", "calendar-hold", "mail-send"}
+var VendorTools = []string{"linear-issue", "jira-issue", "chat-post", "calendar-hold", "mail-send",
+	"crm-note", "crm-task", "crm-field", "support-tag", "support-priority", "support-assign", "support-note", "support-reply", // SB-7603, SB-7604
+	"doc-draft", "issue-comment", "issue-label", "draft-pr"} // SB-7605, SB-7606
 
 // agentTools are the write tools' adapters: the cell's own, and a recorded fake for each
 // vendor's, kept for the cell's life so its undo finds its acts.
@@ -245,6 +247,9 @@ func (c *Cell) agentTools(x ask.Stewards) map[string]ports.ActTool {
 	for n, t := range c.recorded {
 		out[n] = t
 	}
+	for n, t := range c.mcpTools { // SB-7607
+		out[n] = t
+	}
 	return out
 }
 
@@ -253,6 +258,12 @@ func (c *Cell) agentTools(x ask.Stewards) map[string]ports.ActTool {
 func ownTools(adapters map[string]ports.ActTool) map[string]toolbus.OwnTool {
 	out := map[string]toolbus.OwnTool{}
 	for name, t := range ask.AgentTools {
+		if a, ok := adapters[name]; ok {
+			out[name] = toolbus.OwnTool{Name: name, Connector: t.Connector, Undo: t.Undo, Adapter: a}
+		}
+	}
+	for _, name := range ask.DeclaredNames() { // SB-7607: declared and proved, else not there
+		t, _ := ask.ToolOf(name)
 		if a, ok := adapters[name]; ok {
 			out[name] = toolbus.OwnTool{Name: name, Connector: t.Connector, Undo: t.Undo, Adapter: a}
 		}

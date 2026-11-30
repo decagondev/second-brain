@@ -16,6 +16,7 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/spaces/{name}/roles/{role}/hire", h.proposeHire)
 	mux.HandleFunc("GET /v1/spaces/{name}/hires", h.hires)
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/{id}/decide", h.decideHire)
+	mux.HandleFunc("POST /v1/me/grants/{id}/cosign", h.cosign) // SB-7602
 	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/cover", h.cover)
 	mux.HandleFunc("DELETE /v1/me/agents/{space}/{role}/cover", h.cover)
 }
@@ -112,4 +113,22 @@ func (h Questions) cover(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.k().out().ok(w, "", out)
+}
+
+// cosign is a grant's decider signing it too (SB-7602).
+func (h Questions) cosign(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	g, err := h.Service.CosignGrant(r.Context(), s, r.PathValue("id"))
+	if err != nil {
+		if errors.Is(err, ask.ErrNotFound) {
+			h.k().out().fail(w, "", errs.New(errs.EPERM, "No grant by that id."))
+			return
+		}
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", g)
 }

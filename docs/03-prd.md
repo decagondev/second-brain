@@ -1701,10 +1701,10 @@ gantt
 
 **Exit gate**
 
-- [ ] An act across a barrier, or whose target can't be placed, is refused; LAW-22 stays green with acts
-- [ ] Every new write tool runs against its recorded fake with a receipt and an undo where it has one; a tool without an undo, a reply a customer sees and a draft pull request are one tap
-- [ ] An outside tool runs only as declared and recorded, and a changed tool is held (LAW-42 green)
-- [ ] Every law test still green; no new store, service or Go module
+- [x] An act across a barrier, or whose target can't be placed, is refused; LAW-22 stays green with acts
+- [x] Every new write tool runs against its recorded fake with a receipt and an undo where it has one; a tool without an undo, a reply a customer sees and a draft pull request are one tap
+- [x] An outside tool runs only as declared and recorded, and a changed tool is held (LAW-42 green)
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

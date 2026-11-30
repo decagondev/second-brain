@@ -187,6 +187,13 @@ type Stewards struct {
 	Caretakers CaretakerStore
 	// Zone is the working week's time zone (SB-3404); nil is UTC.
 	Zone *time.Location
+	// CRMFields are the CRM fields a space's agents may update, and DraftsFolder where they
+	// write new documents (SB-7603, SB-7605); nil allows none.
+	CRMFields    func(name string) []string
+	DraftsFolder func(name string) string
+	// ChannelSpace is the space a chat channel belongs to in the manifest (SB-7601); nil
+	// places every channel in the act's own space.
+	ChannelSpace func(channel string) (string, bool)
 	// MaxWorking is how many items each agent of a space works at once, 0 for the default
 	// (SB-7507); nil is the default everywhere.
 	MaxWorking func(name string) int

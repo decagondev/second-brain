@@ -37,6 +37,7 @@ LAW-37 an agent stands in for one person
 LAW-38 delegation is three levels and visible
 LAW-39 acting is granted, never assumed
 LAW-40 a rule is checked by code before anything leaves
+LAW-42 a tool acts only as it was declared
 ```
 
 ## DESCRIPTION
@@ -186,7 +187,7 @@ When the directory removes someone from a space's member groups, they lose that 
 
 No answer, citation, draft or action crosses a declared information barrier, in either direction.
 
-*Owner:* platform lead. *Checks:* Model (`Spaces.als: BarriersHold`) · Property (`TestLAW22_BarriersHold`: asks, drafts, tool calls and approvals, with source owners; SB-1203) · Eval (`space-leak`, `space-redteam`).
+*Owner:* platform lead. *Checks:* Model (`Spaces.als: BarriersHold`) · Property (`TestLAW22_BarriersHold`: asks, drafts, tool calls and approvals, with source owners; SB-1203) · Eval (`space-leak`, `space-redteam`) · Property (`TestLAW22_AgentActsStayOnTheirSideOfABarrier`: an agent's act placed by its target's space, through the real placer and policy, runs only on its person's side, and a space or registry that can't be read refuses; SB-7601) · Selftest (`TestSelf_AgentActsLawCatchesBadPlacement`).
 
 ### LAW-23: Grants are consented and revocable {#law-23}
 
@@ -295,6 +296,12 @@ A head acts without its person's tap on the payload (LAW-15) only within a grant
 Every draft, report and action an agent makes is checked against the company's rules (SB-7201) of its space and of every space above it before it is queued, shown or sent, and against its procedure step's `[check:]` (SB-7202). A broken rule blocks the output and is audited first. A rule that can't be checked (no check, two, one the code doesn't know, a value it can't read) and a check that can't be run on an output both block (LAW-03): unknown never passes. A team's rules only add to its department's (LAW-24), and nothing a rule, skill, procedure or grant says loosens a platform law. No model decides whether a rule was kept.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves`: random rules, some malformed, on random spaces of a tree, over random outputs, through the real rules and guard; SB-7201) · Selftest (`TestSelfARuleThatLetsUnknownPassIsCaught`: a check that passes a malformed rule, or a team that drops its department's rule, goes red) · Cell (`TestAgentsFollowTheBookThroughARunningCell`).
+
+### LAW-42: A tool acts only as it was declared {#law-42}
+
+The tool bus calls only a tool in the release's registry or one the cell declared in sb-cell(5) `mcp_tools` (SB-7607), with its schema, class and undo, proved by a recording of the server's own listing. A declared tool's arguments are checked against its declared schema by code, and a schema the code can't check all of is refused when declared; the server's listing is read before every call, and a tool listed with any other schema is held. A tool's description, annotations and results never change what it may do. Only a tool that writes inside the company and can be undone may act within a grant; every other act takes one tap.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW42_AToolActsOnlyAsItWasDeclared`: random arguments, some missing a field, of a wrong type or with an extra one, and random listings, as declared, changed or missing, through the real schema check and the real MCP client against a fake server; random declarations through the real grant check; SB-7607) · Selftest (`TestSelfToolsPastTheirDeclarationAreCaught`: a check that takes anything, a client that ignores a changed listing, or every declared tool grantable, goes red) · Cell (`TestActWhereverTheWorkIsThroughARunningCell`).
 
 ### External review (SB-612)
 

@@ -176,6 +176,25 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "health_check": // SB-7007
 		s.HealthCheck = c.oneOf(v, f, []string{"quarterly"})
 		return
+	case "drafts_folder": // SB-7605
+		s.DraftsFolder = c.match(v, f, draftsRE, "must be KIND:/Folder/, such as docs:/Drafts/Sales/")
+		return
+	case "crm_fields": // SB-7603
+		vs, ns, ok := c.list(v, f, "[next_step, lead_source]")
+		if !ok {
+			return
+		}
+		for i, x := range vs {
+			switch {
+			case !crmFieldRE.MatchString(x):
+				c.add(ns[i], fmt.Sprintf("%s[%d]", f, i), "%q isn't a CRM field's name ([a-z][a-z0-9_]*)", x)
+			case NeverCRMField(x):
+				c.add(ns[i], fmt.Sprintf("%s[%d]", f, i), "%q is never written by an agent: amounts, stages, owners and prices stay with a person", x)
+			default:
+				s.CRMFields = append(s.CRMFields, x)
+			}
+		}
+		return
 	case "max_working": // SB-7507
 		if s.MaxWorking = c.intIn(v, f, 1, MaxMaxWorking); s.MaxWorking == DefaultMaxWorking {
 			s.MaxWorking = 0 // one form for the default, so Format reads back the same
@@ -229,6 +248,12 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.HealthCheck != "" { // SB-7007
 		out += fmt.Sprintf("    health_check: %s%s", sp.HealthCheck, nl)
+	}
+	if len(sp.CRMFields) > 0 { // SB-7603
+		out += fmt.Sprintf("    crm_fields: [%s]%s", strings.Join(sp.CRMFields, ", "), nl)
+	}
+	if sp.DraftsFolder != "" { // SB-7605
+		out += fmt.Sprintf("    drafts_folder: \"%s\"%s", sp.DraftsFolder, nl)
 	}
 	if sp.MaxWorking != 0 { // SB-7507
 		out += fmt.Sprintf("    max_working: %d%s", sp.MaxWorking, nl)
@@ -392,3 +417,15 @@ const (
 	DefaultMaxWorking = 5
 	MaxMaxWorking     = 50
 )
+
+// NeverCRMField says whether a CRM field is one no agent ever writes, whatever a space allows
+// (SB-7603): amounts, deal stages, owners, prices and discounts stay with a person.
+func NeverCRMField(name string) bool {
+	n := strings.ToLower(name)
+	for _, w := range []string{"amount", "dealstage", "stage", "owner", "price", "discount", "revenue", "closedate"} {
+		if strings.Contains(n, w) {
+			return true
+		}
+	}
+	return false
+}

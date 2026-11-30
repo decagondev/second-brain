@@ -105,6 +105,11 @@ type Space struct {
 	// MaxWorking is how many items each head or job agent of the space works at once, 0 for
 	// DefaultMaxWorking (SB-7507).
 	MaxWorking int `json:"max_working,omitempty"`
+	// CRMFields are the CRM fields its agents may update (SB-7603); none by default.
+	CRMFields []string `json:"crm_fields,omitempty"`
+	// DraftsFolder is where its agents write new documents, KIND:/Folder/, outside its scope
+	// so nothing there is retrieved until a person moves it out (SB-7605).
+	DraftsFolder string `json:"drafts_folder,omitempty"`
 }
 
 // MeetingDays are the values of a space's meeting.
@@ -130,6 +135,28 @@ var viewRE = regexp.MustCompile(`^[0-9]{1,20}$`)
 // siteRE is a public site the web: sites connector reads (SB-6506): an https URL with no
 // query, credentials or fragment.
 var siteRE = regexp.MustCompile(`^https://[a-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$`)
+
+// draftsRE is a space's drafts folder (SB-7605): KIND:/Folder/, ending in a slash.
+var draftsRE = regexp.MustCompile(`^[a-z][a-z0-9-]{1,30}:/([A-Za-z0-9 ._-]+/)+$`)
+
+// crmFieldRE is a CRM field's internal name (SB-7603).
+var crmFieldRE = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
+
+// draftsChecks refuses a drafts folder inside the space's own scope: what an agent drafts
+// there would be retrieved before a person published it (SB-7605).
+func (c *checker) draftsChecks(s Space, n *node, p string) {
+	if s.DraftsFolder == "" {
+		return
+	}
+	kind, folder, _ := strings.Cut(s.DraftsFolder, ":")
+	for _, pat := range s.Scope[kind] {
+		base := strings.TrimSuffix(strings.TrimSuffix(pat, "**"), "*")
+		if base == "" || base == "/" || strings.HasPrefix(folder, base) {
+			c.add(n, p+".drafts_folder", "%s is inside the space's scope %q, so drafts would be retrieved before anyone publishes them", s.DraftsFolder, pat)
+			return
+		}
+	}
+}
 
 // queueRE is a Jira project key, the service queue a space names (SB-6206).
 var queueRE = regexp.MustCompile(`^[A-Z][A-Z0-9]{1,9}$`)
@@ -353,7 +380,7 @@ const (
 
 var spaceName = regexp.MustCompile(spaceNameRe)
 
-var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working"}
+var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working", "crm_fields", "drafts_folder"}
 
 var fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -473,7 +500,7 @@ func (c *checker) space(name string, n *node, p string) {
 			s.IncidentLabels = c.incidentLabels(v, f)
 		case "skills": // SB-4601
 			s.Skills, sn.skills = c.skills(v, f), v
-		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working": // SB-7507, SB-6907, SB-7007, SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506, SB-6606, SB-6801, SB-6805
+		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working", "crm_fields", "drafts_folder": // SB-7603, SB-7605, SB-7507, SB-6907, SB-7007, SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506, SB-6606, SB-6801, SB-6805
 			c.rhythmField(k.value, v, f, &s)
 		case "review_after_days":
 			if s.ReviewAfterDays = c.intIn(v, f, MinRetentionDays, MaxRetentionDays); s.ReviewAfterDays == DefaultReviewAfterDays {
@@ -486,6 +513,7 @@ func (c *checker) space(name string, n *node, p string) {
 	c.startKinds(s, sn, p)
 	c.skillKinds(s, sn, p)
 	c.mailKinds(s, n, p)
+	c.draftsChecks(s, n, p) // SB-7605
 	for _, req := range []string{"members", "scope"} {
 		if !sn.set[req] {
 			c.add(n, p+"."+req, "required field is missing")

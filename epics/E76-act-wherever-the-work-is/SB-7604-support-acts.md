@@ -13,7 +13,7 @@ summary: "Support agents can triage tickets in their head but not tag, route or 
 | Manual | [`sb-connector(3)`](../../manual/sb-connector.3.md), [`sb-actions(3)`](../../manual/sb-actions.3.md), [`sb-laws(7)`](../../manual/sb-laws.7.md) |
 | Laws | LAW-04, LAW-05, LAW-39 |
 | Depends on | SB-6504, SB-6206, SB-7405 |
-| Status | Open |
+| Status | In review |
 
 ## Why
 
@@ -21,23 +21,25 @@ Support agents can triage tickets in their head but not tag, route or note them 
 
 ## Acceptance criteria
 
-- [ ] `support-tag`, `support-priority`, `support-assign` and `support-note` on Zendesk and Jira Service Management, against recorded fakes
-- [ ] Tags, priority and group are undone by restoring them; `support-note` has no undo and is level 1
-- [ ] `support-reply`, which a customer sees, is level 1 always and can't be granted
+- [x] `support-tag`, `support-priority`, `support-assign` and `support-note` on Zendesk and Jira Service Management, against recorded fakes
+- [x] Tags, priority and group are undone by restoring them; `support-note` has no undo and is level 1
+- [x] `support-reply`, which a customer sees, is level 1 always and can't be granted
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Zendesk and Jira Service Management write adapters and fakes
-- [ ] Undo for tags, priority and group
-- [ ] Level caps for tools without an undo and for customer replies
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Zendesk and Jira Service Management write adapters and fakes
+- [x] Undo for tags, priority and group
+- [x] Level caps for tools without an undo and for customer replies
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: planned. The full description is in [29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#the-twenty-features).
+
+2026-11-30: built against recorded fakes. `support-tag`, `support-priority`, `support-assign`, `support-note` and `support-reply` (`AgentTool.Customer`); `Grantable` refuses any tool with no undo or that a customer sees. In review: real Zendesk and Jira Service Management accounts.
 
 ## Definition of done
 

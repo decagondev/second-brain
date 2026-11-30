@@ -35,6 +35,12 @@ type AgentTool struct {
 	MaxLevel  int    `json:"max_level"` // 1: always one tap; 2: may act within a grant
 	Content   bool   `json:"content"`   // its payload's text is checked and must cite
 	Channel   bool   `json:"channel"`   // it posts to a channel (LAW-32)
+	// Customer is a tool whose result a customer sees: always one tap (SB-7604).
+	Customer bool `json:"customer,omitempty"`
+	// Declared is a tool of a company's own MCP server, and Schema its arguments' declared
+	// JSON schema (SB-7607, LAW-42).
+	Declared bool            `json:"declared,omitempty"`
+	Schema   json.RawMessage `json:"schema,omitempty"`
 }
 
 // AgentTools are the write tools the release declares (SB-7405).
@@ -47,6 +53,21 @@ var AgentTools = map[string]AgentTool{
 	"chat-post":     {Name: "chat-post", Connector: "chat", Undo: true, MaxLevel: 2, Content: true, Channel: true},
 	"calendar-hold": {Name: "calendar-hold", Connector: "calendar", Undo: true, MaxLevel: 2},
 	"mail-send":     {Name: "mail-send", Connector: "mail", MaxLevel: 1, Content: true},
+	// Where the work is (SB-7603 to SB-7606): each a vendor adapter, a recorded fake until an
+	// account proves it. A tool with no undo, a reply a customer sees and a draft pull request
+	// always wait for one tap.
+	"crm-note":         {Name: "crm-note", Connector: "crm", Undo: true, MaxLevel: 2, Content: true},
+	"crm-task":         {Name: "crm-task", Connector: "crm", Undo: true, MaxLevel: 2},
+	"crm-field":        {Name: "crm-field", Connector: "crm", Undo: true, MaxLevel: 1},
+	"support-tag":      {Name: "support-tag", Connector: "support", Undo: true, MaxLevel: 2},
+	"support-priority": {Name: "support-priority", Connector: "support", Undo: true, MaxLevel: 2},
+	"support-assign":   {Name: "support-assign", Connector: "support", Undo: true, MaxLevel: 2},
+	"support-note":     {Name: "support-note", Connector: "support", MaxLevel: 1, Content: true},
+	"support-reply":    {Name: "support-reply", Connector: "support", MaxLevel: 1, Content: true, Customer: true},
+	"doc-draft":        {Name: "doc-draft", Connector: "drafts", Undo: true, MaxLevel: 2, Content: true},
+	"issue-comment":    {Name: "issue-comment", Connector: "code", Undo: true, MaxLevel: 2, Content: true},
+	"issue-label":      {Name: "issue-label", Connector: "code", Undo: true, MaxLevel: 2},
+	"draft-pr":         {Name: "draft-pr", Connector: "code", Undo: true, MaxLevel: 1, Content: true},
 }
 
 // Grant and act limits.
@@ -102,22 +123,33 @@ type Grant struct {
 	SHA256      string      `json:"sha256"`    // of the grant's canonical terms, audited when signed
 	At          time.Time   `json:"at"`
 	Withdrawn   *time.Time  `json:"withdrawn,omitempty"`
+	// Decider is who must sign too, when a decision right of Kind covers the action
+	// (role:NAME or an email; SB-7602), and CosignedBy the decider who did.
+	Decider    string     `json:"decider,omitempty"`
+	Kind       string     `json:"kind,omitempty"`
+	CosignedBy string     `json:"cosigned_by,omitempty"`
+	Cosigned   *time.Time `json:"cosigned,omitempty"`
 }
 
-// Active says whether g covers acts at now.
-func (g Grant) Active(now time.Time) bool { return g.Withdrawn == nil && now.Before(g.Expires) }
+// Active says whether g covers acts at now: signed by everyone it needs, not withdrawn and
+// not expired.
+func (g Grant) Active(now time.Time) bool {
+	return g.Withdrawn == nil && now.Before(g.Expires) && (g.Decider == "" || g.CosignedBy != "")
+}
 
 // AgentAct is one act of a head: proposed, held, run, stopped or undone, and its receipt.
 type AgentAct struct {
-	ID            string          `json:"id"`
-	Tenant        string          `json:"tenant"`
-	Space         string          `json:"space"`
-	Head          string          `json:"head"`
-	Role          string          `json:"role"`
-	User          string          `json:"user"`  // the person it stands in for
-	Email         string          `json:"email"` // their email
-	Tool          string          `json:"tool"`
-	Target        string          `json:"target"`
+	ID     string `json:"id"`
+	Tenant string `json:"tenant"`
+	Space  string `json:"space"`
+	Head   string `json:"head"`
+	Role   string `json:"role"`
+	User   string `json:"user"`  // the person it stands in for
+	Email  string `json:"email"` // their email
+	Tool   string `json:"tool"`
+	Target string `json:"target"`
+	// Place is the space its target lives in, placed by code (SB-7601).
+	Place         string          `json:"place,omitempty"`
 	Payload       json.RawMessage `json:"payload"`
 	PayloadSHA256 string          `json:"payload_sha256"`
 	Grant         string          `json:"grant,omitempty"`
@@ -143,6 +175,8 @@ type ActPayload struct {
 	Recipients []string          `json:"recipients,omitempty"`
 	Amount     float64           `json:"amount,omitempty"`
 	Fields     map[string]string `json:"fields,omitempty"`
+	// Arguments are a declared tool's arguments, checked against its schema (SB-7607).
+	Arguments json.RawMessage `json:"arguments,omitempty"`
 }
 
 // neverMoney and peopleDecision are payloads that can never be granted (LAW-39).
@@ -155,13 +189,13 @@ var (
 // a grant (LAW-39): never money, a legal commitment, a decision about a named person, a
 // one-tap-only tool, or a confidential post to a channel.
 func Grantable(action string, p ActPayload, label string) (bool, string) {
-	t, ok := AgentTools[action]
+	t, ok := ToolOf(action)
 	switch {
 	case neverActions[action]:
 		return false, "moving money and legal commitments are never granted"
 	case !ok:
 		return false, "the tool is not in the release's registry"
-	case t.MaxLevel < 2:
+	case t.MaxLevel < 2 || !t.Undo || t.Customer: // only a reversible, internal act runs without a tap
 		return false, action + " always waits for one tap"
 	case peopleDecision.MatchString(p.Text) && emailInRe.MatchString(p.Text):
 		return false, "a decision about a named person is never granted"
@@ -178,6 +212,8 @@ func (g Grant) Covers(action, space string, p ActPayload, label string, usedToda
 		return false, why
 	}
 	switch {
+	case g.Decider != "" && g.CosignedBy == "":
+		return false, "the grant waits for its decider's signature"
 	case !g.Active(now):
 		return false, "the grant has expired or was withdrawn"
 	case g.Action != action:
@@ -261,6 +297,9 @@ func (x Stewards) SignGrant(ctx context.Context, s tenancy.Scope, req GrantReque
 	now := x.Now().UTC()
 	g := Grant{ID: x.NewID("gr_"), Tenant: x.Agent.Tenant, Space: req.Space, Role: h.Role, Head: h.Agent, Action: req.Action, Spaces: spaces,
 		Limits: req.Limits, HoldMinutes: hold, Expires: now.AddDate(0, 0, req.Days), Reason: firstLine(req.Reason), SignedBy: s.User(), At: now}
+	if err := x.needsDecider(ctx, s, &g); err != nil { // SB-7602
+		return Grant{}, err
+	}
 	terms, _ := json.Marshal(struct {
 		Head, Action string
 		Spaces       []string
@@ -321,7 +360,7 @@ func (x Stewards) GrantsOf(ctx context.Context, s tenancy.Scope, name string) ([
 // and the checker first; then within an active grant at level 2 it is held, and otherwise it
 // waits for its person's tap on this payload. A failed code check refuses it.
 func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target string, payload json.RawMessage, cites []string, criteria string) (AgentAct, error) {
-	t, ok := AgentTools[tool]
+	t, ok := ToolOf(tool)
 	if !ok {
 		return AgentAct{}, ErrNotInRegistry
 	}
@@ -350,6 +389,9 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 	now := x.Now().UTC()
 	a := AgentAct{ID: x.NewID("aa_"), Tenant: x.Agent.Tenant, Space: w.Space, Head: h.Agent, Role: h.Role, User: h.User, Email: h.Email, Tool: tool, Target: target,
 		Payload: canon, PayloadSHA256: sum, Work: w.ID, Step: 0, Cites: cites, Checks: []string{}, At: now, State: ActProposed}
+	if a.Place, err = x.placeAct(ctx, tool, target, w.Space); err != nil { // SB-7601
+		return AgentAct{}, err
+	}
 	label := x.Agent.citesLabel(ctx, cites)
 	// SB-7404: the code checks first. A failed one refuses the act; a rule's block drops the
 	// head's level for this action to 0 at once (SB-7402).
@@ -407,6 +449,9 @@ func (x Stewards) codeChecks(ctx context.Context, a *AgentAct, t AgentTool, p Ac
 		return fmt.Errorf("%w: confidential content never goes to a channel (LAW-32)", ErrInvalid)
 	}
 	a.Checks = append(a.Checks, "label")
+	if err := x.toolChecks(a, p); err != nil { // SB-7603 to SB-7606
+		return err
+	}
 	fields := p.Fields
 	if fields == nil {
 		fields = map[string]string{}
@@ -521,7 +566,7 @@ type ActBus interface {
 // ownAct is act a as the tool bus runs it, approved by ap. Its Stop is read from the act's
 // record just before the tool acts.
 func (x Stewards) ownAct(a AgentAct, ap toolbus.OwnApproval) toolbus.OwnAct {
-	return toolbus.OwnAct{ID: a.ID, Agent: a.Head, Tool: a.Tool, Space: a.Space, AuditSpace: auditSpace(SpaceKey(a.Space)), Target: a.Target,
+	return toolbus.OwnAct{ID: a.ID, Agent: a.Head, Tool: a.Tool, Space: a.Space, AuditSpace: auditSpace(SpaceKey(a.Space)), Target: a.Target, Place: a.Place,
 		Payload: a.Payload, PayloadSHA256: a.PayloadSHA256, User: a.User, Email: a.Email, Approval: ap, HoldUntil: a.HoldUntil,
 		Stopped: func(ctx context.Context) (bool, error) {
 			cur, found, err := x.Work.GetAct(ctx, x.Agent.Tenant, a.ID)
@@ -598,7 +643,7 @@ func (x Stewards) runAct(ctx context.Context, a AgentAct, ap toolbus.OwnApproval
 	if ap.Kind == toolbus.ByTap {
 		a.Why = ap.ID()
 	}
-	if AgentTools[a.Tool].Undo {
+	if t, _ := ToolOf(a.Tool); t.Undo {
 		a.UndoUntil = now.AddDate(0, 0, UndoDays)
 	}
 	return a, x.Work.PutAct(ctx, a)
@@ -752,4 +797,71 @@ func (x Stewards) ProposeFor(ctx context.Context, s tenancy.Scope, id, tool, tar
 		}
 	}
 	return x.ProposeAct(ctx, w, tool, target, b, w.Result.Cites, criteria)
+}
+
+// needsDecider names the decider a grant needs too, when a decision right of its space covers
+// its action (SB-7602); a holder who is that decider signs for both.
+func (x Stewards) needsDecider(ctx context.Context, s tenancy.Scope, g *Grant) error {
+	rows, _, err := x.rightsOf(ctx, s, g.Space)
+	if err != nil {
+		return err
+	}
+	for _, r := range rows {
+		if !contains(r.Actions, g.Action) || r.Decides == "" {
+			continue
+		}
+		g.Decider, g.Kind = r.Decides, r.Kind
+		if ok, err := x.isWho(ctx, s, g.Space, r.Decides); err != nil {
+			return err
+		} else if ok {
+			at := g.At
+			g.CosignedBy, g.Cosigned = s.User(), &at
+		}
+		return nil
+	}
+	return nil
+}
+
+// isWho says whether s is one of who's active people in space name.
+func (x Stewards) isWho(ctx context.Context, s tenancy.Scope, name, who string) (bool, error) {
+	hs, err := x.holdersOf(ctx, name, who)
+	if err != nil {
+		return false, err
+	}
+	mine := x.emailSet(ctx, s.User())
+	for _, e := range hs {
+		if mine[strings.ToLower(e)] {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// CosignGrant is a grant's decider signing it too (SB-7602): only then does it cover acts.
+func (x Stewards) CosignGrant(ctx context.Context, s tenancy.Scope, id string) (Grant, error) {
+	if x.Work == nil {
+		return Grant{}, fmt.Errorf("%w: this cell keeps no grants", ErrUnavailable)
+	}
+	g, found, err := x.Work.GetGrant(ctx, x.Agent.Tenant, id)
+	if err != nil {
+		return Grant{}, fmt.Errorf("%w: grants: %v", ErrUnavailable, err)
+	}
+	if !found {
+		return Grant{}, ErrNotFound
+	}
+	if g.Decider == "" || g.CosignedBy != "" || g.Withdrawn != nil {
+		return g, fmt.Errorf("%w: the grant needs no other signature", ErrInvalid)
+	}
+	if ok, err := x.isWho(ctx, s, g.Space, g.Decider); err != nil {
+		return Grant{}, err
+	} else if !ok {
+		return Grant{}, fmt.Errorf("%w: only who decides %s signs this grant too", ErrNotMember, g.Kind)
+	}
+	now := x.Now().UTC()
+	g.CosignedBy, g.Cosigned = s.User(), &now
+	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "approval", Subject: "grant:" + g.ID, State: "grant_cosigned",
+		Reason: "the decider of " + g.Kind + " signed", Space: auditSpace(SpaceKey(g.Space))}); err != nil {
+		return Grant{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
+	}
+	return g, x.Work.PutGrant(ctx, g)
 }

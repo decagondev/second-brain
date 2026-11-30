@@ -101,6 +101,66 @@ type AgentRecord struct {
 	Targets []TargetView `json:"targets"`
 	// Reach is what the agent can read now and last week's count (SB-5406).
 	Reach *AgentReach `json:"reach,omitempty"`
+	// Grants, Hires, Levels, Covers and Acts are what people let it do and what it did
+	// (SB-7602): ids, dates and states only.
+	Grants []RecordGrant `json:"grants"`
+	Hires  []RecordHire  `json:"hires"`
+	Levels []RecordLevel `json:"levels"`
+	Covers []RecordCover `json:"covers"`
+	Acts   []RecordAct   `json:"acts"`
+}
+
+// RecordGrant is one grant for the agent.
+type RecordGrant struct {
+	ID         string `json:"id"`
+	Space      string `json:"space"`
+	Action     string `json:"action"`
+	SignedBy   string `json:"signed_by"`
+	CosignedBy string `json:"cosigned_by,omitempty"`
+	At         string `json:"at"`
+	Expires    string `json:"expires"`
+	Withdrawn  string `json:"withdrawn,omitempty"`
+	SHA256     string `json:"sha256"`
+}
+
+// RecordHire is one hiring of the agent onto a role.
+type RecordHire struct {
+	ID        string `json:"id"`
+	Space     string `json:"space"`
+	Role      string `json:"role"`
+	State     string `json:"state"`
+	DecidedBy string `json:"decided_by,omitempty"`
+	Probation string `json:"probation,omitempty"`
+}
+
+// RecordLevel is the agent's level for one action in one space, and who set it.
+type RecordLevel struct {
+	Space   string `json:"space"`
+	Action  string `json:"action"`
+	Level   int    `json:"level"`
+	By      string `json:"by,omitempty"`
+	At      string `json:"at"`
+	Dropped string `json:"dropped,omitempty"`
+}
+
+// RecordCover is a manager covering a vacant seat of the agent.
+type RecordCover struct {
+	Space string `json:"space"`
+	Role  string `json:"role"`
+	User  string `json:"user"`
+	At    string `json:"at"`
+	Until string `json:"until"`
+}
+
+// RecordAct is one act: its tool, state, grant and receipt, never its payload.
+type RecordAct struct {
+	ID      string `json:"id"`
+	At      string `json:"at"`
+	Space   string `json:"space"`
+	Tool    string `json:"tool"`
+	State   string `json:"state"`
+	Grant   string `json:"grant,omitempty"`
+	Receipt string `json:"receipt,omitempty"`
 }
 
 // SignedRecord is the record with its SHA-256 and the cell's signature.
@@ -130,6 +190,12 @@ type RecordInputs struct {
 	Goal *GoalDef
 	// Reach is the agent's reach now (SB-5406); nil leaves it out.
 	Reach *AgentReach
+	// Grants, Hires, Autonomy, StandIns and Acts are the act path's records (SB-7602).
+	Grants   []Grant
+	Hires    []Hire
+	Autonomy []Autonomy
+	StandIns []StandIn
+	Acts     []AgentAct
 }
 
 func quarterStart(t time.Time) time.Time {
@@ -167,7 +233,53 @@ func BuildRecord(in RecordInputs) AgentRecord {
 		}
 	}
 	sort.Slice(r.Reports, func(i, j int) bool { return r.Reports[i].At+r.Reports[i].ID < r.Reports[j].At+r.Reports[j].ID })
+	recordActing(&r, in, name)
 	return r
+}
+
+// recordActing adds the grants, hirings, levels, covers and acts of agent name (SB-7602).
+func recordActing(r *AgentRecord, in RecordInputs, name string) {
+	r.Grants, r.Hires, r.Levels, r.Covers, r.Acts = []RecordGrant{}, []RecordHire{}, []RecordLevel{}, []RecordCover{}, []RecordAct{}
+	day := func(t time.Time) string { return t.UTC().Format(time.RFC3339) }
+	for _, g := range in.Grants {
+		if g.Head != name {
+			continue
+		}
+		rg := RecordGrant{ID: g.ID, Space: g.Space, Action: g.Action, SignedBy: g.SignedBy, CosignedBy: g.CosignedBy, At: day(g.At), Expires: day(g.Expires), SHA256: g.SHA256}
+		if g.Withdrawn != nil {
+			rg.Withdrawn = day(*g.Withdrawn)
+		}
+		r.Grants = append(r.Grants, rg)
+	}
+	roles := map[string]bool{}
+	for _, h := range in.Hires {
+		if h.Agent == name {
+			r.Hires = append(r.Hires, RecordHire{ID: h.ID, Space: h.Space, Role: h.Role, State: h.State, DecidedBy: h.DecidedBy, Probation: h.Probation})
+			roles[h.Space+"/"+h.Role] = true
+		}
+	}
+	for _, a := range in.Autonomy {
+		if a.Head == name {
+			r.Levels = append(r.Levels, RecordLevel{Space: a.Space, Action: a.Action, Level: a.Level, By: a.By, At: day(a.At), Dropped: a.Dropped})
+		}
+	}
+	for _, c := range in.StandIns {
+		if c.Cover && roles[c.Space+"/"+c.Role] {
+			r.Covers = append(r.Covers, RecordCover{Space: c.Space, Role: c.Role, User: c.User, At: day(c.At), Until: day(c.Until)})
+		}
+	}
+	for _, a := range in.Acts {
+		if a.Head == name {
+			r.Acts = append(r.Acts, RecordAct{ID: a.ID, At: day(a.At), Space: a.Space, Tool: a.Tool, State: a.State, Grant: a.Grant, Receipt: a.Receipt})
+		}
+	}
+	sort.Slice(r.Grants, func(i, j int) bool { return r.Grants[i].At+r.Grants[i].ID < r.Grants[j].At+r.Grants[j].ID })
+	sort.Slice(r.Hires, func(i, j int) bool { return r.Hires[i].ID < r.Hires[j].ID })
+	sort.Slice(r.Levels, func(i, j int) bool {
+		return r.Levels[i].Space+r.Levels[i].Action < r.Levels[j].Space+r.Levels[j].Action
+	})
+	sort.Slice(r.Covers, func(i, j int) bool { return r.Covers[i].Space+r.Covers[i].Role < r.Covers[j].Space+r.Covers[j].Role })
+	sort.Slice(r.Acts, func(i, j int) bool { return r.Acts[i].At+r.Acts[i].ID < r.Acts[j].At+r.Acts[j].ID })
 }
 
 func recordVersions(traces []Trace, name string) []RecordVersion {

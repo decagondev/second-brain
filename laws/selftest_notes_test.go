@@ -62,3 +62,37 @@ func TestSelf_NotesLawCatchesBadPlacement(t *testing.T) {
 		}
 	}
 }
+
+// SB-7601: a placer that puts an agent's act nowhere, or ignores an unreadable registry, is
+// caught by the acts' check.
+func TestSelf_AgentActsLawCatchesBadPlacement(t *testing.T) {
+	if violates(60, func(r *rand.Rand) error { return law22AgentActs(r, RealNotePlacer) }) {
+		t.Fatal("the real act placement breaks the acts law")
+	}
+	bad := map[string]NotePlacer{
+		"places an act nowhere": func(sp func(context.Context) ([]ports.Space, [][2]string, error)) toolbus.Barriers {
+			real := RealNotePlacer(sp)
+			return placer{real, func(ctx context.Context, s tenancy.Scope, target string) (map[string]any, error) {
+				f, err := real.Target(ctx, s, target)
+				if f != nil {
+					f["target_spaces"] = []string{}
+				}
+				return f, err
+			}}
+		},
+		"ignores an unreadable registry": func(sp func(context.Context) ([]ports.Space, [][2]string, error)) toolbus.Barriers {
+			real := RealNotePlacer(sp)
+			return placer{real, func(ctx context.Context, s tenancy.Scope, target string) (map[string]any, error) {
+				if f, err := real.Target(ctx, s, target); err == nil {
+					return f, nil
+				}
+				return map[string]any{"barred_spaces": []string{}, "barred_groups": []string{}, "target_spaces": []string{}, "target_owners": []string{}}, nil
+			}}
+		},
+	}
+	for name, p := range bad {
+		if !violates(60, func(r *rand.Rand) error { return law22AgentActs(r, p) }) {
+			t.Errorf("LAW-22: a cell that %s was not caught", name)
+		}
+	}
+}

@@ -339,6 +339,9 @@ func (c *Cell) AgentRecord(ctx context.Context, name string) (ask.SignedRecord, 
 	if in.Audit, err = c.Audit.Store.Range(ctx, 1, 1<<30); err != nil {
 		return ask.SignedRecord{}, fmt.Errorf("%w: audit: %v", ask.ErrUnavailable, err)
 	}
+	if err := c.recordActing(ctx, &in); err != nil { // SB-7602
+		return ask.SignedRecord{}, err
+	}
 	if c.Reviews != nil {
 		if in.Reviews, err = c.Reviews.List(ctx); err != nil {
 			return ask.SignedRecord{}, fmt.Errorf("%w: reviews: %v", ask.ErrUnavailable, err)
@@ -379,4 +382,26 @@ func (c *Cell) agentRecordCP(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(sr)
+}
+
+// recordActing reads the act path's records for an agent's record (SB-7602).
+func (c *Cell) recordActing(ctx context.Context, in *ask.RecordInputs) error {
+	tenant := c.Config.Tenant
+	var err error
+	if in.Grants, err = c.Traces.Grants(ctx, tenant); err != nil {
+		return fmt.Errorf("%w: grants: %v", ask.ErrUnavailable, err)
+	}
+	if in.Hires, err = c.Traces.Hires(ctx, tenant); err != nil {
+		return fmt.Errorf("%w: hires: %v", ask.ErrUnavailable, err)
+	}
+	if in.Autonomy, err = c.Traces.Autonomies(ctx, tenant); err != nil {
+		return fmt.Errorf("%w: levels: %v", ask.ErrUnavailable, err)
+	}
+	if in.StandIns, err = c.Traces.StandIns(ctx, tenant); err != nil {
+		return fmt.Errorf("%w: stand-ins: %v", ask.ErrUnavailable, err)
+	}
+	if in.Acts, err = c.Traces.ActsIn(ctx, tenant, ""); err != nil {
+		return fmt.Errorf("%w: acts: %v", ask.ErrUnavailable, err)
+	}
+	return nil
 }

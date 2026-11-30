@@ -519,6 +519,11 @@ func TestLAW22_NotesPublishOnTheirSideOfABarrier(t *testing.T) {
 	Check(t, "LAW-22", 60, func(r *rand.Rand) error { return law22Notes(r, dir, RealNotePlacer) })
 }
 
+// SB-7601: an agent's act placed by its target's space stays on its person's side.
+func TestLAW22_AgentActsStayOnTheirSideOfABarrier(t *testing.T) {
+	Check(t, "LAW-22", runs, func(r *rand.Rand) error { return law22AgentActs(r, RealNotePlacer) })
+}
+
 func TestLAW09_OfficeFilesAreData(t *testing.T) {
 	dir := t.TempDir()
 	Check(t, "LAW-09", 60, func(r *rand.Rand) error { return law09Office(r, dir, EncodeOffice) })
@@ -655,4 +660,8 @@ func TestLAW39_ActingIsGrantedNeverAssumed(t *testing.T) {
 
 func TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves(t *testing.T) {
 	Check(t, "LAW-40", runs, func(r *rand.Rand) error { return law40(r, RealRuleGuard) })
+}
+
+func TestLAW42_AToolActsOnlyAsItWasDeclared(t *testing.T) {
+	Check(t, "LAW-42", 60, func(r *rand.Rand) error { return law42(r, RealDeclaredTools) })
 }

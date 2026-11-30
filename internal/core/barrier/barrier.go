@@ -84,6 +84,11 @@ type Cell struct {
 // the folder connector writes, notes/SPACE/qs_ID.md, SPACE a space's name or company.
 var NoteTarget = regexp.MustCompile(`^notes/([a-z][a-z0-9-]{1,30}|company)/(?:updates/)?qs_[A-Za-z0-9_]{1,40}\.md$`)
 
+// SpaceTarget is an agent's act placed by code in the space its target lives in, space:NAME
+// (SB-7601): the cell places the target from its own record, and the act is authorised
+// against that space as its person.
+var SpaceTarget = regexp.MustCompile(`^space:([a-z][a-z0-9-]{1,38}[a-z0-9])$`)
+
 // NoteKind is the connector kind notes are written to and indexed from.
 const NoteKind = "docs"
 
@@ -110,7 +115,17 @@ func (c Cell) Target(ctx context.Context, s tenancy.Scope, target string) (map[s
 	}
 	var holders []string
 	var owners []string
-	if m := NoteTarget.FindStringSubmatch(target); m != nil {
+	if m := SpaceTarget.FindStringSubmatch(target); m != nil {
+		for _, sp := range all {
+			if sp.Name == m[1] {
+				holders = []string{sp.ID}
+			}
+		}
+		if holders == nil {
+			return nil, fmt.Errorf("%w: no space %q", ErrUnplaced, m[1])
+		}
+		owners = spaces.GroupSet(s.Groups())
+	} else if m := NoteTarget.FindStringSubmatch(target); m != nil {
 		// A note doesn't exist until it is written, but its place does (SB-2001): the docs
 		// share's notes/SPACE/ folder, held by the spaces whose scope holds it, and owned
 		// by the steward publishing it.

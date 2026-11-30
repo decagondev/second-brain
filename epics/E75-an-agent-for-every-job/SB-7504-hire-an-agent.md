@@ -40,7 +40,9 @@ Putting an agent on a role is a setting that nobody decides or answers for.
 
 2026-11-30: planned. The full description is in [29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#the-twenty-features).
 
-2026-11-30: built. `ask.Hire`, `HireCheck`, `ProposeHire`, `hireChecks` (rehearsal at `MinHireRate`, procedures gated, consent or cover, owner), `DecideHire` by `decidesAgents` (the `agents` decision right, else a steward), `HiresOf`, `hiredFor`, `onProbation` in `LevelOf`; `WorkStore.PutHire/Hires` (memory and Postgres `cell_docs` kind `hire`); `POST /v1/spaces/NAME/roles/ROLE/hire`, `GET /v1/spaces/NAME/hires`, `POST /v1/spaces/NAME/hires/ID/decide`; a job agent rehearses before it is hired (`Rehearse` with `headOf` unhired). The heads keep working without a hiring, as in W72. Tested in TestHireChecksAndProbation and TestAnAgentForEveryJobThroughARunningCell. Not yet: the hiring isn't on the agent's signed record (SB-7602 adds grants there).
+2026-11-30: built. `ask.Hire`, `HireCheck`, `ProposeHire`, `hireChecks` (rehearsal at `MinHireRate`, procedures gated, consent or cover, owner), `DecideHire` by `decidesAgents` (the `agents` decision right, else a steward), `HiresOf`, `hiredFor`, `onProbation` in `LevelOf`; `WorkStore.PutHire/Hires` (memory and Postgres `cell_docs` kind `hire`); `POST /v1/spaces/NAME/roles/ROLE/hire`, `GET /v1/spaces/NAME/hires`, `POST /v1/spaces/NAME/hires/ID/decide`; a job agent rehearses before it is hired (`Rehearse` with `headOf` unhired). The heads keep working without a hiring, as in W72. Tested in TestHireChecksAndProbation and TestAnAgentForEveryJobThroughARunningCell.
+
+2026-11-30: the hiring is on the agent's signed record (SB-7602).
 
 ## Definition of done
 

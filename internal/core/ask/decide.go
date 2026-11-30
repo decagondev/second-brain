@@ -57,6 +57,9 @@ type RightsRow struct {
 	Consulted []string `json:"consulted,omitempty"`
 	Informed  []string `json:"informed,omitempty"`
 	Consent   bool     `json:"consent,omitempty"`
+	// Actions are the agents' write tools this right covers: a grant for one needs the
+	// decider's signature too (SB-7602).
+	Actions []string `json:"actions,omitempty"`
 }
 
 var kindRe = regexp.MustCompile(`[^a-z0-9]+`)
@@ -94,7 +97,8 @@ func whosOf(v string) []string {
 }
 
 // ParseDecisionRights reads a chart: each list item of its body is one kind of decision,
-// "Name | decides: ROLE | agree: ROLES | consulted: ROLES | informed: ROLES | consent: yes",
+// "Name | decides: ROLE | agree: ROLES | consulted: ROLES | informed: ROLES | consent: yes |
+// actions: TOOLS",
 // at most MaxRightsRows; ok false for a document that isn't a chart.
 func ParseDecisionRights(text string) ([]RightsRow, bool) {
 	if !strings.EqualFold(frontMatter(text)["type"], RecordDecisionRights) {
@@ -124,6 +128,12 @@ func ParseDecisionRights(text string) ([]RightsRow, bool) {
 				row.Informed = whosOf(v)
 			case "consent":
 				row.Consent = strings.EqualFold(strings.TrimSpace(v), "yes") || strings.EqualFold(strings.TrimSpace(v), "true")
+			case "actions": // SB-7602
+				for _, a := range listOf(v) {
+					if a = strings.ToLower(strings.TrimSpace(a)); a != "" && !contains(row.Actions, a) {
+						row.Actions = append(row.Actions, a)
+					}
+				}
 			}
 		}
 		out = append(out, row)

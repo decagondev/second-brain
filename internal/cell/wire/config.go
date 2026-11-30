@@ -46,6 +46,9 @@ type Config struct {
 	// MCPClients are the AI tools a token may be made for, and the only ones that may use
 	// MCP (sb-cell(5), mcp_clients; SB-6006); empty is any.
 	MCPClients []string `json:"mcp_clients,omitempty"`
+	// MCPTools are a company's own MCP servers and the tools its agents may use there
+	// (sb-cell(5), mcp_tools; SB-7607).
+	MCPTools []MCPServer `json:"mcp_tools,omitempty"`
 	// WideGroupSize is the group size above which a group grant shares a document too
 	// widely (sb-cell(5), wide_group_size; SB-5401); 0 is ask.DefaultWideGroup.
 	WideGroupSize int `json:"wide_group_size,omitempty"`
@@ -361,6 +364,9 @@ func Parse(b []byte) (Config, error) {
 		}
 	}
 	if err := c.checkMCPGroups(); err != nil { // SB-5305
+		return Config{}, err
+	}
+	if err := c.checkMCPTools(); err != nil { // SB-7607
 		return Config{}, err
 	}
 	if err := c.Release.check(); err != nil {

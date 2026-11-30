@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 W75: Act Wherever the Work Is
+
+**Wave/slice:** W75 / S75.1 to S75.3 (SB-7601 to SB-7607) · **Status:** Done (SB-7603 to SB-7606 In review: real vendor accounts)
+
+**What:** Agents act in cells with information barriers: every act's target is placed by code in the space it lives in, and the tool bus authorises the act as its person against that space, so an act across a barrier is refused and one that can't be placed is refused too. A decision-rights row may list the write tools whose grants its decider signs as well, and the agent's signed record now carries its grants, hirings, levels, covers and acts. New write tools: HubSpot notes, tasks and the fields a space allows, never an amount, stage, owner or price; Zendesk and Jira Service Management tags, priority, groups, internal notes and customer replies; documents drafted only in a space's drafts folder, outside its scope; GitHub and GitLab comments, labels and draft pull requests on an agent/ branch. Only a reversible, internal act runs without a tap. A cell can declare tools of the company's own MCP servers, each with its schema, class and undo, proved by a recording of the server's listing that `sb record mcp` writes; the arguments are checked against the declared schema by code, a tool listed differently is held, and only an internal, reversible tool may act within a grant (LAW-42).
+
+**Why this way:** Placing a target by its space keeps the barrier check exactly the platform policy's, rather than teaching each tool about barriers, and the bus still refuses what it can't place. The decider's signature sits on the grant, which `Active` already gates, so no act path changed. The vendor tools are recorded fakes, as every vendor has been until a real account proves it, and their limits are code in one place. For outside tools nothing they say about themselves is trusted: the declaration is the cell's, the schema check is ours and deliberately small, and a listing that drifts from it holds the tool rather than letting the server change what it does.
+
+**Learned:** A space that holds both sides of a barrier is barred to both, so the law's fixture keeps the two sides in separate spaces, as the manifest check requires. A record test needs the anchor seed in its vault. JSON Schema's long tail (patterns, formats, oneOf) is easy to accept and impossible to check honestly, so a schema using it is refused when declared.
+
+**Laws:** LAW-03, LAW-04, LAW-05, LAW-09, LAW-11, LAW-15, LAW-22 (acts), LAW-28, LAW-39, LAW-42 (new). Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 W74: An Agent for Every Job
 
 **Wave/slice:** W74 / S74.1 to S74.3 (SB-7501 to SB-7507) · **Status:** Done

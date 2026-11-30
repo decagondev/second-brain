@@ -57,12 +57,16 @@ func (o OwnApproval) ID() string {
 
 // OwnAct is a head's act as the bus runs it.
 type OwnAct struct {
-	ID            string // the act's id, its idempotency key
-	Agent         string // the head
-	Tool          string
-	Space         string // by name
-	AuditSpace    string // the space its audit rows carry, "" for company
-	Target        string
+	ID         string // the act's id, its idempotency key
+	Agent      string // the head
+	Tool       string
+	Space      string // by name
+	AuditSpace string // the space its audit rows carry, "" for company
+	Target     string
+	// Place is the space its target lives in, placed by code from the target's own record
+	// (SB-7601); a cell with information barriers authorises the act against that space.
+	// "" places it by Target, as any call.
+	Place         string
 	Payload       json.RawMessage
 	PayloadSHA256 string // approvals.Hash("agent:"+Tool, Target, Payload)
 	User, Email   string // the person it stands in for
@@ -124,7 +128,11 @@ func (b *Bus) RunOwn(ctx context.Context, s tenancy.Scope, a OwnAct) (OwnResult,
 		return OwnResult{}, err
 	}
 	// 2. Authorise as its person, with the target's barrier facts in a cell with barriers.
-	bctx, err := b.targetContext(ctx, s, a.Target, nil)
+	target := a.Target
+	if a.Place != "" { // SB-7601: an agent's target is placed by its space
+		target = PlacedPrefix + a.Place
+	}
+	bctx, err := b.targetContext(ctx, s, target, nil)
 	if err != nil {
 		return OwnResult{}, err
 	}
@@ -262,3 +270,7 @@ func (b *Bus) UndoOwn(ctx context.Context, s tenancy.Scope, a OwnAct, receipt st
 		Approval: approval, PayloadSHA256: a.PayloadSHA256, Receipt: rc, Reason: "undone"})
 	return rc, nil
 }
+
+// PlacedPrefix marks a target the caller placed by code in a space, space:NAME
+// (barrier.SpaceTarget; SB-7601).
+const PlacedPrefix = "space:"

@@ -101,6 +101,7 @@ type Cell struct {
 	// apply so an undo finds its act.
 	toolsOnce sync.Once
 	recorded  map[string]*recorded.Tool
+	mcpTools  map[string]ports.ActTool // SB-7607: declared tools of the company's MCP servers
 	// Send is where the API's own notifications go, such as access requests (SB-2205);
 	// nil is Notifier().
 	Send notify.Sender
@@ -514,6 +515,9 @@ func Build(ctx context.Context, cfg Config, opt Options) (*Cell, error) {
 		Redirect: strings.TrimRight(cfg.BaseURL, "/") + "/callback", Now: time.Now,
 		GroupsOf: c.Directory.GroupsOf, Spaces: c.Spaces, Attributes: auth.DirectoryAttributes(c.Directory), Audit: c.Audit})
 
+	if c.mcpTools, err = c.declareMCPTools(); err != nil { // SB-7607: proved by their recordings
+		return nil, err
+	}
 	p, err := c.assemble(m, sha(src))
 	if err != nil {
 		return nil, err
@@ -742,7 +746,9 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			return true, nil // no active user has it: they left, or were deprovisioned (SB-2201)
 		}, Evals: c.Traces, Feedback: c.Traces, Marks: c.Traces, Replies: c.Traces, Claimant: c.claimant,
 		StartItems: func(name string) []string { return m.Effective(name).StartHere }, Members: c.noteReaders(m),
-		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, Policies: c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },
+		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, CRMFields: func(name string) []string { return m.Spaces[name].CRMFields }, DraftsFolder: func(name string) string { return m.Spaces[name].DraftsFolder }, // SB-7603, SB-7605
+		ChannelSpace: channelSpace(m), // SB-7601
+		Policies:     c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },
 		Parent: func(name string) string { return m.Spaces[name].Parent }, StewardPeople: c.stewardPeople(m),
 		BudgetShare: c.budgetShare,                                      // SB-4503
 		Actions:     c.Traces,                                           // SB-4504
@@ -1495,5 +1501,19 @@ func (c *Cell) inFlight(m manifest.Tenant) func(ctx context.Context, spaces []st
 			out[sp] = in
 		}
 		return out, nil
+	}
+}
+
+// channelSpace is the space whose manifest lists a chat channel (SB-7601).
+func channelSpace(m manifest.Tenant) func(string) (string, bool) {
+	return func(ch string) (string, bool) {
+		for name, sp := range m.Spaces {
+			for _, c := range sp.Channels {
+				if strings.EqualFold(c, ch) {
+					return name, true
+				}
+			}
+		}
+		return "", false
 	}
 }

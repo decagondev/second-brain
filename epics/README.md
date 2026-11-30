@@ -79,7 +79,7 @@ summary: Epics, waves, slices and tickets.
 | W72 One Orchestrator, Every Department | 7 | 0 | 0 | Planned 2026-11-29 with the user (E73), built: the orchestrator, a head for every department, talk to it anywhere, heads hand work across, the operator's morning, the control room, rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W73 Agents That Act | 5 | 1 | 0 | Planned 2026-11-29 with the user (E74), built: grants, autonomy you earn, a hold and an undo, a second pair of eyes, the first things agents may do, corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)); SB-7405's vendor tools wait for real accounts |
 | W74 An Agent for Every Job | 7 | 0 | 0 | Planned 2026-11-30 with the user (E75), built: The job catalogue, A job description it works from, Heads route to their team, Hire an agent, Cover an empty seat, The AI staff on the org chart, Workload ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
-| W75 Act Wherever the Work Is | 0 | 0 | 7 | Planned 2026-11-30 with the user (E76): Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
+| W75 Act Wherever the Work Is | 3 | 4 | 0 | Planned 2026-11-30 with the user (E76), built: Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)); SB-7603 to SB-7606 wait for real vendor accounts |
 | W76 The Company Runs on Its Staff | 0 | 0 | 6 | Planned 2026-11-30 with the user (E77): Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1295,13 +1295,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7601](E76-act-wherever-the-work-is/SB-7601-barrier-acts.md) | S75.1 | E76 | Acts in cells with barriers | Open |
-| [SB-7602](E76-act-wherever-the-work-is/SB-7602-decider-signs.md) | S75.1 | E76 | Deciders sign, and the record shows it | Open |
-| [SB-7603](E76-act-wherever-the-work-is/SB-7603-crm-acts.md) | S75.2 | E76 | Act in the CRM | Open |
-| [SB-7604](E76-act-wherever-the-work-is/SB-7604-support-acts.md) | S75.2 | E76 | Act in the support desk | Open |
-| [SB-7605](E76-act-wherever-the-work-is/SB-7605-doc-drafts.md) | S75.2 | E76 | Write documents as drafts | Open |
-| [SB-7606](E76-act-wherever-the-work-is/SB-7606-code-host-acts.md) | S75.2 | E76 | Act on the code host | Open |
-| [SB-7607](E76-act-wherever-the-work-is/SB-7607-own-mcp-tools.md) | S75.3 | E76 | Tools from your own MCP servers | Open |
+| [SB-7601](E76-act-wherever-the-work-is/SB-7601-barrier-acts.md) | S75.1 | E76 | Acts in cells with barriers | Done |
+| [SB-7602](E76-act-wherever-the-work-is/SB-7602-decider-signs.md) | S75.1 | E76 | Deciders sign, and the record shows it | Done |
+| [SB-7603](E76-act-wherever-the-work-is/SB-7603-crm-acts.md) | S75.2 | E76 | Act in the CRM | In review |
+| [SB-7604](E76-act-wherever-the-work-is/SB-7604-support-acts.md) | S75.2 | E76 | Act in the support desk | In review |
+| [SB-7605](E76-act-wherever-the-work-is/SB-7605-doc-drafts.md) | S75.2 | E76 | Write documents as drafts | In review |
+| [SB-7606](E76-act-wherever-the-work-is/SB-7606-code-host-acts.md) | S75.2 | E76 | Act on the code host | In review |
+| [SB-7607](E76-act-wherever-the-work-is/SB-7607-own-mcp-tools.md) | S75.3 | E76 | Tools from your own MCP servers | Done |
 
 ### W76 The Company Runs on Its Staff
 
