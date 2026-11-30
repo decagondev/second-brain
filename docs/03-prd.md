@@ -1733,7 +1733,7 @@ gantt
 
 #### W77 Finish the Staff
 
-*Every loose end of W74 to W76 is tied: every agent hired, every gap proposed, every warning planned for, every doubled cost told, every stop reviewed, and a procedure across departments proved in a running cell. Proposed 2026-11-30, waiting on the user's decisions ([30-finish-know-learn.md](30-finish-know-learn.md)).*
+*Every loose end of W74 to W76 is tied: every agent hired, every gap proposed, every warning planned for, every doubled cost told, every stop reviewed, and a procedure across departments proved in a running cell. Planned 2026-11-30 with the user, every recommended decision ([30-finish-know-learn.md](30-finish-know-learn.md)).*
 
 **Exit gate**
 
@@ -1749,7 +1749,7 @@ gantt
 
 #### W78 Agents That Know the Company
 
-*Every agent is shown to know its job from the company's own knowledge before it starts, says what it relied on for every act, slows down when that knowledge goes stale, and helps the brain learn what it didn't know. Proposed 2026-11-30, waiting on the user's decisions ([30-finish-know-learn.md](30-finish-know-learn.md)).*
+*Every agent is shown to know its job from the company's own knowledge before it starts, says what it relied on for every act, slows down when that knowledge goes stale, and helps the brain learn what it didn't know. Planned 2026-11-30 with the user, every recommended decision ([30-finish-know-learn.md](30-finish-know-learn.md)).*
 
 **Exit gate**
 
@@ -1765,7 +1765,7 @@ gantt
 
 #### W79 The Company Learns
 
-*The company's procedures, jobs and knowledge get better from the work its AI staff does, agents keep working well as people come and go, and the people in charge see where an agent would help next. Proposed 2026-11-30, waiting on the user's decisions ([30-finish-know-learn.md](30-finish-know-learn.md)).*
+*The company's procedures, jobs and knowledge get better from the work its AI staff does, agents keep working well as people come and go, and the people in charge see where an agent would help next. Planned 2026-11-30 with the user, every recommended decision ([30-finish-know-learn.md](30-finish-know-learn.md)).*
 
 **Exit gate**
 

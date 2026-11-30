@@ -9,7 +9,7 @@ summary: "The company's procedures, jobs and knowledge get better from the work 
 
 **Waves:** W79 · **Tickets:** 7 · **Stories:** 3
 
-Proposed 2026-11-30 after W76, waiting on the user. The concept is in [30-finish-know-learn.md](../../docs/30-finish-know-learn.md). Every ticket keeps to the rules there: no new service the cell must run, no new store, no new third-party Go module, at most one setting a feature, no new page, nothing widens what anyone sees, a person approves every write one by one or through a grant they signed, the tree only narrows, agents are definitions in the release bundle, stored results are checked when read, every long run has a ceiling, the AI label never comes off by itself, a rhythm only drafts and stops with its subject, lent access lasts one run and travels with its result, a label never drops, a model call stays in its region, a new vendor is an adapter against a recorded fake, a business record is a document whose number is computed by code, an agent stands in for one person and never reaches past them, a rule is checked by code before anything leaves, delegation is three levels and visible, everything an agent did can be stopped and undone together, a tool acts only as it was declared, and every act shows what it relied on.
+Planned 2026-11-30 after W76, with the user. The concept is in [30-finish-know-learn.md](../../docs/30-finish-know-learn.md). Every ticket keeps to the rules there: no new service the cell must run, no new store, no new third-party Go module, at most one setting a feature, no new page, nothing widens what anyone sees, a person approves every write one by one or through a grant they signed, the tree only narrows, agents are definitions in the release bundle, stored results are checked when read, every long run has a ceiling, the AI label never comes off by itself, a rhythm only drafts and stops with its subject, lent access lasts one run and travels with its result, a label never drops, a model call stays in its region, a new vendor is an adapter against a recorded fake, a business record is a document whose number is computed by code, an agent stands in for one person and never reaches past them, a rule is checked by code before anything leaves, delegation is three levels and visible, everything an agent did can be stopped and undone together, a tool acts only as it was declared, and every act shows what it relied on.
 
 ## User stories
 
@@ -46,4 +46,4 @@ Proposed 2026-11-30 after W76, waiting on the user. The concept is in [30-finish
 
 ## Decisions for the user
 
-Waiting on the user ([30-finish-know-learn.md](../../docs/30-finish-know-learn.md#decisions-for-the-user)); the tickets assume every recommended option.
+Approved by the user on 2026-11-30 ([30-finish-know-learn.md](../../docs/30-finish-know-learn.md#decisions-for-the-user)), every recommended decision.

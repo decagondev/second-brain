@@ -1,13 +1,13 @@
 ---
 title: Finish the Staff; Agents That Know the Company; The Company Learns
-summary: Concept for W77 to W79 (proposed 2026-11-30, waiting on the user's decisions): twenty features that take the AI staff from hired to knowledgeable. First the loose ends of W74 to W76 (heads hired like every other agent, undocumented duties proposed to their holder, plans for early warnings, a notice when an agent's cost per item doubles, Stop opening an incident review, hire to start run end to end). Then agents that work from the second brain's knowledge (an induction pack, a knowledge check before hiring and at the end of probation, every act citing what it relied on, stale sources slowing an agent down, one front door for requests, asking another department's agent, and what agents learn written down). Then a company that learns (procedures that get better from their runs, one lesson for every seat of a job, what the staff relies on kept fresh, cover while a holder is away, a new holder's first week, decisions that bind the staff, and where an agent would help next). No new service, store or Go module.
+summary: Concept for W77 to W79 (accepted 2026-11-30): twenty features that take the AI staff from hired to knowledgeable. First the loose ends of W74 to W76 (heads hired like every other agent, undocumented duties proposed to their holder, plans for early warnings, a notice when an agent's cost per item doubles, Stop opening an incident review, hire to start run end to end). Then agents that work from the second brain's knowledge (an induction pack, a knowledge check before hiring and at the end of probation, every act citing what it relied on, stale sources slowing an agent down, one front door for requests, asking another department's agent, and what agents learn written down). Then a company that learns (procedures that get better from their runs, one lesson for every seat of a job, what the staff relies on kept fresh, cover while a holder is away, a new holder's first week, decisions that bind the staff, and where an agent would help next). No new service, store or Go module.
 ---
 
 # Finish the staff; agents that know the company; the company learns
 
 | Version | Date | Owner | Status | Related |
 |---|---|---|---|---|
-| 0.1 | 2026-11-30 | Platform lead | Proposed, waiting on the user's decisions | [Principles](01-principles.md) · [17-org-agents-os.md](17-org-agents-os.md) · [28-book-orchestrate-act.md](28-book-orchestrate-act.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [PRD waves](03-prd.md#waves) |
+| 0.2 | 2026-11-30 | Platform lead | Accepted by the user 2026-11-30, with every recommended decision | [Principles](01-principles.md) · [17-org-agents-os.md](17-org-agents-os.md) · [28-book-orchestrate-act.md](28-book-orchestrate-act.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [PRD waves](03-prd.md#waves) |
 
 ## Summary
 
@@ -184,7 +184,7 @@ The goal is that the company's procedures, jobs and knowledge get better from th
 
 ## Decisions for the user
 
-Waiting on the user. The tickets assume every recommended option.
+Decided by the user 2026-11-30: every recommended option.
 
 1. **Scope and order.** *Recommended:* all three waves, all twenty tickets, in the order W77 (loose ends), W78, W79. *Other:* W78 first and fold the loose ends into W79; or W77 and W78 only.
 2. **Hiring the heads (SB-7801).** *Recommended:* heads are hired like job agents; heads working today keep working for 30 days, stewards are told once, and an unhired head stops on day 31. *Other:* hire them from now with no grace period; or keep heads exempt from hiring.
