@@ -1684,10 +1684,10 @@ gantt
 
 **Exit gate**
 
-- [ ] Each of the 36 job agents and the generic `job` agent passes lint and its eval suite
-- [ ] A job agent works only as its role's consenting holder or the manager covering its seat, and never routes or delegates (LAW-37 and the amended LAW-38 green)
-- [ ] No role gets an agent without a decided proposal, and every hire starts at level 0 on probation
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Each of the 36 job agents and the generic `job` agent passes lint and its eval suite
+- [x] A job agent works only as its role's consenting holder or the manager covering its seat, and never routes or delegates (LAW-37 and the amended LAW-38 green)
+- [x] No role gets an agent without a decided proposal, and every hire starts at level 0 on probation
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

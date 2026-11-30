@@ -59,8 +59,8 @@ func (a Agent) department(ctx context.Context, s tenancy.Scope, name string) (De
 	if name == AgentLeaderWeek {
 		return a.leaderDept(ctx, s) // SB-4503
 	}
-	if IsHead(name) {
-		return a.headDept(ctx, s, name) // SB-7302
+	if IsStaff(name) {
+		return a.staffDept(ctx, s, name) // SB-7302, SB-7501
 	}
 	if _, lw := legworkAgents[name]; lw {
 		return a.legworkDept(ctx, s, name) // SB-4201, SB-4202

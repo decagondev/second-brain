@@ -187,6 +187,9 @@ type Stewards struct {
 	Caretakers CaretakerStore
 	// Zone is the working week's time zone (SB-3404); nil is UTC.
 	Zone *time.Location
+	// MaxWorking is how many items each agent of a space works at once, 0 for the default
+	// (SB-7507); nil is the default everywhere.
+	MaxWorking func(name string) int
 	// Children are a department's team spaces, by name (SB-3905); nil is a flat cell.
 	Children func(name string) []string
 	// ReviewAfter is a space's review_after_days, for its row in a roll-up; nil uses the

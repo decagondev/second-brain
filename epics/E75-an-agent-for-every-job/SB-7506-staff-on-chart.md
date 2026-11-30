@@ -13,7 +13,7 @@ summary: "The org chart shows people only, so nobody can see which agent does wh
 | Manual | [`sb-departments(7)`](../../manual/sb-departments.7.md), [`sb-api(3)`](../../manual/sb-api.3.md), [`sb-agents(7)`](../../manual/sb-agents.7.md) |
 | Laws | LAW-28, LAW-35 |
 | Depends on | SB-6701, SB-7306, SB-7502 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,24 +21,26 @@ The org chart shows people only, so nobody can see which agent does what for whi
 
 ## Acceptance criteria
 
-- [ ] The chart shows each role's agent with the AI mark, its levels, status and owner
-- [ ] Whom an agent stands in for is shown only to operators and stewards
-- [ ] Who's who says what the agent does for a role, from coverage, and `GET /v1/spaces/NAME/roles` gains `agent`
+- [x] The chart shows each role's agent with the AI mark, its levels, status and owner
+- [x] Whom an agent stands in for is shown only to operators and stewards
+- [x] Who's who says what the agent does for a role, from coverage, and `GET /v1/spaces/NAME/roles` gains `agent`
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Chart entries for agents
-- [ ] Status (probation, working, covering, paused, retired)
-- [ ] Who's who answers with coverage
-- [ ] Web: the chart and the role page
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Chart entries for agents
+- [x] Status (probation, working, covering, paused, retired)
+- [x] Who's who answers with coverage
+- [x] Web: the chart and the role page
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: planned. The full description is in [29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#the-twenty-features).
+
+2026-11-30: built. `ask.RoleAgent`, `roleAgent` (status working, probation, covering, paused, retired or not_working; levels capped on probation and cover; `stands_in` for stewards only; coverage counts), `RoleView.Agent`, `SpacePeople.Staff` and `StaffLine`; web: the agent's line on the chart with its AI mark. Tested in TestAnAgentForEveryJobThroughARunningCell and web/src/whodoes.test.tsx.
 
 ## Definition of done
 

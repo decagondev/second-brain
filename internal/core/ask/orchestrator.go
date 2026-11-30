@@ -123,6 +123,9 @@ func (x Stewards) workingHeads(ctx context.Context) ([]Head, error) {
 			return nil, err
 		}
 		for _, m := range roles {
+			if !IsHead(m.Agent) { // the orchestrator delegates to heads only (LAW-38)
+				continue
+			}
 			h, why, err := x.HeadOf(ctx, name, m.Name)
 			if err != nil {
 				return nil, err

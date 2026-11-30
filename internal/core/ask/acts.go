@@ -226,6 +226,9 @@ func (x Stewards) SignGrant(ctx context.Context, s tenancy.Scope, req GrantReque
 	if why != "" || h.User != s.User() {
 		return Grant{}, fmt.Errorf("%w: only the role's holder whose head works as them signs its grants", ErrNotMember)
 	}
+	if h.Covering { // SB-7505: a covered seat acts one tap at a time
+		return Grant{}, fmt.Errorf("%w: a covered seat's agent acts only after its manager's tap", ErrNeverGranted)
+	}
 	if ok, why := Grantable(req.Action, ActPayload{}, ""); !ok {
 		return Grant{}, fmt.Errorf("%w: %s", ErrNeverGranted, why)
 	}
@@ -367,6 +370,9 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 	level, err := x.LevelOf(ctx, a.Space, a.Head, tool)
 	if err != nil {
 		return AgentAct{}, err
+	}
+	if h.Covering && level > 1 { // SB-7505: a covered seat waits for its manager's tap
+		level = 1
 	}
 	a.Level = level
 	if g, why, err := x.grantFor(ctx, a, p, label); err != nil {

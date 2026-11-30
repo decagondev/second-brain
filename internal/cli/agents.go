@@ -99,6 +99,7 @@ func SourceBundle(root string, defs []byte) ask.LintBundle {
 	agents = append(agents, ask.AgentResearch, ask.AgentPrep, ask.AgentIncident, ask.AgentVoC, ask.AgentFix, ask.AgentCheckin,
 		ask.AgentCatchUp, ask.AgentLeaderWeek, ask.AgentProcedureStep, ask.AgentChief, ask.AgentChecker) // SB-7202, SB-7301, SB-7404
 	agents = append(agents, ask.HeadNames()...) // SB-7302
+	agents = append(agents, ask.JobNames()...)  // SB-7501
 	return ask.LintBundle{Defs: defs, Tools: tools, Templates: tpls, Agents: agents,
 		Prompt: func(name string) ([]byte, bool) {
 			b, err := os.ReadFile(filepath.Join(root, "internal", "core", "prompts", "set", name+".md"))

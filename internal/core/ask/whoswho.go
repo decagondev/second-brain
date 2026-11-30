@@ -26,6 +26,8 @@ type SpacePeople struct {
 	Stewards []answer.Person `json:"stewards"`
 	Owners   []PersonRef     `json:"owners"`
 	Members  int             `json:"members"`
+	// Staff are the space's agents, by role, each marked as AI (SB-7506).
+	Staff []StaffLine `json:"staff"`
 }
 
 // member reports whether s is a member of space name now.
@@ -54,6 +56,9 @@ func (x Stewards) People(ctx context.Context, s tenancy.Scope, name string, src 
 	}
 	out := SpacePeople{Space: name, Stewards: []answer.Person{}, Owners: []PersonRef{}}
 	var err error
+	if out.Staff, err = x.staffLines(ctx, s, name); err != nil {
+		return out, err
+	}
 	if x.StewardPeople != nil {
 		if out.Stewards, err = x.StewardPeople(ctx, SpaceKey(name)); err != nil {
 			return out, fmt.Errorf("%w: directory: %v", ErrUnavailable, err)

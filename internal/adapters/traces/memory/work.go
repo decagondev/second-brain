@@ -276,3 +276,32 @@ func (s *Store) Corrections(_ context.Context, tenant string) ([]ask.CorrectionT
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out, nil
 }
+
+// PutHire implements ask.WorkStore (SB-7504).
+func (s *Store) PutHire(_ context.Context, h ask.Hire) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.hires == nil {
+		s.hires = map[string]ask.Hire{}
+	}
+	h.Checks = append([]ask.HireCheck(nil), h.Checks...)
+	s.hires[h.Tenant+"/"+h.ID] = h
+	return nil
+}
+
+// Hires implements ask.WorkStore: oldest first.
+func (s *Store) Hires(_ context.Context, tenant string) ([]ask.Hire, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []ask.Hire{}
+	for _, h := range s.hires {
+		if h.Tenant == tenant {
+			h.Checks = append([]ask.HireCheck(nil), h.Checks...)
+			out = append(out, h)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].At.Before(out[j].At) || out[i].At.Equal(out[j].At) && out[i].ID < out[j].ID
+	})
+	return out, nil
+}

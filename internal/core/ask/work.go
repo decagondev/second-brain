@@ -117,6 +117,12 @@ type WorkItem struct {
 	Objective string   `json:"objective,omitempty"`
 	Chain     []string `json:"chain,omitempty"`
 	Shared    []string `json:"shared,omitempty"`
+	// Routed is the job agent's item a head routed this one to, and Via, on that item, the
+	// head that routed it (SB-7503); its accepted result comes back to the head's item.
+	Routed string `json:"routed,omitempty"`
+	Via    string `json:"via,omitempty"`
+	// QueueTold is its agent's person and owner told its queue is behind (SB-7507).
+	QueueTold bool `json:"queue_told,omitempty"`
 }
 
 // HeadQuestion is a head's one question to its person.
@@ -145,6 +151,9 @@ type StandIn struct {
 	User   string    `json:"user"`
 	Email  string    `json:"email"`
 	At     time.Time `json:"at"`
+	// Cover is a manager covering a vacant seat until Until (SB-7505).
+	Cover bool      `json:"cover,omitempty"`
+	Until time.Time `json:"until,omitempty"`
 }
 
 // StandInAsk asks a role's holder to let its head work as them.
@@ -176,6 +185,9 @@ type WorkStore interface {
 	PutAct(ctx context.Context, a AgentAct) error
 	GetAct(ctx context.Context, tenant, id string) (AgentAct, bool, error)
 	ActsIn(ctx context.Context, tenant, space string) ([]AgentAct, error)
+	// Hires are the hirings of job agents (SB-7504).
+	PutHire(ctx context.Context, h Hire) error
+	Hires(ctx context.Context, tenant string) ([]Hire, error)
 	PutAutonomy(ctx context.Context, a Autonomy) error
 	Autonomies(ctx context.Context, tenant string) ([]Autonomy, error)
 	PutCorrection(ctx context.Context, c CorrectionTally) error
@@ -205,7 +217,7 @@ func StandInFor(space string, m RoleMeta, active []string, consents []StandIn, u
 		return StandIn{}, false
 	}
 	for _, c := range consents {
-		if c.Space == space && c.Role == m.Name && c.Email == active[0] && c.User == user {
+		if !c.Cover && c.Space == space && c.Role == m.Name && c.Email == active[0] && c.User == user {
 			return c, true
 		}
 	}
@@ -218,6 +230,9 @@ type Head struct {
 	Email, User        string
 	ReportsTo          string
 	AnswerWithin       int
+	// Covering is a vacant seat's agent working as the manager who covers it (SB-7505): one
+	// tap per act, no grants.
+	Covering bool
 }
 
 // WhyHeadPaused is a head paused in its space (kill scope agent:NAME@SPACE): its items wait,
@@ -246,8 +261,8 @@ func (x Stewards) headRoles(ctx context.Context, name string) ([]RoleMeta, error
 	return out, nil
 }
 
-// HeadOf is the head of role in space name (the first role that names one, for ""), and
-// why it can't work when it can't: LAW-37 at every step.
+// HeadOf is the head or job agent of role in space name (the first role that names a head,
+// for ""), and why it can't work when it can't: LAW-37 at every step.
 func (x Stewards) HeadOf(ctx context.Context, name, role string) (Head, string, error) {
 	roles, err := x.headRoles(ctx, name)
 	if err != nil {
@@ -255,7 +270,7 @@ func (x Stewards) HeadOf(ctx context.Context, name, role string) (Head, string, 
 	}
 	var m *RoleMeta
 	for i := range roles {
-		if role == "" || roles[i].Name == role {
+		if role == "" && IsHead(roles[i].Agent) || role != "" && roles[i].Name == role {
 			m = &roles[i]
 			break
 		}
@@ -263,26 +278,55 @@ func (x Stewards) HeadOf(ctx context.Context, name, role string) (Head, string, 
 	if m == nil {
 		return Head{}, "no role here names a head", nil
 	}
+	return x.headOf(ctx, name, *m, true)
+}
+
+// headOf is role m's agent as it works now: only an agent the release has, a job agent only
+// once a named person hired it (SB-7504, when hired is true), as the role's one active
+// holder who let it, or, for a vacant seat, the manager who covers it (SB-7505).
+func (x Stewards) headOf(ctx context.Context, name string, m RoleMeta, hired bool) (Head, string, error) {
 	active, _, err := x.activeHolders(ctx, m.Holders)
 	if err != nil {
 		return Head{}, "", err
 	}
 	h := Head{Space: name, Role: m.Name, Agent: m.Agent, ReportsTo: m.ReportsTo, AnswerWithin: m.AnswerWithin}
+	if !IsStaff(m.Agent) {
+		return h, "the role names " + m.Agent + ", which this release doesn't have", nil
+	}
 	if x.Agent.AgentPaused != nil && x.Agent.AgentPaused(m.Agent, name) { // SB-7306: Pause on the control room
 		return h, WhyHeadPaused, nil
 	}
-	if len(active) != 1 {
-		return h, "the role " + m.Name + " has no single active holder", nil
-	}
 	if x.Work == nil || x.Owner == nil {
 		return h, "this cell keeps no stand-ins", nil
+	}
+	if hired && IsJob(m.Agent) {
+		hi, err := x.hiredFor(ctx, name, m.Name, m.Agent)
+		if err != nil {
+			return Head{}, "", err
+		}
+		if hi == nil {
+			return h, WhyNotHired, nil
+		}
 	}
 	cs, err := x.Work.StandIns(ctx, x.Agent.Tenant)
 	if err != nil {
 		return Head{}, "", fmt.Errorf("%w: work: %v", ErrUnavailable, err)
 	}
+	if len(active) == 0 { // a vacant seat: its manager may cover it (SB-7505)
+		c, ok, err := x.coverFor(ctx, name, m, cs)
+		if err != nil {
+			return Head{}, "", err
+		}
+		if ok {
+			h.Email, h.User, h.Covering = c.Email, c.User, true
+			return h, "", nil
+		}
+	}
+	if len(active) != 1 {
+		return h, "the role " + m.Name + " has no single active holder", nil
+	}
 	var lookErr error
-	si, ok := StandInFor(name, *m, active, cs, func(email string) (string, bool) {
+	si, ok := StandInFor(name, m, active, cs, func(email string) (string, bool) {
 		id, ok, err := x.Owner(ctx, email)
 		if err != nil {
 			lookErr = err
@@ -298,6 +342,9 @@ func (x Stewards) HeadOf(ctx context.Context, name, role string) (Head, string, 
 	h.Email, h.User = si.Email, si.User
 	return h, "", nil
 }
+
+// WhyNotHired is a job agent no one has hired for its role yet (SB-7504).
+const WhyNotHired = "no one has hired its agent for this role yet"
 
 // headScope is the head's person as a scope in its space now; ok false when they aren't
 // active, which stops the head.
@@ -428,7 +475,9 @@ func (x Stewards) workOn(ctx context.Context, w *WorkItem) error {
 	if !ok {
 		return x.stopHead(ctx, w, "its person isn't active")
 	}
-	w.State = WorkWorking
+	if done, err := x.staffFirst(ctx, w, h); err != nil || done { // SB-7503, SB-7507
+		return err
+	}
 	var docs []string
 	if w.Precedent == "" && w.Answer == "" && w.Procedure == "" { // SB-7302: triage by code, a procedure first
 		proc, err := x.procedureFor(hctx, s, w.Space, w.From, w.Category)
@@ -467,6 +516,9 @@ func (x Stewards) workOn(ctx context.Context, w *WorkItem) error {
 	}
 	if w.Answer != "" {
 		q += "\n\nMy person said: " + w.Answer // the person's own words, never a document (LAW-09)
+	}
+	if q, err = x.withJobBrief(ctx, h, q); err != nil {
+		return err
 	}
 	resp, err := x.Agent.Ask(hctx, s, Request{Agent: agentOf(h.Agent), Question: q, Documents: docs})
 	if err != nil {
@@ -764,6 +816,9 @@ func (x Stewards) AcceptEdited(ctx context.Context, s tenancy.Scope, id string, 
 	if err := x.putWork(ctx, &w); err != nil {
 		return WorkItem{}, err
 	}
+	if err := x.routedBack(ctx, w); err != nil { // SB-7503
+		return WorkItem{}, err
+	}
 	if err := x.draftPrecedent(ctx, s, w); err != nil {
 		return WorkItem{}, err
 	}
@@ -931,6 +986,9 @@ type WorkView struct {
 	Question  *HeadQuestion `json:"question,omitempty"`
 	Result    *WorkResult   `json:"result,omitempty"`
 	At        time.Time     `json:"at"`
+	// Routed and Via link a head's item and its job agent's (SB-7503).
+	Routed string `json:"routed,omitempty"`
+	Via    string `json:"via,omitempty"`
 }
 
 // WorkBoard is GET /v1/spaces/NAME/work.
@@ -965,7 +1023,7 @@ func (x Stewards) sourceOpen(ctx context.Context, s tenancy.Scope, w WorkItem, s
 // view is w as s sees it: names of people only for the stewards and those people.
 func (x Stewards) view(w WorkItem, steward bool, mine map[string]bool) WorkView {
 	v := WorkView{ID: w.ID, Space: w.Space, Head: w.Head, From: w.From, Title: w.Title, State: w.State, Due: w.Due, CostUSD: w.CostUSD,
-		Outcome: w.Outcome, Procedure: w.Procedure, Run: w.Run, Precedent: w.Precedent, Parent: w.Parent, At: w.At}
+		Outcome: w.Outcome, Procedure: w.Procedure, Run: w.Run, Precedent: w.Precedent, Parent: w.Parent, At: w.At, Routed: w.Routed, Via: w.Via}
 	if steward || anyIn(w.WaitsOn, mine) {
 		v.WaitsOn = w.WaitsOn
 		v.Question = w.Question
@@ -1219,6 +1277,14 @@ func (x Stewards) SweepWork(ctx context.Context, now time.Time) ([]WorkNotice, e
 		if w.State == WorkQueued {
 			if err := x.workOn(ctx, &w); err != nil {
 				return nil, err
+			}
+			if x.overdueQueue(w, now) && !w.QueueTold { // SB-7507: told once, nothing moved
+				w.QueueTold = true
+				if err := x.putWork(ctx, &w); err != nil {
+					return nil, err
+				}
+				to := append(x.usersOf(ctx, []string{h.Email}), x.agentOwners(ctx, w.Head)...)
+				out = append(out, WorkNotice{To: uniq(to), Text: "The " + w.Head + " queue in " + w.Space + " is behind: " + QueueOptions + ".", Key: w.Space + "/" + w.Head + "/queue/" + w.ID})
 			}
 			continue
 		}

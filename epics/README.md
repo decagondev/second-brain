@@ -78,7 +78,7 @@ summary: Epics, waves, slices and tickets.
 | W71 Agents That Follow the Book | 7 | 0 | 0 | Planned 2026-11-29 with the user (E72), built: rules agents can't break, procedures an agent runs, a head for a role, work items, ask a person mid-run, how we did it last time, each procedure passes before an agent runs it ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W72 One Orchestrator, Every Department | 7 | 0 | 0 | Planned 2026-11-29 with the user (E73), built: the orchestrator, a head for every department, talk to it anywhere, heads hand work across, the operator's morning, the control room, rehearse before you hand over ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)) |
 | W73 Agents That Act | 5 | 1 | 0 | Planned 2026-11-29 with the user (E74), built: grants, autonomy you earn, a hold and an undo, a second pair of eyes, the first things agents may do, corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)); SB-7405's vendor tools wait for real accounts |
-| W74 An Agent for Every Job | 0 | 0 | 7 | Planned 2026-11-30 with the user (E75): The job catalogue, A job description it works from, Heads route to their team, Hire an agent, Cover an empty seat, The AI staff on the org chart, Workload ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
+| W74 An Agent for Every Job | 7 | 0 | 0 | Planned 2026-11-30 with the user (E75), built: The job catalogue, A job description it works from, Heads route to their team, Hire an agent, Cover an empty seat, The AI staff on the org chart, Workload ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | W75 Act Wherever the Work Is | 0 | 0 | 7 | Planned 2026-11-30 with the user (E76): Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | W76 The Company Runs on Its Staff | 0 | 0 | 6 | Planned 2026-11-30 with the user (E77): Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1283,13 +1283,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7501](E75-an-agent-for-every-job/SB-7501-job-catalogue.md) | S74.1 | E75 | The job catalogue | Open |
-| [SB-7502](E75-an-agent-for-every-job/SB-7502-job-description.md) | S74.1 | E75 | A job description it works from | Open |
-| [SB-7503](E75-an-agent-for-every-job/SB-7503-heads-route.md) | S74.1 | E75 | Heads route to their team | Open |
-| [SB-7504](E75-an-agent-for-every-job/SB-7504-hire-an-agent.md) | S74.2 | E75 | Hire an agent | Open |
-| [SB-7505](E75-an-agent-for-every-job/SB-7505-cover-a-seat.md) | S74.2 | E75 | Cover an empty seat | Open |
-| [SB-7506](E75-an-agent-for-every-job/SB-7506-staff-on-chart.md) | S74.3 | E75 | The AI staff on the org chart | Open |
-| [SB-7507](E75-an-agent-for-every-job/SB-7507-workload.md) | S74.3 | E75 | Workload | Open |
+| [SB-7501](E75-an-agent-for-every-job/SB-7501-job-catalogue.md) | S74.1 | E75 | The job catalogue | Done |
+| [SB-7502](E75-an-agent-for-every-job/SB-7502-job-description.md) | S74.1 | E75 | A job description it works from | Done |
+| [SB-7503](E75-an-agent-for-every-job/SB-7503-heads-route.md) | S74.1 | E75 | Heads route to their team | Done |
+| [SB-7504](E75-an-agent-for-every-job/SB-7504-hire-an-agent.md) | S74.2 | E75 | Hire an agent | Done |
+| [SB-7505](E75-an-agent-for-every-job/SB-7505-cover-a-seat.md) | S74.2 | E75 | Cover an empty seat | Done |
+| [SB-7506](E75-an-agent-for-every-job/SB-7506-staff-on-chart.md) | S74.3 | E75 | The AI staff on the org chart | Done |
+| [SB-7507](E75-an-agent-for-every-job/SB-7507-workload.md) | S74.3 | E75 | Workload | Done |
 
 ### W75 Act Wherever the Work Is
 

@@ -55,9 +55,9 @@ func TestSelfARuleThatLetsUnknownPassIsCaught(t *testing.T) {
 	})
 }
 
-// SB-7301, SB-7304: a planner that keeps a head that doesn't work, or a handoff check that
-// lets a chain grow, is caught.
-func TestSelfDelegationPastTwoLevelsIsCaught(t *testing.T) {
+// SB-7301, SB-7304, SB-7503: a planner that keeps a head that doesn't work, a handoff check that
+// lets a chain grow, or a job agent that passes work on, is caught.
+func TestSelfDelegationPastThreeLevelsIsCaught(t *testing.T) {
 	failsSomewhere(t, "a plan to a head that doesn't work", func(r *rand.Rand) error {
 		return law38(r, Delegator{MayHand: ask.MayHand, Plan: func(ctx context.Context, m ports.Model, s tenancy.Scope, in string, heads []ask.Head, now time.Time, z *time.Location) ([]ask.WorkPlanItem, error) {
 			items, err := ask.PlanWorkItems(ctx, m, s, in, heads, now, z)
@@ -66,6 +66,16 @@ func TestSelfDelegationPastTwoLevelsIsCaught(t *testing.T) {
 	})
 	failsSomewhere(t, "a chain that grows", func(r *rand.Rand) error {
 		return law38(r, Delegator{Plan: ask.PlanWorkItems, MayHand: func(chain []string, to string) bool { return true }}, RealLentGate)
+	})
+	failsSomewhere(t, "a job agent that passes work on", func(r *rand.Rand) error { // SB-7503
+		return law38(r, Delegator{Plan: ask.PlanWorkItems, MayHand: ask.MayHand, MayRoute: func(from, to string) bool {
+			return ask.MayRoute(from, to) || ask.IsJob(from) && ask.IsJob(to)
+		}}, RealLentGate)
+	})
+	failsSomewhere(t, "a job agent that hands to a head", func(r *rand.Rand) error {
+		return law38(r, Delegator{Plan: ask.PlanWorkItems, MayHand: ask.MayHand, MayHandFrom: func(agent string, chain []string, to string) bool {
+			return ask.MayHand(chain, to)
+		}}, RealLentGate)
 	})
 }
 

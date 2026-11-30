@@ -176,6 +176,11 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "health_check": // SB-7007
 		s.HealthCheck = c.oneOf(v, f, []string{"quarterly"})
 		return
+	case "max_working": // SB-7507
+		if s.MaxWorking = c.intIn(v, f, 1, MaxMaxWorking); s.MaxWorking == DefaultMaxWorking {
+			s.MaxWorking = 0 // one form for the default, so Format reads back the same
+		}
+		return
 	}
 	s.Rhythms = c.rhythms(v, f)
 }
@@ -224,6 +229,9 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.HealthCheck != "" { // SB-7007
 		out += fmt.Sprintf("    health_check: %s%s", sp.HealthCheck, nl)
+	}
+	if sp.MaxWorking != 0 { // SB-7507
+		out += fmt.Sprintf("    max_working: %d%s", sp.MaxWorking, nl)
 	}
 	if sp.Onboarding != nil {
 		out += fmt.Sprintf("    onboarding: %t%s", *sp.Onboarding, nl)
@@ -378,3 +386,9 @@ func (c *checker) contractFolders(v *node, f string) []string {
 	}
 	return out
 }
+
+// DefaultMaxWorking and MaxMaxWorking bound a space's max_working (SB-7507).
+const (
+	DefaultMaxWorking = 5
+	MaxMaxWorking     = 50
+)

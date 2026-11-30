@@ -59,6 +59,13 @@ func (a Agent) headDept(ctx context.Context, s tenancy.Scope, name string) (Depa
 	if !found || sp.Template != d.Template {
 		return Department{}, fmt.Errorf("%w: %s runs only in a %s space", ErrInvalid, name, d.Template)
 	}
+	return a.agentAllowed(ctx, s, d)
+}
+
+// agentAllowed checks that head or job agent d isn't killed and that the policy kernel lets
+// it run for this scope.
+func (a Agent) agentAllowed(ctx context.Context, s tenancy.Scope, d Department) (Department, error) {
+	name := d.Name
 	if a.AgentKilled == nil || a.AgentKilled(name) {
 		return Department{}, ErrKilled
 	}
@@ -70,9 +77,10 @@ func (a Agent) headDept(ctx context.Context, s tenancy.Scope, name string) (Depa
 	return d, nil
 }
 
-// agentOf is the agent a head's draft asks with: its bundled head, else the ask agent.
+// agentOf is the agent a head's or job agent's draft asks with: its bundled agent, else the
+// ask agent.
 func agentOf(head string) string {
-	if IsHead(head) {
+	if IsStaff(head) {
 		return head
 	}
 	return ""

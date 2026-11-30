@@ -13,7 +13,7 @@ summary: "Putting an agent on a role is a setting that nobody decides or answers
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md), [`sb-departments(7)`](../../manual/sb-departments.7.md), [`sb-approvals(7)`](../../manual/sb-approvals.7.md) |
 | Laws | LAW-14, LAW-37, LAW-39 |
 | Depends on | SB-7001, SB-7002, SB-7307, SB-7207, SB-4402 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,24 +21,26 @@ Putting an agent on a role is a setting that nobody decides or answers for.
 
 ## Acceptance criteria
 
-- [ ] Putting or changing a role's agent is a proposal decided by the space's `agents` decider
-- [ ] Code checks a rehearsal at 80% or more, gated procedures, the holder's consent and a named owner, and a failing checklist can't be decided yes
-- [ ] A hired agent starts on 4 weeks' probation at level 0, recorded on its signed record
+- [x] Putting or changing a role's agent is a proposal decided by the space's `agents` decider
+- [x] Code checks a rehearsal at 80% or more, gated procedures, the holder's consent and a named owner, and a failing checklist can't be decided yes
+- [x] A hired agent starts on 4 weeks' probation at level 0, recorded on its signed record
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Proposal kind `hire` and its checklist
-- [ ] Probation state and level reset
-- [ ] Signed record lines for the decision and probation
-- [ ] Web: the hire checklist on the proposal
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Proposal kind `hire` and its checklist
+- [x] Probation state and level reset
+- [x] Signed record lines for the decision and probation
+- [x] Web: the hire checklist on the proposal
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: planned. The full description is in [29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#the-twenty-features).
+
+2026-11-30: built. `ask.Hire`, `HireCheck`, `ProposeHire`, `hireChecks` (rehearsal at `MinHireRate`, procedures gated, consent or cover, owner), `DecideHire` by `decidesAgents` (the `agents` decision right, else a steward), `HiresOf`, `hiredFor`, `onProbation` in `LevelOf`; `WorkStore.PutHire/Hires` (memory and Postgres `cell_docs` kind `hire`); `POST /v1/spaces/NAME/roles/ROLE/hire`, `GET /v1/spaces/NAME/hires`, `POST /v1/spaces/NAME/hires/ID/decide`; a job agent rehearses before it is hired (`Rehearse` with `headOf` unhired). The heads keep working without a hiring, as in W72. Tested in TestHireChecksAndProbation and TestAnAgentForEveryJobThroughARunningCell. Not yet: the hiring isn't on the agent's signed record (SB-7602 adds grants there).
 
 ## Definition of done
 

@@ -82,6 +82,8 @@ type RoleView struct {
 	Responsibilities []string `json:"responsibilities,omitempty"`
 	// Under are the roles that report to it, nested.
 	Under []RoleView `json:"under,omitempty"`
+	// Agent is the role's agent, marked as AI (SB-7506).
+	Agent *RoleAgent `json:"agent,omitempty"`
 }
 
 // RolesResponse is GET /v1/spaces/NAME/roles.
@@ -103,6 +105,13 @@ func (x Stewards) Roles(ctx context.Context, s tenancy.Scope, name string) (Role
 	}
 	out := RolesResponse{Space: name, Roles: []RoleView{}, Hidden: hidden}
 	var flat []RoleView
+	steward := map[string]bool{}
+	for _, r := range recs {
+		if _, seen := steward[r.space]; !seen {
+			_, _, notSteward := x.steward(ctx, s, r.space)
+			steward[r.space] = notSteward == nil
+		}
+	}
 	for _, r := range recs {
 		m, ok := ParseRole(r.c.Text, r.c.SourceID)
 		if !ok {
@@ -125,9 +134,15 @@ func (x Stewards) Roles(ctx context.Context, s tenancy.Scope, name string) (Role
 		if text, whole, err := x.Agent.wholeDoc(ctx, s, r.c); err != nil {
 			return out, err
 		} else if whole {
-			for _, mm := range listItemRe.FindAllStringSubmatch(bodyOf(text), 20) {
-				v.Responsibilities = append(v.Responsibilities, strings.TrimSpace(mm[1]))
+			for i, rr := range Responsibilities(text) { // SB-7502: without their marks
+				if i == 20 {
+					break
+				}
+				v.Responsibilities = append(v.Responsibilities, rr.Text)
 			}
+		}
+		if v.Agent, err = x.roleAgent(ctx, r.space, m, steward[r.space]); err != nil {
+			return out, err
 		}
 		flat = append(flat, v)
 	}

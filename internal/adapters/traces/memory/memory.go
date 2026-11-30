@@ -56,6 +56,7 @@ type Store struct {
 	grants      map[string]ask.Grant           // tenant/id (SB-7401)
 	acts        map[string]ask.AgentAct        // tenant/id (SB-7401)
 	autonomy    map[string]ask.Autonomy        // tenant/SPACE/HEAD/ACTION (SB-7402)
+	hires       map[string]ask.Hire            // tenant/id (SB-7504)
 	corrections map[string]ask.CorrectionTally // tenant/SPACE/WORD (SB-7406)
 	// Now stamps conversations for retention; nil is time.Now.
 	Now func() time.Time

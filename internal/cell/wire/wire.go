@@ -742,7 +742,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			return true, nil // no active user has it: they left, or were deprovisioned (SB-2201)
 		}, Evals: c.Traces, Feedback: c.Traces, Marks: c.Traces, Replies: c.Traces, Claimant: c.claimant,
 		StartItems: func(name string) []string { return m.Effective(name).StartHere }, Members: c.noteReaders(m),
-		Children: m.Children, Policies: c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },
+		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, Policies: c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },
 		Parent: func(name string) string { return m.Spaces[name].Parent }, StewardPeople: c.stewardPeople(m),
 		BudgetShare: c.budgetShare,                                      // SB-4503
 		Actions:     c.Traces,                                           // SB-4504

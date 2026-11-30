@@ -38,7 +38,7 @@ func TestAgentsFollowTheBookThroughARunningCell(t *testing.T) {
 		"Pay/payments.md":        "# Payment terms\n\nWe guarantee payment of every freight invoice within five days.\n",
 		"Pay/rules/guarantee.md": "---\ntype: rule\nowner: role:payables\napplies_to: heads\nnever_words: [guarantee]\n---\n# No guarantees\n\nAn agent never guarantees anything on the company's behalf.\n",
 		"Pay/rules/broken.md":    "---\ntype: rule\nowner: role:payables\napplies_to: head-sales\ncolour_at_most: blue\n---\n# Broken rule\n\nThis rule names no check.\n",
-		"Pay/roles/payables.md":  "---\ntype: role\nholders: kim@acme.example\nagent: head-payables\n---\n# Payables\n",
+		"Pay/roles/payables.md":  "---\ntype: role\nholders: kim@acme.example\nagent: head-finance\n---\n# Payables\n",
 		"Fin/secret/plan.md":     "---\ntype: procedure\n---\n# Secret plan\n\n1. Do the secret thing [agent]\n",
 	}
 	for path, text := range files {

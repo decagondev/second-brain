@@ -50,6 +50,15 @@ when {
    resource.name == "head-legal" || resource.name == "head-it-security" || resource.name == "head-operations" || resource.name == "head-executive")
 };
 
+// The job agents (SB-7501): read-only like a head, each only in a space of its own template
+// (the generic job agent in any department's space), only as the person it stands in for
+// (LAW-37) and only once hired (SB-7504); tenant policies may narrow them by group or space.
+permit (principal, action == Action::"use_agent", resource is Agent)
+when {
+  principal.tenant == resource.tenant && resource has enabled && resource.enabled && !resource.consequential &&
+  (resource.name like "job-*" || resource.name == "job")
+};
+
 // Stewards (SB-1201): a member of one of a space's stewards groups may propose a change to
 // that space; the kernel puts the asker's groups, as group:NAME, in context.groups.
 permit (principal, action == Action::"propose_space", resource is SpaceConfig)

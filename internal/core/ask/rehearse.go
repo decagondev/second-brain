@@ -66,6 +66,15 @@ func (x Stewards) Rehearse(ctx context.Context, s tenancy.Scope, name, role stri
 	if err != nil {
 		return Rehearsal{}, err
 	}
+	if why == WhyNotHired { // SB-7504: a job agent rehearses before anyone hires it
+		if m, _, found, merr := x.roleMeta(ctx, name, role); merr != nil {
+			return Rehearsal{}, merr
+		} else if found {
+			if h, why, err = x.headOf(ctx, name, m, false); err != nil {
+				return Rehearsal{}, err
+			}
+		}
+	}
 	if why != "" {
 		return Rehearsal{}, fmt.Errorf("%w: the head can't rehearse: %s", ErrInvalid, why)
 	}
@@ -126,6 +135,9 @@ func (x Stewards) Rehearse(ctx context.Context, s tenancy.Scope, name, role stri
 // headPrompt is the prompt a head answers with.
 func headPrompt(agent string) string {
 	if d, ok := Heads[agent]; ok {
+		return d.Prompt
+	}
+	if d, ok := Jobs[agent]; ok {
 		return d.Prompt
 	}
 	return "answer"

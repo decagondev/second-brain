@@ -121,3 +121,13 @@ func (t Traces) PutCorrection(ctx context.Context, c ask.CorrectionTally) error 
 func (t Traces) Corrections(ctx context.Context, tenant string) ([]ask.CorrectionTally, error) {
 	return list[ask.CorrectionTally](ctx, t.Pool, tenant, "correction", "", "id")
 }
+
+// PutHire implements ask.WorkStore (SB-7504): by who proposed it and its space.
+func (t Traces) PutHire(ctx context.Context, h ask.Hire) error {
+	return put(ctx, t.Pool, h.Tenant, "hire", h.ID, meta{at: h.At, user: h.By, space: h.Space}, h, false)
+}
+
+// Hires implements ask.WorkStore.
+func (t Traces) Hires(ctx context.Context, tenant string) ([]ask.Hire, error) {
+	return list[ask.Hire](ctx, t.Pool, tenant, "hire", "", "at, id")
+}

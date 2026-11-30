@@ -37,6 +37,28 @@ describe("who does what", () => {
     expect(calls).toContain(`POST /v1/spaces/ops/roles/payroll-owner/questions {"text":"When is payday?"}`);
   });
 
+  it("marks a role's agent as AI and covers a vacant seat", async () => {
+    // SB-7505, SB-7506 in the web UI.
+    const calls: string[] = [];
+    const fetcher: Fetch = async (u, init) => {
+      calls.push(`${init?.method ?? "GET"} ${u}`);
+      if (init?.method === "PUT") return json({ space: "fin", role: "ap-clerk", covering: true });
+      return json({ space: "fin", hidden: 0, vacant: 1, roles: [{ cite: "docs:c@1", name: "controller", title: "Controller", space: "fin", holders: ["kim@acme.example"], agent: { name: "head-finance", mark: "AI", status: "working", stands_in: "kim@acme.example" }, under: [{ cite: "docs:ap@1", name: "ap-clerk", title: "AP clerk", space: "fin", holders: [], vacant: true, agent: { name: "job-accounts-payable", mark: "AI", status: "not_working", does: "matches invoices" } }] }] });
+    };
+    const { container } = render(<RolesCard space="fin" fetcher={fetcher} />);
+    await act(async () => {});
+    const head = screen.getByLabelText("The agent for Controller");
+    expect(head.textContent).toContain("AI");
+    expect(head.textContent).toContain("works as kim@acme.example");
+    expect(screen.getByLabelText("The agent for AP clerk").textContent).toContain("not working");
+    expect(await violations(container)).toEqual([]);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Cover the seat of AP clerk" }));
+    });
+    expect(calls).toContain("PUT /v1/me/agents/fin/ap-clerk/cover");
+    expect(screen.getByRole("status").textContent).toContain("You cover AP clerk for 30 days");
+  });
+
   it("starts a procedure", async () => {
     const calls: string[] = [];
     const fetcher: Fetch = async (u, init) => {

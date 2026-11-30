@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 W74: An Agent for Every Job
+
+**Wave/slice:** W74 / S74.1 to S74.3 (SB-7501 to SB-7507) · **Status:** Done
+
+**What:** Beside the twelve heads, the release ships three job agents for each department template, `job-NAME`, each with its own prompt, eval suite and owner group, and a generic `job` agent that is given its role's job description before the work. A role's responsibilities may carry `[procedure: NAME]`, `[triggers: …]` and `[person]`, and code shows each one's coverage: the agent does it, drafts it, or a person does it. A head routes an item to a job agent of its space or a team below whose responsibility takes it; the job agent works as its own role's person, never routes or hands on, and its accepted result comes back to the head's item (LAW-38 amended to three levels). A job agent works only once hired: a steward proposes it, code runs the checklist (a rehearsal at 80%, gated procedures, its person's consent, an owner), and who decides `agents` decides it; it starts on 28 days' probation at level 0. A vacant seat's agent can keep working as the manager who covers it, one tap per act and no grants. The chart marks every role's agent as AI with its status, levels and owner, and names whom it stands in for only to stewards; who's who lists the staff. Each agent works at most `max_working` items at once, the control room shows the queues, and an overdue queue tells its person and owner once.
+
+**Why this way:** One generalist head per department can't be an agent for every job, but a new prompt per company would break "agents are definitions in the release bundle"; a catalogue plus one generic agent whose instruction is the role's own job description covers both, and the job description is the owner's instruction set the way a procedure is, never a document read while working. Routing is assignment, not delegation: the item keeps its chain and the job agent can pass nothing on, so the depth is bounded by a check the law tests directly. Hiring is a decision with numbers in front of the decider, and probation is enforced in `LevelOf`, the one place every act reads its level. A covering manager is just another person the agent stands in for, so LAW-37 needs no change; the level cap and the grant refusal sit where acts and grants are made. Capacity counts items in hand (open and with nothing made yet), because an item waiting for its person to accept costs the agent nothing.
+
+**Learned:** `HeadOf(name, "")` picked the first role naming any agent, which would have made a job role a space's head; it now picks heads only, and the orchestrator's list of working heads skips job roles. A job agent has to rehearse before it is hired, so `Rehearse` asks for the role's agent without the hiring check. The chart showed responsibilities with their new marks, so it now shows their text only. `retired` was already in the web catalog, as a document's state.
+
+**Laws:** LAW-09, LAW-12, LAW-14, LAW-28, LAW-35, LAW-37, LAW-38 (amended: three levels), LAW-39. Every law test is green except LAW-23, as before.
+
 ## 2026-11-29 W73: Agent acts on the tool bus
 
 **Wave/slice:** W73 / S73.1 (SB-7401, SB-7403, SB-7405) · **Status:** Done (SB-7405 still In review: real vendor accounts)

@@ -284,7 +284,36 @@ A **head** is the agent a role names (`agent: NAME`, sb-departments(7), A head f
 
 **Rehearsals** (SB-7307). `POST /v1/spaces/NAME/heads/rehearse { "role"? }`, for the space's stewards and the role's holder, replays the space's requests of the last 30 days that a person answered (at most 50) through its head as shadow runs (SB-4704), as the head's person: nothing is queued, sent or kept. Code gives each a verdict: `ask` (the head's draft cites nothing), `blocked` (a rule of the space would block it; no one is told), `agree` (it cites a document the person's reply cited) or `differ`. The record, `{ "id", "space", "head", "role", "by", "at", "from", "cases", "agree", "asks", "blocked", "differ", "rate", "items": [{ "ref", "verdict" }] }`, holds counts and ids only; `GET /v1/spaces/NAME/heads/rehearsals` lists them for members.
 
-**Delegation is two levels** (LAW-38). The orchestrator delegates to heads; a head's item may be handed across once; nobody delegates further, and agents don't hold conversations with each other.
+**Delegation is three levels** (LAW-38, amended by SB-7503). The orchestrator delegates to heads; a head routes an item to a job agent of its department or hands it to another head once; a job agent never routes, hands off or delegates; and agents don't hold conversations with each other.
+
+### Job agents (SB-7501 to SB-7507)
+
+**The job catalogue** (SB-7501). Beside the heads, the bundle ships three **job agents** for each template, `job-NAME`, each with its own prompt (`internal/core/prompts/set/job-NAME.md`), eval suite (`agent-job-NAME`) and owner group (`group:TEMPLATE-jobs`), and the generic **`job`** agent (suite `agent-job`):
+
+| Template | Job agents |
+|---|---|
+| engineering | `job-on-call-triage`, `job-release-coordinator`, `job-docs-maintainer` |
+| product | `job-feedback-analyst`, `job-spec-drafter`, `job-launch-coordinator` |
+| design | `job-design-ops`, `job-research-synthesis`, `job-design-system-check` |
+| sales | `job-account-research`, `job-sales-ops`, `job-deal-desk` |
+| marketing | `job-content-drafter`, `job-campaign-ops`, `job-brand-review` |
+| support | `job-triage`, `job-knowledge-base`, `job-escalations` |
+| people | `job-onboarding`, `job-recruiting-coordinator`, `job-policy-helpdesk` |
+| finance | `job-accounts-payable`, `job-close-accountant`, `job-expense-review` |
+| legal | `job-contract-intake`, `job-obligations`, `job-nda-triage` |
+| it-security | `job-helpdesk`, `job-access-review`, `job-vendor-security` |
+| operations | `job-procurement-intake`, `job-vendor-coordinator`, `job-facilities` |
+| executive | `job-executive-assistant`, `job-board-pack`, `job-okr-tracker` |
+
+A role names one (`agent: job-accounts-payable`, sb-departments(7), Roles and the accountability chart); a name the release doesn't have never works. A job agent runs only in a space of its template, the generic `job` agent in any department's space, and, like a head, only as the person it stands in for (LAW-37). The generic agent is given its role's **job description** before the work, as the role's owner wrote it, the way a procedure step is given its step: it does only what that lists, and only drafts a line marked `[person]`; nothing it reads while it works is ever an instruction (LAW-09). `sb agents lint` checks that a job agent's prompt says the rules are checked by code, that it asks its person when unsure, and what is always a person's.
+
+**Heads route to their team** (SB-7503). Before it triages an item itself, a head looks for a role of its space, or of a team below it, whose job agent works now and one of whose responsibilities' `[triggers: ...]` take the item, and **routes** the item there: a new item done as that role's person, with `parent` and `via` (the head), while the head's item waits with `routed`. When the job agent's person accepts its result, the head's item is done with it. A job agent never routes, hands off (`POST /v1/me/work/ID/hand` answers `EINVAL`) or delegates.
+
+**Hiring** (SB-7504). A job agent works in a role only once it is **hired** there: a steward proposes it (`POST /v1/spaces/NAME/roles/ROLE/hire { "agent" }`) and the holder of the space's `agents` decision right (sb-departments(7), Who decides what; by default a steward) decides it (`POST /v1/spaces/NAME/hires/ID/decide { "yes" }`). Code runs the checklist when it is proposed and again when it is decided: the latest rehearsal of that agent in that role agrees at least **80%** (`POST /v1/spaces/NAME/heads/rehearse { "role" }` rehearses a job agent before it is hired), every procedure its responsibilities name has passed its gate, its person agreed (or a manager covers the seat) and its definition names an owner. A yes with a failing check is refused (`EINVAL`). A hired agent is on **probation** for 28 days, at level 0 for every action whatever it earned elsewhere; a new hire for the same role retires the one before. `GET /v1/spaces/NAME/hires` lists the hirings, `{ "id", "space", "role", "agent", "state": "proposed"|"hired"|"declined"|"retired", "by", "at", "checks": [{ "name", "ok", "why"? }], "decided_by"?, "decided"?, "probation"?, "retired"? }`, for members. The heads keep working without a hiring, as before.
+
+**Cover an empty seat** (SB-7505). While a role has no active holder, the one holder of the role it `reports_to` may press **Cover this seat** (`PUT /v1/me/agents/SPACE/ROLE/cover`, audited `cover`, 30 days; `DELETE` ends it). The role's agent then works as that manager, reads nothing they couldn't, asks them, and acts at level 1 at most: every act waits for their tap, and a grant can't be signed for it. The cover stops at its next step when a holder is named, it ends, or the manager leaves or no longer holds their role.
+
+**Workload** (SB-7507). Each head and job agent works at most `max_working` items of a space at once (sb-space(5), 5 by default); an item is in hand while it is open and has made nothing yet, and the rest stay queued. The control room's `workload` lists each agent's `{ "space", "agent", "max_working", "queued", "in_hand", "waiting_on_people", "oldest_queued_days", "avg_queued_days" }`. When an agent's oldest queued item is past its due date or a working day old, its person and its owner are told once, with what they can do: raise `max_working`, hire the same job onto a second role, or hand the queue to a person. Nothing is reassigned by itself.
 
 ### Agents that act (SB-7401 to SB-7406)
 
@@ -360,7 +389,7 @@ Agents reach a model only through the gateway's `Model` port ([ADR-0019](../docs
 
 ## LAWS
 
-LAW-37 An agent stands in for one person and never reaches past them; LAW-38 delegation is two levels and visible; LAW-39 acting is granted, never assumed; LAW-40 a rule is checked by code before anything leaves ([sb-laws(7)](sb-laws.7.md#law-37)).
+LAW-37 An agent stands in for one person and never reaches past them; LAW-38 delegation is three levels and visible; LAW-39 acting is granted, never assumed; LAW-40 a rule is checked by code before anything leaves ([sb-laws(7)](sb-laws.7.md#law-37)).
 
 [LAW-04](sb-laws.7.md#law-04), [LAW-09](sb-laws.7.md#law-09), [LAW-10](sb-laws.7.md#law-10), [LAW-14](sb-laws.7.md#law-14).
 

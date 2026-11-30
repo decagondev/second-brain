@@ -52,6 +52,11 @@ func (x Stewards) LevelOf(ctx context.Context, space, head, action string) (int,
 	if x.Work == nil {
 		return 0, nil
 	}
+	if IsJob(head) { // SB-7504: on probation, draft only
+		if p, err := x.onProbation(ctx, space, head); err != nil || p {
+			return 0, err
+		}
+	}
 	as, err := x.Work.Autonomies(ctx, x.Agent.Tenant)
 	if err != nil {
 		return 0, fmt.Errorf("%w: autonomy: %v", ErrUnavailable, err)

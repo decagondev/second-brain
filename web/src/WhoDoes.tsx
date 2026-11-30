@@ -17,9 +17,39 @@ interface Role {
   vacant?: boolean;
   responsibilities?: string[];
   under?: Role[];
+  agent?: RoleAgent;
 }
 
-function RoleList({ roles, onAsk }: { roles: Role[]; onAsk: (r: Role) => void }) {
+// A role's agent on the chart, marked as AI (SB-7506).
+interface RoleAgent {
+  name: string;
+  mark: string;
+  status: string;
+  why?: string;
+  owner?: string;
+  does?: string;
+  stands_in?: string;
+}
+
+// statusText is an agent's status in the reader's language.
+function statusText(status: string): string {
+  switch (status) {
+    case "working":
+      return t("working");
+    case "probation":
+      return t("on probation");
+    case "covering":
+      return t("covering an empty seat");
+    case "paused":
+      return t("paused");
+    case "retired":
+      return t("retired");
+    default:
+      return t("not working");
+  }
+}
+
+function RoleList({ roles, onAsk, onCover }: { roles: Role[]; onAsk: (r: Role) => void; onCover: (r: Role) => void }) {
   return (
     <ul>
       {roles.map((r) => (
@@ -32,6 +62,18 @@ function RoleList({ roles, onAsk }: { roles: Role[]; onAsk: (r: Role) => void })
           <button type="button" onClick={() => onAsk(r)} aria-label={t("Ask {role}", { role: r.title })}>
             {t("Ask this role")}
           </button>
+          {r.agent && (
+            <p className="meta" aria-label={t("The agent for {role}", { role: r.title })}>
+              <span className="mark">{r.agent.mark}</span> {r.agent.name} · {statusText(r.agent.status)}
+              {r.agent.does && ` · ${r.agent.does}`}
+              {r.agent.stands_in && ` · ${t("works as {person}", { person: r.agent.stands_in })}`}{" "}
+              {r.vacant && r.agent.status !== "covering" && (
+                <button type="button" onClick={() => onCover(r)} aria-label={t("Cover the seat of {role}", { role: r.title })}>
+                  {t("Cover this seat")}
+                </button>
+              )}
+            </p>
+          )}
           {r.responsibilities && r.responsibilities.length > 0 && (
             <ul aria-label={t("What {role} is responsible for", { role: r.title })}>
               {r.responsibilities.map((x) => (
@@ -39,7 +81,7 @@ function RoleList({ roles, onAsk }: { roles: Role[]; onAsk: (r: Role) => void })
               ))}
             </ul>
           )}
-          {r.under && r.under.length > 0 && <RoleList roles={r.under} onAsk={onAsk} />}
+          {r.under && r.under.length > 0 && <RoleList roles={r.under} onAsk={onAsk} onCover={onCover} />}
         </li>
       ))}
     </ul>
@@ -62,6 +104,15 @@ export function RolesCard({ space, fetcher = fetch }: { space: string; fetcher?:
       live = false;
     };
   }, [base, fetcher]);
+  // SB-7505: the manager of a vacant role covers its seat for 30 days.
+  async function cover(r: Role) {
+    try {
+      await call(fetcher, "PUT", `/v1/me/agents/${encodeURIComponent(r.space)}/${encodeURIComponent(r.name)}/cover`);
+      setStatus(t("You cover {role} for 30 days; its agent asks you, and every act waits for your tap.", { role: r.title }));
+    } catch {
+      setStatus(t("Only the one holder of the role it reports to can cover this seat."));
+    }
+  }
   async function send() {
     if (!asking) return;
     try {
@@ -77,7 +128,7 @@ export function RolesCard({ space, fetcher = fetch }: { space: string; fetcher?:
   return (
     <section aria-label={t("Who does what")} className="start">
       <h2>{t("Who does what")}</h2>
-      <RoleList roles={d.roles} onAsk={setAsking} />
+      <RoleList roles={d.roles} onAsk={setAsking} onCover={(r) => void cover(r)} />
       {d.vacant > 0 && <p className="meta overdue">{tn(d.vacant, "{n} role has no holder; its work goes to the stewards.", "{n} roles have no holder; their work goes to the stewards.")}</p>}
       {d.hidden > 0 && <p className="refused">{tn(d.hidden, "{n} role is not shown because you can't open it.", "{n} roles are not shown because you can't open them.")}</p>}
       {asking && (

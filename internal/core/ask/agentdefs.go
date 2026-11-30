@@ -261,10 +261,13 @@ var (
 	asksPerson  = regexp.MustCompile(`(?i)your person is asked|ask(s)? (your|its) person`)
 )
 
-// lintHead checks a head's prompt (SB-7302): it says the company's rules are checked by code,
-// and that its person is asked when it is unsure.
+var alwaysPerson = regexp.MustCompile(`(?i)always a person`)
+
+// lintHead checks a head's or job agent's prompt (SB-7302, SB-7501): it says the company's
+// rules are checked by code and that its person is asked when it is unsure, and a job
+// agent's says what it always leaves to a person.
 func lintHead(lb LintBundle, d AgentDef) []LintProblem {
-	if !IsHead(d.Name) || lb.Prompt == nil {
+	if !IsStaff(d.Name) || lb.Prompt == nil {
 		return nil
 	}
 	b, ok := lb.Prompt(d.Prompt)
@@ -278,6 +281,9 @@ func lintHead(lb LintBundle, d AgentDef) []LintProblem {
 	}
 	if !asksPerson.Match(b) {
 		out = append(out, LintProblem{File: pfile, Line: 1, Rule: "head", Msg: d.Name + ": a head's prompt says it asks its person when unsure"})
+	}
+	if IsJob(d.Name) && !alwaysPerson.Match(b) {
+		out = append(out, LintProblem{File: pfile, Line: 1, Rule: "job", Msg: d.Name + ": a job agent's prompt says what is always a person's"})
 	}
 	return out
 }

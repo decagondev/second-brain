@@ -40,6 +40,9 @@ func (x Stewards) HandWork(ctx context.Context, s tenancy.Scope, id, to string) 
 	if to == w.Space {
 		return WorkItem{}, fmt.Errorf("%w: hand it to another department's head", ErrInvalid)
 	}
+	if !IsHead(w.Head) { // LAW-38: a job agent never hands work on; its person decides
+		return WorkItem{}, fmt.Errorf("%w: a job agent never hands work on: take it over or ask the head", ErrInvalid)
+	}
 	h, why, err := x.HeadOf(ctx, to, "")
 	if err != nil {
 		return WorkItem{}, err
@@ -51,7 +54,7 @@ func (x Stewards) HandWork(ctx context.Context, s tenancy.Scope, id, to string) 
 	if len(chain) == 0 {
 		chain = []string{w.Space}
 	}
-	if !MayHand(chain, to) { // LAW-38: two levels, one handoff, no loops
+	if !MayHandFrom(w.Head, chain, to) { // LAW-38: one handoff between heads, no loops
 		return w, x.askBoth(ctx, w, h)
 	}
 	objective := w.Objective
@@ -229,6 +232,8 @@ type ControlRoom struct {
 	Rules   map[string]int `json:"rules_blocked"`
 	Saved   MinutesSaved   `json:"minutes_saved"`
 	Hidden  int            `json:"hidden"`
+	// Workload is each head's and job agent's queue now (SB-7507).
+	Workload []AgentLoad `json:"workload"`
 }
 
 // HeadRow is one head's work this month.
@@ -328,6 +333,7 @@ func (l Legwork) ControlRoom(ctx context.Context, s tenancy.Scope, paused func(a
 		return out.Heads[i].Space+out.Heads[i].Head < out.Heads[j].Space+out.Heads[j].Head
 	})
 	sort.Slice(out.Waiting, func(i, j int) bool { return out.Waiting[i].Age > out.Waiting[j].Age })
+	out.Workload = x.Workload(items, now, l.Zone)
 	return out, nil
 }
 
