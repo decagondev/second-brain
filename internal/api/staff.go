@@ -29,9 +29,13 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/work/{id}/consult", h.consultWork)          // SB-7906
 	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/delegate", h.delegate) // SB-8004
 	mux.HandleFunc("GET /v1/me/acts/delegated", h.delegated)
-	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/briefing", h.briefing) // SB-8005
-	mux.HandleFunc("GET /v1/spaces/{name}/relied", h.spaceRead("relied"))     // SB-8003
-	mux.HandleFunc("GET /v1/spaces/{name}/staffing", h.spaceRead("staffing")) // SB-8007
+	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/briefing", h.briefing)   // SB-8005
+	mux.HandleFunc("GET /v1/spaces/{name}/relied", h.spaceRead("relied"))       // SB-8003
+	mux.HandleFunc("GET /v1/spaces/{name}/staffing", h.spaceRead("staffing"))   // SB-8007
+	mux.HandleFunc("GET /v1/spaces/{name}/missing", h.spaceRead("missing"))     // SB-8205
+	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/readiness", h.readiness) // SB-8207
+	mux.HandleFunc("GET /v1/me/capture", h.myCaptures)                          // SB-8206
+	mux.HandleFunc("POST /v1/me/capture/{id}", h.answerCapture)
 	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/cover", h.cover)
 	mux.HandleFunc("DELETE /v1/me/agents/{space}/{role}/cover", h.cover)
 }
@@ -282,6 +286,46 @@ func (h Questions) delegated(w http.ResponseWriter, r *http.Request) {
 	h.k().out().ok(w, "", map[string]any{"acts": out})
 }
 
+// readiness is how ready a role is, for a member (SB-8207).
+func (h Questions) readiness(w http.ResponseWriter, r *http.Request) {
+	h.roleRead(w, r, func(ctx context.Context, s tenancy.Scope, name, role string) (any, error) {
+		return h.Service.RoleReadiness(ctx, s, name, role)
+	})
+}
+
+// myCaptures are the caller's open questions from roles they left (SB-8206).
+func (h Questions) myCaptures(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	out, err := h.Service.MyCaptures(r.Context(), s)
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", map[string]any{"captures": out})
+}
+
+// answerCapture confirms the caller's answers, or declines (SB-8206).
+func (h Questions) answerCapture(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	var body ask.CaptureRequest
+	if !decode(r, &body) {
+		h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body must be JSON with answers or decline."))
+		return
+	}
+	view, drafted, err := h.Service.AnswerCapture(r.Context(), s, r.PathValue("id"), body)
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", map[string]any{"capture": view, "drafted": drafted})
+}
+
 // briefing is a holder's first week in a role (SB-8005).
 func (h Questions) briefing(w http.ResponseWriter, r *http.Request) {
 	h.roleRead(w, r, func(ctx context.Context, s tenancy.Scope, name, role string) (any, error) {
@@ -298,9 +342,12 @@ func (h Questions) spaceRead(what string) http.HandlerFunc {
 		}
 		var out any
 		var err error
-		if what == "relied" {
+		switch what {
+		case "relied":
 			out, err = h.Service.Relied(r.Context(), s, r.PathValue("name"))
-		} else {
+		case "missing":
+			out, err = h.Service.Missing(r.Context(), s, r.PathValue("name"))
+		default:
 			out, err = h.Service.Staffing(r.Context(), s, r.PathValue("name"))
 		}
 		if err != nil {

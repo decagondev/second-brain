@@ -179,6 +179,12 @@ func TestOutlookCalendar(t *testing.T) {
 	if evs, err := c.Events(context.Background(), "acme-logistics", "lee@acme.example", from, from.Add(time.Hour)); err != nil || len(evs) != 0 {
 		t.Fatalf("lee %+v %v", evs, err)
 	}
+	// SB-8202: an out-of-office event says so, with its end.
+	f.Events["sam@acme.example"] = append(f.Events["sam@acme.example"], graphtest.Event{ID: "oof", Subject: "Away", Start: "2026-11-30T00:00:00.0000000", End: "2026-12-04T00:00:00.0000000", ShowAs: "oof"})
+	evs, err = c.Events(context.Background(), "acme-logistics", "sam@acme.example", from, from.Add(24*time.Hour))
+	if err != nil || len(evs) != 2 || evs[0].OutOfOffice || !evs[1].OutOfOffice || !evs[1].End.Equal(from.AddDate(0, 0, 4)) {
+		t.Fatalf("out of office %+v %v", evs, err)
+	}
 }
 
 // SB-5907: a shared mailbox's first read starts from now; a new message comes with its

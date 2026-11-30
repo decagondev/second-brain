@@ -8,6 +8,7 @@ import (
 	"example.com/second-brain/internal/adapters/connectors/gcal"
 	"example.com/second-brain/internal/adapters/connectors/gcal/caltest"
 	"example.com/second-brain/internal/adapters/connectors/gdrive"
+	"example.com/second-brain/internal/core/ask"
 )
 
 // SB-4202: the calendar as the cell wires it, through the service account with the
@@ -41,5 +42,33 @@ func TestEventsReadsOnlyThePersonsOwnCalendar(t *testing.T) {
 	c.Tokens = sa2
 	if evs, err := c.Events(context.Background(), "acme-logistics", "eve@acme-logistics.example", from, to); err != nil || len(evs) != 0 || m["denied"] != 1 {
 		t.Fatalf("someone the delegation doesn't cover: %+v %v %v", evs, err, m)
+	}
+}
+
+// SB-8202: an out-of-office event in a Google calendar says so, and makes its owner away
+// until it ends.
+func TestAGoogleOutOfOfficeEventMakesItsOwnerAway(t *testing.T) {
+	f := caltest.New()
+	defer f.Server.Close()
+	at := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)
+	f.Put("ann@acme-logistics.example", caltest.Event{ID: "away", Title: "Away", Start: at, End: at.AddDate(0, 0, 4), OutOfOffice: true})
+	f.Put("ann@acme-logistics.example", caltest.Event{ID: "e1", Title: "Carrier review", Start: at.Add(10 * time.Hour)})
+	sa := &gdrive.ServiceAccount{Key: func(context.Context) (string, error) { return f.KeyJSON(), nil }, HTTP: f.Server.Client(), Now: time.Now, Scope: gcal.Scope}
+	c := &gcal.Calendar{Base: f.Base(), Tokens: sa, HTTP: f.Server.Client(), Metrics: calCount{}, Sleep: func(context.Context, time.Duration) error { return nil }}
+	evs, err := c.Events(context.Background(), "acme-logistics", "ann@acme-logistics.example", at.Add(-time.Hour), at.Add(24*time.Hour))
+	if err != nil || len(evs) != 2 {
+		t.Fatalf("events: %+v %v", evs, err)
+	}
+	away := 0
+	for _, e := range evs {
+		if e.OutOfOffice {
+			away++
+			if !e.End.Equal(at.AddDate(0, 0, 4)) {
+				t.Fatalf("its end: %+v", e)
+			}
+		}
+	}
+	if away != 1 || !ask.AwayFrom(evs, at.AddDate(0, 0, 2)) || ask.AwayFrom(evs, at.AddDate(0, 0, 5)) {
+		t.Fatalf("away: %d %+v", away, evs)
 	}
 }

@@ -16,7 +16,7 @@ import { ClarifyView } from "./Clarify";
 import { StartHere, WhatChanged, WhosWho } from "./Start";
 import { Goals, PoliciesToRead, Requests, TeamUpdates } from "./Company";
 import { IssuesCard, RaiseIssue, ScorecardCard } from "./RunWeek";
-import { DutiesCard, ProceduresCard, RolesCard, StaffingCard } from "./WhoDoes";
+import { CaptureCard, DutiesCard, ProceduresCard, RolesCard, StaffingCard } from "./WhoDoes";
 import { PlanCard } from "./Strategy";
 import { DecideCard, HealthCheckCard } from "./Decide";
 import { AskRecords, ControlsCard, OperatingCard, SetupCard } from "./Prove";
@@ -746,6 +746,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {tab === "questions" && <MorningBrief fetcher={fetcher} />}
         {tab === "questions" && <MyAgents fetcher={fetcher} />}
         {tab === "questions" && <DutiesCard fetcher={fetcher} />}
+        {tab === "questions" && <CaptureCard fetcher={fetcher} />}
         {tab === "questions" && <QuestionsView fetcher={fetcher} />}
       </div>
       <div role="tabpanel" id={`${base}-panel-handover`} aria-labelledby={`${base}-tab-handover`} hidden={tab !== "handover"}>

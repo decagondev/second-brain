@@ -373,7 +373,8 @@ type StaffingLine struct {
 	Triggers   int      `json:"responsibilities_with_triggers"`
 	Minutes    int      `json:"minutes_declared"`
 	Open       int      `json:"open_items"`
-	Suggest    string   `json:"suggest,omitempty"` // a job agent of the release
+	Missing    int      `json:"missing_this_month,omitempty"` // SB-8205
+	Suggest    string   `json:"suggest,omitempty"`            // a job agent of the release
 	SuggestWhy string   `json:"suggest_why,omitempty"`
 }
 
@@ -414,6 +415,12 @@ func (x Stewards) staffing(ctx context.Context, name string) (StaffingList, erro
 			return StaffingList{}, fmt.Errorf("%w: work: %v", ErrUnavailable, err)
 		}
 	}
+	now := x.Now().UTC()
+	month := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	missingNow, err := x.missing(ctx, name, month, month.AddDate(0, 1, 0)) // SB-8205
+	if err != nil {
+		return StaffingList{}, err
+	}
 	for _, r := range cand {
 		m, ok := ParseRole(r.c.Text, r.c.SourceID)
 		if !ok || m.Agent != "" {
@@ -441,6 +448,11 @@ func (x Stewards) staffing(ctx context.Context, name string) (StaffingList, erro
 		for _, w := range items {
 			if w.Role == m.Name && w.Open() {
 				l.Open++
+			}
+		}
+		for _, ml := range missingNow {
+			if ml.Role == m.Name {
+				l.Missing += ml.Total
 			}
 		}
 		best := 0.0

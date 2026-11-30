@@ -103,3 +103,27 @@ func TestSelfActsWithNothingToGoOnAreCaught(t *testing.T) {
 		return law43(r, d)
 	})
 }
+
+func TestSelfStaffNumbersByPersonAreCaught(t *testing.T) {
+	failsSomewhere(t, "a count that splits a duty's lines", func(r *rand.Rand) error {
+		d := RealMissingCounter
+		d.Lines = func(space string, evs []ask.MissingEvent) []ask.MissingLine {
+			out := ask.MissingLines(space, evs)
+			if len(out) > 0 {
+				out = append(out, out[0]) // one line twice, as if per person
+			}
+			return out
+		}
+		return law44(r, d)
+	})
+	failsSomewhere(t, "a view that names a holder", func(r *rand.Rand) error {
+		d := RealMissingCounter
+		d.Views = append(d.Views, struct {
+			Lines []struct {
+				Role   string `json:"role"`
+				Holder string `json:"holder"`
+			} `json:"lines"`
+		}{})
+		return law44(r, d)
+	})
+}

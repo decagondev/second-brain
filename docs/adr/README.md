@@ -34,6 +34,7 @@ An ADR records one decision, the alternatives we rejected and the consequences w
 | [ADR-0023](ADR-0023-microsoft-365.md) | Microsoft 365 is reached through Graph adapters built with the standard library, read-only | Proposed (plan, W58) |
 | [ADR-0024](ADR-0024-atlassian.md) | Confluence and Jira are reached through adapters built with the standard library, read-only, and Notion stays out | Proposed (plan, W61) |
 | [ADR-0025](ADR-0025-files-code-support.md) | Box, Dropbox, GitLab, Zendesk and public sites are reached through adapters built with the standard library, read-only, and ServiceNow and Salesforce wait | Proposed (plan, W64) |
+| [ADR-0026](ADR-0026-write-scopes.md) | The agents' write tools use each vendor's narrowest write scope, on the spaces that allow them, and each needs its own adapter proved on a sandbox | Proposed (plan, W81) |
 
 ## Sign-off (SB-014)
 

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/url"
+	"time"
 )
 
 // Exchange is one step of the recording script and its raw answer (SB-6002).
@@ -52,6 +53,11 @@ func (c *Client) Script(ctx context.Context, drives []string, person, mailbox st
 	if person != "" {
 		get("user-groups", "/users/"+url.PathEscape(person)+"/transitiveMemberOf")
 		get("user-manager", "/users/"+url.PathEscape(person)+"/manager")
+		// SB-8202: their next 30 days, where an out-of-office event says showAs "oof".
+		from := time.Now().UTC().Truncate(24 * time.Hour)
+		q := url.Values{"startDateTime": {from.Format(time.RFC3339)}, "endDateTime": {from.Add(30 * 24 * time.Hour).Format(time.RFC3339)},
+			"$select": {"id,subject,bodyPreview,start,end,showAs,attendees,isCancelled,responseStatus"}}
+		get("calendar-view", "/users/"+url.PathEscape(person)+"/calendarView?"+q.Encode())
 	}
 	if mailbox != "" {
 		get("mailbox-delta", "/users/"+url.PathEscape(mailbox)+"/mailFolders/inbox/messages/delta")

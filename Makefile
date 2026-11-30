@@ -92,6 +92,7 @@ proofs: tools          ## TLC + Alloy, then mutation checks (SB-011..013, SB-705
 docs:                  ## build the site and check every link (SB-002, SB-009)
 	$(PY) tools/site/build.py
 	$(PY) tools/check/links.py site
+	$(PY) tools/check/site_current.py   # the committed site keeps up with the waves (SB-8204)
 diagrams:              ## render every Mermaid diagram headless (SB-009; needs playwright + npm)
 	$(PY) tools/check/diagrams.py site
 web:                   ## web UI: typecheck, tests (LAW-14 rendering, axe) and build; needs Node 22 (SB-307)

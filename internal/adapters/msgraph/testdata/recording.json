@@ -141,6 +141,61 @@
           }
         ]
       }
+    },
+    {
+      "step": "calendar-view",
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "id": "AAMkAGI3ZTc1LWE2NjEtNDQ3NC04OTk3LTBhOGVlODhiYzQ0MgBGAAA",
+            "subject": "Xxx xx xxxxxx",
+            "bodyPreview": "",
+            "showAs": "oof",
+            "isCancelled": false,
+            "responseStatus": {
+              "response": "organizer"
+            },
+            "start": {
+              "dateTime": "2026-12-07T00:00:00.0000000",
+              "timeZone": "UTC"
+            },
+            "end": {
+              "dateTime": "2026-12-11T00:00:00.0000000",
+              "timeZone": "UTC"
+            },
+            "attendees": []
+          },
+          {
+            "id": "AAMkAGI3ZTc1LWE2NjEtNDQ3NC04OTk3LTBhOGVlODhiYzQ0MgBGAAB",
+            "subject": "Xxxxxx xxxxxx",
+            "bodyPreview": "Xxxxxx",
+            "showAs": "busy",
+            "isCancelled": false,
+            "responseStatus": {
+              "response": "organizer"
+            },
+            "start": {
+              "dateTime": "2026-12-01T10:00:00.0000000",
+              "timeZone": "UTC"
+            },
+            "end": {
+              "dateTime": "2026-12-01T11:00:00.0000000",
+              "timeZone": "UTC"
+            },
+            "attendees": [
+              {
+                "emailAddress": {
+                  "address": "ana.kowal@beta-freight.example"
+                },
+                "status": {
+                  "response": "accepted"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

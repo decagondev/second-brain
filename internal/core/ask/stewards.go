@@ -106,6 +106,8 @@ type StewardQuestion struct {
 	// decide, answer), a decision to look at again or one to know, in their own (SB-7002 to
 	// SB-7005).
 	Proposal *ProposalMeta `json:"proposal,omitempty"`
+	// Capture is the questions put to a holder leaving a role (SB-8206).
+	Capture *Capture `json:"capture,omitempty"`
 	// Rule marks a company rule's notice to its owner that it blocked an agent's output
 	// (SB-7201); StandIn asks a role's holder to let its head work as them (SB-7203).
 	Rule    *RuleBlock  `json:"rule,omitempty"`

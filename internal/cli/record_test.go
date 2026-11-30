@@ -20,7 +20,7 @@ func TestRecordGraph(t *testing.T) {
 	cfg, _, _ := proveFixture(t, f)
 	out := filepath.Join(t.TempDir(), "rec.json")
 	code, stdout, errOut := run("record", "graph", "--config", cfg, "--out", out, "--person", "sam@acme.example", "--mailbox", "support@acme.example")
-	if code != 0 || !strings.Contains(stdout, "6 exchanges") {
+	if code != 0 || !strings.Contains(stdout, "7 exchanges") {
 		t.Fatalf("record: %d %q %q", code, stdout, errOut)
 	}
 	b, _ := os.ReadFile(out)
@@ -30,7 +30,7 @@ func TestRecordGraph(t *testing.T) {
 		}
 	}
 	var rec record.Recording
-	if err := json.Unmarshal(b, &rec); err != nil || len(rec.Exchanges) != 6 {
+	if err := json.Unmarshal(b, &rec); err != nil || len(rec.Exchanges) != 7 {
 		t.Fatalf("recording: %v %d", err, len(rec.Exchanges))
 	}
 	if err := record.CheckPeople(b); err != nil {

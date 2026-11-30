@@ -45,6 +45,8 @@ type Meeting struct {
 type Event struct {
 	ID, Subject, Body, Start string
 	Attendees                []string
+	// End and ShowAs (busy, unless "oof" for out of office) are as Graph gives them (SB-8202).
+	End, ShowAs string
 }
 
 // Message is one mail message in a mailbox.
@@ -399,8 +401,16 @@ func (f *Fake) calendar(w http.ResponseWriter, r *http.Request, m []string) {
 		for _, a := range e.Attendees {
 			at = append(at, map[string]any{"emailAddress": map[string]string{"address": a}, "status": map[string]string{"response": "accepted"}})
 		}
-		vals = append(vals, map[string]any{"id": e.ID, "subject": e.Subject, "bodyPreview": e.Body,
-			"start": map[string]string{"dateTime": e.Start, "timeZone": "UTC"}, "attendees": at})
+		show, end := e.ShowAs, e.End
+		if show == "" {
+			show = "busy"
+		}
+		if end == "" {
+			end = e.Start
+		}
+		vals = append(vals, map[string]any{"id": e.ID, "subject": e.Subject, "bodyPreview": e.Body, "showAs": show, "isCancelled": false,
+			"responseStatus": map[string]string{"response": "organizer"},
+			"start":          map[string]string{"dateTime": e.Start, "timeZone": "UTC"}, "end": map[string]string{"dateTime": end, "timeZone": "UTC"}, "attendees": at})
 	}
 	writeJSON(w, map[string]any{"value": vals})
 }
@@ -491,6 +501,10 @@ func Seeded() *Fake {
 		Content: []byte("The close moves to Tuesday."), Groups: []string{"g-fin"}, Links: []string{"organization"}})
 	f.Put("d1", Item{ID: "plan", Name: "plan.md", Path: "/Finance", Content: []byte("A plan."), Users: []string{"sam@acme.example"}})
 	f.Boxes["support@acme.example"] = []Message{{ID: "m1", From: "a@client.example", Subject: "invoice", Body: "please"}}
+	f.Events["sam@acme.example"] = []Event{ // SB-8202
+		{ID: "away", Subject: "Away", Start: "2026-12-07T00:00:00.0000000", End: "2026-12-11T00:00:00.0000000", ShowAs: "oof"},
+		{ID: "close", Subject: "Close review", Body: "agenda", Start: "2026-12-01T10:00:00.0000000", Attendees: []string{"ann@acme.example"}},
+	}
 	return f
 }
 

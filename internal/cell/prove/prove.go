@@ -64,6 +64,7 @@ var Runners = map[string]Runner{
 	"SB-5903": {"SB-5903", "graph-v1.0", entra},
 	"SB-5904": {"SB-5904", "botframework-v3", teams},
 	"SB-5905": {"SB-5905", "graph-v1.0", calendar},
+	"SB-8004": {"SB-8004", "graph-v1.0", outOfOffice}, // SB-8202
 	"SB-5906": {"SB-5906", "graph-v1.0", transcripts},
 	"SB-5907": {"SB-5907", "graph-v1.0", mailboxes},
 	"SB-2603": {"SB-2603", "mattermost-v4", chat},
@@ -329,6 +330,36 @@ func calendar(ctx context.Context, e Env, _ proof.Hasher) []proof.Criterion {
 		c.Counts["events"] = len(evs)
 		for _, ev := range evs {
 			c.Counts["attendees"] += len(ev.Attendees)
+		}
+		c.Pass = true
+	})}
+}
+
+// outOfOffice reads a person's next 30 days and counts the out-of-office events in them
+// (SB-8202): a holder's delegate taps only while one says they are away (SB-8004).
+func outOfOffice(ctx context.Context, e Env, _ proof.Hasher) []proof.Criterion {
+	return []proof.Criterion{timed("a person's out-of-office events read", func(c *proof.Criterion) {
+		if e.Graph == nil || e.Person == "" {
+			missing(c)
+			return
+		}
+		now := time.Now()
+		if e.Now != nil {
+			now = e.Now()
+		}
+		evs, err := (&msgraph.Calendar{Graph: e.Graph}).Events(ctx, e.Tenant, e.Person, now, now.Add(30*24*time.Hour))
+		if err != nil {
+			c.Counts["errors"] = 1
+			return
+		}
+		c.Counts["events"] = len(evs)
+		for _, ev := range evs {
+			if ev.OutOfOffice {
+				c.Counts["out_of_office"]++
+				if !ev.End.IsZero() {
+					c.Counts["with_end"]++
+				}
+			}
 		}
 		c.Pass = true
 	})}

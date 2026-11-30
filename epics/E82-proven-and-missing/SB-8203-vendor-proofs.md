@@ -38,6 +38,8 @@ The write tools for HubSpot, the support desks, documents and the code hosts run
 
 2026-11-30: proposed. The full description is in [31-close-prove-team.md](../../docs/31-close-prove-team.md#the-twenty-features).
 
+2026-11-30: ADR-0026 proposed: each write tool's narrowest scope, a write credential apart from the read connector's, one standard-library adapter per vendor, recorded on a sandbox and proved with `sb prove`. The rest waits: the cell runs every vendor write tool as one recorded tool (`wire.VendorTools`), so there is nothing yet to record against a sandbox; each adapter is built when its sandbox account exists.
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

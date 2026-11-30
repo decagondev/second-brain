@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 S81.2 and part of S81.1: What's Missing, Calendars and the Site
+
+**Wave/slice:** W81 / S81.2 (SB-8205 to SB-8207), S81.1 (SB-8202, SB-8204) · **Status:** Done; SB-8201 and SB-8203 open
+
+**What:** Code counts, per role and duty and month, what the staff had nothing to go on: acts relying on nothing, acts held by stale sources, and questions to a person. Stewards see the list, the holder of a duty that hit the wall three times is asked once to write it down, and LAW-44 says the staff's numbers count roles, never a person. When a role changes hands, the holder who left gets up to ten questions on what only they know; the answers they confirm become drafts for the stewards. Each role's readiness is shown with its evidence. Both calendar fakes now give out-of-office events, the Graph recording script reads the person's next 30 days and `sb prove SB-8004` counts their out-of-office events. The docs site was rebuilt through W80 (`b1d7fcd`), and `make docs` now fails when the committed site falls more than one wave behind.
+
+**Why this way:** Every count is keyed by role and duty, so the law can test that the same events from other people count the same, and walk the views for a field naming a person. A leaver's answer is published only by a steward after they confirm it, as LAW-30 asks of anything about a person. The site check reads the committed site through git, since `make docs` always builds a fresh one in the working tree; it allows the newest wave to lag, because the site is committed on its own after the wave's commit.
+
+**Learned:** The vendor write tools of SB-7603 to SB-7606 are one recorded tool in the cell, not adapters, so recording them against real sandboxes needs the adapters first. A rehearsal needs replayed requests, so hiring three job agents in one cell test means answering a request in each department first.
+
+**Laws:** LAW-03, LAW-12, LAW-14, LAW-29, LAW-30, LAW-35, LAW-44 (new). Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 W80: Close the Loops
 
 **Wave/slice:** W80 / S80.1 and S80.2 (SB-8101 to SB-8107) · **Status:** Done

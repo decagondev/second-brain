@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+Proven, and what's missing (SB-8202 to SB-8207): `GET /v1/spaces/NAME/missing`, for its stewards; `GET /v1/spaces/NAME/roles/ROLE/readiness`, for a member; `GET /v1/me/capture` and `POST /v1/me/capture/ID`, as the caller; staffing lines gain `missing_this_month` (sb-agents(7), Proven, and what's missing).
+
 Close the loops (SB-8101 to SB-8107): `GET /v1/admin/staffing`, for operators; roles on the chart gain `hirable`, for stewards; `GET /v1/me/agents` gains `delegate`, `GET /v1/me/roles` gains `duties`, `GET /v1/spaces/NAME/planning` gains `staffing`; `POST /v1/requests` answers with `by`, `stewards` and `question`; a holder may reply to and publish their own duty's procedure draft (sb-agents(7), Close the loops).
 
 The company learns (SB-8001 to SB-8007): `GET /v1/spaces/NAME/relied` and `GET /v1/spaces/NAME/staffing`, for its stewards; `PUT /v1/me/agents/SPACE/ROLE/delegate` and `GET /v1/me/acts/delegated`, as the caller; `GET /v1/spaces/NAME/roles/ROLE/briefing`, for the role's holders; acts gain `bound` and `delegate` (sb-agents(7), The company learns).

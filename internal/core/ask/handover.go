@@ -45,6 +45,13 @@ func (x Stewards) HandOver(ctx context.Context, name, role string, from, to []st
 			return fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
 		}
 	}
+	for _, email := range from { // SB-8206: what only the leaver knows, while they are still here
+		if s, ok := scopeOf(email); ok {
+			if err := x.draftCapture(ctx, s, name, role, email); err != nil {
+				return err
+			}
+		}
+	}
 	if len(from) == 0 || len(to) == 0 {
 		return nil
 	}

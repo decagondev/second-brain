@@ -282,7 +282,7 @@ A calendar isn't a source: nothing in it is indexed, answered from or kept. It i
 
 Tested against `caltest`, a recorded fake of the events endpoint and the token endpoint.
 
-**Outlook** (SB-5905). With sb-cell(5) `calendar.kind: outlook`, the calendar is read through Microsoft Graph with the cell's Graph client (`docs: sharepoint`, above; `Calendars.Read`): `GET /users/EMAIL/calendarView` for the window asked, at most 50, the person's own address only, never anyone else's. Each event's subject is its title, its body preview its agenda, and its attendees' addresses are matched to people through the directory (sb-identity(7), Entra ID). Cancelled events and those the person declined are left out, and a person Graph doesn't know reads no events. Tested against `graphtest`.
+**Outlook** (SB-5905). With sb-cell(5) `calendar.kind: outlook`, the calendar is read through Microsoft Graph with the cell's Graph client (`docs: sharepoint`, above; `Calendars.Read`): `GET /users/EMAIL/calendarView` for the window asked, at most 50, the person's own address only, never anyone else's. Each event's subject is its title, its body preview its agenda, and its attendees' addresses are matched to people through the directory (sb-identity(7), Entra ID). Cancelled events and those the person declined are left out, and a person Graph doesn't know reads no events. An event that shows the person as `oof` is out of office until its end (SB-8004), as Google's `eventType: outOfOffice` is; both fakes give such events, and the Graph fake is checked against the recording's `calendar-view` step (SB-8202). Tested against `graphtest`.
 
 ## MOCK CONNECTOR
 

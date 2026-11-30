@@ -13,7 +13,7 @@ summary: "Out of office has been tested on a copy of the stewards, never against
 | Manual | [`sb-cell(5)`](../../manual/sb-cell.5.md), [`sb-connector(3)`](../../manual/sb-connector.3.md) |
 | Laws | LAW-12, LAW-37 |
 | Depends on | SB-8004, SB-6001, SB-6002 |
-| Status | Open |
+| Status | In review |
 
 ## Why
 
@@ -27,7 +27,7 @@ Out of office has been tested on a copy of the stewards, never against a calenda
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
+- [x] Update the man pages listed above first (manual first, P2)
 - [ ] Recordings with `sb record`
 - [ ] `sb prove calendar` runner
 - [ ] Tests
@@ -37,6 +37,8 @@ Out of office has been tested on a copy of the stewards, never against a calenda
 ## Progress
 
 2026-11-30: proposed. The full description is in [31-close-prove-team.md](../../docs/31-close-prove-team.md#the-twenty-features).
+
+2026-11-30: built. `caltest.Event.OutOfOffice/End` (`eventType`, `end`), `graphtest.Event.ShowAs/End` with `showAs`, `end`, `isCancelled` and `responseStatus`, sam's events in `graphtest.Seeded`, the `calendar-view` step in `msgraph.Client.Script` and `testdata/recording.json`, `prove.outOfOffice` as `sb prove SB-8004`. Tested in TestAGoogleOutOfOfficeEventMakesItsOwnerAway, TestOutlookCalendar and TestFakeMatchesTheRecording. The recording's step is shaped from Graph's documented answer until `sb record graph` is run against a real tenant, and the company-learns cell test still sets away on a copy of the stewards. In review: a real calendar for `sb prove SB-8004`.
 
 ## Definition of done
 

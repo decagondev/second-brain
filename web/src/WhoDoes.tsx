@@ -284,6 +284,68 @@ export function DutiesCard({ fetcher = fetch }: { fetcher?: Fetch }) {
   );
 }
 
+interface Capture {
+  id: string;
+  space: string;
+  role: string;
+  questions: { n: number; question: string }[];
+}
+
+// Before you leave a role (SB-8206): the questions only you can answer. What you confirm
+// becomes a draft for the space's stewards, asked by you; declining sends nothing.
+export function CaptureCard({ fetcher = fetch }: { fetcher?: Fetch }) {
+  const [caps, setCaps] = useState<Capture[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    call(fetcher, "GET", "/v1/me/capture")
+      .then((x) => live && Array.isArray(x.captures) && setCaps(x.captures as Capture[]))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [fetcher]);
+  async function send(c: Capture, decline: boolean) {
+    const body = decline ? { decline: true } : { answers: c.questions.map((q) => ({ n: q.n, text: answers[`${c.id}/${q.n}`] ?? "" })).filter((a) => a.text.trim()) };
+    try {
+      const r = await call(fetcher, "POST", `/v1/me/capture/${encodeURIComponent(c.id)}`, body);
+      setCaps(caps.filter((x) => x.id !== c.id));
+      setStatus(decline ? t("Nothing was sent.") : tn(Number(r.drafted ?? 0), "{n} answer went to the stewards as a draft.", "{n} answers went to the stewards as drafts."));
+    } catch {
+      setStatus(t("Your answers couldn't be sent."));
+    }
+  }
+  if (caps.length === 0 && !status) return null;
+  return (
+    <section aria-label={t("Before you leave a role")} className="start">
+      <h2>{t("Before you leave a role")}</h2>
+      {caps.map((c) => (
+        <form
+          key={c.id}
+          aria-label={t("What only you know about {role} in {space}", { role: c.role, space: c.space })}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(c, false);
+          }}
+        >
+          <p className="meta">{t("What only you know about {role} in {space}", { role: c.role, space: c.space })}</p>
+          {c.questions.map((q) => (
+            <label key={q.n}>
+              {q.question} <textarea value={answers[`${c.id}/${q.n}`] ?? ""} onChange={(e) => setAnswers({ ...answers, [`${c.id}/${q.n}`]: e.target.value })} maxLength={4000} />
+            </label>
+          ))}
+          <button type="submit">{t("Send my answers")}</button>{" "}
+          <button type="button" onClick={() => void send(c, true)}>
+            {t("No, thanks")}
+          </button>
+        </form>
+      ))}
+      {status && <p role="status">{status}</p>}
+    </section>
+  );
+}
+
 interface Procedure {
   doc: string;
   title: string;

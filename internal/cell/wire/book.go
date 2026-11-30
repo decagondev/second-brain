@@ -155,7 +155,11 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
-	reviews = append(append(append(append(reviews, duties...), probations...), stale...), changes...)
+	missing, err := x.MissingNotices(ctx, now) // SB-8205: the month's first days
+	if err != nil {
+		return nil, err
+	}
+	reviews = append(append(append(append(append(reviews, duties...), probations...), stale...), changes...), missing...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
 	for _, n := range ns {

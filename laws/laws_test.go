@@ -673,3 +673,7 @@ func TestLAW42_AToolActsOnlyAsItWasDeclared(t *testing.T) {
 func TestLAW43_EveryActShowsWhatItReliedOn(t *testing.T) {
 	Check(t, "LAW-43", runs, func(r *rand.Rand) error { return law43(r, RealReliedActs) })
 }
+
+func TestLAW44_TheStaffsNumbersCountRolesNeverAPerson(t *testing.T) {
+	Check(t, "LAW-44", runs, func(r *rand.Rand) error { return law44(r, RealMissingCounter) })
+}

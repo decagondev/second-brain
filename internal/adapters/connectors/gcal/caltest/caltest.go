@@ -28,6 +28,9 @@ type Event struct {
 	Start                     time.Time
 	Attendees                 []string
 	Declined                  bool
+	// End and OutOfOffice are as Google gives them: eventType outOfOffice (SB-8202).
+	End         time.Time
+	OutOfOffice bool
 }
 
 // Fake is one Workspace's calendars.
@@ -176,8 +179,15 @@ func (f *Fake) list(w http.ResponseWriter, r *http.Request) {
 		if status == "" {
 			status = "confirmed"
 		}
-		items = append(items, map[string]any{"id": e.ID, "status": status, "summary": e.Title, "description": e.Agenda,
-			"start": map[string]string{"dateTime": e.Start.UTC().Format(time.RFC3339)}, "attendees": att})
+		kind, end := "default", e.End
+		if e.OutOfOffice {
+			kind = "outOfOffice"
+		}
+		if end.IsZero() {
+			end = e.Start.Add(time.Hour)
+		}
+		items = append(items, map[string]any{"id": e.ID, "status": status, "summary": e.Title, "description": e.Agenda, "eventType": kind,
+			"start": map[string]string{"dateTime": e.Start.UTC().Format(time.RFC3339)}, "end": map[string]string{"dateTime": end.UTC().Format(time.RFC3339)}, "attendees": att})
 	}
 	_ = json.NewEncoder(w).Encode(map[string]any{"items": items})
 }
