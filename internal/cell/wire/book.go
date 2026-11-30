@@ -151,7 +151,11 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
-	reviews = append(append(append(reviews, duties...), probations...), stale...)
+	changes, err := x.ProcedureChanges(ctx, now) // SB-8001: the month's first days
+	if err != nil {
+		return nil, err
+	}
+	reviews = append(append(append(append(reviews, duties...), probations...), stale...), changes...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
 	for _, n := range ns {
@@ -168,6 +172,15 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 		if err == nil && len(to) > 0 { // an owner group the directory doesn't have tells no one
 			out = append(out, notify.AgentAlert{Key: "cost-doubled/" + d.Month + "/" + d.Row.Space + "/" + d.Row.Agent, To: to,
 				Text: d.Text(), Agent: d.Row.Agent, Space: d.Row.Space})
+		}
+	}
+	lessons, err := x.JobLessons(ctx, now) // SB-8002: told to the job's owners once a month
+	if err != nil {
+		return nil, err
+	}
+	for _, l := range lessons {
+		if to, err := c.ownerUsers(ctx, l.Job); err == nil && len(to) > 0 {
+			out = append(out, notify.AgentAlert{Key: "job-lesson/" + l.Month + "/" + l.Job + "/" + l.Kind, To: to, Text: l.Text(), Agent: l.Job})
 		}
 	}
 	morning, err := c.mornings(ctx, now) // SB-7305
@@ -324,4 +337,18 @@ func consultOf(m manifest.Tenant) func(name string) bool {
 		c := m.Spaces[name].Consult
 		return c == nil || *c
 	}
+}
+
+// away says whether email's calendar shows them out of office at at (SB-8004): no calendar
+// says no.
+func (c *Cell) away(ctx context.Context, email string, at time.Time) (bool, error) {
+	cal := c.Parts().Legwork.Calendar
+	if cal == nil {
+		return false, nil
+	}
+	evs, err := cal.Events(ctx, c.Config.Tenant, email, at.AddDate(0, 0, -30), at.Add(time.Minute))
+	if err != nil {
+		return false, err
+	}
+	return ask.AwayFrom(evs, at), nil
 }

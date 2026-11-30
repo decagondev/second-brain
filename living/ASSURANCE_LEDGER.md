@@ -346,3 +346,4 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-11-30 | LAW-37 | Tested | SB-7801: an unhired head stops once the heads' window ends, and its items wait on its role's holder (TestFinishTheStaffThroughARunningCell) |
 | 2026-11-30 | LAW-43 | Stated, Tested | SB-7903, SB-7904: an act runs within a grant only when it relied on a procedure, rule, precedent or decision and none is stale (TestLAW43_EveryActShowsWhatItReliedOn, TestSelfActsWithNothingToGoOnAreCaught, TestAgentsThatKnowTheCompanyThroughARunningCell) |
 | 2026-11-30 | LAW-27 | Tested | SB-7906: a job agent's item asks another department's head as the item's person, at most twice, and the head asked can't ask on (TestAgentsThatKnowTheCompanyThroughARunningCell) |
+| 2026-11-30 | LAW-15 | Tested | SB-8004: a delegate's tap runs an act only while its person is away and named them, for exactly its payload, as its person (TestTheCompanyLearnsThroughARunningCell) |

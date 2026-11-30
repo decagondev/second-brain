@@ -145,13 +145,17 @@ func (c *Calendar) Events(ctx context.Context, _ string, email string, from, to 
 		return nil, nil
 	}
 	q := url.Values{"startDateTime": {from.UTC().Format(time.RFC3339)}, "endDateTime": {to.UTC().Format(time.RFC3339)},
-		"$select": {"id,subject,bodyPreview,start,attendees,isCancelled,responseStatus"}, "$top": {fmt.Sprint(MaxEvents)}}
+		"$select": {"id,subject,bodyPreview,start,end,showAs,attendees,isCancelled,responseStatus"}, "$top": {fmt.Sprint(MaxEvents)}}
 	evs, _, _, err := all[struct {
 		ID        string `json:"id"`
 		Subject   string `json:"subject"`
 		Body      string `json:"bodyPreview"`
 		Cancelled bool   `json:"isCancelled"`
-		Response  struct {
+		ShowAs    string `json:"showAs"` // oof: out of office (SB-8004)
+		End       struct {
+			DateTime string `json:"dateTime"`
+		} `json:"end"`
+		Response struct {
 			Response string `json:"response"`
 		} `json:"responseStatus"`
 		Start struct {
@@ -186,7 +190,11 @@ func (c *Calendar) Events(ctx context.Context, _ string, email string, from, to 
 				who = append(who, strings.ToLower(a.Email.Address))
 			}
 		}
-		out = append(out, ports.CalendarEvent{ID: e.ID, Title: e.Subject, Agenda: e.Body, Start: start.UTC(), Attendees: who})
+		ev := ports.CalendarEvent{ID: e.ID, Title: e.Subject, Agenda: e.Body, Start: start.UTC(), Attendees: who, OutOfOffice: e.ShowAs == "oof"}
+		if end, err := time.Parse("2006-01-02T15:04:05.9999999", e.End.DateTime); err == nil {
+			ev.End = end.UTC()
+		}
+		out = append(out, ev)
 	}
 	return out, nil
 }

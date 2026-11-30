@@ -158,6 +158,9 @@ type StandIn struct {
 	// Cover is a manager covering a vacant seat until Until (SB-7505).
 	Cover bool      `json:"cover,omitempty"`
 	Until time.Time `json:"until,omitempty"`
+	// Delegate is who taps for its person while they are out of office (SB-8004).
+	Delegate     string `json:"delegate,omitempty"`
+	DelegateUser string `json:"delegate_user,omitempty"`
 }
 
 // StandInAsk asks a role's holder to let its head work as them.
@@ -1221,11 +1224,23 @@ func (x Stewards) LetWork(ctx context.Context, s tenancy.Scope, name, role strin
 			return StandIn{}, fmt.Errorf("%w: only the role's one active holder may let its head work as them", ErrNotMember)
 		}
 		si := StandIn{ID: name + "/" + role, Tenant: x.Agent.Tenant, Space: name, Role: role, User: s.User(), Email: active[0], At: x.Now().UTC()}
+		cs, err := x.Work.StandIns(ctx, x.Agent.Tenant)
+		if err != nil {
+			return StandIn{}, fmt.Errorf("%w: work: %v", ErrUnavailable, err)
+		}
 		if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "access", Subject: "role:" + si.ID, State: "stand_in",
 			Reason: "agent " + m.Agent, Space: auditSpace(SpaceKey(name))}); err != nil {
 			return StandIn{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
 		}
-		return si, x.Work.PutStandIn(ctx, si)
+		for _, c := range cs { // SB-8004: a delegate the holder named stays
+			if c.ID == si.ID && c.User == si.User && !c.Cover {
+				si.Delegate, si.DelegateUser = c.Delegate, c.DelegateUser
+			}
+		}
+		if err := x.Work.PutStandIn(ctx, si); err != nil {
+			return StandIn{}, err
+		}
+		return si, x.draftBriefing(ctx, s, name, role) // SB-8005
 	}
 	return StandIn{}, fmt.Errorf("%w: space %s has no role %q with a head", ErrInvalid, name, role)
 }

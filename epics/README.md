@@ -83,7 +83,7 @@ summary: Epics, waves, slices and tickets.
 | W76 The Company Runs on Its Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E77), built: Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | W77 Finish the Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E78), built: Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings, Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W78 Agents That Know the Company | 7 | 0 | 0 | Planned 2026-11-30 with the user (E79), built: An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
-| W79 The Company Learns | 0 | 0 | 7 | Planned 2026-11-30 with the user (E80): Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
+| W79 The Company Learns | 7 | 0 | 0 | Planned 2026-11-30 with the user (E80), built: Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1353,10 +1353,10 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8001](E80-the-company-learns/SB-8001-procedures-improve.md) | S79.1 | E80 | Procedures that get better | Open |
-| [SB-8002](E80-the-company-learns/SB-8002-one-lesson.md) | S79.1 | E80 | One job, one lesson | Open |
-| [SB-8003](E80-the-company-learns/SB-8003-relied-on.md) | S79.1 | E80 | What the staff relies on | Open |
-| [SB-8004](E80-the-company-learns/SB-8004-cover-away.md) | S79.2 | E80 | Cover while you're away | Open |
-| [SB-8005](E80-the-company-learns/SB-8005-first-week.md) | S79.2 | E80 | A new holder's first week | Open |
-| [SB-8006](E80-the-company-learns/SB-8006-binding-decisions.md) | S79.3 | E80 | Decisions that bind the staff | Open |
-| [SB-8007](E80-the-company-learns/SB-8007-where-to-hire.md) | S79.3 | E80 | Where an agent would help next | Open |
+| [SB-8001](E80-the-company-learns/SB-8001-procedures-improve.md) | S79.1 | E80 | Procedures that get better | Done |
+| [SB-8002](E80-the-company-learns/SB-8002-one-lesson.md) | S79.1 | E80 | One job, one lesson | Done |
+| [SB-8003](E80-the-company-learns/SB-8003-relied-on.md) | S79.1 | E80 | What the staff relies on | Done |
+| [SB-8004](E80-the-company-learns/SB-8004-cover-away.md) | S79.2 | E80 | Cover while you're away | Done |
+| [SB-8005](E80-the-company-learns/SB-8005-first-week.md) | S79.2 | E80 | A new holder's first week | Done |
+| [SB-8006](E80-the-company-learns/SB-8006-binding-decisions.md) | S79.3 | E80 | Decisions that bind the staff | Done |
+| [SB-8007](E80-the-company-learns/SB-8007-where-to-hire.md) | S79.3 | E80 | Where an agent would help next | Done |

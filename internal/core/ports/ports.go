@@ -618,6 +618,10 @@ type CalendarEvent struct {
 	ID, Title, Agenda string
 	Start             time.Time
 	Attendees         []string // emails
+	// OutOfOffice is an event the calendar marks as its owner being away, until End
+	// (SB-8004); a calendar that can't say leaves it false.
+	OutOfOffice bool
+	End         time.Time
 }
 
 // Calendar reads a person's own calendar as them, read-only, by their directory email.

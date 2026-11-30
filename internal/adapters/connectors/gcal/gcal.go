@@ -46,12 +46,17 @@ var _ ports.Calendar = (*Calendar)(nil)
 type event struct {
 	ID          string `json:"id"`
 	Status      string `json:"status"`
+	EventType   string `json:"eventType"` // outOfOffice (SB-8004)
 	Summary     string `json:"summary"`
 	Description string `json:"description"`
 	Start       struct {
 		DateTime string `json:"dateTime"`
 		Date     string `json:"date"`
 	} `json:"start"`
+	End struct {
+		DateTime string `json:"dateTime"`
+		Date     string `json:"date"`
+	} `json:"end"`
 	Attendees []struct {
 		Email          string `json:"email"`
 		Self           bool   `json:"self"`
@@ -100,7 +105,13 @@ func (c *Calendar) Events(ctx context.Context, _ string, email string, from, to 
 				continue
 			}
 		}
-		out = append(out, ports.CalendarEvent{ID: e.ID, Title: e.Summary, Agenda: e.Description, Start: start.UTC(), Attendees: who})
+		ev := ports.CalendarEvent{ID: e.ID, Title: e.Summary, Agenda: e.Description, Start: start.UTC(), Attendees: who, OutOfOffice: e.EventType == "outOfOffice"}
+		if end, err := time.Parse(time.RFC3339, e.End.DateTime); err == nil {
+			ev.End = end.UTC()
+		} else if end, err := time.Parse("2006-01-02", e.End.Date); err == nil {
+			ev.End = end.UTC()
+		}
+		out = append(out, ev)
 	}
 	return out, nil
 }

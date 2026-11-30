@@ -190,6 +190,14 @@ func (x Stewards) DraftReview(ctx context.Context, s tenancy.Scope, name, accoun
 	for _, l := range staff {
 		b.add(ReviewStaff, l)
 	}
+	if relied, err := x.Relied(ctx, s, name); err == nil { // SB-8003: the five sources the staff used most
+		for i, r := range relied.Sources {
+			if i == 5 {
+				break
+			}
+			b.add(ReviewStaff, fmt.Sprintf("Relied on %d times: %s", r.Acts, r.Title))
+		}
+	}
 	var all []string
 	for _, l := range b.lines {
 		all = append(all, l.Sources...)

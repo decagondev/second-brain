@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 W79: The Company Learns
+
+**Wave/slice:** W79 / S79.1 to S79.3 (SB-8001 to SB-8007) · **Status:** Done
+
+**What:** A procedure step skipped or asked about in three of last month's runs gets a change suggested to its stewards. A job agent corrected the same way in three spaces tells its owners, with counts only. Stewards see the documents the staff relied on, those coming due first, and the roles where an agent would help next, with the job agent to propose. A holder names a delegate who taps their agent's acts only while their calendar shows them out of office, as them, through the same tool bus check. Letting an agent work drafts a first-week briefing for the holder. A decision naming subjects holds every act touching them for a tap until a newer decision supersedes it.
+
+**Why this way:** Everything is counted by code from records the cell already keeps (work items, actions, acts, hirings, stand-ins), so nothing new is stored and nothing a model says changes a procedure or a job; people and releases do. The delegate's tap is one more name the tool bus accepts for one person's act, set only while that person is away, so the act still runs as them and their grants are untouched.
+
+**Learned:** A procedure's title in a cite is its file name unless its front matter names it, so tests match on that. The tool bus's own-approval check is the one place that had to know about delegates; everything else stayed in ask.
+
+**Laws:** LAW-14, LAW-15, LAW-29, LAW-35, LAW-37, LAW-39, LAW-43. Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 W78: Agents That Know the Company
 
 **Wave/slice:** W78 / S78.1 and S78.2 (SB-7901 to SB-7907) · **Status:** Done

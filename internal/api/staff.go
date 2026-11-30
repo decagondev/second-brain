@@ -25,8 +25,13 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/{id}/induction", h.hireStep("induction"))
 	mux.HandleFunc("PUT /v1/spaces/{name}/hires/{id}/knowledge", h.hireStep("knowledge")) // SB-7902
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/{id}/knowledge/run", h.hireStep("run"))
-	mux.HandleFunc("POST /v1/requests", h.frontDoor)               // SB-7905
-	mux.HandleFunc("POST /v1/me/work/{id}/consult", h.consultWork) // SB-7906
+	mux.HandleFunc("POST /v1/requests", h.frontDoor)                        // SB-7905
+	mux.HandleFunc("POST /v1/me/work/{id}/consult", h.consultWork)          // SB-7906
+	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/delegate", h.delegate) // SB-8004
+	mux.HandleFunc("GET /v1/me/acts/delegated", h.delegated)
+	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/briefing", h.briefing) // SB-8005
+	mux.HandleFunc("GET /v1/spaces/{name}/relied", h.spaceRead("relied"))     // SB-8003
+	mux.HandleFunc("GET /v1/spaces/{name}/staffing", h.spaceRead("staffing")) // SB-8007
 	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/cover", h.cover)
 	mux.HandleFunc("DELETE /v1/me/agents/{space}/{role}/cover", h.cover)
 }
@@ -254,4 +259,54 @@ func serveJSON[T, R any](h Questions, w http.ResponseWriter, r *http.Request, ba
 		return
 	}
 	h.k().out().ok(w, "", out)
+}
+
+// delegate is a role's holder naming who taps for their agent while they are away (SB-8004).
+func (h Questions) delegate(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with email.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.DelegateRequest) (ask.StandIn, error) {
+		return h.Service.SetDelegate(ctx, s, r.PathValue("space"), r.PathValue("role"), body.Email)
+	})
+}
+
+// delegated are the acts waiting for the caller's tap as a delegate (SB-8004).
+func (h Questions) delegated(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	out, err := h.Service.DelegatedActs(r.Context(), s)
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", map[string]any{"acts": out})
+}
+
+// briefing is a holder's first week in a role (SB-8005).
+func (h Questions) briefing(w http.ResponseWriter, r *http.Request) {
+	h.roleRead(w, r, func(ctx context.Context, s tenancy.Scope, name, role string) (any, error) {
+		return h.Service.RoleBriefing(ctx, s, name, role)
+	})
+}
+
+// spaceRead is a steward's read of what the staff relies on or where an agent would help.
+func (h Questions) spaceRead(what string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s, ok := h.k().scope(w, r)
+		if !ok {
+			return
+		}
+		var out any
+		var err error
+		if what == "relied" {
+			out, err = h.Service.Relied(r.Context(), s, r.PathValue("name"))
+		} else {
+			out, err = h.Service.Staffing(r.Context(), s, r.PathValue("name"))
+		}
+		if err != nil {
+			h.fail(w, err)
+			return
+		}
+		h.k().out().ok(w, "", out)
+	}
 }

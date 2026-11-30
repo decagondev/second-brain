@@ -13,7 +13,7 @@ summary: "Steps people edit, skip or redo every run stay in the procedure as wri
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md), [`sb-evals(7)`](../../manual/sb-evals.7.md) |
 | Laws | LAW-14, LAW-29 |
 | Depends on | SB-7202, SB-7207, SB-4003 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,25 @@ Steps people edit, skip or redo every run stay in the procedure as written.
 
 ## Acceptance criteria
 
-- [ ] Each month, a step edited, skipped, overridden or failing its check in at least 3 runs gets a drafted change
-- [ ] The change cites those runs and goes to the procedure's owner
-- [ ] Publishing reruns the gate; the changed step runs as a draft until it passes
+- [x] Each month, a step edited, skipped, overridden or failing its check in at least 3 runs gets a drafted change
+- [x] The change cites those runs and goes to the procedure's owner
+- [x] Publishing reruns the gate; the changed step runs as a draft until it passes
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Run statistics per step
-- [ ] `sop-steps` change draft
-- [ ] Gate rerun on publish
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Run statistics per step
+- [x] `sop-steps` change draft
+- [x] Gate rerun on publish
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: planned. The full description is in [30-finish-know-learn.md](../../docs/30-finish-know-learn.md#the-twenty-features).
+
+2026-11-30: built. `ask.ProcedureChanges` on the month's first days (`MinStepRuns`, a step skipped or asked about by `WorkItem.Answered` or an action's `Skipped`), `DraftProcedureChange` in the space's queue by code, not the `sop-steps` agent: it names the step and the runs, and the owner writes the change. A new version reruns the gate as any does (SB-7207). Tested in TestTheCompanyLearnsThroughARunningCell.
 
 ## Definition of done
 

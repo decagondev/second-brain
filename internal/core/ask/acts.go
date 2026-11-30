@@ -171,6 +171,10 @@ type AgentAct struct {
 	// many of those its reader can't open, counted as it is read.
 	ReliedOn     []Relied `json:"relied_on"`
 	ReliedHidden int      `json:"relied_hidden,omitempty"`
+	// Bound are the decisions naming a subject it touches (SB-8006), and Delegate who
+	// tapped it for its person while they were away (SB-8004).
+	Bound    []string `json:"bound,omitempty"`
+	Delegate string   `json:"delegate,omitempty"`
 }
 
 // ActPayload is the fields an act's payload may set that the checks read.
@@ -414,6 +418,11 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 	if a.ReliedOn, err = x.reliedOn(ctx, w, cites); err != nil { // SB-7903, SB-7904
 		return AgentAct{}, err
 	}
+	bound, boundWhy, err := x.bindingDecisions(ctx, w.Space, a, p) // SB-8006
+	if err != nil {
+		return AgentAct{}, err
+	}
+	a.Bound = bound
 	a.Checker = x.check(ctx, p, criteria)
 	// SB-7401, SB-7402: within a grant and at level 2, held; otherwise one tap.
 	level, err := x.LevelOf(ctx, a.Space, a.Head, tool)
@@ -422,6 +431,14 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 	}
 	if h.Covering && level > 1 { // SB-7505: a covered seat waits for its manager's tap
 		level = 1
+	}
+	awayAlone := false
+	if level > 1 && x.away(ctx, h.Email) { // SB-8004: away with no delegate, nothing within a grant
+		if d, err := x.delegateFor(ctx, a); err != nil {
+			return AgentAct{}, err
+		} else if d == "" {
+			level, awayAlone = 1, true
+		}
 	}
 	a.Level = level
 	if g, why, err := x.grantFor(ctx, a, p, label); err != nil {
@@ -436,6 +453,12 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 		if ok, rwhy := ReliedOK(a.ReliedOn); !ok && g != nil && a.Checker.Pass {
 			a.Why = rwhy
 		}
+		if awayAlone && g != nil {
+			a.Why = "its person is away and named no delegate"
+		}
+	}
+	if len(a.Bound) > 0 { // SB-8006: a decision covers what it touches, so a person taps it
+		a.Grant, a.State, a.HoldUntil, a.Why = "", ActProposed, time.Time{}, boundWhy
 	}
 	if err := x.putAct(ctx, &a, "act_"+a.State); err != nil {
 		return AgentAct{}, err
@@ -524,8 +547,16 @@ func (x Stewards) myAct(ctx context.Context, s tenancy.Scope, id string) (AgentA
 	if err != nil {
 		return AgentAct{}, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
 	}
-	if !found || a.User != s.User() {
+	if !found {
 		return AgentAct{}, ErrNotFound
+	}
+	if a.User != s.User() {
+		if d, err := x.delegateFor(ctx, a); err != nil {
+			return AgentAct{}, err
+		} else if d == "" || d != s.User() || a.State != ActProposed { // SB-8004: only a tap, only while away
+			return AgentAct{}, ErrNotFound
+		}
+		a.Delegate = s.User()
 	}
 	return a, nil
 }
@@ -542,6 +573,12 @@ func (x Stewards) TapAct(ctx context.Context, s tenancy.Scope, id, hash string) 
 	}
 	if hash != a.PayloadSHA256 {
 		return AgentAct{}, fmt.Errorf("%w: the approval is for another payload (LAW-15)", ErrInvalid)
+	}
+	if a.Delegate != "" { // SB-8004: run as its person, tapped by their delegate
+		if err := x.Work.PutAct(ctx, a); err != nil {
+			return AgentAct{}, fmt.Errorf("%w: acts: %v", ErrUnavailable, err)
+		}
+		return x.runAct(ctx, a, toolbus.OwnApproval{Kind: toolbus.ByTap, By: s.User(), Hash: hash}, nil, time.Time{})
 	}
 	return x.runAct(ctx, a, toolbus.OwnApproval{Kind: toolbus.ByTap, By: s.User(), Hash: hash}, &s, time.Time{})
 }
@@ -577,7 +614,7 @@ type ActBus interface {
 // record just before the tool acts.
 func (x Stewards) ownAct(a AgentAct, ap toolbus.OwnApproval) toolbus.OwnAct {
 	return toolbus.OwnAct{ID: a.ID, Agent: a.Head, Tool: a.Tool, Space: a.Space, AuditSpace: auditSpace(SpaceKey(a.Space)), Target: a.Target, Place: a.Place,
-		Payload: a.Payload, PayloadSHA256: a.PayloadSHA256, User: a.User, Email: a.Email, Approval: ap, HoldUntil: a.HoldUntil,
+		Payload: a.Payload, PayloadSHA256: a.PayloadSHA256, User: a.User, Email: a.Email, Approval: ap, HoldUntil: a.HoldUntil, Delegate: a.Delegate,
 		Stopped: func(ctx context.Context) (bool, error) {
 			cur, found, err := x.Work.GetAct(ctx, x.Agent.Tenant, a.ID)
 			if err != nil {

@@ -70,8 +70,11 @@ type OwnAct struct {
 	Payload       json.RawMessage
 	PayloadSHA256 string // approvals.Hash("agent:"+Tool, Target, Payload)
 	User, Email   string // the person it stands in for
-	Approval      OwnApproval
-	HoldUntil     time.Time
+	// Delegate is who its person named to tap for them while they are away (SB-8004), set
+	// only while they are; a tap by them is as good as their person's.
+	Delegate  string
+	Approval  OwnApproval
+	HoldUntil time.Time
 	// At is the moment it runs, the business tick's for a held act; zero is the bus's clock.
 	At time.Time
 	// Stopped says, just before the tool acts, whether its person stopped it in its hold
@@ -210,8 +213,8 @@ func (b *Bus) ownApproved(ctx context.Context, a OwnAct) string {
 	switch a.Approval.Kind {
 	case ByTap:
 		switch {
-		case a.Approval.By != a.User:
-			return "a tap is its own person's"
+		case a.Approval.By != a.User && (a.Delegate == "" || a.Approval.By != a.Delegate):
+			return "a tap is its own person's, or their delegate's while they are away"
 		case a.Approval.Hash != a.PayloadSHA256:
 			return "the tap is for another payload (LAW-15)"
 		}

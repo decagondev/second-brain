@@ -27,10 +27,10 @@ Planned 2026-11-30 after W76, with the user. The concept is in [30-finish-know-l
 
 ## Exit gate
 
-- [ ] Procedure and job changes are drafted from real runs and corrections, and change nothing until a person publishes or a release ships them
-- [ ] An away holder's taps reach only their named delegate; a new holder gets a briefing and signs grants again
-- [ ] A decision with subjects holds every act touching them; staffing and reliance lists are computed by code and show only what the reader can open
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Procedure and job changes are drafted from real runs and corrections, and change nothing until a person publishes or a release ships them
+- [x] An away holder's taps reach only their named delegate; a new holder gets a briefing and signs grants again
+- [x] A decision with subjects holds every act touching them; staffing and reliance lists are computed by code and show only what the reader can open
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 
