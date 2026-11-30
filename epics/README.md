@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-81 epics, 210 user stories and 591 tickets across 80 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+84 epics, 216 user stories and 611 tickets across 83 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -84,6 +84,9 @@ summary: Epics, waves, slices and tickets.
 | W77 Finish the Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E78), built: Hire the heads, Undocumented duties proposed to their holder, Plans for early warnings, Tell the owner when cost per item doubles, Stop opens an incident review, Hire to start, end to end ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W78 Agents That Know the Company | 7 | 0 | 0 | Planned 2026-11-30 with the user (E79), built: An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W79 The Company Learns | 7 | 0 | 0 | Planned 2026-11-30 with the user (E80), built: Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
+| W80 Close the Loops | 0 | 0 | 7 | Proposed 2026-11-30, waiting on the user (E81): Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere, Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
+| W81 Proven, and What's Missing | 0 | 0 | 7 | Proposed 2026-11-30, waiting on the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
+| W82 The Staff Works as a Team | 0 | 0 | 6 | Proposed 2026-11-30, waiting on the user (E83): A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -277,6 +280,12 @@ flowchart LR
   E77 --> E78
   E78 --> E79
   E79 --> E80
+  E81["E81 Close the Loops"]
+  E82["E82 Proven, and What's Missing"]
+  E83["E83 The Staff Works as a Team"]
+  E80 --> E81
+  E81 --> E82
+  E82 --> E83
 ```
 
 ## Epics
@@ -364,6 +373,9 @@ flowchart LR
 | [E78 Finish the Staff](E78-finish-the-staff/README.md) | Every loose end of W74 to W76 is tied: every agent hired, every gap proposed, every warning planned for, every doubled cost told, every stop reviewed, and a procedure across departments proved in a running cell. | W77 | 6 |
 | [E79 Agents That Know the Company](E79-agents-know-the-company/README.md) | Every agent is shown to know its job from the company's own knowledge before it starts, says what it relied on for every act, slows down when that knowledge goes stale, and helps the brain learn what it didn't know. | W78 | 7 |
 | [E80 The Company Learns](E80-the-company-learns/README.md) | The company's procedures, jobs and knowledge get better from the work its AI staff does, agents keep working well as people come and go, and the people in charge see where an agent would help next. | W79 | 7 |
+| [E81 Close the Loops](E81-close-the-loops/README.md) | Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. | W80 | 7 |
+| [E82 Proven, and What's Missing](E82-proven-and-missing/README.md) | What was proved with stand-ins is proved for real, and the staff says what knowledge it's missing, before a holder leaves and role by role. | W81 | 7 |
+| [E83 The Staff Works as a Team](E83-staff-works-as-team/README.md) | The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. | W82 | 6 |
 
 ## All tickets by wave
 
@@ -1360,3 +1372,38 @@ flowchart LR
 | [SB-8005](E80-the-company-learns/SB-8005-first-week.md) | S79.2 | E80 | A new holder's first week | Done |
 | [SB-8006](E80-the-company-learns/SB-8006-binding-decisions.md) | S79.3 | E80 | Decisions that bind the staff | Done |
 | [SB-8007](E80-the-company-learns/SB-8007-where-to-hire.md) | S79.3 | E80 | Where an agent would help next | Done |
+
+### W80 Close the Loops
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8101](E81-close-the-loops/SB-8101-hire-delegate-web.md) | S80.1 | E81 | Hire and name a delegate from the web | Open |
+| [SB-8102](E81-close-the-loops/SB-8102-model-drafts.md) | S80.1 | E81 | Questions and changes drafted by a model | Open |
+| [SB-8103](E81-close-the-loops/SB-8103-front-door-everywhere.md) | S80.1 | E81 | The front door everywhere | Open |
+| [SB-8104](E81-close-the-loops/SB-8104-hiring-in-planning.md) | S80.2 | E81 | Where to hire, in quarterly planning | Open |
+| [SB-8105](E81-close-the-loops/SB-8105-briefing-handover.md) | S80.2 | E81 | The briefing carries the handover | Open |
+| [SB-8106](E81-close-the-loops/SB-8106-tier-mix.md) | S80.2 | E81 | The tier mix in the cost notice | Open |
+| [SB-8107](E81-close-the-loops/SB-8107-holders-publish.md) | S80.2 | E81 | Holders publish their own duties | Open |
+
+### W81 Proven, and What's Missing
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8201](E82-proven-and-missing/SB-8201-hire-to-start-hired.md) | S81.1 | E82 | Hire to start with hired agents | Open |
+| [SB-8202](E82-proven-and-missing/SB-8202-calendar-proof.md) | S81.1 | E82 | Out of office on a real calendar | Open |
+| [SB-8203](E82-proven-and-missing/SB-8203-vendor-proofs.md) | S81.1 | E82 | Write tools proven on real vendors | Open |
+| [SB-8204](E82-proven-and-missing/SB-8204-site-current.md) | S81.1 | E82 | The docs site kept current | Open |
+| [SB-8205](E82-proven-and-missing/SB-8205-nothing-to-go-on.md) | S81.2 | E82 | What the staff had nothing to go on | Open |
+| [SB-8206](E82-proven-and-missing/SB-8206-capture-before-leave.md) | S81.2 | E82 | Capture it before they leave | Open |
+| [SB-8207](E82-proven-and-missing/SB-8207-role-readiness.md) | S81.2 | E82 | How ready each role is | Open |
+
+### W82 The Staff Works as a Team
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8301](E83-staff-works-as-team/SB-8301-standup.md) | S82.1 | E83 | A stand-up for each department | Open |
+| [SB-8302](E83-staff-works-as-team/SB-8302-promised-times.md) | S82.1 | E83 | Promised times for requests | Open |
+| [SB-8303](E83-staff-works-as-team/SB-8303-where-work-waits.md) | S82.1 | E83 | Where work waits | Open |
+| [SB-8304](E83-staff-works-as-team/SB-8304-business-case.md) | S82.2 | E83 | A business case before a hire | Open |
+| [SB-8305](E83-staff-works-as-team/SB-8305-staff-department.md) | S82.2 | E83 | Staff a new department | Open |
+| [SB-8306](E83-staff-works-as-team/SB-8306-staff-project.md) | S82.2 | E83 | Staff a project | Open |

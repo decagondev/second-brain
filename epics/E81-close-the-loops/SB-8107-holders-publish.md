@@ -1,0 +1,43 @@
+---
+title: "SB-8107: Holders publish their own duties"
+summary: "A role holder who isn't a steward can see a duty draft for their own role but can't publish it."
+---
+
+# SB-8107: Holders publish their own duties
+
+| Field | Value |
+|---|---|
+| Epic | [E81 Close the Loops](README.md) |
+| Wave / slice | W80 / S80.2 |
+| Stories | US-81.2 |
+| Manual | [`sb-spaces(7)`](../../manual/sb-spaces.7.md), [`sb-agents(7)`](../../manual/sb-agents.7.md) |
+| Laws | LAW-05, LAW-29 |
+| Depends on | SB-7802, SB-1705, SB-7207 |
+| Status | Open |
+
+## Why
+
+A role holder who isn't a steward can see a duty draft for their own role but can't publish it.
+
+## Acceptance criteria
+
+- [ ] A role's active holder may publish a procedure naming only their own role in its space
+- [ ] The gate runs before any agent uses it; the stewards are told once and may retire it
+- [ ] Every other note stays a steward's to publish
+
+## Subtasks
+
+- [ ] Update the man pages listed above first (manual first, P2)
+- [ ] Holder publish check
+- [ ] Stewards' notice
+- [ ] Tests
+- [ ] Write or extend the law tests
+- [ ] Devlog entry, ledger and changelog updated
+
+## Progress
+
+2026-11-30: proposed. The full description is in [31-close-prove-team.md](../../docs/31-close-prove-team.md#the-twenty-features).
+
+## Definition of done
+
+See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

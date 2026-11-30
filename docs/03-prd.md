@@ -376,6 +376,9 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W77 | Finish the Staff | — | Every loose end of W74 to W76 is tied: every agent hired, every gap proposed, every warning planned for, every doubled cost told, every stop reviewed, and a procedure across departments proved in a running cell. |
 | W78 | Agents That Know the Company | — | Every agent is shown to know its job from the company's own knowledge before it starts, says what it relied on for every act, slows down when that knowledge goes stale, and helps the brain learn what it didn't know. |
 | W79 | The Company Learns | — | The company's procedures, jobs and knowledge get better from the work its AI staff does, agents keep working well as people come and go, and the people in charge see where an agent would help next. |
+| W80 | Close the Loops | — | Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. |
+| W81 | Proven, and What's Missing | — | What was proved with stand-ins is proved for real, and the staff says what knowledge it's missing, before a holder leaves and role by role. |
+| W82 | The Staff Works as a Team | — | The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -1779,6 +1782,54 @@ gantt
 | S79.1 | Better every month | Procedures that get better, One job, one lesson, What the staff relies on | [SB-8001](../epics/E80-the-company-learns/SB-8001-procedures-improve.md), [SB-8002](../epics/E80-the-company-learns/SB-8002-one-lesson.md), [SB-8003](../epics/E80-the-company-learns/SB-8003-relied-on.md) |
 | S79.2 | People come and go | Cover while you're away, A new holder's first week | [SB-8004](../epics/E80-the-company-learns/SB-8004-cover-away.md), [SB-8005](../epics/E80-the-company-learns/SB-8005-first-week.md) |
 | S79.3 | Steering the staff | Decisions that bind the staff, Where an agent would help next | [SB-8006](../epics/E80-the-company-learns/SB-8006-binding-decisions.md), [SB-8007](../epics/E80-the-company-learns/SB-8007-where-to-hire.md) |
+
+#### W80 Close the Loops
+
+*Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. Proposed 2026-11-30, waiting on the user's decisions ([31-close-prove-team.md](31-close-prove-team.md)).*
+
+**Exit gate**
+
+- [ ] Propose the hire and a delegate are set from the web, using only built endpoints
+- [ ] Knowledge questions, procedure changes and duty drafts are model-drafted with cites checked by code, and fall back when the model is off
+- [ ] A request nothing matches reaches the asker's own stewards; Slack, Mattermost and Teams take requests
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S80.1 | Buttons and words | Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere | [SB-8101](../epics/E81-close-the-loops/SB-8101-hire-delegate-web.md), [SB-8102](../epics/E81-close-the-loops/SB-8102-model-drafts.md), [SB-8103](../epics/E81-close-the-loops/SB-8103-front-door-everywhere.md) |
+| S80.2 | Every note closed | Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties | [SB-8104](../epics/E81-close-the-loops/SB-8104-hiring-in-planning.md), [SB-8105](../epics/E81-close-the-loops/SB-8105-briefing-handover.md), [SB-8106](../epics/E81-close-the-loops/SB-8106-tier-mix.md), [SB-8107](../epics/E81-close-the-loops/SB-8107-holders-publish.md) |
+
+#### W81 Proven, and What's Missing
+
+*What was proved with stand-ins is proved for real, and the staff says what knowledge it's missing, before a holder leaves and role by role. Proposed 2026-11-30, waiting on the user's decisions ([31-close-prove-team.md](31-close-prove-team.md)).*
+
+**Exit gate**
+
+- [ ] Hire to start runs with three hired job agents; out of office and every write tool replay from recordings, with `sb prove` runners
+- [ ] The docs site shows every built wave, and a stale site fails `make docs`
+- [ ] Gaps reach the role's holder, a leaver's answers become notes only after they confirm them, and no count ranks a person (LAW-44 green)
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S81.1 | Proven for real | Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current | [SB-8201](../epics/E82-proven-and-missing/SB-8201-hire-to-start-hired.md), [SB-8202](../epics/E82-proven-and-missing/SB-8202-calendar-proof.md), [SB-8203](../epics/E82-proven-and-missing/SB-8203-vendor-proofs.md), [SB-8204](../epics/E82-proven-and-missing/SB-8204-site-current.md) |
+| S81.2 | What's missing | What the staff had nothing to go on, Capture it before they leave, How ready each role is | [SB-8205](../epics/E82-proven-and-missing/SB-8205-nothing-to-go-on.md), [SB-8206](../epics/E82-proven-and-missing/SB-8206-capture-before-leave.md), [SB-8207](../epics/E82-proven-and-missing/SB-8207-role-readiness.md) |
+
+#### W82 The Staff Works as a Team
+
+*The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. Proposed 2026-11-30, waiting on the user's decisions ([31-close-prove-team.md](31-close-prove-team.md)).*
+
+**Exit gate**
+
+- [ ] Each department's stand-up is a draft, cited, and stays out of a channel when it holds a confidential label
+- [ ] A promised time reaches the holder or delegate before it's missed and climbs to the head, never reassigned
+- [ ] A hire shows its business case and is checked against its actuals; a department or project is staffed with one decision and widens nothing
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S82.1 | The team's day | A stand-up for each department, Promised times for requests, Where work waits | [SB-8301](../epics/E83-staff-works-as-team/SB-8301-standup.md), [SB-8302](../epics/E83-staff-works-as-team/SB-8302-promised-times.md), [SB-8303](../epics/E83-staff-works-as-team/SB-8303-where-work-waits.md) |
+| S82.2 | Growing the staff | A business case before a hire, Staff a new department, Staff a project | [SB-8304](../epics/E83-staff-works-as-team/SB-8304-business-case.md), [SB-8305](../epics/E83-staff-works-as-team/SB-8305-staff-department.md), [SB-8306](../epics/E83-staff-works-as-team/SB-8306-staff-project.md) |
 
 #### Parked: Portfolio Department Grants
 
