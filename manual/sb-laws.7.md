@@ -37,6 +37,7 @@ LAW-37 an agent stands in for one person
 LAW-38 delegation is three levels and visible
 LAW-39 acting is granted, never assumed
 LAW-40 a rule is checked by code before anything leaves
+LAW-41 everything an agent did can be stopped and undone together
 LAW-42 a tool acts only as it was declared
 ```
 
@@ -296,6 +297,12 @@ A head acts without its person's tap on the payload (LAW-15) only within a grant
 Every draft, report and action an agent makes is checked against the company's rules (SB-7201) of its space and of every space above it before it is queued, shown or sent, and against its procedure step's `[check:]` (SB-7202). A broken rule blocks the output and is audited first. A rule that can't be checked (no check, two, one the code doesn't know, a value it can't read) and a check that can't be run on an output both block (LAW-03): unknown never passes. A team's rules only add to its department's (LAW-24), and nothing a rule, skill, procedure or grant says loosens a platform law. No model decides whether a rule was kept.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves`: random rules, some malformed, on random spaces of a tree, over random outputs, through the real rules and guard; SB-7201) · Selftest (`TestSelfARuleThatLetsUnknownPassIsCaught`: a check that passes a malformed rule, or a team that drops its department's rule, goes red) · Cell (`TestAgentsFollowTheBookThroughARunningCell`).
+
+### LAW-41: Everything an agent did can be stopped and undone together {#law-41}
+
+One action, Stop this agent (SB-7704), pauses an agent everywhere it works, stops every act of it waiting in a hold or for a tap, and lists its acts of the window with their receipts; Undo all undoes every act its tools can still undo, each through the tool bus as the act's own person with its own receipt, and lists every other act that ran, with whom to tell. Nothing of another agent is touched, and a person it stands in for touches only their own seats' acts.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW41_AnAgentsActsAreStoppedAndUndoneTogether`: random acts of random agents and people, in every state, with tools that can and can't undo, inside and outside the window, through the real stop plan; SB-7704) · Selftest (`TestSelfAStopThatMissesAnActIsCaught`: a held act left, another person's act touched, or acts that can't be undone forgotten, goes red) · Cell (`TestTheCompanyRunsOnItsStaffThroughARunningCell`, within 60 seconds).
 
 ### LAW-42: A tool acts only as it was declared {#law-42}
 

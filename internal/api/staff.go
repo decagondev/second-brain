@@ -16,7 +16,9 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/spaces/{name}/roles/{role}/hire", h.proposeHire)
 	mux.HandleFunc("GET /v1/spaces/{name}/hires", h.hires)
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/{id}/decide", h.decideHire)
-	mux.HandleFunc("POST /v1/me/grants/{id}/cosign", h.cosign) // SB-7602
+	mux.HandleFunc("POST /v1/me/grants/{id}/cosign", h.cosign)         // SB-7602
+	mux.HandleFunc("POST /v1/agents/stop/{agent}", h.stopAgent(false)) // SB-7704
+	mux.HandleFunc("POST /v1/agents/undo-all/{agent}", h.stopAgent(true))
 	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/cover", h.cover)
 	mux.HandleFunc("DELETE /v1/me/agents/{space}/{role}/cover", h.cover)
 }
@@ -131,4 +133,34 @@ func (h Questions) cosign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.k().out().ok(w, "", g)
+}
+
+// stopAgent is Stop this agent, or Undo all (SB-7704, LAW-41).
+func (h Questions) stopAgent(undo bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s, ok := h.k().scope(w, r)
+		if !ok {
+			return
+		}
+		var body struct {
+			Reason string `json:"reason"`
+			Days   int    `json:"days"`
+		}
+		if r.ContentLength > 0 && !decode(r, &body) {
+			h.k().out().fail(w, "", errs.New(errs.EINVAL, "The body, if any, must be JSON with reason and days."))
+			return
+		}
+		var out ask.StopReport
+		var err error
+		if undo {
+			out, err = h.Service.UndoAll(r.Context(), s, r.PathValue("agent"), body.Days)
+		} else {
+			out, err = h.Service.StopAgent(r.Context(), s, r.PathValue("agent"), body.Reason, body.Days)
+		}
+		if err != nil {
+			h.fail(w, err)
+			return
+		}
+		h.k().out().ok(w, "", out)
+	}
 }

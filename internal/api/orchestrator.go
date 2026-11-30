@@ -27,6 +27,7 @@ func (h Legwork) registerOrchestrator(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/work/{id}/hand", h.hand)
 	mux.HandleFunc("POST /v1/spaces/{name}/heads/rehearse", h.rehearse)
 	mux.HandleFunc("GET /v1/spaces/{name}/heads/rehearsals", h.rehearsals)
+	h.registerStanding(mux) // SB-7701, SB-7702
 }
 
 func (h Legwork) orchFail(w http.ResponseWriter, err error) {

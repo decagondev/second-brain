@@ -662,6 +662,10 @@ func TestLAW40_ARuleIsCheckedByCodeBeforeAnythingLeaves(t *testing.T) {
 	Check(t, "LAW-40", runs, func(r *rand.Rand) error { return law40(r, RealRuleGuard) })
 }
 
+func TestLAW41_AnAgentsActsAreStoppedAndUndoneTogether(t *testing.T) {
+	Check(t, "LAW-41", runs, func(r *rand.Rand) error { return law41(r, RealStopper) })
+}
+
 func TestLAW42_AToolActsOnlyAsItWasDeclared(t *testing.T) {
 	Check(t, "LAW-42", 60, func(r *rand.Rand) error { return law42(r, RealDeclaredTools) })
 }

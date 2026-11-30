@@ -101,6 +101,10 @@ func (s *Store) PutPlan(_ context.Context, p ask.WorkPlan) error {
 		s.plans = map[string]ask.WorkPlan{}
 	}
 	p.Items = append([]ask.WorkPlanItem(nil), p.Items...)
+	if p.Standing != nil {
+		st := *p.Standing
+		p.Standing = &st
+	}
 	s.plans[p.Tenant+"/"+p.ID] = p
 	return nil
 }
@@ -298,6 +302,27 @@ func (s *Store) Hires(_ context.Context, tenant string) ([]ask.Hire, error) {
 		if h.Tenant == tenant {
 			h.Checks = append([]ask.HireCheck(nil), h.Checks...)
 			out = append(out, h)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].At.Before(out[j].At) || out[i].At.Equal(out[j].At) && out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+// Plans implements ask.WorkStore: every plan, oldest first (SB-7701).
+func (s *Store) Plans(_ context.Context, tenant string) ([]ask.WorkPlan, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []ask.WorkPlan{}
+	for _, p := range s.plans {
+		if p.Tenant == tenant {
+			p.Items = append([]ask.WorkPlanItem(nil), p.Items...)
+			if p.Standing != nil {
+				st := *p.Standing
+				p.Standing = &st
+			}
+			out = append(out, p)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {

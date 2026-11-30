@@ -58,6 +58,12 @@ type WorkPlan struct {
 	State       string         `json:"state"`
 	CeilingUSD  float64        `json:"ceiling_usd"`
 	At          time.Time      `json:"at"`
+	// Standing is the plan signed as a standing order, From the standing order a run was
+	// copied from, and Serves the target of the plan on one page it was drafted for
+	// (SPACE/NAME) (SB-7701, SB-7702).
+	Standing *StandingOrder `json:"standing,omitempty"`
+	From     string         `json:"from,omitempty"`
+	Serves   string         `json:"serves,omitempty"`
 }
 
 // WorkPlanItem is one item of a plan: a head, its objective and expected output, the procedure
@@ -263,12 +269,17 @@ func (l Legwork) auditPlan(ctx context.Context, actor string, p WorkPlan, sum st
 
 // ownPlan is plan id when it is s's.
 func (l Legwork) ownPlan(ctx context.Context, s tenancy.Scope, id string) (WorkPlan, error) {
-	if l.Stewards.Work == nil || !l.MayOrchestrate(ctx, s) {
+	if l.Stewards.Work == nil || s.Check() != nil {
 		return WorkPlan{}, ErrNotOperator
 	}
 	p, found, err := l.Stewards.Work.GetPlan(ctx, l.Agent.Tenant, id)
 	if err != nil {
 		return WorkPlan{}, fmt.Errorf("%w: plans: %v", ErrUnavailable, err)
+	}
+	// A plan drafted for a target's owner (SB-7702) is theirs to run; any other is an
+	// operator's.
+	if p.Serves == "" && !l.MayOrchestrate(ctx, s) {
+		return WorkPlan{}, ErrNotOperator
 	}
 	if !found || p.Owner != s.User() {
 		return WorkPlan{}, ErrNotFound
@@ -459,12 +470,24 @@ func accepted(w WorkItem) bool { return w.Outcome == OutcomeAccepted || w.Outcom
 
 // Plans are s's plans, newest first.
 func (l Legwork) Plans(ctx context.Context, s tenancy.Scope) ([]WorkPlan, error) {
-	if l.Stewards.Work == nil || !l.MayOrchestrate(ctx, s) {
+	if l.Stewards.Work == nil || s.Check() != nil {
 		return nil, ErrNotOperator
 	}
 	ps, err := l.Stewards.Work.PlansOf(ctx, l.Agent.Tenant, s.User())
 	if err != nil {
 		return nil, fmt.Errorf("%w: plans: %v", ErrUnavailable, err)
+	}
+	if !l.MayOrchestrate(ctx, s) { // a target's owner sees the plans drafted for them (SB-7702)
+		mine := []WorkPlan{}
+		for _, p := range ps {
+			if p.Serves != "" {
+				mine = append(mine, p)
+			}
+		}
+		if len(mine) == 0 {
+			return nil, ErrNotOperator
+		}
+		ps = mine
 	}
 	sort.Slice(ps, func(i, j int) bool { return ps[i].At.After(ps[j].At) })
 	return ps, nil

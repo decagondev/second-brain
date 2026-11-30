@@ -747,7 +747,8 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		}, Evals: c.Traces, Feedback: c.Traces, Marks: c.Traces, Replies: c.Traces, Claimant: c.claimant,
 		StartItems: func(name string) []string { return m.Effective(name).StartHere }, Members: c.noteReaders(m),
 		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, CRMFields: func(name string) []string { return m.Spaces[name].CRMFields }, DraftsFolder: func(name string) string { return m.Spaces[name].DraftsFolder }, // SB-7603, SB-7605
-		ChannelSpace: channelSpace(m), // SB-7601
+		ChannelSpace: channelSpace(m),   // SB-7601
+		PauseAgent:   c.pauseEverywhere, // SB-7704
 		Policies:     c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },
 		Parent: func(name string) string { return m.Spaces[name].Parent }, StewardPeople: c.stewardPeople(m),
 		BudgetShare: c.budgetShare,                                      // SB-4503

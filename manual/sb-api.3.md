@@ -71,6 +71,8 @@ Under a space (SB-4101 to SB-4104): `GET /v1/spaces/NAME/goals`, `GET /v1/spaces
 
 Run the week (SB-6603, SB-6605): `GET /v1/spaces/NAME/scorecard` (`?format=csv`), for a member, and `POST /v1/spaces/NAME/issues`, by a member; `GET /v1/spaces/NAME/issues` and `PUT /v1/spaces/NAME/issues/ID`, for a steward (sb-departments(7), Run the week).
 
+The company runs on its staff (SB-7701 to SB-7706): `PUT|DELETE /v1/orchestrator/plans/ID/standing` and `POST /v1/orchestrator/plans/ID/dismiss`, for the plan's owner; `POST /v1/agents/stop/AGENT` and `POST /v1/agents/undo-all/AGENT`, for an operator, the agent's owner or a person it stands in for; `GET /v1/admin/staff/costs`, for operators; `GET|POST /v1/spaces/NAME/roles/ROLE/review`, for the agent's owner and the person it stands in for (sb-agents(7), The company runs on its staff).
+
 Act wherever the work is (SB-7601 to SB-7607): `POST /v1/me/grants/ID/cosign`, by the decider a grant needs (sb-agents(7), Agents that act); the new write tools and `mcp:SERVER/TOOL` through `POST /v1/me/work/ID/act` with `payload.arguments`.
 
 An agent for every job (SB-7501 to SB-7507): `GET /v1/spaces/NAME/roles/ROLE/coverage` and `GET /v1/spaces/NAME/hires`, for a member; `POST /v1/spaces/NAME/roles/ROLE/hire`, for a steward; `POST /v1/spaces/NAME/hires/ID/decide`, for who decides `agents`; `PUT|DELETE /v1/me/agents/SPACE/ROLE/cover`, as the caller (sb-agents(7), Job agents; sb-departments(7), A job description).

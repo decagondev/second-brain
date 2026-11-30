@@ -34,6 +34,7 @@ const (
 	ReviewDates     = "Dates in the next 90 days"
 	ReviewDecisions = "Decisions"
 	ReviewIssues    = "Open issues"
+	ReviewStaff     = "AI staff" // SB-7705
 )
 
 // DraftLine is one line of a drafted review or update, with the documents it came from
@@ -84,7 +85,7 @@ func linesText(lines []DraftLine, order []string, label string) string {
 	return t
 }
 
-var reviewOrder = []string{ReviewScorecard, ReviewGoals, ReviewBudget, ReviewRisks, ReviewDates, ReviewDecisions, ReviewIssues}
+var reviewOrder = []string{ReviewScorecard, ReviewGoals, ReviewBudget, ReviewRisks, ReviewDates, ReviewDecisions, ReviewIssues, ReviewStaff}
 
 // DraftReview drafts space name's business review for the month before now as s (one of
 // its stewards) and puts it in its queue (SB-6805). accounting is the QuickBooks connector's
@@ -181,6 +182,13 @@ func (x Stewards) DraftReview(ctx context.Context, s tenancy.Scope, name, accoun
 			break
 		}
 		b.add(ReviewIssues, it.Text) // a queue item, no document: the update leaves it out
+	}
+	staff, err := x.staffLines4Review(ctx, name, now) // SB-7705: counted by code, no document
+	if err != nil {
+		return StewardQuestion{}, err
+	}
+	for _, l := range staff {
+		b.add(ReviewStaff, l)
 	}
 	var all []string
 	for _, l := range b.lines {

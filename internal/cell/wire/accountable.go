@@ -405,3 +405,31 @@ func (c *Cell) recordActing(ctx context.Context, in *ask.RecordInputs) error {
 	}
 	return nil
 }
+
+// pauseEverywhere pauses agent in every space named, as s, with reason (SB-7704: Stop this
+// agent), and tells its owners once.
+func (c *Cell) pauseEverywhere(ctx context.Context, s tenancy.Scope, agent string, spaces []string, reason string) error {
+	ctl := kill.Control{Store: c.Kill.Store, Audit: c.Audit, Now: time.Now}
+	for _, name := range spaces {
+		if err := ctl.Kill(ctx, c.Config.Tenant, kill.PauseScope(agent, name), cutReason(reason), s.User()); err != nil {
+			return fmt.Errorf("%w: %v", ask.ErrUnavailable, err)
+		}
+	}
+	if err := c.Kill.Refresh(ctx); err != nil {
+		return fmt.Errorf("%w: %v", ask.ErrUnavailable, err)
+	}
+	if to, err := c.ownerUsers(ctx, agent); err == nil {
+		for _, id := range to {
+			_ = c.tell(ctx, id, notify.KindAgent, agent+" was stopped everywhere: "+cutReason(reason)) // best effort: the stop stands
+		}
+	}
+	return nil
+}
+
+// cutReason is a pause's reason within ask.MaxPauseReason.
+func cutReason(r string) string {
+	if rs := []rune(r); len(rs) > ask.MaxPauseReason {
+		return string(rs[:ask.MaxPauseReason])
+	}
+	return r
+}

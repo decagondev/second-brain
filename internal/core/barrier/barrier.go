@@ -87,7 +87,7 @@ var NoteTarget = regexp.MustCompile(`^notes/([a-z][a-z0-9-]{1,30}|company)/(?:up
 // SpaceTarget is an agent's act placed by code in the space its target lives in, space:NAME
 // (SB-7601): the cell places the target from its own record, and the act is authorised
 // against that space as its person.
-var SpaceTarget = regexp.MustCompile(`^space:([a-z][a-z0-9-]{1,38}[a-z0-9])$`)
+var SpaceTarget = regexp.MustCompile(`^space:([a-z][a-z0-9-]{1,39})$`)
 
 // NoteKind is the connector kind notes are written to and indexed from.
 const NoteKind = "docs"

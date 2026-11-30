@@ -80,7 +80,7 @@ summary: Epics, waves, slices and tickets.
 | W73 Agents That Act | 5 | 1 | 0 | Planned 2026-11-29 with the user (E74), built: grants, autonomy you earn, a hold and an undo, a second pair of eyes, the first things agents may do, corrections that teach ([28-book-orchestrate-act.md](../docs/28-book-orchestrate-act.md)); SB-7405's vendor tools wait for real accounts |
 | W74 An Agent for Every Job | 7 | 0 | 0 | Planned 2026-11-30 with the user (E75), built: The job catalogue, A job description it works from, Heads route to their team, Hire an agent, Cover an empty seat, The AI staff on the org chart, Workload ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | W75 Act Wherever the Work Is | 3 | 4 | 0 | Planned 2026-11-30 with the user (E76), built: Acts in cells with barriers, Deciders sign, and the record shows it, Act in the CRM, Act in the support desk, Write documents as drafts, Act on the code host, Tools from your own MCP servers ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)); SB-7603 to SB-7606 wait for real vendor accounts |
-| W76 The Company Runs on Its Staff | 0 | 0 | 6 | Planned 2026-11-30 with the user (E77): Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
+| W76 The Company Runs on Its Staff | 6 | 0 | 0 | Planned 2026-11-30 with the user (E77), built: Standing orders, From the plan to the work, Procedures across departments, Stop and undo everything an agent did, What the AI staff costs and saves, A review for every agent ([29-jobs-reach-run.md](../docs/29-jobs-reach-run.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1307,9 +1307,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-7701](E77-company-runs-on-its-staff/SB-7701-standing-orders.md) | S76.1 | E77 | Standing orders | Open |
-| [SB-7702](E77-company-runs-on-its-staff/SB-7702-plan-to-work.md) | S76.1 | E77 | From the plan to the work | Open |
-| [SB-7703](E77-company-runs-on-its-staff/SB-7703-cross-procedures.md) | S76.1 | E77 | Procedures across departments | Open |
-| [SB-7704](E77-company-runs-on-its-staff/SB-7704-stop-and-undo.md) | S76.2 | E77 | Stop and undo everything an agent did | Open |
-| [SB-7705](E77-company-runs-on-its-staff/SB-7705-staff-costs.md) | S76.2 | E77 | What the AI staff costs and saves | Open |
-| [SB-7706](E77-company-runs-on-its-staff/SB-7706-agent-review.md) | S76.2 | E77 | A review for every agent | Open |
+| [SB-7701](E77-company-runs-on-its-staff/SB-7701-standing-orders.md) | S76.1 | E77 | Standing orders | Done |
+| [SB-7702](E77-company-runs-on-its-staff/SB-7702-plan-to-work.md) | S76.1 | E77 | From the plan to the work | Done |
+| [SB-7703](E77-company-runs-on-its-staff/SB-7703-cross-procedures.md) | S76.1 | E77 | Procedures across departments | Done |
+| [SB-7704](E77-company-runs-on-its-staff/SB-7704-stop-and-undo.md) | S76.2 | E77 | Stop and undo everything an agent did | Done |
+| [SB-7705](E77-company-runs-on-its-staff/SB-7705-staff-costs.md) | S76.2 | E77 | What the AI staff costs and saves | Done |
+| [SB-7706](E77-company-runs-on-its-staff/SB-7706-agent-review.md) | S76.2 | E77 | A review for every agent | Done |

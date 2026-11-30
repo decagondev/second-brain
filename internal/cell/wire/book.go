@@ -121,6 +121,20 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err := x.ProposeLevels(ctx, now); err != nil { // SB-7402: Mondays
 		return nil, err
 	}
+	l := c.Parts().Legwork
+	standing, err := l.RunStanding(ctx, now) // SB-7701
+	if err != nil {
+		return nil, err
+	}
+	drafted, err := l.DraftFromPlan(ctx, now) // SB-7702: Mondays
+	if err != nil {
+		return nil, err
+	}
+	reviews, err := x.ReviewsDue(ctx, now) // SB-7706: the month's agent reviews
+	if err != nil {
+		return nil, err
+	}
+	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
 	for _, n := range ns {
 		if len(n.To) > 0 {

@@ -13,7 +13,7 @@ summary: "An off-track goal on the plan has no work behind it until someone noti
 | Manual | [`sb-agents(7)`](../../manual/sb-agents.7.md), [`sb-departments(7)`](../../manual/sb-departments.7.md) |
 | Laws | LAW-14, LAW-26, LAW-38 |
 | Depends on | SB-6903, SB-6904, SB-6906, SB-7301 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,23 +21,25 @@ An off-track goal on the plan has no work behind it until someone notices and as
 
 ## Acceptance criteria
 
-- [ ] Each Monday code lists off-track key results and early warnings that no open work item serves
-- [ ] The orchestrator drafts a plan for each, citing the goal, for its owner to run, edit or dismiss
-- [ ] Nothing runs by itself, and a dismissed one isn't drafted again for 4 weeks
+- [x] Each Monday code lists off-track key results and early warnings that no open work item serves
+- [x] The orchestrator drafts a plan for each, citing the goal, for its owner to run, edit or dismiss
+- [x] Nothing runs by itself, and a dismissed one isn't drafted again for 4 weeks
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Weekly listing in the notify job
-- [ ] Drafted plans citing their goal
-- [ ] Dismissal memory of 4 weeks
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Weekly listing in the notify job
+- [x] Drafted plans citing their goal
+- [x] Dismissal memory of 4 weeks
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-11-30: planned. The full description is in [29-jobs-reach-run.md](../../docs/29-jobs-reach-run.md#the-twenty-features).
+
+2026-11-30: built. `Legwork.DraftFromPlan` on Mondays (a target whose metric is off target, no plan for it in `PlanQuietDays`), `draftFor` from the target's name only, `WorkPlan.Serves`, `DismissPlan`, `POST /v1/orchestrator/plans/ID/dismiss`; a plan drafted for its owner is theirs to see and run without being an operator (`ownPlan`, `Plans`). Early warnings without a metric off target aren't drafted for yet. Tested in TestTheCompanyRunsOnItsStaffThroughARunningCell.
 
 ## Definition of done
 

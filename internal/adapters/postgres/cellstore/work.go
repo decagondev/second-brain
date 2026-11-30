@@ -131,3 +131,8 @@ func (t Traces) PutHire(ctx context.Context, h ask.Hire) error {
 func (t Traces) Hires(ctx context.Context, tenant string) ([]ask.Hire, error) {
 	return list[ask.Hire](ctx, t.Pool, tenant, "hire", "", "at, id")
 }
+
+// Plans implements ask.WorkStore: every plan (SB-7701).
+func (t Traces) Plans(ctx context.Context, tenant string) ([]ask.WorkPlan, error) {
+	return list[ask.WorkPlan](ctx, t.Pool, tenant, "plan", "", "at, id")
+}

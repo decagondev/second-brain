@@ -1718,10 +1718,10 @@ gantt
 
 **Exit gate**
 
-- [ ] A standing order runs only with its signed items and ceiling and acts only within grants (LAW-39 green)
-- [ ] Stop this agent stops its held acts and undoes every undoable act within 60 seconds, each with a receipt (LAW-41 green)
-- [ ] Costs, savings and reviews are computed by code and show only what the reader can open
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A standing order runs only with its signed items and ceiling and acts only within grants (LAW-39 green)
+- [x] Stop this agent stops its held acts and undoes every undoable act within 60 seconds, each with a receipt (LAW-41 green)
+- [x] Costs, savings and reviews are computed by code and show only what the reader can open
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

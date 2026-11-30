@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-11-30 W76: The Company Runs on Its Staff
+
+**Wave/slice:** W76 / S76.1 and S76.2 (SB-7701 to SB-7706) · **Status:** Done
+
+**What:** An operator signs a plan as a standing order, daily, weekly or monthly for at most 90 days; on the business tick a due order runs a copy of its plan as its signer without Run, or, when a head no longer works as it did or the ceiling is above the tenant's now, doesn't and tells them. Each Monday a target of the plan on one page whose metric is off target gets a plan drafted for its owner, from the target's name alone, which they run, edit or dismiss. A procedure step may say `[agent role:SPACE/ROLE]` and is done by that department's role agent as its person. Stop this agent pauses an agent everywhere, stops its waiting acts and lists its acts with receipts; Undo all undoes every act its tools can, each through the tool bus as the act's own person, and lists the rest with whom to tell (LAW-41). The AI staff's books give each agent's month by department, with minutes saved by the control room's method, also in the business review; and each month each agent's owner and person get a review to keep, teach, lower a level or retire.
+
+**Why this way:** A standing order is a signed plan run again, not a new kind of work, so every item still goes through the heads, their people and their grants; nothing it runs acts beyond what was signed for the act itself. Plans drafted from the plan on one page use the target's name only, so a document never instructs the orchestrator, and they wait for a person, as every plan does. The stop plan is a pure function the law tests directly, and Undo all goes through the same undo every person has, as that person, so no new path reaches a tool. The books and the reviews are counted from records the cell keeps, with no model call.
+
+**Learned:** A paused agent's person still has to be able to review it, so who reviews is read from the stand-ins, not from whether the agent works now. Space names can be two letters, so the new patterns allow them. `/v1/agents/{agent}/stop` can't share the mux with `/v1/agents/cases/{id}`, so stopping lives under `/v1/agents/stop/`.
+
+**Laws:** LAW-04, LAW-05, LAW-10, LAW-14, LAW-26, LAW-29, LAW-31, LAW-35, LAW-37, LAW-38, LAW-39, LAW-41 (new). Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 W75: Act Wherever the Work Is
 
 **Wave/slice:** W75 / S75.1 to S75.3 (SB-7601 to SB-7607) · **Status:** Done (SB-7603 to SB-7606 In review: real vendor accounts)

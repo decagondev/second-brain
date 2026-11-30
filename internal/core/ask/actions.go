@@ -65,8 +65,10 @@ type Action struct {
 	Approve string   `json:"approve,omitempty"`
 	Check   string   `json:"check,omitempty"`
 	Sources []string `json:"sources,omitempty"`
-	Output  string   `json:"output,omitempty"`
-	Cites   []string `json:"cites,omitempty"`
+	// Elsewhere is SPACE/ROLE for a step another department's role does (SB-7703).
+	Elsewhere string   `json:"elsewhere,omitempty"`
+	Output    string   `json:"output,omitempty"`
+	Cites     []string `json:"cites,omitempty"`
 }
 
 // ActionStore keeps confirmed action items.

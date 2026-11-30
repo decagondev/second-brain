@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"math/rand"
 	"testing"
+	"time"
 
 	"example.com/second-brain/internal/adapters/agenttools/mcpclient/mcptest"
 	"example.com/second-brain/internal/core/ask"
@@ -48,4 +49,32 @@ func callAnyway(ctx context.Context, srv *mcptest.Server, name string, args json
 	c := mcptestClient(srv)
 	_, err := c.Call(ctx, name, args)
 	return err
+}
+
+// SB-7704: a stop plan that leaves a held act, undoes another person's act or forgets an act
+// that can't be undone is caught.
+func TestSelfAStopThatMissesAnActIsCaught(t *testing.T) {
+	failsSomewhere(t, "a held act left", func(r *rand.Rand) error {
+		return law41(r, Stopper{Plan: func(acts []ask.AgentAct, agent string, mine func(ask.AgentAct) bool, since, now time.Time) ask.StopPlan {
+			var held []ask.AgentAct
+			for _, a := range acts {
+				if a.State != ask.ActHeld {
+					held = append(held, a)
+				}
+			}
+			return ask.PlanStop(held, agent, mine, since, now)
+		}})
+	})
+	failsSomewhere(t, "another person's act touched", func(r *rand.Rand) error {
+		return law41(r, Stopper{Plan: func(acts []ask.AgentAct, agent string, _ func(ask.AgentAct) bool, since, now time.Time) ask.StopPlan {
+			return ask.PlanStop(acts, agent, nil, since, now)
+		}})
+	})
+	failsSomewhere(t, "acts that can't be undone forgotten", func(r *rand.Rand) error {
+		return law41(r, Stopper{Plan: func(acts []ask.AgentAct, agent string, mine func(ask.AgentAct) bool, since, now time.Time) ask.StopPlan {
+			p := ask.PlanStop(acts, agent, mine, since, now)
+			p.Cannot = nil
+			return p
+		}})
+	})
 }

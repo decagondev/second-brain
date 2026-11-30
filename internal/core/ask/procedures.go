@@ -33,6 +33,9 @@ type ProcedureStep struct {
 	Approve string   `json:"approve,omitempty"`
 	Check   string   `json:"check,omitempty"`
 	Sources []string `json:"sources,omitempty"`
+	// Elsewhere is SPACE/ROLE for a step done by another department's role agent,
+	// [agent role:SPACE/ROLE] (SB-7703).
+	Elsewhere string `json:"elsewhere,omitempty"`
 }
 
 // Procedure limits.
@@ -51,6 +54,8 @@ var (
 	stepApproveRe = regexp.MustCompile(`\[approve:([a-z][a-z0-9-]{0,39})\]`)
 	stepCheckRe   = regexp.MustCompile(`\[check:\s*((?:[^\[\]]|\[[^\[\]]*\])+)\]`) // a list in it: never_words: [a, b]
 	stepSourcesRe = regexp.MustCompile(`\[sources:\s*([^\]]{1,400})\]`)
+	// SB-7703: a step another department's role does, [agent role:SPACE/ROLE].
+	stepElsewhereRe = regexp.MustCompile(`\[agent role:([a-z][a-z0-9-]{1,39})/([a-z][a-z0-9-]{0,39})\]`)
 )
 
 // ParseProcedure reads a procedure's numbered steps from its whole text: each "N. text",
@@ -74,6 +79,9 @@ func ParseProcedure(text string) ([]ProcedureStep, bool) {
 			}
 		}
 		st.Agent, st.Human = stepAgentRe.MatchString(st.Text), stepHumanRe.MatchString(st.Text)
+		if e := stepElsewhereRe.FindStringSubmatch(st.Text); e != nil { // SB-7703
+			st.Elsewhere, st.Agent = e[1]+"/"+e[2], true
+		}
 		st.Agent = st.Agent && !st.Human // a person's step is never the agent's
 		if a := stepApproveRe.FindStringSubmatch(st.Text); a != nil {
 			st.Approve, st.Agent = a[1], false
@@ -92,7 +100,7 @@ func ParseProcedure(text string) ([]ProcedureStep, bool) {
 				st.Sources = append(st.Sources, src)
 			}
 		}
-		for _, re := range []*regexp.Regexp{stepRoleRe, stepAfterRe, stepAgentRe, stepHumanRe, stepApproveRe, stepCheckRe, stepSourcesRe} {
+		for _, re := range []*regexp.Regexp{stepElsewhereRe, stepRoleRe, stepAfterRe, stepAgentRe, stepHumanRe, stepApproveRe, stepCheckRe, stepSourcesRe} {
 			st.Text = re.ReplaceAllString(st.Text, "")
 		}
 		st.Text = strings.Join(strings.Fields(st.Text), " ")
@@ -220,9 +228,16 @@ func (l Legwork) startRun(ctx context.Context, s tenancy.Scope, name, doc string
 	now := l.now()
 	for _, st := range steps {
 		owner := starter
-		if head != nil && st.Agent {
+		agent := head != nil && st.Agent
+		switch {
+		case agent && st.Elsewhere != "": // SB-7703: its role's agent there, else its holder
+			var err error
+			if owner, agent, err = x.elsewhereOwner(ctx, st.Elsewhere, starter); err != nil {
+				return RunView{}, err
+			}
+		case agent:
 			owner = head.Email
-		} else if st.Role != "" {
+		case st.Role != "":
 			holders, _, err := x.RoleHolders(ctx, name, st.Role)
 			if err != nil {
 				return RunView{}, err
@@ -240,7 +255,7 @@ func (l Legwork) startRun(ctx context.Context, s tenancy.Scope, name, doc string
 		}
 		a := Action{ID: l.NewID("act_"), Tenant: l.Agent.Tenant, Space: name, Doc: doc, Text: firstLine(st.Text), Owner: owner, User: user, Email: owner,
 			By: s.User(), At: now, Run: run, Step: st.N, After: st.After, Role: st.Role, Version: rec.c.Version,
-			Human: st.Human, Approve: st.Approve, Check: st.Check, Sources: st.Sources, Agent: head != nil && st.Agent}
+			Human: st.Human, Approve: st.Approve, Check: st.Check, Sources: st.Sources, Agent: agent, Elsewhere: st.Elsewhere}
 		if err := l.Actions.PutAction(ctx, a); err != nil {
 			return RunView{}, fmt.Errorf("%w: actions: %v", ErrUnavailable, err)
 		}
@@ -537,4 +552,45 @@ func (x Stewards) Procedures(ctx context.Context, s tenancy.Scope, name string) 
 		out = append(out, ProcedureView{Doc: r.key, Cite: r.c.Cite, Title: titleOrID(r.c), Space: r.space, Schedule: ScheduleOf(text), Steps: len(steps)})
 	}
 	return out, hidden, nil
+}
+
+// elsewhereOwner is who a step done in another department has (SB-7703): its role's agent's
+// person when that agent works now, else the role's first holder there as a person's step,
+// else whoever started the run.
+func (x Stewards) elsewhereOwner(ctx context.Context, elsewhere, starter string) (string, bool, error) {
+	sp, role, _ := strings.Cut(elsewhere, "/")
+	h, why, err := x.HeadOf(ctx, sp, role)
+	if err != nil {
+		return "", false, err
+	}
+	if why == "" {
+		return h.Email, true, nil
+	}
+	holders, _, err := x.RoleHolders(ctx, sp, role)
+	if err != nil {
+		return "", false, err
+	}
+	if len(holders) > 0 {
+		return holders[0], false, nil
+	}
+	return starter, false, nil
+}
+
+// elsewhereScope is how step a, done in another department, is asked: as that role's agent's
+// person in its space. waitOn is the person it waits on instead when that agent doesn't work
+// now; the route is not a handoff (LAW-38).
+func (x Stewards) elsewhereScope(ctx context.Context, a Action) (context.Context, tenancy.Scope, string, string, string, error) {
+	sp, role, _ := strings.Cut(a.Elsewhere, "/")
+	h, why, err := x.HeadOf(ctx, sp, role)
+	if err != nil {
+		return ctx, tenancy.Scope{}, "", "", "", err
+	}
+	if why != "" {
+		return ctx, tenancy.Scope{}, "", "", a.Email, nil
+	}
+	hctx, s, ok := x.headScope(ctx, h)
+	if !ok {
+		return ctx, tenancy.Scope{}, "", "", a.Email, nil
+	}
+	return hctx, s, sp, h.Agent, "", nil
 }

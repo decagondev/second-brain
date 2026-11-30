@@ -176,6 +176,8 @@ type WorkStore interface {
 	PutPlan(ctx context.Context, p WorkPlan) error
 	GetPlan(ctx context.Context, tenant, id string) (WorkPlan, bool, error)
 	PlansOf(ctx context.Context, tenant, owner string) ([]WorkPlan, error)
+	// Plans are every plan of the cell (SB-7701, SB-7702).
+	Plans(ctx context.Context, tenant string) ([]WorkPlan, error)
 	PutRehearsal(ctx context.Context, r Rehearsal) error
 	Rehearsals(ctx context.Context, tenant, space string) ([]Rehearsal, error)
 	// Grants, acts, levels and corrections are the act path's (SB-7401 to SB-7406).
@@ -642,7 +644,18 @@ func (x Stewards) advanceRun(ctx context.Context, w *WorkItem) error {
 		if w.Answer != "" && w.Question == nil {
 			q += "\n\nMy person said: " + w.Answer // their own words (LAW-09)
 		}
-		resp, err := x.Agent.Ask(hctx, s, Request{Agent: AgentProcedureStep, Question: q, Documents: a.Sources})
+		sctx, ss, sspace, sagent := hctx, s, w.Space, h.Agent
+		if a.Elsewhere != "" { // SB-7703: done as that role's agent's person, in its space
+			var waitOn string
+			if sctx, ss, sspace, sagent, waitOn, err = x.elsewhereScope(ctx, a); err != nil {
+				return err
+			}
+			if waitOn != "" {
+				w.State, w.WaitsOn, w.Question = WorkWaiting, []string{waitOn}, nil
+				return x.putWork(ctx, w)
+			}
+		}
+		resp, err := x.Agent.Ask(sctx, ss, Request{Agent: AgentProcedureStep, Question: q, Documents: a.Sources})
 		if err != nil {
 			return x.failWork(ctx, w, err)
 		}
@@ -666,7 +679,7 @@ func (x Stewards) advanceRun(ctx context.Context, w *WorkItem) error {
 				return x.putWork(ctx, w)
 			}
 		}
-		near, err := x.Guard(hctx, w.Space, Output{Agent: h.Agent, Head: true, Text: text, Label: resp.Label})
+		near, err := x.Guard(sctx, sspace, Output{Agent: sagent, Head: true, Text: text, Label: resp.Label})
 		if errors.Is(err, ErrRuleBlocked) {
 			w.Blocked = blockedBy(err)
 			x.askPerson(w, h, "A rule blocked step "+strconv.Itoa(a.Step)+". How should I go on?", "rule_blocked", a.Step)
@@ -691,6 +704,15 @@ func (x Stewards) advanceRun(ctx context.Context, w *WorkItem) error {
 	var all []string
 	for _, a := range steps {
 		if a.Agent && a.Output != "" {
+			if a.Elsewhere != "" { // SB-7703: shown only where the run's person can open every cite
+				if ok, err := x.Agent.openAll(hctx, s, docKeys(a.Cites)); err != nil {
+					return err
+				} else if !ok {
+					sp, _, _ := strings.Cut(a.Elsewhere, "/")
+					b.WriteString("Step " + strconv.Itoa(a.Step) + ": done in " + sp + "; " + strconv.Itoa(len(a.Cites)) + " sources you can't open.\n")
+					continue
+				}
+			}
 			b.WriteString("Step " + strconv.Itoa(a.Step) + ":\n" + a.Output + "\n")
 			all = append(all, a.Cites...)
 		}

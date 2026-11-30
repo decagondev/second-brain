@@ -187,6 +187,8 @@ type Stewards struct {
 	Caretakers CaretakerStore
 	// Zone is the working week's time zone (SB-3404); nil is UTC.
 	Zone *time.Location
+	// PauseAgent pauses an agent in the named spaces, as s, with a reason (SB-7704); nil can't.
+	PauseAgent func(ctx context.Context, s tenancy.Scope, agent string, spaces []string, reason string) error
 	// CRMFields are the CRM fields a space's agents may update, and DraftsFolder where they
 	// write new documents (SB-7603, SB-7605); nil allows none.
 	CRMFields    func(name string) []string
