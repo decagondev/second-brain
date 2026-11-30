@@ -1,13 +1,13 @@
 ---
 title: Close the Loops; Proven, and What's Missing; The Staff Works as a Team
-summary: Concept for W80 to W82 (proposed 2026-11-30, waiting on the user's decisions): twenty features. First the loose ends of W77 to W79 (hiring and naming a delegate from the web, knowledge questions and procedure changes drafted by a model, a front door that routes to the asker's own stewards and answers in chat, where to hire in quarterly planning, the last holder's handover in the new holder's briefing, the model tier mix in the cost notice, and role holders publishing their own duty drafts). Then the proofs that are still owed (hire to start with hired job agents, out of office against a real calendar, the write tools against recordings of real vendors, and the docs site kept current) and the knowledge the staff is missing (what it had nothing to go on, capture before a holder leaves, and how ready each role is). Then a staff that works as a team (a stand-up for each department, promised times for requests, where work waits, a business case before a hire, staffing a new department and staffing a project). No new service, store or Go module.
+summary: Concept for W80 to W82 (accepted 2026-11-30): twenty features. First the loose ends of W77 to W79 (hiring and naming a delegate from the web, knowledge questions and procedure changes drafted by a model, a front door that routes to the asker's own stewards and answers in chat, where to hire in quarterly planning, the last holder's handover in the new holder's briefing, the model tier mix in the cost notice, and role holders publishing their own duty drafts). Then the proofs that are still owed (hire to start with hired job agents, out of office against a real calendar, the write tools against recordings of real vendors, and the docs site kept current) and the knowledge the staff is missing (what it had nothing to go on, capture before a holder leaves, and how ready each role is). Then a staff that works as a team (a stand-up for each department, promised times for requests, where work waits, a business case before a hire, staffing a new department and staffing a project). No new service, store or Go module.
 ---
 
 # Close the loops; proven, and what's missing; the staff works as a team
 
 | Version | Date | Owner | Status | Related |
 |---|---|---|---|---|
-| 0.1 | 2026-11-30 | Platform lead | Proposed 2026-11-30, waiting on the user's decisions | [Principles](01-principles.md) · [28-book-orchestrate-act.md](28-book-orchestrate-act.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [30-finish-know-learn.md](30-finish-know-learn.md) · [PRD waves](03-prd.md#waves) |
+| 0.2 | 2026-11-30 | Platform lead | Accepted by the user 2026-11-30, with every recommended decision | [Principles](01-principles.md) · [28-book-orchestrate-act.md](28-book-orchestrate-act.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [30-finish-know-learn.md](30-finish-know-learn.md) · [PRD waves](03-prd.md#waves) |
 
 ## Summary
 
@@ -183,6 +183,8 @@ The goal is that the AI staff works as a team people can run: a daily picture of
 - **Agents with their own identity.** Unchanged.
 
 ## Decisions for the user
+
+Decided by the user 2026-11-30: every recommended option.
 
 1. **Scope and order.** *Recommended:* all three waves, all twenty tickets, in the order W80 (loose ends), W81 (proofs and missing knowledge), W82 (team). *Other:* W80 and W81 only; or W82 before W81.
 2. **Drafting by a model (SB-8102).** *Recommended:* the small tier drafts the knowledge questions and the `sop-steps` agent writes procedure changes and duty drafts; code keeps only cites from the pack and falls back to today's drafts. *Other:* keep code-drafted questions and changes.

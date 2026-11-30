@@ -1785,7 +1785,7 @@ gantt
 
 #### W80 Close the Loops
 
-*Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. Proposed 2026-11-30, waiting on the user's decisions ([31-close-prove-team.md](31-close-prove-team.md)).*
+*Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. Planned 2026-11-30 with the user, every recommended decision ([31-close-prove-team.md](31-close-prove-team.md)).*
 
 **Exit gate**
 
@@ -1801,7 +1801,7 @@ gantt
 
 #### W81 Proven, and What's Missing
 
-*What was proved with stand-ins is proved for real, and the staff says what knowledge it's missing, before a holder leaves and role by role. Proposed 2026-11-30, waiting on the user's decisions ([31-close-prove-team.md](31-close-prove-team.md)).*
+*What was proved with stand-ins is proved for real, and the staff says what knowledge it's missing, before a holder leaves and role by role. Planned 2026-11-30 with the user, every recommended decision ([31-close-prove-team.md](31-close-prove-team.md)).*
 
 **Exit gate**
 
@@ -1817,7 +1817,7 @@ gantt
 
 #### W82 The Staff Works as a Team
 
-*The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. Proposed 2026-11-30, waiting on the user's decisions ([31-close-prove-team.md](31-close-prove-team.md)).*
+*The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. Planned 2026-11-30 with the user, every recommended decision ([31-close-prove-team.md](31-close-prove-team.md)).*
 
 **Exit gate**
 

@@ -9,7 +9,7 @@ summary: "Every loose end of W77 to W79 is tied: hiring and cover done from the 
 
 **Waves:** W80 · **Tickets:** 7 · **Stories:** 2
 
-Proposed 2026-11-30 after W79, waiting on the user's decisions. The concept is in [31-close-prove-team.md](../../docs/31-close-prove-team.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module, an agent stands in for one person and never reaches past them, a person approves every write one by one or through a grant they signed, every act shows what it relied on, and the staff's numbers count roles and agents, never a person.
+Planned 2026-11-30 after W79, with the user. The concept is in [31-close-prove-team.md](../../docs/31-close-prove-team.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module, an agent stands in for one person and never reaches past them, a person approves every write one by one or through a grant they signed, every act shows what it relied on, and the staff's numbers count roles and agents, never a person.
 
 ## User stories
 
@@ -44,4 +44,4 @@ Proposed 2026-11-30 after W79, waiting on the user's decisions. The concept is i
 
 ## Decisions for the user
 
-Waiting on the user ([31-close-prove-team.md](../../docs/31-close-prove-team.md#decisions-for-the-user)).
+Approved by the user on 2026-11-30 ([31-close-prove-team.md](../../docs/31-close-prove-team.md#decisions-for-the-user)), every recommended decision.
