@@ -97,7 +97,12 @@ type WorkItem struct {
 	// Tiers counts the model calls its runs made by tier (small, main, deep) (SB-8106).
 	Tiers   map[string]int `json:"tiers,omitempty"`
 	Outcome string         `json:"outcome,omitempty"`
-	Parent  string         `json:"parent,omitempty"`
+	// PromisedBy is when a request's role promised to answer it, and Nudged and Climbed
+	// whether its people and its role's manager were told (SB-8302).
+	PromisedBy *time.Time `json:"promised_by,omitempty"`
+	Nudged     bool       `json:"nudged,omitempty"`
+	Climbed    bool       `json:"climbed,omitempty"`
+	Parent     string     `json:"parent,omitempty"`
 	// Question is the one question it waits on, Asked how many it asked, and Answer its
 	// person's latest answer until the work that needed it has used it (SB-7205).
 	Question *HeadQuestion `json:"question,omitempty"`

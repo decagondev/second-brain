@@ -204,6 +204,9 @@ type Stewards struct {
 	// Consult says whether a space's agents may ask other departments (sb-space(5) consult,
 	// SB-7906); nil lets them.
 	Consult func(name string) bool
+	// Standup says whether a space's head gets a daily stand-up (sb-space(5) standup,
+	// SB-8301); nil drafts none.
+	Standup func(name string) bool
 	// Away says whether a person's calendar shows them out of office at a moment (SB-8004);
 	// nil reads no calendar.
 	Away func(ctx context.Context, email string, at time.Time) (bool, error)

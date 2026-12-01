@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"example.com/second-brain/internal/core/audit"
@@ -141,9 +142,14 @@ type Responsibility struct {
 	Procedure string   `json:"procedure,omitempty"`
 	Triggers  []string `json:"triggers,omitempty"`
 	Person    bool     `json:"always_person,omitempty"`
+	// Within is the working hours it promises a request it takes is answered in,
+	// [within: 8h] (SB-8302); 0 promises none.
+	Within int `json:"within_hours,omitempty"`
 }
 
-var respMarkRe = regexp.MustCompile(`\[(procedure|triggers|person)(?::\s*([^\]]*))?\]`)
+var respMarkRe = regexp.MustCompile(`\[(procedure|triggers|person|within)(?::\s*([^\]]*))?\]`)
+
+var withinRe = regexp.MustCompile(`^(\d{1,3})\s*h?$`)
 
 // ParseResponsibility reads one responsibility: [procedure: NAME] names its procedure,
 // [triggers: a, b] what takes it (as a procedure's triggers), and [person] that only a
@@ -162,6 +168,12 @@ func ParseResponsibility(line string) Responsibility {
 			}
 		case "person":
 			r.Person = true
+		case "within": // SB-8302
+			if m := withinRe.FindStringSubmatch(strings.ToLower(strings.TrimSpace(m[2]))); m != nil {
+				if n, err := strconv.Atoi(m[1]); err == nil && n > 0 && n <= MaxPromiseHours {
+					r.Within = n
+				}
+			}
 		}
 	}
 	r.Text = strings.Join(strings.Fields(respMarkRe.ReplaceAllString(line, "")), " ")

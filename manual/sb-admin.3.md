@@ -158,6 +158,8 @@ The nightly `retention` job counts the leftovers and keeps the counts, and **`GE
 
 ### The control room (SB-7306)
 
+**`GET /v1/admin/flow`**, for operators, is where work waits over the last 30 days, by space, role and where items came from, with each group's median and 90th-percentile hours and how many wait on a person; a space the operator isn't a member of is counts only (sb-agents(7), The staff works as a team; SB-8303). Anyone else gets `EPERM`.
+
 **`GET /v1/admin/staffing`**, for operators, is where an agent would help next across every space (sb-agents(7), Close the loops; SB-8104): `{ "lines": [{ "space", "role", "procedures_passed", "responsibilities_with_triggers", "minutes_declared", "open_items", "suggest"?, "suggest_why"? }], "counted": [{ "space", "roles", "procedures_passed", "open_items" }], "method" }`; a space the operator isn't a member of is only counted. Anyone else gets `EPERM`.
 
 **`GET /v1/admin/work`**, for operators, is every head's work this month: `{ "month", "heads": [{ "space", "head", "states": { STATE: N }, "usd", "paused"?, "held_stale"? }], "items": [{ "id", "space", "head", "from", "state", "title"?, "waits_on"?, "age_days", "usd", "chain"? }], "waiting": [ …the items with a question, oldest first… ], "rules_blocked": { "KIND:ID": N }, "minutes_saved": { "minutes", "items", "method" }, "hidden", "workload": [{ "space", "agent", "max_working", "queued", "in_hand", "waiting_on_people", "oldest_queued_days", "avg_queued_days" }] }`. `workload` is each head's and job agent's queue now against the space's `max_working` (SB-7507).

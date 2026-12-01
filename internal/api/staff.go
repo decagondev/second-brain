@@ -29,10 +29,13 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/work/{id}/consult", h.consultWork)          // SB-7906
 	mux.HandleFunc("PUT /v1/me/agents/{space}/{role}/delegate", h.delegate) // SB-8004
 	mux.HandleFunc("GET /v1/me/acts/delegated", h.delegated)
-	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/briefing", h.briefing)   // SB-8005
-	mux.HandleFunc("GET /v1/spaces/{name}/relied", h.spaceRead("relied"))       // SB-8003
-	mux.HandleFunc("GET /v1/spaces/{name}/staffing", h.spaceRead("staffing"))   // SB-8007
-	mux.HandleFunc("GET /v1/spaces/{name}/missing", h.spaceRead("missing"))     // SB-8205
+	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/briefing", h.briefing) // SB-8005
+	mux.HandleFunc("GET /v1/spaces/{name}/relied", h.spaceRead("relied"))     // SB-8003
+	mux.HandleFunc("GET /v1/spaces/{name}/staffing", h.spaceRead("staffing")) // SB-8007
+	mux.HandleFunc("GET /v1/spaces/{name}/missing", h.spaceRead("missing"))   // SB-8205
+	mux.HandleFunc("GET /v1/spaces/{name}/promises", h.spaceRead("promises")) // SB-8302
+	mux.HandleFunc("POST /v1/spaces/{name}/hires/batch", h.proposeBatch)      // SB-8305
+	mux.HandleFunc("POST /v1/spaces/{name}/hires/batch/{id}/decide", h.decideBatch)
 	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/readiness", h.readiness) // SB-8207
 	mux.HandleFunc("GET /v1/me/capture", h.myCaptures)                          // SB-8206
 	mux.HandleFunc("POST /v1/me/capture/{id}", h.answerCapture)
@@ -286,6 +289,27 @@ func (h Questions) delegated(w http.ResponseWriter, r *http.Request) {
 	h.k().out().ok(w, "", map[string]any{"acts": out})
 }
 
+// proposeBatch is a steward proposing several roles' agents at once (SB-8305).
+func (h Questions) proposeBatch(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with hires.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.BatchRequest) (ask.BatchResponse, error) {
+		return h.Service.ProposeBatch(ctx, s, r.PathValue("name"), body)
+	})
+}
+
+// decideBatch is the space's decider deciding a batch once (SB-8305).
+func (h Questions) decideBatch(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	out, err := h.Service.DecideBatch(r.Context(), s, r.PathValue("name"), r.PathValue("id"))
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", out)
+}
+
 // readiness is how ready a role is, for a member (SB-8207).
 func (h Questions) readiness(w http.ResponseWriter, r *http.Request) {
 	h.roleRead(w, r, func(ctx context.Context, s tenancy.Scope, name, role string) (any, error) {
@@ -347,6 +371,8 @@ func (h Questions) spaceRead(what string) http.HandlerFunc {
 			out, err = h.Service.Relied(r.Context(), s, r.PathValue("name"))
 		case "missing":
 			out, err = h.Service.Missing(r.Context(), s, r.PathValue("name"))
+		case "promises":
+			out, err = h.Service.PromisesOf(r.Context(), s, r.PathValue("name"))
 		default:
 			out, err = h.Service.Staffing(r.Context(), s, r.PathValue("name"))
 		}

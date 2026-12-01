@@ -746,7 +746,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			return true, nil // no active user has it: they left, or were deprovisioned (SB-2201)
 		}, Evals: c.Traces, Feedback: c.Traces, Marks: c.Traces, Replies: c.Traces, Claimant: c.claimant,
 		StartItems: func(name string) []string { return m.Effective(name).StartHere }, Members: c.noteReaders(m),
-		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, Consult: consultOf(m), Away: c.away, CRMFields: func(name string) []string { return m.Spaces[name].CRMFields }, DraftsFolder: func(name string) string { return m.Spaces[name].DraftsFolder }, // SB-7603, SB-7605
+		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, Consult: consultOf(m), Standup: standupOf(m), Away: c.away, CRMFields: func(name string) []string { return m.Spaces[name].CRMFields }, DraftsFolder: func(name string) string { return m.Spaces[name].DraftsFolder }, // SB-7603, SB-7605
 		ChannelSpace: channelSpace(m),   // SB-7601
 		PauseAgent:   c.pauseEverywhere, // SB-7704
 		Policies:     c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },

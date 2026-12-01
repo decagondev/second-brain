@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-01 W82: The Staff Works as a Team
+
+**Wave/slice:** W82 / S82.1 and S82.2 (SB-8301 to SB-8306) · **Status:** Done
+
+**What:** Each working morning the holder of a department head's role gets its stand-up drafted by code: done, waiting on a person, past a promised time and acts waiting for a tap, each line naming its item. A responsibility may promise an answer within working hours, `[within: 8h]`; the front door says so, the item's people are nudged at three quarters of the time and the role's manager told when it is missed, and stewards count promises kept by role. Operators see where work waits, by space, role and source, with median and 90th-percentile hours. A hiring carries a business case from the role's last 30 days, set against the books at the end of probation. A steward proposes a department's agents in one batch that the decider decides once, each still hired on its own checklist. A project names the roles it needs and its end, and its lead sees their work as they may open it.
+
+**Why this way:** Everything is computed by code from the items, acts and hirings the cell keeps; nothing new is stored but a few fields on items, hirings and projects. A promise only tells people: nothing moves work by itself. Project work is the roles' items since it started, worked out when read, so closing a project drops it with nothing to undo. The stand-up names roles and agents, never a person (LAW-44).
+
+**Learned:** A request to a role whose agent isn't hired stays a question to the role, not an item, so promises are kept on items; the test promises on the head's role. A project's lead may hold the role and still not open a request's source, which only its asker and the stewards open.
+
+**Laws:** LAW-29, LAW-32, LAW-35, LAW-37, LAW-38, LAW-39, LAW-44. Every law test is green except LAW-23, as before.
+
 ## 2026-12-01 SB-8201: Hire to Start with Hired Agents
 
 **Wave/slice:** W81 / S81.1 (SB-8201) · **Status:** Done

@@ -198,6 +198,9 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "consult": // SB-7906
 		s.Consult = c.boolOf(v, f)
 		return
+	case "standup": // SB-8301
+		s.Standup = c.boolOf(v, f)
+		return
 	case "max_working": // SB-7507
 		if s.MaxWorking = c.intIn(v, f, 1, MaxMaxWorking); s.MaxWorking == DefaultMaxWorking {
 			s.MaxWorking = 0 // one form for the default, so Format reads back the same
@@ -260,6 +263,9 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.Consult != nil { // SB-7906
 		out += fmt.Sprintf("    consult: %t%s", *sp.Consult, nl)
+	}
+	if sp.Standup != nil { // SB-8301
+		out += fmt.Sprintf("    standup: %t%s", *sp.Standup, nl)
 	}
 	if sp.MaxWorking != 0 { // SB-7507
 		out += fmt.Sprintf("    max_working: %d%s", sp.MaxWorking, nl)

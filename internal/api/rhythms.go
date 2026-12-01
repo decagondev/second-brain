@@ -27,6 +27,7 @@ func (h Rhythms) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/spaces/{name}/projects", h.projects)
 	mux.HandleFunc("POST /v1/spaces/{name}/projects", h.startProject)
 	mux.HandleFunc("GET /v1/projects/{id}", h.project)
+	mux.HandleFunc("GET /v1/projects/{id}/work", h.projectWork) // SB-8306
 	mux.HandleFunc("POST /v1/projects/{id}/decisions", h.decide)
 	mux.HandleFunc("POST /v1/projects/{id}/members", h.member)
 	mux.HandleFunc("POST /v1/projects/{id}/close", h.close)
@@ -123,6 +124,15 @@ func (h Rhythms) project(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	do(h, w, r, nil, func() (ask.ProjectView, error) { return h.Service.Project(r.Context(), s, r.PathValue("id")) })
+}
+
+// projectWork is the work of a project's staff, for its lead (SB-8306).
+func (h Rhythms) projectWork(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.lw().k().scope(w, r)
+	if !ok {
+		return
+	}
+	do(h, w, r, nil, func() (ask.ProjectWork, error) { return h.Service.ProjectWork(r.Context(), s, r.PathValue("id")) })
 }
 
 func (h Rhythms) decide(w http.ResponseWriter, r *http.Request) {

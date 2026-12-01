@@ -55,6 +55,8 @@ type DoorResponse struct {
 	// (SB-8103); Question is its id.
 	Stewards string `json:"stewards,omitempty"`
 	Question string `json:"question,omitempty"`
+	// PromisedHours is the working hours the role promises to answer in (SB-8302).
+	PromisedHours int `json:"promised_hours,omitempty"`
 }
 
 // How the front door chose.
@@ -135,6 +137,7 @@ func (x Stewards) FrontDoor(ctx context.Context, s tenancy.Scope, req DoorReques
 		return DoorResponse{}, err
 	}
 	out.Sent, out.ID, out.Due = pick, q.ID, &q.Request.Due
+	out.PromisedHours = x.promiseHours(ctx, pick.Space, pick.Role, pick.Category) // SB-8302
 	it, err := x.TakeRequest(ctx, q)
 	if err != nil {
 		return DoorResponse{}, err

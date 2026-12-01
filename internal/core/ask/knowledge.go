@@ -487,6 +487,13 @@ func (x Stewards) EndProbations(ctx context.Context, now time.Time) ([]WorkNotic
 				why = "its share of items accepted without an edit is under its space's agents' median"
 			}
 		}
+		if short, err := x.caseAtProbationEnd(ctx, &h, now); err != nil { // SB-8304
+			return nil, err
+		} else if short && h.DecidedBy != "" {
+			out = append(out, WorkNotice{To: []string{h.DecidedBy}, Key: "case/" + h.ID,
+				Text: fmt.Sprintf("%s on %s in %s saved %d minutes since you hired it, under half the %d its business case forecast a month (cost $%.2f against $%.2f forecast). Its monthly review has the detail.",
+					h.Agent, h.Role, h.Space, *h.Case.ActualMins, h.Case.Minutes, *h.Case.ActualUSD, h.Case.CostUSD)})
+		}
 		state := "probation_ended"
 		if why != "" {
 			end, _ := time.Parse(time.DateOnly, h.Probation)

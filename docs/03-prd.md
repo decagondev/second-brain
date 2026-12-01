@@ -1817,14 +1817,14 @@ gantt
 
 #### W82 The Staff Works as a Team
 
-*The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. Planned 2026-11-30 with the user, every recommended decision ([31-close-prove-team.md](31-close-prove-team.md)).*
+*The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. Planned 2026-11-30 with the user, every recommended decision ([31-close-prove-team.md](31-close-prove-team.md)); built 2026-12-01.*
 
 **Exit gate**
 
-- [ ] Each department's stand-up is a draft, cited, and stays out of a channel when it holds a confidential label
-- [ ] A promised time reaches the holder or delegate before it's missed and climbs to the head, never reassigned
-- [ ] A hire shows its business case and is checked against its actuals; a department or project is staffed with one decision and widens nothing
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Each department's stand-up is a draft, cited, and stays out of a channel when it holds a confidential label
+- [x] A promised time reaches the holder or delegate before it's missed and climbs to the head, never reassigned
+- [x] A hire shows its business case and is checked against its actuals; a department or project is staffed with one decision and widens nothing
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

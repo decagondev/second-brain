@@ -63,6 +63,9 @@ type Hire struct {
 	Induction *Induction `json:"induction,omitempty"`
 	Knowledge *Knowledge `json:"knowledge,omitempty"`
 	Retested  string     `json:"retested,omitempty"`
+	// Case is its business case (SB-8304), and Batch the batch it was proposed in (SB-8305).
+	Case  *BusinessCase `json:"case,omitempty"`
+	Batch string        `json:"batch,omitempty"`
 }
 
 // HireCheck is one check of a hiring's checklist, run by code.
@@ -183,7 +186,10 @@ func (x Stewards) ProposeHire(ctx context.Context, s tenancy.Scope, name, role, 
 	if err != nil {
 		return Hire{}, err
 	}
-	h.Checks = append(h.Checks, knowledgeChecks(h)...) // SB-7901, SB-7902
+	h.Checks = append(h.Checks, knowledgeChecks(h)...)             // SB-7901, SB-7902
+	if h.Case, err = x.businessCase(ctx, name, role); err != nil { // SB-8304
+		return Hire{}, err
+	}
 	if err := x.auditHire(ctx, s.User(), h, "hire_proposed"); err != nil {
 		return Hire{}, err
 	}

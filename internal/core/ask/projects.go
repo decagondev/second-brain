@@ -86,6 +86,10 @@ type Project struct {
 	CloseOut   string            `json:"close_out,omitempty"`
 	// Supports names the plan's target or priority the project serves (SB-6904).
 	Supports string `json:"supports,omitempty"`
+	// Roles are the roles it is staffed with, SPACE/ROLE, and Ends the day it ends, YYYY-MM-DD
+	// (SB-8306).
+	Roles []string `json:"roles,omitempty"`
+	Ends  string   `json:"ends,omitempty"`
 }
 
 // ProjectStore keeps projects.
@@ -101,6 +105,8 @@ type ProjectInput struct {
 	Members   []string `json:"members"`   // emails
 	Documents []string `json:"documents"` // KIND:ID
 	Supports  string   `json:"supports"`  // the plan's target it serves (SB-6904)
+	Roles     []string `json:"roles"`     // SPACE/ROLE, the staff it needs (SB-8306)
+	Ends      string   `json:"ends"`      // YYYY-MM-DD
 }
 
 // DecisionInput is POST /v1/projects/ID/decisions, and a lesson at close-out.
@@ -188,6 +194,10 @@ func (x Rhythms) StartProject(ctx context.Context, s tenancy.Scope, space string
 	if err != nil {
 		return ProjectView{}, err
 	}
+	roles, ends, err := x.projectStaff(ctx, in) // SB-8306
+	if err != nil {
+		return ProjectView{}, err
+	}
 	var here []string
 	var away []PendingMember
 	for _, e := range in.Members {
@@ -218,7 +228,7 @@ func (x Rhythms) StartProject(ctx context.Context, s tenancy.Scope, space string
 	}
 	now := x.now()
 	p := Project{ID: x.Stewards.NewID("pj_"), Tenant: x.Stewards.Agent.Tenant, Space: space, Name: name, Lead: s.User(), Supports: cut(firstLine(in.Supports), 80),
-		Collection: cv.ID, State: ProjectOpen, At: now}
+		Collection: cv.ID, State: ProjectOpen, At: now, Roles: roles, Ends: ends}
 	lead := s.User()
 	if es, err := x.Stewards.Agent.emailsOf(ctx, s.User()); err == nil && len(es) > 0 {
 		lead = es[0]

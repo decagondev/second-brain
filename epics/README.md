@@ -86,7 +86,7 @@ summary: Epics, waves, slices and tickets.
 | W79 The Company Learns | 7 | 0 | 0 | Planned 2026-11-30 with the user (E80), built: Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W80 Close the Loops | 7 | 0 | 0 | Planned 2026-11-30 with the user (E81), built: Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere, Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W81 Proven, and What's Missing | 5 | 1 | 1 | Planned 2026-11-30 with the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
-| W82 The Staff Works as a Team | 0 | 0 | 6 | Planned 2026-11-30 with the user (E83): A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
+| W82 The Staff Works as a Team | 6 | 0 | 0 | Planned 2026-11-30 with the user (E83), built: A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1401,9 +1401,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8301](E83-staff-works-as-team/SB-8301-standup.md) | S82.1 | E83 | A stand-up for each department | Open |
-| [SB-8302](E83-staff-works-as-team/SB-8302-promised-times.md) | S82.1 | E83 | Promised times for requests | Open |
-| [SB-8303](E83-staff-works-as-team/SB-8303-where-work-waits.md) | S82.1 | E83 | Where work waits | Open |
-| [SB-8304](E83-staff-works-as-team/SB-8304-business-case.md) | S82.2 | E83 | A business case before a hire | Open |
-| [SB-8305](E83-staff-works-as-team/SB-8305-staff-department.md) | S82.2 | E83 | Staff a new department | Open |
-| [SB-8306](E83-staff-works-as-team/SB-8306-staff-project.md) | S82.2 | E83 | Staff a project | Open |
+| [SB-8301](E83-staff-works-as-team/SB-8301-standup.md) | S82.1 | E83 | A stand-up for each department | Done |
+| [SB-8302](E83-staff-works-as-team/SB-8302-promised-times.md) | S82.1 | E83 | Promised times for requests | Done |
+| [SB-8303](E83-staff-works-as-team/SB-8303-where-work-waits.md) | S82.1 | E83 | Where work waits | Done |
+| [SB-8304](E83-staff-works-as-team/SB-8304-business-case.md) | S82.2 | E83 | A business case before a hire | Done |
+| [SB-8305](E83-staff-works-as-team/SB-8305-staff-department.md) | S82.2 | E83 | Staff a new department | Done |
+| [SB-8306](E83-staff-works-as-team/SB-8306-staff-project.md) | S82.2 | E83 | Staff a project | Done |

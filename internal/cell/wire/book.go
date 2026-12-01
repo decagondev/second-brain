@@ -159,7 +159,15 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
-	reviews = append(append(append(append(append(reviews, duties...), probations...), stale...), changes...), missing...)
+	standups, err := x.Standups(ctx, now) // SB-8301: working mornings
+	if err != nil {
+		return nil, err
+	}
+	promises, err := x.Promises(ctx, now) // SB-8302
+	if err != nil {
+		return nil, err
+	}
+	reviews = append(append(append(append(append(append(append(reviews, duties...), probations...), stale...), changes...), missing...), standups...), promises...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
 	for _, n := range ns {
@@ -333,6 +341,15 @@ func ownTools(adapters map[string]ports.ActTool) map[string]toolbus.OwnTool {
 
 // RecordedTool is a vendor tool's recorded fake, for tests.
 func (c *Cell) RecordedTool(name string) *recorded.Tool { return c.recorded[name] }
+
+// standupOf says whether a space's head gets a daily stand-up (sb-space(5) standup,
+// SB-8301): yes unless it says false.
+func standupOf(m manifest.Tenant) func(name string) bool {
+	return func(name string) bool {
+		c := m.Spaces[name].Standup
+		return c == nil || *c
+	}
+}
 
 // consultOf says whether a space's job agents may ask other departments (sb-space(5)
 // consult, SB-7906): yes unless it says false.
