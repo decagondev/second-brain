@@ -302,6 +302,8 @@ A **head** is the agent a role names (`agent: NAME`, sb-departments(7), A head f
 
 ### Proven, and what's missing (SB-8201 to SB-8207)
 
+**Hire to start with hired agents** (SB-8201). A procedure across departments runs each step elsewhere as that role's hired job agent's person, on probation like any other of its acts; a cell test hires three through their whole proposals first.
+
 **Out of office on a real calendar** (SB-8202). Google's `eventType: outOfOffice` and Graph's `showAs: oof` make a holder away until the event ends, and the recorded fakes of both give such events. `sb record graph --person` records the person's next 30 days of calendar, and `sb prove SB-8004 --person EMAIL` reads them on the real tenant and counts the out-of-office events (sb(1)).
 
 **The docs site kept current** (SB-8204). The site is rebuilt and committed on its own after a wave is built. `make docs` fails when the committed site (`git show HEAD:site/epics/README.html`) doesn't show a built wave as built, other than the newest: the site may lag by the wave being committed, and no more.

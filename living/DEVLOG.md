@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-01 SB-8201: Hire to Start with Hired Agents
+
+**Wave/slice:** W81 / S81.1 (SB-8201) · **Status:** Done
+
+**What:** A cell test hires a job agent in each of People, IT and Finance through its whole proposal, then runs hire to start through all three, each step as its hired agent's person.
+
+**Why this way:** The proposal is the only way an agent starts work, so the test goes through every part of it rather than writing a hiring record.
+
+**Learned:** Nothing in the code had to change: a step elsewhere already took the role's agent, hired or head.
+
+**Laws:** LAW-31, LAW-37, LAW-38, LAW-39. Every law test is green except LAW-23, as before.
+
 ## 2026-11-30 S81.2 and part of S81.1: What's Missing, Calendars and the Site
 
 **Wave/slice:** W81 / S81.2 (SB-8205 to SB-8207), S81.1 (SB-8202, SB-8204) · **Status:** Done; SB-8201 and SB-8203 open

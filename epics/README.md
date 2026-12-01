@@ -85,7 +85,7 @@ summary: Epics, waves, slices and tickets.
 | W78 Agents That Know the Company | 7 | 0 | 0 | Planned 2026-11-30 with the user (E79), built: An induction pack from the brain, A knowledge check before it starts, Every act cites what it relied on, Stale sources slow an agent down, One front door, Ask another department's agent, What the agents learn, written down ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W79 The Company Learns | 7 | 0 | 0 | Planned 2026-11-30 with the user (E80), built: Procedures that get better, One job, one lesson, What the staff relies on, Cover while you're away, A new holder's first week, Decisions that bind the staff, Where an agent would help next ([30-finish-know-learn.md](../docs/30-finish-know-learn.md)) |
 | W80 Close the Loops | 7 | 0 | 0 | Planned 2026-11-30 with the user (E81), built: Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere, Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
-| W81 Proven, and What's Missing | 4 | 1 | 2 | Planned 2026-11-30 with the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
+| W81 Proven, and What's Missing | 5 | 1 | 1 | Planned 2026-11-30 with the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W82 The Staff Works as a Team | 0 | 0 | 6 | Planned 2026-11-30 with the user (E83): A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1389,7 +1389,7 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8201](E82-proven-and-missing/SB-8201-hire-to-start-hired.md) | S81.1 | E82 | Hire to start with hired agents | Open |
+| [SB-8201](E82-proven-and-missing/SB-8201-hire-to-start-hired.md) | S81.1 | E82 | Hire to start with hired agents | Done |
 | [SB-8202](E82-proven-and-missing/SB-8202-calendar-proof.md) | S81.1 | E82 | Out of office on a real calendar | In review |
 | [SB-8203](E82-proven-and-missing/SB-8203-vendor-proofs.md) | S81.1 | E82 | Write tools proven on real vendors | Open |
 | [SB-8204](E82-proven-and-missing/SB-8204-site-current.md) | S81.1 | E82 | The docs site kept current | Done |

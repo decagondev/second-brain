@@ -220,10 +220,12 @@ spaces:
 	}
 }
 
-// firstWorkingDay is 09:00 UTC on the first working day of the month after today.
+// firstWorkingDay is 09:00 UTC on the first working day of this month: the calendar reads
+// the real day, so an obligation due ten days before it must be overdue today, which the
+// first working day of next month only gave in a month's last ten days.
 func firstWorkingDay() time.Time {
 	n := time.Now().UTC()
-	d := time.Date(n.Year(), n.Month()+1, 1, 9, 0, 0, 0, time.UTC)
+	d := time.Date(n.Year(), n.Month(), 1, 9, 0, 0, 0, time.UTC)
 	for d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
 		d = d.AddDate(0, 0, 1)
 	}
