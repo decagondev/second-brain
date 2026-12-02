@@ -96,7 +96,7 @@ summary: Epics, waves, slices and tickets.
 | W89 Make It Solid | 5 | 2 | 0 | Planned 2026-12-02 with the user (E90), built: No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W90 Any Model, One Gateway | 7 | 0 | 0 | Planned 2026-12-02 with the user (E91), built: One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled, Each tier its own provider, Fail over across providers, Check a model before you use it ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W91 Run It on Your Machine | 6 | 1 | 0 | Planned 2026-12-02 with the user (E92), built: One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
-| W92 Choose and Watch Models | 0 | 0 | 6 | Planned 2026-12-02 with the user (E93): A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
+| W92 Choose and Watch Models | 6 | 0 | 0 | Planned 2026-12-02 with the user (E93), built: A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1558,9 +1558,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-9301](E93-choose-watch-models/SB-9301-model-routes.md) | S92.1 | E93 | A model for each job | Open |
-| [SB-9302](E93-choose-watch-models/SB-9302-model-compare.md) | S92.1 | E93 | Compare models on your own questions | Open |
-| [SB-9303](E93-choose-watch-models/SB-9303-model-data-place.md) | S92.1 | E93 | Where each model's data goes | Open |
-| [SB-9304](E93-choose-watch-models/SB-9304-provider-health-spend.md) | S92.2 | E93 | Providers' health and spend | Open |
-| [SB-9305](E93-choose-watch-models/SB-9305-key-rotation.md) | S92.2 | E93 | Rotate a key without a restart | Open |
-| [SB-9306](E93-choose-watch-models/SB-9306-models-screen.md) | S92.2 | E93 | The model settings screen | Open |
+| [SB-9301](E93-choose-watch-models/SB-9301-model-routes.md) | S92.1 | E93 | A model for each job | Done |
+| [SB-9302](E93-choose-watch-models/SB-9302-model-compare.md) | S92.1 | E93 | Compare models on your own questions | Done |
+| [SB-9303](E93-choose-watch-models/SB-9303-model-data-place.md) | S92.1 | E93 | Where each model's data goes | Done |
+| [SB-9304](E93-choose-watch-models/SB-9304-provider-health-spend.md) | S92.2 | E93 | Providers' health and spend | Done |
+| [SB-9305](E93-choose-watch-models/SB-9305-key-rotation.md) | S92.2 | E93 | Rotate a key without a restart | Done |
+| [SB-9306](E93-choose-watch-models/SB-9306-models-screen.md) | S92.2 | E93 | The model settings screen | Done |

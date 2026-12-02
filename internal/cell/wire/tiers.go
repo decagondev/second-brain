@@ -2,6 +2,7 @@ package wire
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"example.com/second-brain/internal/core/ask"
@@ -22,6 +23,9 @@ func withSource(cfg Config, src TierSource, id string, in, out float64, stated b
 	mc.Model.ID, mc.Model.Price.InPerM, mc.Model.Price.OutPerM = id, in, out
 	if src.Provider == "" {
 		return mc
+	}
+	if src.Data != "" {
+		mc.Model.Data = src.Data // SB-9303
 	}
 	mc.Model.Provider, mc.Model.Base, mc.Model.Key, mc.Model.APIVersion = src.Provider, src.Base, src.Key, src.APIVersion
 	mc.Model.ProviderRegion, mc.Model.Batch, mc.Model.Local = src.Region, false, false
@@ -67,7 +71,7 @@ func fallbackConfig(cfg Config, i int) Config {
 	if i > 0 {
 		name = fmt.Sprintf("model-fallback-%d", i+1)
 	}
-	mc := withSource(cfg, TierSource{Provider: fb.Provider, Base: fb.Base, Key: fb.Key, Region: fb.Region, APIVersion: fb.APIVersion},
+	mc := withSource(cfg, TierSource{Provider: fb.Provider, Base: fb.Base, Key: fb.Key, Region: fb.Region, APIVersion: fb.APIVersion, Data: fb.Data},
 		fb.ID, fb.Price.InPerM, fb.Price.OutPerM, fb.Price.Stated, name)
 	return mc
 }
@@ -192,3 +196,39 @@ const OfflineRegion = "this-machine"
 
 // offline says the cell is offline.
 func (c *Cell) offline() bool { return c.Config.Model.Region == OfflineRegion }
+
+// checkRoutes checks model.routes (SB-9301): a known feature to main or small, small only
+// with a small tier; and model.providers (SB-9304): a known provider with a cap above 0.
+func (c Config) checkRoutes() error {
+	for f, tier := range c.Model.Routes {
+		if !slices.Contains(ask.Features, f) {
+			return fmt.Errorf("%w: model.routes: %q isn't one of %s", ErrConfig, f, strings.Join(ask.Features, ", "))
+		}
+		if tier != ask.TierMain && tier != ask.TierSmall {
+			return fmt.Errorf("%w: model.routes.%s: %q isn't main or small", ErrConfig, f, tier)
+		}
+		if tier == ask.TierSmall && c.Model.Small.ID == "" {
+			return fmt.Errorf("%w: model.routes.%s: small needs model.small", ErrConfig, f)
+		}
+	}
+	for name, l := range c.Model.Providers {
+		if !knownProvider(name) || l.CapUSD <= 0 {
+			return fmt.Errorf("%w: model.providers.%s: a known provider with cap_usd above 0", ErrConfig, name)
+		}
+	}
+	return nil
+}
+
+// statsCounter is a gateway.Counter that also carries the cell's provider stats, so
+// buildModel's callers pass both as one (SB-9304).
+type statsCounter struct {
+	gateway.Counter
+	stats *gateway.Stats
+}
+
+func statsOf(meter gateway.Counter) *gateway.Stats {
+	if s, ok := meter.(statsCounter); ok {
+		return s.stats
+	}
+	return nil
+}

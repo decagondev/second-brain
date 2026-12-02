@@ -112,6 +112,30 @@ No model answers until it has passed this cell's gate (LAW-49 proposed; SB-9107)
 - `make local OFFLINE=1` sets `model.region: this-machine`: only models on the machine (`llama3.1:8b` by default), a cloud model or hosted provider refused before the cell starts, and the web says "Offline: nothing leaves this machine" (`GET /v1/notice` carries `offline: true`).
 - `make local-web` runs the web UI on Vite with hot reload against the local cell; `SB_MODEL_PROVIDER=ollama make selfhost` is the same model in containers (sb-selfhost(7)).
 
+### A model for each job
+
+`model.routes` sends each kind of work to the main or the small tier (SB-9301): `ask`, `research`, `brief` (drafts a steward reviews), `routine`, `rhythm` and `consultation`, the features the AI usage page counts (sb-admin(3)). Since each tier can be its own provider (above), any model can serve any of them. A space's routing policy (`frontier`, `economy`) comes first; a route to the small tier while the small model isn't gated falls back to the usual rules, which use main. Every answer's trace names its feature, and `GET /v1/admin/models` lists each route and the tier that serves it now.
+
+### Comparing models on your own questions
+
+`sb model compare --config FILE A B` runs the gate's suites on two models, each a route of the configuration or `PROVIDER/MODEL` (SB-9302), and prints them side by side: cases, failures by suite and case id, whether each passes the gate, and how long each took. The report is kept under `state/models/compare/` with counts and case ids only, never a question's answer.
+
+### Where each model's data goes
+
+Every model is shown with where it runs, from the registry and the configuration: this machine; Ollama's servers for an Ollama cloud model; or the provider's API and region (SB-9303). A model off the machine is never shown as on it (LAW-49). `model.data` (and each tier's and fallback's `data`) is what the provider says it keeps or trains on from API traffic, in the operator's words once they have checked the provider's terms; left out, it reads "not stated", and a model on the machine "stays on this machine". It is on the inventory (`GET /v1/admin/inventory`, each model's `where` and `data`), the model settings screen and each answer's How (`places`).
+
+### Watching providers
+
+Health's `model.providers` shows, for each provider, its calls, errors, rate limits, p50 and p95 call time over its last 200 calls, when it last answered, and what it cost this month against its cap (SB-9304). `GET /v1/admin/costs/providers` is the month's spend by provider, kept in `state/models/spend-MONTH.json` across restarts. `model.providers.NAME.cap_usd` caps a provider's month: once reached, its calls are unavailable until the month ends, so the next fallback answers (or the ask shows passages), and the operator gets a `provider_cap` alert once.
+
+### Keys and rate limits
+
+A key from a file or the vault is read at every call, so a new one is used from the next call with no restart; a key from the environment is read from the cell's processes, which must be restarted to see a new one (SB-9305). A provider refusing a key (401 or 403) gets one more try with the key read again, so a rotation mid-call doesn't fail the ask. `sb model rotate --config FILE --route R` reads the key now, checks it with one call, and prints its source and age; the model settings screen shows the same, never the key. A rate limit that says how long to wait (`Retry-After`, or OpenAI's `x-ratelimit-reset-*`, at most a minute) is waited for, within the ask's deadline.
+
+### The model settings screen
+
+The admin console's Models section (`web/src/Models.tsx`; SB-9306) lists every route's provider, model, where it runs, its data note, gate, key source and age, and price, and each provider's health and spend this month. **Check** asks the route's model now, as `sb model check` does. **Propose another model** takes a route, a provider and a model, never a key, and answers with the configuration line to change and the commands that gate and check it (`POST /v1/admin/models/proposals`, kept under `state/models/proposals/` and audited); the cell runs a new model only once its gate passed (LAW-49).
+
 ## FIELDS
 
 See sb-cell(5) for every `model.*` and `embed.*` field.

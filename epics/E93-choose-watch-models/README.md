@@ -25,10 +25,10 @@ Planned 2026-12-02 after W89, with the user. The concept is in [34-any-model-loc
 
 ## Exit gate
 
-- [ ] Every route's model is gated on its own and named in the trace
-- [ ] A compare report holds no answer text; the inventory labels every model's place and never calls an off-machine model local
+- [x] Every route's model is gated on its own and named in the trace
+- [x] A compare report holds no answer text; the inventory labels every model's place and never calls an off-machine model local
 - [ ] A reached provider cap and a rotated key each work without a restart
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

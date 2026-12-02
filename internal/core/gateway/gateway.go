@@ -70,6 +70,9 @@ type Gateway struct {
 	// Busy is the provider's queue while it rate-limits (SB-5703), shared by every gateway of
 	// the provider; nil retries within the deadline as before.
 	Busy *Busy
+	// Stats is the cell's per-provider health and spend, and each provider's monthly cap
+	// (SB-9304); nil keeps none.
+	Stats *Stats
 }
 
 // BatchRate is what a batched call costs against its list price (SB-5604).
@@ -80,6 +83,17 @@ var ErrBudget = budget.ErrBudget
 
 // Complete sends req after the secret check. The request's Model is always the release's.
 func (g Gateway) Complete(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, error) {
+	if g.Stats.capped(g.Provider) { // SB-9304: past its monthly cap, the next fallback answers
+		g.count("sb_model_refusals_total", "Model requests refused by the gateway.", map[string]string{"reason": "provider_cap"}, 1)
+		return ports.ModelResponse{}, fmt.Errorf("%w: %s is past its monthly cap", ErrUnavailable, g.Provider)
+	}
+	start := time.Now()
+	resp, err := g.complete(ctx, req)
+	g.Stats.record(g.Provider, time.Since(start), err)
+	return resp, err
+}
+
+func (g Gateway) complete(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, error) {
 	if g.Secrets == nil {
 		return ports.ModelResponse{}, errors.New("gateway: no secret scanner; refusing to call a model")
 	}
@@ -145,10 +159,17 @@ func (g Gateway) Complete(ctx context.Context, req ports.ModelRequest) (ports.Mo
 			g.spent(ctx, req, resp.Usage, false)
 			return resp, nil
 		}
+		if errors.Is(err, ports.ErrRateLimited) {
+			g.Stats.note(g.Provider, outcomeRateLimited) // SB-9304
+		}
 		if !errors.Is(err, ports.ErrRateLimited) || attempt >= retries {
 			return ports.ModelResponse{}, fmt.Errorf("%w: %s: %v", ErrUnavailable, g.Provider, err)
 		}
 		wait := backoff << attempt
+		var rl ports.RateLimitError
+		if errors.As(err, &rl) && rl.After > wait { // SB-9305: the provider said how long
+			wait = rl.After
+		}
 		if dl, ok := ctx.Deadline(); ok && time.Until(dl) < wait {
 			return ports.ModelResponse{}, fmt.Errorf("%w: %s: rate limited past the deadline", ErrUnavailable, g.Provider)
 		}
@@ -206,6 +227,9 @@ func (g Gateway) spent(ctx context.Context, req ports.ModelRequest, u ports.Usag
 	g.meter(u)
 	budget.TallyOf(ctx).AddTokens(u.Input, u.Cached)           // SB-5706
 	budget.TallyOf(ctx).AddModel(g.Provider + "/" + g.ModelID) // SB-9105: the trace names every model called
+	if g.Budget != nil {
+		g.Stats.spend(g.Provider, g.Budget.Price.Cost(u.Input, u.Cached, u.Output)) // SB-9304
+	}
 	if g.Budget == nil {
 		return
 	}

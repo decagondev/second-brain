@@ -3,6 +3,7 @@ import type { Fetch } from "./api";
 import type { Review } from "./Steward";
 import { t, tj, tn, msg } from "./i18n";
 import { AdminTokens } from "./AdminTokens";
+import { AdminModels } from "./Models";
 import { AdminAgents } from "./Agents";
 import { ControlRoom } from "./Chief";
 import { WhereWorkWaits } from "./Team";
@@ -425,6 +426,7 @@ export function AdminConsole({ fetcher = fetch }: { fetcher?: Fetch }) {
       <WhereWorkWaits fetcher={fetcher} />
       <AdminSpend fetcher={fetcher} />
       <AdminAIUsage fetcher={fetcher} />
+      <AdminModels fetcher={fetcher} />
       <AdminGuardrails fetcher={fetcher} />
       <AdminTokens fetcher={fetcher} />
       <section aria-label={t("Access reviews")}>

@@ -74,6 +74,11 @@ type Model struct {
 	Provider string `json:"provider"`
 	Region   string `json:"region,omitempty"`
 	InRegion bool   `json:"in_region"`
+	// Model, Where and Data are the model's id, where it runs and what its provider says it
+	// keeps or trains on, as the operator stated it (SB-9303).
+	Model string `json:"model,omitempty"`
+	Where string `json:"where,omitempty"`
+	Data  string `json:"data,omitempty"`
 }
 
 // Signed is the inventory with its SHA-256 and the anchor key's signature.

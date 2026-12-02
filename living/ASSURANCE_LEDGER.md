@@ -379,3 +379,5 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-12-02 | LAW-33 | Tested | SB-9103, SB-9105: an Ollama cloud model runs in ollama-cloud, and a tier outside model.region is refused (TestParseRegistryProviders, TestParseTierProviders) |
 | 2026-12-02 | LAW-33 | Tested | SB-9205: offline, a cloud model or a hosted main model, tier or fallback stops the cell from starting, and the local model answers (TestParseOffline, TestOfflineThroughARunningCell) |
 | 2026-12-02 | LAW-01 | Tested | SB-9203: the seeded company's support lead never gets a finance document (TestSeededCompanyThroughARunningCell) |
+| 2026-12-02 | LAW-49 | Tested | SB-9303: the models view, the inventory and the How show an Ollama cloud model as on Ollama's servers, never this machine (TestChooseAndWatchModelsThroughARunningCell) |
+| 2026-12-02 | LAW-07 | Tested | SB-9305, SB-9306: the models view and rotate show a key's source and age, never the key; a proposal never takes one (TestChooseAndWatchModelsThroughARunningCell, TestModelCompareAndRotate) |

@@ -7,10 +7,13 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 
 	"example.com/second-brain/internal/core/ports"
 )
@@ -128,11 +131,30 @@ func merged(a, b map[string]any) map[string]any {
 	return out
 }
 
+// retryAfter is how long a 429 says to wait: Retry-After in seconds, or OpenAI's
+// x-ratelimit-reset-requests and -tokens (1s, 6m0s, 120ms), the longer of them; at most a
+// minute.
+func retryAfter(h http.Header) time.Duration {
+	var d time.Duration
+	if s, err := strconv.Atoi(strings.TrimSpace(h.Get("Retry-After"))); err == nil && s > 0 {
+		d = time.Duration(s) * time.Second
+	}
+	for _, k := range []string{"x-ratelimit-reset-requests", "x-ratelimit-reset-tokens"} {
+		if v, err := time.ParseDuration(strings.TrimSpace(h.Get(k))); err == nil && v > d {
+			d = v
+		}
+	}
+	return min(d, time.Minute)
+}
+
 // Complete implements ports.Model. A thinking model that spent its whole budget thinking
 // and answered nothing is asked once more with thinking off and twice the budget (SB-9104);
 // the cost of both calls is counted.
 func (c Client) Complete(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, error) {
 	resp, starved, err := c.complete(ctx, req)
+	if errors.Is(err, ports.ErrKeyRefused) { // SB-9305: a rotated key is read again once
+		resp, starved, err = c.complete(ctx, req)
+	}
 	if err != nil || !starved {
 		return resp, err
 	}
@@ -239,7 +261,12 @@ func Do(client *http.Client, hr *http.Request, out any) error {
 	}
 	switch {
 	case resp.StatusCode == http.StatusTooManyRequests:
+		if after := retryAfter(resp.Header); after > 0 { // SB-9305: the provider says how long
+			return ports.RateLimitError{After: after}
+		}
 		return ports.ErrRateLimited
+	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
+		return fmt.Errorf("%w (HTTP %d)", ports.ErrKeyRefused, resp.StatusCode)
 	case resp.StatusCode/100 != 2:
 		return fmt.Errorf("%w: HTTP %d", ports.ErrModelDown, resp.StatusCode)
 	}

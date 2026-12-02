@@ -433,6 +433,11 @@ type Agent struct {
 	// Routing is a space's routing policy by key (SB-5002), nil for balanced everywhere;
 	// PersonOver says a person has reached their monthly limit (SB-5003), nil for none.
 	Routing func(space string) string
+	// Routes is the cell's tier for a kind of work (sb-cell(5), model.routes; SB-9301):
+	// main, small, or "" for the usual rules. A space's routing policy comes first.
+	Routes func(feature string) string
+	// Places says where a provider/model runs, for the How (SB-9303).
+	Places func(model string) string
 	// Suspect is a space's suspect mode by key (SB-5101), nil for skip everywhere; Guard
 	// records each answer's suspect passages as guardrail events (SB-5103), nil none.
 	Suspect    func(space string) string

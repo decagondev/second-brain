@@ -71,6 +71,8 @@ commands:
   cell    check-config FILE [--vault DIR]...   a cell's configuration and its secrets, before a restart
   model   check --config FILE [--route R]   each model's key, presence, answers, speed, price and gate
   model   gate --config FILE [--route R] [--all]   run the eval gate on a model; it answers only once passed
+  model   compare --config FILE A B [--all]   two models on the gate's suites, side by side
+  model   rotate --config FILE [--route R]   read each key again, check it, show its source and age
   local   doctor|seed ...                  make local's checks and its seeded company (docs/runbooks/local.md)
   secrets scan [--known PATH]... PATH...   find stored secrets and secret shapes in files
   prove   TICKET --config FILE ...  |  --verify FILE  |  --list
@@ -228,6 +230,10 @@ func (e *env) boxCommand(name string, args []string) (code int, ok bool) {
 		return e.modelCheck(args), true
 	case "model gate": // SB-9107
 		return e.modelGate(args), true
+	case "model compare": // SB-9302
+		return e.modelCompare(args), true
+	case "model rotate": // SB-9305
+		return e.modelRotate(args), true
 	case "local doctor": // SB-9202
 		return e.localDoctor(args), true
 	case "local seed": // SB-9203

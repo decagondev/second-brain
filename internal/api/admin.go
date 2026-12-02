@@ -85,6 +85,8 @@ type Admin struct {
 	// ModelDown says no gated model could answer the last call (SB-5602); the notice
 	// banner then says so. nil is never.
 	ModelDown func() bool
+	// Models are the model settings screen's views and actions (SB-9301 to SB-9306).
+	Models Models
 	// Offline says every model call stays on this machine (model.region this-machine;
 	// SB-9205); the notice says so, for the web's banner.
 	Offline func() bool
@@ -206,6 +208,10 @@ func (h Admin) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/admin/ai/usage", h.guard(h.aiUsage))                                // SB-5001
 	mux.HandleFunc("GET /v1/admin/checks", h.guard(h.checks))                                   // SB-5005
 	mux.HandleFunc("GET /v1/admin/checks/{id}", h.guard(h.check))                               // SB-5005
+	mux.HandleFunc("GET /v1/admin/models", h.guard(h.models))                                   // SB-9306
+	mux.HandleFunc("POST /v1/admin/models/check", h.guard(h.modelCheck))                        // SB-9306
+	mux.HandleFunc("POST /v1/admin/models/proposals", h.guard(h.modelPropose))                  // SB-9306
+	mux.HandleFunc("GET /v1/admin/costs/providers", h.guard(h.providerCosts))                   // SB-9304
 	mux.HandleFunc("GET /v1/admin/inventory", h.guard(h.inventory))                             // SB-5007
 	mux.HandleFunc("GET /v1/admin/evidence", h.guard(h.evidence))                               // SB-7103
 	mux.HandleFunc("GET /v1/admin/tokens", h.guard(h.listTokens))

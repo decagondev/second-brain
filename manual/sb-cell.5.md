@@ -67,6 +67,9 @@ It never starts with a part switched off.
 | `model.key` | string | no | (SB-9102) Where the key is read at every call: `env:NAME`, `file:/ABSOLUTE/PATH` (owner-only) or `vault://tenants/TENANT/PATH`; left out, `vault://tenants/TENANT/model`, or none for a provider on this machine (sb-models(7), Keys). A key that can't be read stops the start, naming the variable or file |
 | `model.api_version` | string | for `azure-openai` | (SB-9101) Azure OpenAI's `api-version`, such as `2024-10-21` |
 | `model.price.stated` | bool | no | (SB-9103) The operator states the price, so a model off the machine may cost 0, as an Ollama cloud model on its free tier does (sb-models(7)) |
+| `model.routes` | map feature → `main` or `small` | no | (SB-9301) Which tier each kind of work goes to: `ask`, `research`, `brief`, `routine`, `rhythm`, `consultation` (sb-models(7), A model for each job). A space's routing policy comes first; `small` needs `model.small` and falls back to the usual rules while it isn't gated |
+| `model.data` (and `.small`, `.deep`, `.vision`, each fallback's `data`) | string | no | (SB-9303) What the provider says it keeps or trains on, in the operator's words; shown on the inventory, the model settings screen and each answer's How. Empty is "not stated" |
+| `model.providers.NAME.cap_usd` | number | no | (SB-9304) A provider's monthly cap in dollars: once reached its calls are unavailable until the month ends, the next fallback answers, and the operator gets a `provider_cap` alert once |
 | `model.base` | URL | for `openaicompat` and `azure-openai` | The provider's API; for the others the registry's address unless given (sb-models(7)) |
 | `model.id` | string | for a gateway provider | The model id |
 | `model.small.id`, `model.small.price.in_per_m`, `model.small.price.out_per_m` | string, numbers | no | (SB-4405) A second, smaller model: short plain asks go to it (sb-evals(7), Model tiers). Without it, every call uses `model.id` |

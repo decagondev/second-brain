@@ -22,16 +22,18 @@ type HowMade struct {
 	Tier    string `json:"tier,omitempty"`
 	// Models are the providers and models the answer's calls went to, and FailedOver why any
 	// moved to a fallback (sb-models(7); SB-9105, SB-9106).
-	Models        []string       `json:"models,omitempty"`
-	FailedOver    []string       `json:"failed_over,omitempty"`
-	Steps         []string       `json:"steps,omitempty"`
-	Departments   []HowDept      `json:"departments"`
-	NotConsulted  []NotConsulted `json:"not_consulted"`
-	Sources       []HowSource    `json:"sources"`
-	SourcesHidden int            `json:"sources_hidden"`
-	Refused       int            `json:"refused"`
-	Dropped       int            `json:"dropped"`
-	CostUSD       float64        `json:"cost_usd"`
+	Models     []string `json:"models,omitempty"`
+	FailedOver []string `json:"failed_over,omitempty"`
+	// Places says where each of Models runs (SB-9303).
+	Places        map[string]string `json:"places,omitempty"`
+	Steps         []string          `json:"steps,omitempty"`
+	Departments   []HowDept         `json:"departments"`
+	NotConsulted  []NotConsulted    `json:"not_consulted"`
+	Sources       []HowSource       `json:"sources"`
+	SourcesHidden int               `json:"sources_hidden"`
+	Refused       int               `json:"refused"`
+	Dropped       int               `json:"dropped"`
+	CostUSD       float64           `json:"cost_usd"`
 }
 
 // HowDept is one team an answer consulted (SB-4501).
@@ -53,6 +55,14 @@ func (a Agent) How(ctx context.Context, s tenancy.Scope, id string) (HowMade, er
 		return HowMade{}, err
 	}
 	out := HowMade{Trace: t.ID, Agent: t.Response.Agent, Release: t.Response.Release, Skill: t.Response.Skill, Tier: t.Tier, Models: t.Models, FailedOver: t.FailedOver}
+	if a.Places != nil && len(t.Models) > 0 { // SB-9303: where each model ran
+		out.Places = map[string]string{}
+		for _, m := range t.Models {
+			if p := a.Places(m); p != "" {
+				out.Places[m] = p
+			}
+		}
+	}
 	if err := a.howOf(ctx, s, []Trace{t}, &out); err != nil {
 		return HowMade{}, err
 	}

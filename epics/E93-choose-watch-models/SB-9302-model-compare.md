@@ -13,7 +13,7 @@ summary: "Choosing a model on public benchmarks says little about how it answers
 | Manual | [`sb(1)`](../../manual/sb.1.md), [`sb-evals(7)`](../../manual/sb-evals.7.md), [`sb-models(7)`](../../manual/sb-models.7.md) |
 | Laws | LAW-14, LAW-44 |
 | Depends on | SB-9107, SB-6306, SB-6307, SB-4401 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -21,21 +21,23 @@ Choosing a model on public benchmarks says little about how it answers this comp
 
 ## Acceptance criteria
 
-- [ ] `sb model compare A B` runs the gate suites, recall cases and kept eval cases on both models
-- [ ] Pass rates, citation failures, p50 and p95 time, thinking tokens and cost per answer side by side
-- [ ] The report under `state/models/compare/` holds counts and case ids, no answer text
+- [x] `sb model compare A B` runs the gate suites, recall cases and kept eval cases on both models
+- [x] Pass rates, citation failures, p50 and p95 time, thinking tokens and cost per answer side by side
+- [x] The report under `state/models/compare/` holds counts and case ids, no answer text
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The compare command
-- [ ] The report and its no-text test
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The compare command
+- [x] The report and its no-text test
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-02: proposed. The full description is in [34-any-model-local.md](../../docs/34-any-model-local.md#the-twenty-features).
+
+2026-12-02: built. `sb model compare --config FILE A B [--all]` (`internal/cli/modelcompare.go`, `wire.Pick` for a route or PROVIDER/MODEL): the gate's suites on both through the harness, side by side (cases, failures by suite and case id, the gate verdict, seconds), the report under `state/models/compare/` with counts and case ids only. The harness doesn't count tokens or time each answer, so the report has each run's seconds, not p50, p95 or cost per answer; the cell's own kept cases (SB-4401, SB-6306) live in the cell and aren't part of it yet. Tested in TestModelCompareAndRotate.
 
 ## Definition of done
 

@@ -51,6 +51,8 @@ sb selfhost check-connector box|dropbox|gitlab|zendesk|sites --config FILE [--va
 sb cell check-config FILE [--vault DIR]...
 sb model check --config FILE [--route NAME]   (sb-models(7))
 sb model gate --config FILE [--route NAME] [--all]   (sb-models(7), The gate)
+sb model compare --config FILE A B [--all]   (sb-models(7), Comparing models)
+sb model rotate --config FILE [--route NAME]   (sb-models(7), Keys and rate limits)
 sb local doctor [--ollama URL] [--dsn DSN] [--port N] [--provider P] [--model M] [--embed M] [--offline]   (docs/runbooks/local.md)
 sb local seed --cell URL --scim-token-file FILE --people FILE --ids FILE
 sb prove   TICKET --config FILE [--vault DIR] [--out DIR] [--person EMAIL] [--mailbox ADDR]... [--probe ADDR] [--facts FILE] [--ca FILE]
@@ -104,6 +106,8 @@ Every command:
 `sb model check --config FILE` checks every model the cell's configuration names, by route (`main`, `small`, `deep`, `vision`, `fallback`, `fallback-2` and on; `--route` for one), against its provider (SB-9107): where it runs, its region, whether its key can be read (`none needed`, `set`, or `missing:` and the variable or file), whether the model is there (Ollama says before a call: `no: ollama pull NAME`), a short answer, a JSON answer where the provider takes JSON, its context and whether it thinks (Ollama), its speed in tokens a second, its price, and whether it passed the gate for this release. It prints no key and no answer. It exits 1 when any model has a problem, each named.
 
 `sb model gate --config FILE` runs the eval gate's core suites (permission, citation, injection, refusal, regression, space leaks and red-team; `--all` adds every agent and template suite) on each route's model through the local eval cell, three runs a case, and writes the result under the cell's `state/evals/gates/` for the release `sb` is (SB-9107, LAW-49 proposed). The cell reads that record at every call: a model with no pass for its release doesn't answer (sb-models(7), The gate). It runs from inside the repository, with Python 3 and the harness's packages (`SB_PYTHON` names another interpreter); the model's key goes to the harness's environment only. A model on a hosted provider is asked a few hundred times. It exits 1 when any model fails, printing the failing cases by id.
+
+`sb model compare --config FILE A B` runs the gate's suites on two models, each a route of the configuration or `PROVIDER/MODEL` on the main model's settings, and prints cases, failures by suite and case id, the gate verdict and the time each took, side by side (SB-9302). It keeps the report under `state/models/compare/`, counts and case ids only. `sb model rotate --config FILE` reads each route's key now, checks it with one call and prints its source and age in days, and whether a new key is used from the next call or needs a restart (an environment key; SB-9305). It never prints a key.
 
 `sb local doctor` checks a machine for `make local` (SB-9202): on WSL, whether it reaches Ollama on Windows (which must listen on `0.0.0.0`); whether the model and the embedder are pulled, where the model runs and that it answers with thinking off; for a hosted provider, its key variable; Postgres and pgvector; the api's and the sign-in's ports; Go 1.24, Node 22 and 2 GB of disk. Each failure prints one fix and the section of `docs/runbooks/local.md` that explains it. It exits 1 when any check fails. `--key-variable PROVIDER` prints only the provider's usual key variable.
 

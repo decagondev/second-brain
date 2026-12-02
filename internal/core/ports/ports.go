@@ -586,7 +586,19 @@ type ModelResponse struct {
 var (
 	ErrRateLimited = errors.New("model: rate limited")
 	ErrModelDown   = errors.New("model: unavailable")
+	// ErrKeyRefused is a provider refusing the key (401 or 403): it is unavailable, and the
+	// adapter reads the key again once before giving up (SB-9305).
+	ErrKeyRefused = fmt.Errorf("%w: the key was refused", ErrModelDown)
 )
+
+// RateLimitError is a rate limit that says how long to wait (Retry-After; SB-9305). It is
+// ErrRateLimited.
+type RateLimitError struct{ After time.Duration }
+
+func (e RateLimitError) Error() string { return "model: rate limited for " + e.After.String() }
+
+// Is makes a RateLimitError an ErrRateLimited.
+func (e RateLimitError) Is(t error) bool { return t == ErrRateLimited }
 
 // Model is one provider's chat completion (SB-305). Adapters never retry; the gateway does.
 type Model interface {

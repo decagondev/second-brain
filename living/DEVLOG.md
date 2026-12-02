@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W92: Choose and Watch Models
+
+**Wave/slice:** W92 (S92.1, S92.2) · **Status:** Built; every ticket Done, SB-9305 and SB-9306 narrowed as their Progress says.
+
+**What:** `model.routes` sends each kind of work to the main or small tier (SB-9301). `sb model compare` runs the gate's suites on two models side by side and keeps a report of counts and case ids (SB-9302). Every model is shown with where it runs and what its provider keeps (`model.data`) on the inventory, the models view and each answer's How (SB-9303). `gateway.Stats` counts each provider's calls, errors, rate limits and times, keeps the month's spend and caps it (`model.providers.NAME.cap_usd`), on health and `GET /v1/admin/costs/providers` (SB-9304). A refused key is read again once, `Retry-After` is waited for, and `sb model rotate` checks each key and shows its source and age (SB-9305). The admin console's Models section checks a route's model and proposes another, with the commands that gate it, never a key (SB-9306).
+
+**Why this way:** Routes name tiers because every tier can already be its own provider. The cell's configuration isn't a manifest the updater applies, so a proposal gives the operator the configuration line and the commands, and LAW-49 holds until the gate passes.
+
+**Learned:** The admin console's tests feed every section the same fake answers, so a section must check the shape it gets before drawing it. Audit rows need a reason.
+
+**Laws:** none changed; LAW-49 still green, and no model off the machine is labelled as on it (TestChooseAndWatchModelsThroughARunningCell).
+
 ## 2026-12-02 W91: Run It on Your Machine
 
 **Wave/slice:** W91 (S91.1, S91.2) · **Status:** Built; SB-9207 In review (not yet run on Docker Desktop).

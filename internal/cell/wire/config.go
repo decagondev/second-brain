@@ -68,7 +68,15 @@ type Config struct {
 		Key string `json:"key,omitempty"`
 		// APIVersion is Azure OpenAI's api-version (SB-9101).
 		APIVersion string `json:"api_version,omitempty"`
-		Price      struct {
+		// Data is what the provider says it keeps or trains on, as the operator confirmed it
+		// (SB-9303); empty is "not stated".
+		Data string `json:"data,omitempty"`
+		// Routes send each kind of work (ask, research, brief, routine, rhythm, consultation)
+		// to the main or small tier (SB-9301).
+		Routes map[string]string `json:"routes,omitempty"`
+		// Providers are each provider's monthly cap in dollars (SB-9304).
+		Providers map[string]ProviderLimit `json:"providers,omitempty"`
+		Price     struct {
 			InPerM  float64 `json:"in_per_m"`
 			OutPerM float64 `json:"out_per_m"`
 			// CachedInPerM is the price of input tokens the provider read from its prompt
@@ -316,11 +324,17 @@ type WormConfig struct {
 // TierSource is a tier's own provider (sb-cell(5); SB-9105): its address, key, region and
 // Azure's api-version. An empty Provider is the main model's provider, base and key.
 type TierSource struct {
+	Data       string `json:"data,omitempty"` // SB-9303
 	Provider   string `json:"provider,omitempty"`
 	Base       string `json:"base,omitempty"`
 	Key        string `json:"key,omitempty"`
 	Region     string `json:"region,omitempty"`
 	APIVersion string `json:"api_version,omitempty"`
+}
+
+// ProviderLimit is one provider's monthly cap (sb-cell(5), model.providers; SB-9304).
+type ProviderLimit struct {
+	CapUSD float64 `json:"cap_usd"`
 }
 
 // FallbackModel is one fallback provider and model (SB-5601, SB-9106).
@@ -331,6 +345,7 @@ type FallbackModel struct {
 	Key        string `json:"key,omitempty"`
 	Region     string `json:"region,omitempty"` // SB-5705
 	APIVersion string `json:"api_version,omitempty"`
+	Data       string `json:"data,omitempty"` // SB-9303
 	Price      struct {
 		InPerM  float64 `json:"in_per_m"`
 		OutPerM float64 `json:"out_per_m"`
@@ -716,6 +731,9 @@ func (c Config) checkModelRest() error {
 		return fmt.Errorf("%w: ingest.context: model needs a gateway provider", ErrConfig)
 	}
 	if err := c.checkTiers(); err != nil { // SB-9105, SB-9106
+		return err
+	}
+	if err := c.checkRoutes(); err != nil { // SB-9301, SB-9304
 		return err
 	}
 	return c.checkDeep()

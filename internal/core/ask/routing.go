@@ -78,6 +78,16 @@ func (a Agent) policyTier(ctx context.Context, space, feature string, held bool)
 	case policy == RoutingEconomy:
 		return TierMain
 	}
+	if a.Routes != nil { // SB-9301: the cell's route for this kind of work
+		switch a.Routes(feature) {
+		case TierMain:
+			return TierMain
+		case TierSmall:
+			if !held {
+				return TierSmall
+			}
+		}
+	}
 	return ""
 }
 

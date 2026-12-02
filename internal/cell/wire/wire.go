@@ -145,6 +145,7 @@ type Cell struct {
 	opt      Options
 	model    func(m manifest.Tenant) (ports.Model, error)
 	fallback atomic.Pointer[gateway.Fallback] // the main tier's (SB-5601)
+	stats    *gateway.Stats                   // every provider's health and spend (SB-9304)
 	busy     sync.Map                         // provider|base: *gateway.Busy (SB-5703)
 	// graphC is the cell's Microsoft Graph client, made once (ADR-0023).
 	graphOnce sync.Once
@@ -418,6 +419,7 @@ func Build(ctx context.Context, cfg Config, opt Options) (*Cell, error) {
 	c.Logs = &logfs.Files{Dir: filepath.Join(cfg.State, "logs"), Now: time.Now}
 	c.Report = usage{traces: c.Traces, ledger: c.Usage, actions: c.Actions, dir: c.Directory, index: c.Index, state: c.Config.State, tree: c.Manifest}
 	c.eventKey = secret("events") // SB-4404
+	c.stats = c.newStats()        // SB-9304
 	tierOf := func(m manifest.Tenant, tier string) (ports.Model, error) {
 		mc := tierConfig(cfg, tier)
 		small := tier == ask.TierSmall
@@ -437,7 +439,7 @@ func Build(ctx context.Context, cfg Config, opt Options) (*Cell, error) {
 				}}
 		}
 		guard := guardFor(budget.Price{InputPerM: mc.Model.Price.InPerM, OutputPerM: mc.Model.Price.OutPerM, CachedPerM: cfg.Model.Price.CachedInPerM})
-		primary, err := buildModel(mc, tenant, secret, redact, c.Usage, guard)
+		primary, err := buildModel(mc, tenant, secret, redact, statsCounter{c.Usage, c.stats}, guard)
 		if err != nil {
 			return nil, err
 		}
@@ -585,10 +587,11 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		Glossary:   func(name string) map[string]string { return m.Effective(name).Glossary },
 		GlossaryIn: func(name string) map[string]map[string]string { return m.Effective(name).GlossaryIn }, // SB-6104
 		Reranker:   c.reranker(), RerankOn: usesIn(m, "rerank"), ExactOn: usesIn(m, "exact"),               // SB-6302
-		Languages:  cfg.Languages,                                                                      // SB-6103
-		JiraCreate: jiraCreate(cfg),                                                                    // SB-6207
-		Skills:     func(name string) []ask.Skill { return spaceSkills(m, name) },                      // SB-4601
-		Routing:    routing(m), Suspect: suspectMode(m), Guard: c.guardEvent, PersonOver: c.personOver, // SB-5002, SB-5003
+		Languages:  cfg.Languages,                                                 // SB-6103
+		JiraCreate: jiraCreate(cfg),                                               // SB-6207
+		Skills:     func(name string) []ask.Skill { return spaceSkills(m, name) }, // SB-4601
+		Routes:     c.routeTier, Places: c.placeOfModel,                           // SB-9301, SB-9303
+		Routing: routing(m), Suspect: suspectMode(m), Guard: c.guardEvent, PersonOver: c.personOver, // SB-5002, SB-5003
 		Rate: &c.asks, AsksPerMinute: func() int { return m.AsksPerMinute },
 		Marks: c.Traces, SyncLag: c.syncLag, Indexing: c.stillIndexing, Retired: c.Traces, Pins: c.Traces, FileText: folder.Text,
 		Climb: func(ctx context.Context, space string) []ask.PersonRef { // SB-3906: up to the department's stewards
@@ -828,7 +831,8 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		Meter: c.Usage, Prices: modelPrices(cfg), Tiers: modelTiers(cfg), Guardrails: c.Guardrails, GuardrailEvents: c.GuardrailEvents,
 		BudgetUSD: m.BudgetUSDMonth, Now: time.Now, Erasure: ret, Sessions: revoker, Tokens: c.tokenLister(), NotifyTest: c.testEmail,
 		AgentKilled: c.agentKilled, EvalHeld: c.evalHeld, Index: indexReports{c},
-		ActiveByEmail: c.activeByEmail, Notices: c.Traces, ModelDown: c.modelDown, Offline: c.offline, Saved: c.SavedIn, Cache: c.CacheIn, SpaceSpend: c.spaceSpend, OwnerActive: c.ownerActive,
+		ActiveByEmail: c.activeByEmail, Notices: c.Traces, ModelDown: c.modelDown, Offline: c.offline,
+		Models: api.Models{View: func(ctx context.Context) (any, error) { return c.ModelsView(ctx) }, Check: c.checkRoute, Propose: c.proposeModel, Spend: c.stats.Spend}, Saved: c.SavedIn, Cache: c.CacheIn, SpaceSpend: c.spaceSpend, OwnerActive: c.ownerActive,
 		AgentValue: func(ctx context.Context) (ask.ValueReport, error) { return c.agentValue(ctx, nil) }, PausedIn: c.Kill.PausedIn, // SB-4701, SB-4702
 		AIUsage:   c.aiUsage,                        // SB-5001
 		AIClients: c.aiClients,                      // SB-6006
@@ -1064,7 +1068,7 @@ func buildModel(cfg Config, tenant string, secret func(string) func(context.Cont
 			adapter = openaicompat.Batching{Client: c}
 		}
 	}
-	return gateway.Gateway{Tenant: tenant, Provider: cfg.Model.Provider, ModelID: cfg.Model.ID, Model: adapter, Secrets: redact,
+	return gateway.Gateway{Tenant: tenant, Provider: cfg.Model.Provider, ModelID: cfg.Model.ID, Model: adapter, Secrets: redact, Stats: statsOf(meter),
 		Metrics: meter, Budget: guard, Region: cfg.Model.ProviderRegion, Allowed: cfg.Model.Region, // SB-5705
 		Local: cfg.Model.Local || cfg.Model.Provider == "extractive"}, nil
 }
@@ -1650,7 +1654,7 @@ func (c *Cell) fallbackChain(cfg Config, tenant string, secret func(string) func
 	var gates []func() bool
 	for i := range cfg.Model.Fallback {
 		fc := fallbackConfig(cfg, i)
-		fm, err := buildModel(fc, tenant, secret, redact, c.Usage, guardFor(budget.Price{InputPerM: fc.Model.Price.InPerM, OutputPerM: fc.Model.Price.OutPerM}))
+		fm, err := buildModel(fc, tenant, secret, redact, statsCounter{c.Usage, c.stats}, guardFor(budget.Price{InputPerM: fc.Model.Price.InPerM, OutputPerM: fc.Model.Price.OutPerM}))
 		if err != nil {
 			return nil, nil, err
 		}

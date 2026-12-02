@@ -13,7 +13,7 @@ summary: "Changing a provider's key means restarting the cell, and providers' ra
 | Manual | [`sb(1)`](../../manual/sb.1.md), [`sb-models(7)`](../../manual/sb-models.7.md), [`sb-observability(7)`](../../manual/sb-observability.7.md) |
 | Laws | LAW-07 |
 | Depends on | SB-9102 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -23,19 +23,21 @@ Changing a provider's key means restarting the cell, and providers' rate-limit h
 
 - [ ] A 401 re-reads the key once; `sb model rotate` re-reads at once; `env:` keys re-read on SIGHUP
 - [ ] A rotated-out key that still answers is reported; the key's age, never the key, on health
-- [ ] `retry-after` and `x-ratelimit-*` obeyed with backoff
+- [x] `retry-after` and `x-ratelimit-*` obeyed with backoff
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Key re-reads
-- [ ] Rate-limit backoff
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Key re-reads
+- [x] Rate-limit backoff
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-02: proposed. The full description is in [34-any-model-local.md](../../docs/34-any-model-local.md#the-twenty-features).
+
+2026-12-02: built. Keys were already read at every call (SB-9102), so a file or vault key is used from the next call; a 401 or 403 (`ports.ErrKeyRefused`) gets one more try with the key read again; `sb model rotate` reads each key, checks it with one call and prints its source and age (`wire.KeyOf`), and the models view shows the same, never the key; `Retry-After` and `x-ratelimit-reset-*` are waited for (`ports.RateLimitError`, at most a minute). An environment key needs the processes restarted, which rotate says; a SIGHUP can't change a running process's environment, so none is handled. A rotated-out key that still answers isn't detected: the cell keeps no old key to try. Tested in TestRetryAfterIsWaited and TestModelCompareAndRotate.
 
 ## Definition of done
 

@@ -16,6 +16,7 @@ import (
 	"example.com/second-brain/internal/api"
 	"example.com/second-brain/internal/core/ask"
 	"example.com/second-brain/internal/core/audit"
+	"example.com/second-brain/internal/core/gateway"
 	"example.com/second-brain/internal/core/inventory"
 	"example.com/second-brain/internal/core/manifest"
 	"example.com/second-brain/internal/core/notify"
@@ -395,8 +396,16 @@ func (c *Cell) Inventory(ctx context.Context) (inventory.Signed, error) {
 	m := c.Manifest()
 	from := now.AddDate(0, 0, -90)
 	in := inventory.Inputs{Tenant: c.Config.Tenant, Release: c.Release, Now: now, Manifest: m}
-	for _, r := range modelRegions(c.Config) { // SB-5705
-		in.Models = append(in.Models, inventory.Model{Tier: r.Tier, Provider: r.Provider, Region: r.Region, InRegion: r.InRegion})
+	for _, r := range Routes(c.Config) { // SB-5705, SB-9303: each model, where it runs and what its provider keeps
+		mc := r.Cfg
+		local := mc.Model.Local || mc.Model.Provider == "extractive"
+		in.Models = append(in.Models, inventory.Model{Tier: r.Name, Provider: mc.Model.Provider, Model: mc.Model.ID, Region: mc.Model.ProviderRegion,
+			InRegion: gateway.InRegion(mc.Model.ProviderRegion, c.Config.Model.Region, local), Where: placeOf(mc), Data: dataOf(mc)})
+	}
+	for _, r := range modelRegions(c.Config) {
+		if r.Tier == "embed" {
+			in.Models = append(in.Models, inventory.Model{Tier: r.Tier, Provider: r.Provider, Region: r.Region, InRegion: r.InRegion, Where: map[bool]string{true: "this machine", false: "the embedding provider"}[r.Local]})
+		}
 	}
 	var err error
 	if in.Traces, err = c.Report.Traces(ctx, c.Config.Tenant, from, now); err != nil {
