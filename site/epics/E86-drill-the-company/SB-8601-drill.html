@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,22 +60,23 @@
 <p>Nobody finds out where the staff breaks until it breaks.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>A scenario of timed events runs the last 30 days' work as sealed shadow runs</li>
-<li class="task"><span class="box"></span>Code reports promises missed, work stuck and where, acts held, knowledge missing and who'd be climbed to, as roles</li>
-<li class="task"><span class="box"></span>The tool bus refuses every write tool in a drill; nothing but the drill's record is kept (LAW-46 law test)</li>
+<li class="task done"><span class="box">✓</span>A scenario of timed events runs the last 30 days' work as sealed shadow runs</li>
+<li class="task done"><span class="box">✓</span>Code reports promises missed, work stuck and where, acts held, knowledge missing and who'd be climbed to, as roles</li>
+<li class="task done"><span class="box">✓</span>The tool bus refuses every write tool in a drill; nothing but the drill's record is kept (LAW-46 law test)</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Scenario format</li>
-<li class="task"><span class="box"></span>Drill runner</li>
-<li class="task"><span class="box"></span>Report</li>
-<li class="task"><span class="box"></span>LAW-46 law test</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Scenario format</li>
+<li class="task done"><span class="box">✓</span>Drill runner</li>
+<li class="task done"><span class="box">✓</span>Report</li>
+<li class="task done"><span class="box">✓</span>LAW-46 law test</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/32-team-customers-drills.html#the-twenty-features">32-team-customers-drills.md</a>.</p>
+<p>2026-12-02: built. <code>ask/drills.go</code>: <code>SimulateDrill</code> (pure, over copies: <code>DrillInput</code>, <code>DrillRole</code>, <code>DrillCase</code>, <code>DrillEvent</code>), <code>drillInput</code>, <code>RunDrill</code> at <code>POST /v1/spaces/NAME/drills/DRILL/run</code>, <code>StewardQuestion.Drill</code> as the one record; LAW-46 <code>laws/law46.go</code> (TestLAW46_ADrillNeverLeavesItsSandbox, TestSelfADrillThatWritesIsCaught). The drill works the copy by code at each role's hands rather than replaying each request through a model, so it calls no model and no tool at all; rehearsals (SB-7307) keep the model replay. Scenarios are API bodies, not sb-space(5) files. Tested in TestDrillTheCompanyThroughARunningCell, which checks the cell's items and questions are unchanged by a run.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E86-drill-the-company/SB-8601-drill.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>
