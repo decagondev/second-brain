@@ -5,7 +5,7 @@ import { SharedConversation } from "./Conversations";
 import { ApproverView } from "./Approver";
 import { AdminConsole } from "./Admin";
 import { StewardView } from "./Steward";
-import { Localised } from "./Language";
+import { Localised, applyTheme, initialTheme } from "./Language";
 import { initialLang, setLang } from "./i18n";
 import "./styles.css";
 
@@ -19,6 +19,7 @@ const share = /^\/q\/(sh_[0-9a-f]{32})$/.exec(window.location.pathname)?.[1];
 // A shared conversation, /c/sh_… (SB-5804): each answer checked as the reader.
 const sharedConversation = /^\/c\/(sh_[0-9a-f]{32})$/.exec(window.location.pathname)?.[1];
 setLang(initialLang());
+applyTheme(initialTheme()); // the person's light or dark, before the first paint of the app
 // On your phone (SB-6405): the service worker keeps only the app's own files.
 if ("serviceWorker" in navigator && window.location.protocol === "https:") {
   void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
