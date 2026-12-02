@@ -189,6 +189,24 @@
 <td>(SB-9103) The operator states the price, so a model off the machine may cost 0, as an Ollama cloud model on its free tier does (sb-models(7))</td>
 </tr>
 <tr>
+<td><code>model.routes</code></td>
+<td>map feature → <code>main</code> or <code>small</code></td>
+<td>no</td>
+<td>(SB-9301) Which tier each kind of work goes to: <code>ask</code>, <code>research</code>, <code>brief</code>, <code>routine</code>, <code>rhythm</code>, <code>consultation</code> (sb-models(7), A model for each job). A space's routing policy comes first; <code>small</code> needs <code>model.small</code> and falls back to the usual rules while it isn't gated</td>
+</tr>
+<tr>
+<td><code>model.data</code> (and <code>.small</code>, <code>.deep</code>, <code>.vision</code>, each fallback's <code>data</code>)</td>
+<td>string</td>
+<td>no</td>
+<td>(SB-9303) What the provider says it keeps or trains on, in the operator's words; shown on the inventory, the model settings screen and each answer's How. Empty is "not stated"</td>
+</tr>
+<tr>
+<td><code>model.providers.NAME.cap_usd</code></td>
+<td>number</td>
+<td>no</td>
+<td>(SB-9304) A provider's monthly cap in dollars: once reached its calls are unavailable until the month ends, the next fallback answers, and the operator gets a <code>provider_cap</code> alert once</td>
+</tr>
+<tr>
 <td><code>model.base</code></td>
 <td>URL</td>
 <td>for <code>openaicompat</code> and <code>azure-openai</code></td>

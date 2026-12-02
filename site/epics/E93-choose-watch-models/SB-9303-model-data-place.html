@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,20 +60,21 @@
 <p>Nobody can see at a glance which models run on the machine and which send the company's passages elsewhere.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>Each model labelled on this machine or the provider's cloud with its region, and what the provider says it keeps, confirmed by the operator</li>
-<li class="task"><span class="box"></span>Shown on the inventory, the AI usage page and each answer's How</li>
-<li class="task"><span class="box"></span>An off-machine model is never labelled local; an unconfirmed field reads not stated</li>
+<li class="task done"><span class="box">✓</span>Each model labelled on this machine or the provider's cloud with its region, and what the provider says it keeps, confirmed by the operator</li>
+<li class="task done"><span class="box">✓</span>Shown on the inventory, the AI usage page and each answer's How</li>
+<li class="task done"><span class="box">✓</span>An off-machine model is never labelled local; an unconfirmed field reads not stated</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Labels from the registry and probes</li>
-<li class="task"><span class="box"></span>Inventory, usage page and How</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Labels from the registry and probes</li>
+<li class="task done"><span class="box">✓</span>Inventory, usage page and How</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/34-any-model-local.html#the-twenty-features">34-any-model-local.md</a>.</p>
+<p>2026-12-02: built. <code>placeOf</code> (this machine, Ollama's servers, or the provider's API and region; never this machine for a model that runs elsewhere), sb-cell(5) <code>model.data</code> and each tier's and fallback's <code>data</code> (<code>dataOf</code>: "not stated" unless the operator states it; "stays on this machine" for a local model); on the inventory (<code>inventory.Model.Model/Where/Data</code>), <code>GET /v1/admin/models</code> and each answer's How (<code>HowMade.Places</code>, <code>Agent.Places</code>). Tested in TestChooseAndWatchModelsThroughARunningCell.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E93-choose-watch-models/SB-9303-model-data-place.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>

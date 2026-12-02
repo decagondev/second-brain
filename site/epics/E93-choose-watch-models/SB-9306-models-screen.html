@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,21 +60,22 @@
 <p>Changing a model means editing configuration by hand, with nothing checking the new model first.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span><code>web/src/Models.tsx</code> shows every route's provider, model, gate, region, data note, health and spend</li>
+<li class="task done"><span class="box">✓</span><code>web/src/Models.tsx</code> shows every route's provider, model, gate, region, data note, health and spend</li>
 <li class="task"><span class="box"></span>Check runs <code>sb model check</code>; Change proposes, gates and applies through the updater on an admin's confirm</li>
-<li class="task"><span class="box"></span>No key field anywhere; the screen names the variable or vault path to set</li>
+<li class="task done"><span class="box">✓</span>No key field anywhere; the screen names the variable or vault path to set</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>The screen</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>The screen</li>
 <li class="task"><span class="box"></span>Propose, gate and apply</li>
-<li class="task"><span class="box"></span>Web tests</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Web tests</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/34-any-model-local.html#the-twenty-features">34-any-model-local.md</a>.</p>
+<p>2026-12-02: built. <code>web/src/Models.tsx</code> in the admin console: every route's provider, model, place, data note, gate, key source and age, price, and each provider's calls, errors, rate limits, times and spend; Check (<code>POST /v1/admin/models/check</code>) and Propose another model (<code>POST /v1/admin/models/proposals</code>, audited, kept under <code>state/models/proposals/</code>), which answers the configuration line and the commands that gate and check it. The cell's configuration isn't a manifest the updater applies (SB-1505), so a proposal is applied by an operator with the commands it gives, gated first (LAW-49). No key field. Tested in TestChooseAndWatchModelsThroughARunningCell and the web's Models test.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E93-choose-watch-models/SB-9306-models-screen.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>

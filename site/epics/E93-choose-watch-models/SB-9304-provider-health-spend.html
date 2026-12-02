@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,19 +60,20 @@
 <p>Health and spend are for the model as a whole, so a struggling or costly provider hides behind the others.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>Health <code>model.providers</code>: latency, errors, rate limits, failovers and last success per provider</li>
-<li class="task"><span class="box"></span><code>GET /v1/admin/costs/providers</code>; <code>model.providers.NAME.cap_usd</code> stops calls at the cap, fails over and tells the operator</li>
+<li class="task done"><span class="box">✓</span>Health <code>model.providers</code>: latency, errors, rate limits, failovers and last success per provider</li>
+<li class="task done"><span class="box">✓</span><code>GET /v1/admin/costs/providers</code>; <code>model.providers.NAME.cap_usd</code> stops calls at the cap, fails over and tells the operator</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Per-provider metrics</li>
-<li class="task"><span class="box"></span>Spend and caps</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Per-provider metrics</li>
+<li class="task done"><span class="box">✓</span>Spend and caps</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/34-any-model-local.html#the-twenty-features">34-any-model-local.md</a>.</p>
+<p>2026-12-02: built. <code>gateway.Stats</code>, shared by every gateway of the cell: calls, errors, rate limits, p50 and p95 over the last 200 calls, last success, the month's spend kept in <code>state/models/spend-MONTH.json</code>, sb-cell(5) <code>model.providers.NAME.cap_usd</code> (unavailable at the cap so the next fallback answers, <code>provider_cap</code> alert once); health <code>model.providers</code>, <code>GET /v1/admin/costs/providers</code>. Tested in TestProviderStatsAndCaps and TestChooseAndWatchModelsThroughARunningCell.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E93-choose-watch-models/SB-9304-provider-health-spend.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>
