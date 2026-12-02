@@ -27,11 +27,15 @@ const dark = { ...light, ...tokens(css.slice(css.indexOf("@media (prefers-color-
 describe("colour contrast", () => {
   for (const [scheme, t] of [["light", light], ["dark", dark]] as const) {
     it(`meets AA in the ${scheme} scheme`, () => {
-      const text: [string, string][] = [["fg", "bg"], ["muted", "bg"], ["accent", "bg"], ["fg", "chip-bg"], ["accent", "chip-bg"], ["fg", "uncited-bg"], ["flag", "bg"]];
+      const text: [string, string][] = [
+        ["fg", "bg"], ["muted", "bg"], ["accent", "bg"], ["fg", "chip-bg"], ["accent", "chip-bg"], ["fg", "uncited-bg"], ["flag", "bg"],
+        // Cards, quiet buttons, the filled action and error boxes.
+        ["fg", "surface"], ["muted", "surface"], ["accent", "surface"], ["flag", "surface"], ["fg", "raised"], ["muted", "raised"], ["accent-ink", "accent"], ["accent-ink", "accent-strong"], ["fg", "flag-bg"],
+      ];
       for (const [f, b] of text) {
         expect(ratio(t[f]!, t[b]!), `${f} on ${b}`).toBeGreaterThanOrEqual(4.5);
       }
-      for (const [f, b] of [["focus", "bg"], ["uncited-border", "uncited-bg"]] as [string, string][]) {
+      for (const [f, b] of [["focus", "bg"], ["focus", "surface"], ["uncited-border", "uncited-bg"], ["field-border", "surface"], ["flag", "flag-bg"]] as [string, string][]) {
         expect(ratio(t[f]!, t[b]!), `${f} on ${b}`).toBeGreaterThanOrEqual(3);
       }
     });
