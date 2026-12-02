@@ -9,7 +9,7 @@ summary: "The team W82 built is where people work: on their screens and the oper
 
 **Waves:** W83 · **Tickets:** 7 · **Stories:** 2
 
-Proposed 2026-12-02 after W82, waiting on the user's decisions. The concept is in [32-team-customers-drills.md](../../docs/32-team-customers-drills.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module, an agent stands in for one person and never reaches past them, a person approves every write one by one or through a grant they signed, every act shows what it relied on, the staff's numbers count roles and agents, never a person, customer words come only from knowledge cleared for customers, and a drill never leaves its sandbox.
+Planned 2026-12-02 after W82, with the user. The concept is in [32-team-customers-drills.md](../../docs/32-team-customers-drills.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module, an agent stands in for one person and never reaches past them, a person approves every write one by one or through a grant they signed, every act shows what it relied on, the staff's numbers count roles and agents, never a person, customer words come only from knowledge cleared for customers, and a drill never leaves its sandbox.
 
 ## User stories
 
@@ -44,4 +44,4 @@ Proposed 2026-12-02 after W82, waiting on the user's decisions. The concept is i
 
 ## Decisions for the user
 
-Waiting on the user ([32-team-customers-drills.md](../../docs/32-team-customers-drills.md#decisions-for-the-user)).
+Approved by the user on 2026-12-02 ([32-team-customers-drills.md](../../docs/32-team-customers-drills.md#decisions-for-the-user)), every recommended decision.

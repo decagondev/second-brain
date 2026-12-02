@@ -1836,7 +1836,7 @@ gantt
 
 #### W83 The Team on One Page
 
-*The team W82 built is where people work: on their screens and the operator's morning, with a promise on every request, staffing from a template, waits by step, and cover and handover finished. Proposed 2026-12-02, waiting on the user's decisions ([32-team-customers-drills.md](32-team-customers-drills.md)).*
+*The team W82 built is where people work: on their screens and the operator's morning, with a promise on every request, staffing from a template, waits by step, and cover and handover finished. Planned 2026-12-02 with the user, every recommended decision ([32-team-customers-drills.md](32-team-customers-drills.md)).*
 
 **Exit gate**
 
@@ -1852,7 +1852,7 @@ gantt
 
 #### W84 Keep Promises to Customers
 
-*The AI staff helps the company keep its word to its customers: it knows what was promised to each one, sees each account whole before a renewal, drafts customer words only from knowledge cleared for customers, and turns what customers keep asking into answers. Proposed 2026-12-02, waiting on the user's decisions ([32-team-customers-drills.md](32-team-customers-drills.md)).*
+*The AI staff helps the company keep its word to its customers: it knows what was promised to each one, sees each account whole before a renewal, drafts customer words only from knowledge cleared for customers, and turns what customers keep asking into answers. Planned 2026-12-02 with the user, every recommended decision ([32-team-customers-drills.md](32-team-customers-drills.md)).*
 
 **Exit gate**
 
@@ -1868,7 +1868,7 @@ gantt
 
 #### W85 Drill the Company
 
-*The company finds out where its AI staff breaks before it breaks: drills run bad weeks through the staff in a sealed copy, every big change is replayed over last month's work first, and each role's demand is forecast against its hands. Proposed 2026-12-02, waiting on the user's decisions ([32-team-customers-drills.md](32-team-customers-drills.md)).*
+*The company finds out where its AI staff breaks before it breaks: drills run bad weeks through the staff in a sealed copy, every big change is replayed over last month's work first, and each role's demand is forecast against its hands. Planned 2026-12-02 with the user, every recommended decision ([32-team-customers-drills.md](32-team-customers-drills.md)).*
 
 **Exit gate**
 

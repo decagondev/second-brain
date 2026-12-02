@@ -1,13 +1,13 @@
 ---
 title: The Team on One Page; Keep Promises to Customers; Drill the Company
-summary: Concept for W83 to W85 (proposed 2026-12-02): twenty features. First the team that W82 built, put where people work (the stand-up, promised times, where work waits, the business case, staffing a department and a project in the web app and on the operator's morning), with its gaps closed (a promise on every request, staffing from a department template, where work waits by procedure step, readiness on the org chart, a delegate chosen from a list and a handover brief for a successor). Then the company's customers (what was promised to each one found and kept, each account at a glance, a brief before every renewal, customer replies drafted only from knowledge cleared for customers, and what customers keep asking turned into answers). Then drills (a scenario run through the AI staff in a sealed copy, drills drawn from what went wrong, who covers whom, a change replayed over last month's work before it's made, the demand ahead for each role, and a drill rhythm with its scorecard). No new service, store or Go module.
+summary: Concept for W83 to W85 (accepted 2026-12-02): twenty features. First the team that W82 built, put where people work (the stand-up, promised times, where work waits, the business case, staffing a department and a project in the web app and on the operator's morning), with its gaps closed (a promise on every request, staffing from a department template, where work waits by procedure step, readiness on the org chart, a delegate chosen from a list and a handover brief for a successor). Then the company's customers (what was promised to each one found and kept, each account at a glance, a brief before every renewal, customer replies drafted only from knowledge cleared for customers, and what customers keep asking turned into answers). Then drills (a scenario run through the AI staff in a sealed copy, drills drawn from what went wrong, who covers whom, a change replayed over last month's work before it's made, the demand ahead for each role, and a drill rhythm with its scorecard). No new service, store or Go module.
 ---
 
 # The team on one page; keep promises to customers; drill the company
 
 | Version | Date | Owner | Status | Related |
 |---|---|---|---|---|
-| 0.1 | 2026-12-02 | Platform lead | Proposed, waiting on the user's decisions | [Principles](01-principles.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [30-finish-know-learn.md](30-finish-know-learn.md) · [31-close-prove-team.md](31-close-prove-team.md) · [PRD waves](03-prd.md#waves) |
+| 0.2 | 2026-12-02 | Platform lead | Accepted by the user 2026-12-02, with every recommended decision | [Principles](01-principles.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [30-finish-know-learn.md](30-finish-know-learn.md) · [31-close-prove-team.md](31-close-prove-team.md) · [PRD waves](03-prd.md#waves) |
 
 ## Summary
 
@@ -181,6 +181,8 @@ The goal is that the company finds out where its AI staff breaks before it break
 - **New vendors.** Customers are read through the connectors already built.
 
 ## Decisions for the user
+
+Decided by the user 2026-12-02: every recommended option.
 
 1. **Scope and order.** *Recommended:* all three waves, all twenty tickets, in the order W83 (the team on one page), W84 (customers), W85 (drills). *Other:* W83 and W85 only; or W84 first.
 2. **Finding commitments (SB-8501).** *Recommended:* code finds candidates, the small tier confirms and names the account, date and role, and the owning role's holder confirms before anything is tracked; from tickets, CRM deals, a named shared mailbox and contracts. *Other:* only commitments a person types in; or code patterns with no model.
