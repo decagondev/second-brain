@@ -536,3 +536,16 @@ Every defect gets an entry, including design defects found in review. Each entry
 
 **Caught by now:** `TestEveryPathTheCellReadsIsValid` reads every path the cell reads.
 
+## BUG-0036 The space's home broke on an answer its new cards didn't expect
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-12-02, building SB-8904 | Medium | SB-8707, SB-8807 | Fixed |
+
+**Symptom:** The web app's space home threw while rendering when the money card (SB-8807) or the served card (SB-8707) got an answer without the fields it reads, as every App test's catch-all fake does; in a browser, a proxy's error page or an older cell would have done the same.
+
+**Root cause:** The cards trusted the shape of any 200 answer (`close.steps.filter`, `v.answered + …`). Their own tests gave them the right shape, and `make check` doesn't run the web suite, so W87 was committed without it.
+
+**Fix:** Each card keeps an answer only when the fields it reads are there (`Array.isArray`, `typeof … === "number"`), and shows nothing otherwise; so does the workforce card (SB-8904).
+
+**Caught by now:** The whole web suite (`npx vitest run`), run before every commit since: the App tests render the space home with a catch-all fake.

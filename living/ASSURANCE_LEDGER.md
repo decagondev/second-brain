@@ -367,3 +367,6 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-12-02 | LAW-48 | Stated, Tested | SB-8807: a tool that declares money, or is named to pay, refund, transfer or charge, is caught and never granted; the registry has none; a company's MCP tool that moves money is refused at configuration (TestLAW48_NoAgentMovesMoney, TestSelfMoneyToolsAreCaught, TestAToolThatMovesMoneyIsNeverDeclared, TestRunTheMoneyThroughARunningCell) |
 | 2026-12-02 | LAW-07 | Tested | SB-8801: no account, bank or tax number leaves either ledger adapter (TestNumbersNeverRead, TestTheLedgerRead) |
 | 2026-12-02 | LAW-35 | Tested | SB-8802 to SB-8807: the close, variances, cash and spend show only to a reader of the whole ledger (TestRunTheMoneyThroughARunningCell) |
+| 2026-12-02 | LAW-12 | Tested | SB-8901: a confirmed leaver's grants and delegations end on their last day (TestOneWorkforceThroughARunningCell) |
+| 2026-12-02 | LAW-44 | Tested | SB-8903, SB-8904: knowledge risk and the workforce plan count roles and seats, never name a person; learning progress stays in the browser (TestOneWorkforceThroughARunningCell, web workforce.test.tsx) |
+| 2026-12-02 | LAW-07 | Tested | SB-8901, SB-8902: pay and the kind of leave are never read from the HR system (TestDatesAndWhoIsAway, TestOneWorkforceThroughARunningCell) |

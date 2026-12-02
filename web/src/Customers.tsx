@@ -179,7 +179,7 @@ export function ServedCard({ space, fetcher = fetch }: { space: string; fetcher?
   useEffect(() => {
     let live = true;
     call(fetcher, "GET", `/v1/spaces/${enc(space)}/customers/served`)
-      .then((x) => live && setV(x as unknown as Served))
+      .then((x) => live && typeof x.answered === "number" && setV(x as unknown as Served))
       .catch(() => undefined);
     return () => {
       live = false;

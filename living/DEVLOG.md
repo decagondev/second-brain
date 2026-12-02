@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W88: One Workforce
+
+**Wave/slice:** W88 / S88.1 and S88.2 (SB-8901 to SB-8906) · **Status:** Done
+
+**What:** The HR system's titles, departments, managers, hire and end dates are read each day; a joiner, a mover or a leaver becomes a proposal in the queue of every space it touches, and a steward confirms it: a leaver is asked at once for what only they know, and on their last day the grants they signed and the delegations naming them end. Who is away (dates only) counts like a calendar's out of office, and a role whose only holder will be away with nobody to cover is told a week ahead. Each role shows how many of its duties rest on its holders alone. One plan counts every seat, person or agent, with demand ahead, people requested and agents' cost. A holder gets a path through their role with self-checks, its progress kept in their own browser until they choose to tell their manager; a manager drafts a hiring kit from the role with no candidate data.
+
+**Why this way:** Role holders live in the role's own document, which the cell only reads, so every HR change is a proposal a person carries out; only the cell's own records (grants, delegations, capture questions) change by themselves. Time off is the HR system's dates through the same "away" every other part already uses. Nothing ranks a person: the plan and the risk count roles (LAW-44), and a learner's progress never leaves their browser unless they send it.
+
+**Learned:** A steward's queue lists only a question's line, so a change's details have to be in its question. The first read of an HR system would propose everyone as a joiner, so it only records.
+
+**Laws:** LAW-01, LAW-12, LAW-30, LAW-32, LAW-35, LAW-37, LAW-44. Every law test is green except LAW-23, as before.
+
 ## 2026-12-02 W87: Run the Money
 
 **Wave/slice:** W87 / S87.1 and S87.2 (SB-8801 to SB-8807) · **Status:** Done, except SB-8801 In review (real ledger accounts)

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"example.com/second-brain/internal/adapters/connectors/bamboohr/bamboohrtest"
 	"example.com/second-brain/internal/core/connectorkit"
@@ -19,7 +20,8 @@ func setup(t *testing.T) (*bamboohrtest.Fake, *Connector) {
 	f.PutEmployee("1", map[string]string{"displayName": "Ann", "workEmail": "ann@acme.example", "department": "Ops", "payRate": "PAY-ANN"}, true)
 	f.PutEmployee("2", map[string]string{"displayName": "Bob", "workEmail": "bob@acme.example", "department": "Ops"}, false)
 	return f, &Connector{Base: f.Base(), HTTP: f.Server.Client(), Redact: obs.NewRedactor(),
-		Creds: func(context.Context) (string, error) { return f.CredsJSON(), nil }}
+		Creds: func(context.Context) (string, error) { return f.CredsJSON(), nil },
+		Now:   func() time.Time { return time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC) }}
 }
 
 type sandbox struct {
@@ -85,7 +87,7 @@ func TestEmployeeChanges(t *testing.T) {
 	f, c := setup(t)
 	ctx := context.Background()
 	set, cur, err := c.Changes(ctx, "")
-	if err != nil || len(set) != 2 {
+	if err != nil || len(set) != 3 || set[2].Ref.ID != TimeOff { // two employees and who is away (SB-8902)
 		t.Fatalf("%v %v", set, err)
 	}
 	f.PutEmployee("3", map[string]string{"displayName": "Cy"}, true)
@@ -129,5 +131,24 @@ func TestSameSecondChangeIsNotLost(t *testing.T) {
 		if ch.Ref.ID == "employees/9" {
 			t.Fatal("reported twice")
 		}
+	}
+}
+
+// SB-8901, SB-8902: hire and end dates are read; who is away is dates only, by work email,
+// never the kind of leave.
+func TestDatesAndWhoIsAway(t *testing.T) {
+	f, c := setup(t)
+	ctx := context.Background()
+	f.PutEmployee("4", map[string]string{"displayName": "Dee", "workEmail": "dee@acme.example", "department": "Finance",
+		"hireDate": "2026-12-01", "terminationDate": "2027-01-15"}, true)
+	f.PutTimeOff(bamboohrtest.Away{EmployeeID: "4", Start: "2026-12-22", End: "2026-12-31", Kind: "Sick leave"})
+	f.PutTimeOff(bamboohrtest.Away{EmployeeID: "1", Start: "2027-03-01", End: "2027-03-05", Kind: "Vacation"})
+	d, err := c.Fetch(ctx, ports.SourceRef{Kind: "hris", ID: "employees/4"})
+	if err != nil || d.Fields["hireDate"] != "2026-12-01" || d.Fields["terminationDate"] != "2027-01-15" {
+		t.Fatalf("dates: %+v %v", d.Fields, err)
+	}
+	a, err := c.Fetch(ctx, ports.SourceRef{Kind: "hris", ID: TimeOff})
+	if err != nil || a.Text != TimeOffLine("dee@acme.example", "2026-12-22", "2026-12-31") || strings.Contains(a.Text, "Sick") {
+		t.Fatalf("who is away: %q %v", a.Text, err)
 	}
 }

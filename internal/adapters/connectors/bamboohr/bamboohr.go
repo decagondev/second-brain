@@ -25,6 +25,7 @@ type Registrar interface{ Register(secret string) }
 var Declared = []ports.Field{
 	{Name: "displayName"}, {Name: "firstName"}, {Name: "lastName"}, {Name: "jobTitle"}, {Name: "department"},
 	{Name: "division"}, {Name: "location"}, {Name: "workEmail"}, {Name: "supervisor"},
+	{Name: "hireDate"}, {Name: "terminationDate"}, // SB-8901: joiners and leavers, the dates only
 	{Name: "payRate", Sensitive: true}, {Name: "payType", Sensitive: true}, {Name: "ssn", Sensitive: true},
 	{Name: "dateOfBirth", Sensitive: true}, {Name: "address1", Sensitive: true}, {Name: "homePhone", Sensitive: true},
 	{Name: "mobilePhone", Sensitive: true}, {Name: "maritalStatus", Sensitive: true}, {Name: "gender", Sensitive: true},
@@ -40,6 +41,8 @@ type Connector struct {
 	Creds func(ctx context.Context) (string, error)
 	// Allowed returns the sensitive fields some space's allow-list names; nil is none.
 	Allowed func() []string
+	// Now is the clock for who is away (SB-8902); nil is the real one.
+	Now func() time.Time
 }
 
 var (
@@ -171,8 +174,23 @@ func (c *Connector) files(ctx context.Context, k creds) (map[string]file, error)
 	return out, nil
 }
 
-// split parses employees/ID or files/ID.
+// TimeOff is the document of who is away in the next TimeOffDays (SB-8902): dates only,
+// never the kind of leave or why.
+const (
+	TimeOff     = "timeoff"
+	TimeOffDays = 30
+)
+
+// TimeOffLine is one person away, as every time-off source writes it.
+func TimeOffLine(email, start, end string) string {
+	return "Away: " + strings.ToLower(email) + " from " + start + " to " + end
+}
+
+// split parses employees/ID, files/ID or timeoff.
 func split(id string) (kind, key string, err error) {
+	if id == TimeOff {
+		return TimeOff, "", nil
+	}
 	kind, key, ok := strings.Cut(id, "/")
 	if !ok || key == "" || (kind != "employees" && kind != "files") {
 		return "", "", fmt.Errorf("bamboohr: bad document id %q", id)
@@ -207,6 +225,9 @@ func (c *Connector) Fetch(ctx context.Context, ref ports.SourceRef) (ports.Docum
 	k, err := c.creds(ctx)
 	if err != nil {
 		return ports.Document{}, err
+	}
+	if kind == TimeOff {
+		return c.timeOff(ctx, k, ref)
 	}
 	if kind == "files" {
 		fs, err := c.files(ctx, k)
@@ -250,6 +271,40 @@ func (c *Connector) Fetch(ctx context.Context, ref ports.SourceRef) (ports.Docum
 		Location: "employees/" + e["department"] + "/" + key}, nil
 }
 
+// timeOff is who is away in the next TimeOffDays, by work email, dates only (SB-8902).
+func (c *Connector) timeOff(ctx context.Context, k creds, ref ports.SourceRef) (ports.Document, error) {
+	now := time.Now().UTC()
+	if c.Now != nil {
+		now = c.Now().UTC()
+	}
+	var out []struct {
+		EmployeeID string `json:"employeeId"`
+		Start      string `json:"start"`
+		End        string `json:"end"`
+	}
+	q := url.Values{"start": {now.Format(time.DateOnly)}, "end": {now.AddDate(0, 0, TimeOffDays).Format(time.DateOnly)}}
+	if _, err := c.get(ctx, k, "/time_off/whos_out", q, &out); err != nil {
+		return ports.Document{}, err
+	}
+	dir, err := c.directory(ctx, k)
+	if err != nil {
+		return ports.Document{}, err
+	}
+	emails := map[string]string{}
+	for _, e := range dir {
+		emails[e.ID] = e.WorkEmail
+	}
+	var lines []string
+	for _, o := range out {
+		if e := emails[o.EmployeeID]; e != "" {
+			lines = append(lines, TimeOffLine(e, o.Start, o.End))
+		}
+	}
+	sort.Strings(lines)
+	return ports.Document{Ref: ref, Version: int(now.Truncate(time.Hour).UnixMicro()), Title: "Who is away", Text: strings.Join(lines, "\n"),
+		ACLPrefilter: []string{AllEmployees}, Location: TimeOff}, nil
+}
+
 // AllEmployees is the prefilter entry for something every active employee may read.
 const AllEmployees = "bamboohr:employees"
 
@@ -290,6 +345,10 @@ func (c *Connector) ACL(ctx context.Context, u ports.UserRef, refs []ports.Sourc
 			out[i] = map[bool]ports.Verdict{true: ports.VerdictAllow, false: ports.VerdictDeny}[present[key]]
 			continue
 		}
+		if kind == TimeOff { // dates only, as BambooHR shows every employee who is out
+			out[i] = ports.VerdictAllow
+			continue
+		}
 		if fs == nil {
 			if fs, err = c.files(ctx, k); err != nil {
 				return out, nil //nolint:nilerr // an ACL that can't ask answers Unknown, never an error (LAW-03)
@@ -306,6 +365,8 @@ type cursor struct {
 	// At are the employee changes already reported at exactly T, so one made in the
 	// cursor's own second is reported once and never lost (SB-1401's follow-up).
 	At []string `json:"at,omitempty"`
+	// Hour is the hour of the last sync: a new hour reads who is away again (SB-8902).
+	Hour string `json:"hour,omitempty"`
 }
 
 // Changes reports changed employees and files after the cursor; "" lists everything.
@@ -402,7 +463,15 @@ func (c *Connector) Changes(ctx context.Context, cur ports.Cursor) (ports.Change
 			set = append(set, ports.Change{Ref: ports.SourceRef{Kind: "hris", ID: "files/" + id}, Deleted: true})
 		}
 	}
+	now := time.Now().UTC()
+	if c.Now != nil {
+		now = c.Now().UTC()
+	}
+	hour := now.Truncate(time.Hour).Format(time.RFC3339)
+	if cur == "" || hour != prev.Hour {
+		set = append(set, ports.Change{Ref: ports.SourceRef{Kind: "hris", ID: TimeOff}})
+	}
 	sort.Strings(at)
-	b, _ := json.Marshal(cursor{T: latest.UTC().Format(time.RFC3339), Shared: shared, At: at})
+	b, _ := json.Marshal(cursor{T: latest.UTC().Format(time.RFC3339), Shared: shared, At: at, Hour: hour})
 	return set, ports.Cursor(b), nil
 }

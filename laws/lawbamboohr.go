@@ -120,7 +120,8 @@ func law07BambooHR(r *rand.Rand, hook AllowHook) error {
 				return fmt.Errorf("%s holds %s, which no space allow-lists", ch.SourceID, s)
 			}
 		}
-		if len(allowed) > 0 && ch.Label != "restricted" {
+		// Only an employee record can hold a sensitive field; who is away (SB-8902) is dates.
+		if len(allowed) > 0 && strings.HasPrefix(strings.TrimPrefix(ch.SourceID, "/"), "employees/") && ch.Label != "restricted" {
 			return fmt.Errorf("%s holds allow-listed sensitive fields and is labelled %q", ch.SourceID, ch.Label)
 		}
 	}

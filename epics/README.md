@@ -92,7 +92,7 @@ summary: Epics, waves, slices and tickets.
 | W85 Drill the Company | 6 | 0 | 0 | Planned 2026-12-02 with the user (E86), built: A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W86 Serve Customers Directly | 7 | 0 | 0 | Planned 2026-12-02 with the user (E87), built: A help page that answers, A customer's own requests, A person one click away, Every customer language, Replies sent under a grant, Lose it on a slip, How customers are served ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W87 Run the Money | 6 | 1 | 0 | Planned 2026-12-02 with the user (E88), built: The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
-| W88 One Workforce | 0 | 0 | 6 | Planned 2026-12-02 with the user (E89): Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W88 One Workforce | 6 | 0 | 0 | Planned 2026-12-02 with the user (E89), built: Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W89 Make It Solid | 0 | 0 | 7 | Planned 2026-12-02 with the user (E90): No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1499,12 +1499,12 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8901](E89-one-workforce/SB-8901-joiners-movers-leavers.md) | S88.1 | E89 | Joiners, movers and leavers | Open |
-| [SB-8902](E89-one-workforce/SB-8902-time-off-cover.md) | S88.1 | E89 | Time off moves cover | Open |
-| [SB-8903](E89-one-workforce/SB-8903-rests-on-one.md) | S88.1 | E89 | Knowledge that rests on one person | Open |
-| [SB-8904](E89-one-workforce/SB-8904-workforce-plan.md) | S88.2 | E89 | One workforce plan | Open |
-| [SB-8905](E89-one-workforce/SB-8905-learn-role.md) | S88.2 | E89 | Learn the role | Open |
-| [SB-8906](E89-one-workforce/SB-8906-hiring-kit.md) | S88.2 | E89 | Hire a person well | Open |
+| [SB-8901](E89-one-workforce/SB-8901-joiners-movers-leavers.md) | S88.1 | E89 | Joiners, movers and leavers | Done |
+| [SB-8902](E89-one-workforce/SB-8902-time-off-cover.md) | S88.1 | E89 | Time off moves cover | Done |
+| [SB-8903](E89-one-workforce/SB-8903-rests-on-one.md) | S88.1 | E89 | Knowledge that rests on one person | Done |
+| [SB-8904](E89-one-workforce/SB-8904-workforce-plan.md) | S88.2 | E89 | One workforce plan | Done |
+| [SB-8905](E89-one-workforce/SB-8905-learn-role.md) | S88.2 | E89 | Learn the role | Done |
+| [SB-8906](E89-one-workforce/SB-8906-hiring-kit.md) | S88.2 | E89 | Hire a person well | Done |
 
 ### W89 Make It Solid
 

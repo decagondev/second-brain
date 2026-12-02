@@ -785,7 +785,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			}
 			return id, id != "", nil
 		}}
-	c.wireHelp(&stewards)           // SB-8701 to SB-8707
+	c.wireHelp(&stewards, m)        // SB-8701 to SB-8707, SB-8901
 	stewards.Finance = financeOf(m) // SB-8803, SB-8804, SB-8807
 	if m.Notes {
 		stewards.Bus, stewards.Readers = bus, c.noteReaders(m)

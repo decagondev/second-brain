@@ -43,6 +43,7 @@ type Fake struct {
 	clock  time.Time
 	emps   map[string]*Employee
 	files  map[string]*File
+	away   []Away
 	faults []string
 	// Asked records every field name asked for on employee reads.
 	Asked map[string]int
@@ -58,6 +59,7 @@ func New() *Fake {
 	mux.HandleFunc("GET "+p+"/employees/changed", f.auth(f.changed))
 	mux.HandleFunc("GET "+p+"/employees/{id}", f.auth(f.employee))
 	mux.HandleFunc("GET "+p+"/files/view", f.auth(f.listFiles))
+	mux.HandleFunc("GET "+p+"/time_off/whos_out", f.auth(f.whosOut))
 	mux.HandleFunc("GET "+p+"/files/{id}", f.auth(f.getFile))
 	f.Server = httptest.NewTLSServer(mux)
 	return f
@@ -112,6 +114,31 @@ func (f *Fake) Unshare(id string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.files[id].Shared = false
+}
+
+// Away is one employee's time off; Kind (vacation, sick) is sent and must never be stored.
+type Away struct {
+	EmployeeID, Start, End, Kind string
+}
+
+// PutTimeOff adds time off.
+func (f *Fake) PutTimeOff(a Away) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.away = append(f.away, a)
+}
+
+func (f *Fake) whosOut(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	start, end := r.URL.Query().Get("start"), r.URL.Query().Get("end")
+	out := []map[string]string{}
+	for _, a := range f.away {
+		if a.End >= start && a.Start <= end {
+			out = append(out, map[string]string{"type": "timeOff", "employeeId": a.EmployeeID, "start": a.Start, "end": a.End, "name": a.Kind})
+		}
+	}
+	write(w, out)
 }
 
 // FailNext makes the next directory read fail: "500", "timeout" or "404".

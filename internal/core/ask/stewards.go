@@ -131,6 +131,8 @@ type StewardQuestion struct {
 	Close    *CloseMarks `json:"close,omitempty"`
 	Spend    *SpendAsk   `json:"spend,omitempty"`
 	BillFlag *BillFlag   `json:"bill_flag,omitempty"`
+	// PeopleChange is a change in the HR system proposed to the stewards (SB-8901).
+	PeopleChange *PeopleChange `json:"people_change,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -218,6 +220,8 @@ type Stewards struct {
 	CustomersKilled func() bool
 	// Finance is a space's sb-space(5) finance fields (SB-8802 to SB-8807); nil is the defaults.
 	Finance func(name string) FinanceSettings
+	// People keeps the HR facts last seen (SB-8901); nil reads no HR changes.
+	PeopleSeen PeopleSeen
 	// PauseAgent pauses an agent in the named spaces, as s, with a reason (SB-7704); nil can't.
 	PauseAgent func(ctx context.Context, s tenancy.Scope, agent string, spaces []string, reason string) error
 	// CRMFields are the CRM fields a space's agents may update, and DraftsFolder where they

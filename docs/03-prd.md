@@ -1924,10 +1924,10 @@ gantt
 
 **Exit gate**
 
-- [ ] Every HR change becomes a proposal a steward confirms; pay, reasons and personal fields are never read
-- [ ] One plan shows every seat, person or agent, with cost by arithmetic and no per-person pay
-- [ ] A learner's progress and a hiring kit read nothing about a person beyond what LAW-44 and LAW-30 allow
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every HR change becomes a proposal a steward confirms; pay, reasons and personal fields are never read
+- [x] One plan shows every seat, person or agent, with cost by arithmetic and no per-person pay
+- [x] A learner's progress and a hiring kit read nothing about a person beyond what LAW-44 and LAW-30 allow
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

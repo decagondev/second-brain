@@ -110,11 +110,15 @@ func (c *Cell) helpConfig() ask.HelpConfig {
 	return *c.Config.Help
 }
 
-// wireHelp gives the stewards' service the help page's parts (SB-8701 to SB-8707).
-func (c *Cell) wireHelp(x *ask.Stewards) {
+// wireHelp gives the stewards' service the help page's parts (SB-8701 to SB-8707) and the
+// HR system's last-seen facts (SB-8901).
+func (c *Cell) wireHelp(x *ask.Stewards, m manifest.Tenant) {
 	x.Help, x.HelpKey, x.HelpRate = c.helpConfig, c.helpKey, &ask.Rate{}
 	x.HelpCount, x.HelpCounts = c.helpCount, c.helpCounts
 	x.CustomersKilled = c.Kill.CustomersKilled
+	if _, ok := m.Connectors[ask.HRISKind]; ok {
+		x.PeopleSeen = peopleSeen{c} // SB-8901, SB-8902
+	}
 }
 
 // replyToCustomer proposes the support head's reply to the customer of a customer draft, when
@@ -139,6 +143,8 @@ func (c *Cell) customersDrillsMoney(ctx context.Context, now time.Time) ([]ask.W
 		x.CustomerGaps,    // SB-8507: the month's first day
 		x.DrillRhythm,     // SB-8606: a quarter's first working days
 		c.money,           // SB-8802, SB-8804, SB-8806
+		x.PeopleChanges,   // SB-8901
+		x.CoverAhead,      // SB-8902
 	} {
 		ns, err := part(ctx, now)
 		if err != nil {
@@ -166,6 +172,35 @@ func (c *Cell) money(ctx context.Context, now time.Time) ([]ask.WorkNotice, erro
 		return nil, err
 	}
 	return append(append(closes, cash...), bills...), nil
+}
+
+// peopleSeen keeps the HR facts last seen in state/people/seen.json (SB-8901): titles,
+// departments, managers and dates by work email, nothing else.
+type peopleSeen struct{ c *Cell }
+
+func (p peopleSeen) path() string { return filepath.Join(p.c.Config.State, "people", "seen.json") }
+
+func (p peopleSeen) Seen(context.Context) (map[string]ask.PersonFacts, error) {
+	out := map[string]ask.PersonFacts{}
+	b, err := os.ReadFile(p.path())
+	if errors.Is(err, os.ErrNotExist) {
+		return out, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return out, json.Unmarshal(b, &out)
+}
+
+func (p peopleSeen) SetSeen(_ context.Context, m map[string]ask.PersonFacts) error {
+	if err := os.MkdirAll(filepath.Dir(p.path()), 0o700); err != nil {
+		return err
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+	return writeAtomic(p.path(), b)
 }
 
 // finance is a space's sb-space(5) finance fields (SB-8803, SB-8804, SB-8807).

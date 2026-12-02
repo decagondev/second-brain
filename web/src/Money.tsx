@@ -36,16 +36,16 @@ export function MoneyCard({ space, fetcher = fetch }: { space: string; fetcher?:
     let live = true;
     const base = `/v1/spaces/${enc(space)}`;
     call(fetcher, "GET", `${base}/close`)
-      .then((x) => live && setClose(x as unknown as Close))
+      .then((x) => live && Array.isArray(x.steps) && setClose(x as unknown as Close))
       .catch(() => undefined);
     call(fetcher, "GET", `${base}/cash`)
-      .then((x) => live && setCash(x as unknown as Cash))
+      .then((x) => live && typeof x.lowest === "number" && setCash(x as unknown as Cash))
       .catch(() => undefined);
     call(fetcher, "GET", `${base}/variances`)
-      .then((x) => live && setVariances(Array.isArray(x.variances) ? x.variances.length : 0))
+      .then((x) => live && Array.isArray(x.variances) && setVariances(x.variances.length))
       .catch(() => undefined);
     call(fetcher, "GET", `${base}/spend`)
-      .then((x) => live && setSpend(x as unknown as Spend))
+      .then((x) => live && typeof x.ledger === "number" && setSpend(x as unknown as Spend))
       .catch(() => undefined);
     return () => {
       live = false;

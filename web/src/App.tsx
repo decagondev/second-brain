@@ -25,6 +25,7 @@ import { ChiefReply, MorningBrief, PlanView, type TalkReply } from "./Chief";
 import { FrontDoor, HiresCard, PromisesCard } from "./Team";
 import { CommitmentsCard, ServedCard } from "./Customers";
 import { MoneyCard } from "./Money";
+import { WorkforceCard } from "./Workforce";
 import { CoverCard, DemandCard, DrillsCard } from "./Drills";
 import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
@@ -430,6 +431,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <CommitmentsCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <ServedCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <MoneyCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <WorkforceCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <CoverCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <DemandCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <DrillsCard space={space} fetcher={fetcher} />}

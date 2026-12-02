@@ -77,7 +77,13 @@ func (x Stewards) SetDelegate(ctx context.Context, s tenancy.Scope, name, role, 
 // away says whether email's calendar shows them out of office now; false when the cell reads
 // no calendar or it can't say.
 func (x Stewards) away(ctx context.Context, email string) bool {
-	if x.Away == nil || email == "" {
+	if email == "" {
+		return false
+	}
+	if x.PeopleSeen != nil && x.awayByHR(ctx, email, x.Now().UTC().Format(time.DateOnly)) { // SB-8902
+		return true
+	}
+	if x.Away == nil {
 		return false
 	}
 	ok, err := x.Away(ctx, email, x.Now().UTC())
