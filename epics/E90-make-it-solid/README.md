@@ -25,9 +25,9 @@ Planned 2026-12-02 after W85, with the user. The concept is in [33-customers-mon
 
 ## Exit gate
 
-- [ ] Twenty shuffled race runs of the cell and law suites green; no test reads the wall clock unmarked
-- [ ] No open critical or high finding; the threat model covers every surface added since W71
-- [ ] Every scheduled job passes the crash test; the narrowings of W83 to W85 are closed
+- [x] Twenty shuffled race runs of the cell and law suites green; no test reads the wall clock unmarked
+- [x] No open critical or high finding; the threat model covers every surface added since W71
+- [x] Every scheduled job passes the crash test; the narrowings of W83 to W85 are closed
 - [ ] Budgets met at the scale fixture and enforced in CI; the manual check and the coverage floor green
 
 ## Tickets

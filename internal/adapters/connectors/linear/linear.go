@@ -70,7 +70,7 @@ func (e *gqlError) HTTPStatus() int {
 
 // Operations, sent by name; the fake and the real API both accept them.
 const (
-	opIssue = `query IssueByID($id: String!) { issue(id: $id) { id identifier title description updatedAt archivedAt trashed
+	opIssue = `query IssueByID($id: String!) { issue(id: $id) { id identifier title description createdAt updatedAt archivedAt trashed
   team { id key private members(first: 250) { nodes { id email } } } labels(first: 50) { nodes { name } } state { name type } comments(first: 100) { nodes { body } } } }`
 	opComment     = `mutation CommentCreate($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id } } }`
 	opCommentByID = `query CommentByID($id: String!) { comment(id: $id) { id } }`
@@ -150,6 +150,7 @@ type issue struct {
 	Identifier  string  `json:"identifier"`
 	Title       string  `json:"title"`
 	Description string  `json:"description"`
+	CreatedAt   string  `json:"createdAt"` // SB-9004: when it was opened
 	UpdatedAt   string  `json:"updatedAt"`
 	ArchivedAt  *string `json:"archivedAt"`
 	Trashed     bool    `json:"trashed"`
@@ -227,6 +228,9 @@ func (c *Connector) Fetch(ctx context.Context, ref ports.SourceRef) (ports.Docum
 			st += " (closed)"
 		}
 		b.WriteString(st + "\n")
+	}
+	if len(is.CreatedAt) >= 10 { // SB-9004: when it was opened, for an account's ticket volume
+		b.WriteString("Opened: " + is.CreatedAt[:10] + "\n")
 	}
 	if b.Len() > 0 {
 		b.WriteString("\n")

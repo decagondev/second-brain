@@ -35,6 +35,7 @@ Self-hosted cells:
 
 Releases:
 
+- [Sandboxes for the write tools](sandboxes.md): the free developer accounts each write tool is proved on, and where its secret goes (SB-9005)
 - [Pausing release pulls](pause-pulls.md): a tenant-custody cell stops taking releases for a while, or detaches (SB-707)
 
 Game days:

@@ -221,6 +221,9 @@ func (j *Jira) Fetch(ctx context.Context, ref ports.SourceRef) (ports.Document, 
 		}
 		b.WriteString(st + "\n")
 	}
+	if !is.Created.IsZero() { // SB-9004: when it was opened
+		b.WriteString("Opened: " + is.Created.UTC().Format("2006-01-02") + "\n")
+	}
 	if b.Len() > 0 {
 		b.WriteString("\n")
 	}

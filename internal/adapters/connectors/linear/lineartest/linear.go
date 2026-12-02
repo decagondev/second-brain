@@ -59,7 +59,7 @@ type Issue struct {
 	Comments                                 []string
 	Labels                                   []string // SB-4204
 	State, StateType                         string   // SB-4604: the workflow state's name and type
-	UpdatedAt                                time.Time
+	UpdatedAt, CreatedAt                     time.Time
 	Archived, Trashed                        bool
 }
 
@@ -138,7 +138,7 @@ func (f *Fake) Put(id, team, title, desc string) {
 				n++
 			}
 		}
-		is = &Issue{ID: id, Team: team, Identifier: f.teams[team].Key + "-" + strconv.Itoa(n+1)}
+		is = &Issue{ID: id, Team: team, Identifier: f.teams[team].Key + "-" + strconv.Itoa(n+1), CreatedAt: f.clock}
 		f.issues[id] = is
 	}
 	is.Title, is.Description, is.UpdatedAt = title, desc, f.tick()
@@ -381,7 +381,7 @@ func (f *Fake) issueJSON(is *Issue) map[string]any {
 		state = map[string]any{"name": is.State, "type": is.StateType}
 	}
 	return map[string]any{"id": is.ID, "identifier": is.Identifier, "labels": map[string]any{"nodes": labels}, "state": state, "title": is.Title, "description": is.Description,
-		"updatedAt": ts(is.UpdatedAt), "archivedAt": archived(is), "trashed": is.Trashed,
+		"createdAt": ts(is.CreatedAt), "updatedAt": ts(is.UpdatedAt), "archivedAt": archived(is), "trashed": is.Trashed,
 		"team":     map[string]any{"id": t.ID, "key": t.Key, "private": t.Private, "members": map[string]any{"nodes": members}},
 		"comments": map[string]any{"nodes": comments}}
 }

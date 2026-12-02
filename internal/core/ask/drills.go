@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -53,6 +54,87 @@ const (
 	EventDown     = "down"     // a source vendor is down: its items arrive when it is back
 	EventEscalate = "escalate" // Count more requests to the role on Day
 )
+
+// RecordDrill is a drill kept as a document in the space (SB-9004): front matter type: drill
+// and name, and one list item per event, "KIND ROLE-or-SOURCE day N [days N] [factor N]
+// [count N]", such as "- away accounts-payable day 0 days 7".
+const RecordDrill = "drill"
+
+var drillEventRe = regexp.MustCompile(`^(away|paused|rush|stale|down|escalate)\s+([a-z0-9][a-z0-9-]{0,40})\s+day\s+(\d{1,2})((?:\s+(?:days|factor|count)\s+\d{1,3})*)\s*$`)
+var drillOptRe = regexp.MustCompile(`(days|factor|count)\s+(\d{1,3})`)
+
+// ParseDrill reads a drill document (pure); ok false for anything else, or one with an
+// event it can't read.
+func ParseDrill(text, sourceID string) (DrillScenario, bool) {
+	fm := frontMatter(text)
+	if !strings.EqualFold(fm["type"], RecordDrill) {
+		return DrillScenario{}, false
+	}
+	name := strings.ToLower(strings.TrimSpace(fm["name"]))
+	if name == "" {
+		base := sourceID[strings.LastIndex(sourceID, "/")+1:]
+		name = strings.ToLower(strings.TrimSuffix(base, ".md"))
+	}
+	if !roleNameRe.MatchString(name) {
+		return DrillScenario{}, false
+	}
+	sc := DrillScenario{Name: name, Title: firstLine(strings.TrimLeft(strings.TrimSpace(bodyOf(text)), "# ")), From: "document", Events: []DrillEvent{}}
+	for _, it := range listItems(bodyOf(text)) {
+		m := drillEventRe.FindStringSubmatch(strings.ToLower(strings.TrimSpace(it)))
+		if m == nil {
+			return DrillScenario{}, false
+		}
+		e := DrillEvent{Kind: m[1], Day: atoi(m[3])}
+		if e.Kind == EventDown {
+			e.Source = m[2]
+		} else {
+			e.Role = m[2]
+		}
+		for _, o := range drillOptRe.FindAllStringSubmatch(m[4], -1) {
+			switch o[1] {
+			case "days":
+				e.Days = atoi(o[2])
+			case "factor":
+				e.Factor = atoi(o[2])
+			case "count":
+				e.Count = atoi(o[2])
+			}
+		}
+		if e.Day >= DrillDays {
+			return DrillScenario{}, false
+		}
+		sc.Events = append(sc.Events, e)
+	}
+	if len(sc.Events) == 0 || len(sc.Events) > 20 {
+		return DrillScenario{}, false
+	}
+	return sc, true
+}
+
+func atoi(s string) int {
+	n := 0
+	for _, r := range s {
+		n = n*10 + int(r-'0')
+	}
+	return n
+}
+
+// documentDrills are space name's drill documents.
+func (x Stewards) documentDrills(ctx context.Context, name string) ([]DrillScenario, error) {
+	cand, err := x.candidates(ctx, []string{name}, RecordDrill)
+	if err != nil {
+		return nil, err
+	}
+	out := []DrillScenario{}
+	for _, r := range cand {
+		if sc, ok := ParseDrill(r.c.Text, r.c.SourceID); ok {
+			sc.From = "document:" + r.c.Cite
+			out = append(out, sc)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out, nil
+}
 
 // DrillEvent is one timed event of a scenario: from Day (0 the window's first) for Days.
 type DrillEvent struct {
@@ -512,6 +594,7 @@ func (x Stewards) mayDrill(ctx context.Context, s tenancy.Scope, name string) er
 type DrillList struct {
 	Space     string          `json:"space"`
 	BuiltIn   []DrillScenario `json:"built_in"`
+	Documents []DrillScenario `json:"documents"` // SB-9004: type: drill documents
 	Drafted   []DrillScenario `json:"drafted"`
 	Confirmed []DrillScenario `json:"confirmed"`
 	Runs      []DrillRunView  `json:"runs"`
@@ -538,6 +621,9 @@ func (x Stewards) Drills(ctx context.Context, s tenancy.Scope, name string) (Dri
 		return DrillList{}, err
 	}
 	out := DrillList{Space: name, BuiltIn: BuiltInDrills(in), Confirmed: []DrillScenario{}, Runs: []DrillRunView{}}
+	if out.Documents, err = x.documentDrills(ctx, name); err != nil { // SB-9004
+		return DrillList{}, err
+	}
 	if out.Drafted, err = x.draftedDrills(ctx, name); err != nil {
 		return DrillList{}, err
 	}
@@ -655,6 +741,18 @@ func (x Stewards) runDrill(ctx context.Context, by, name, drill string) (DrillRu
 				c := *q.Drill.Scenario
 				sc = &c
 				break
+			}
+		}
+	}
+	if sc == nil { // SB-9004: a drill document in the space
+		docs, err := x.documentDrills(ctx, name)
+		if err != nil {
+			return DrillRun{}, err
+		}
+		for _, d := range docs {
+			if d.Name == drill {
+				d := d
+				sc = &d
 			}
 		}
 	}
@@ -803,6 +901,16 @@ type DemandLine struct {
 	Forecast     []float64 `json:"forecast"`       // the next ForecastWeeks
 	Capacity     float64   `json:"capacity"`       // a week's hands
 	Over         bool      `json:"over_capacity"`
+	// Known are the known dates that lift a week (SB-9004): a project the role staffs
+	// ending, an account's renewal it handles.
+	Known []string `json:"known,omitempty"`
+}
+
+// KnownDate is a day that lifts a role's demand that week (SB-9004).
+type KnownDate struct {
+	Role string
+	Day  time.Time
+	Why  string
 }
 
 // DemandList is GET /v1/spaces/NAME/demand.
@@ -829,7 +937,62 @@ func (x Stewards) Demand(ctx context.Context, s tenancy.Scope, name string) (Dem
 	if err != nil {
 		return DemandList{}, err
 	}
-	return DemandList{Space: name, Lines: ForecastDemand(in.Roles, cases, now), Method: DemandMethod}, nil
+	known, err := x.knownDates(ctx, name, now)
+	if err != nil {
+		return DemandList{}, err
+	}
+	return DemandList{Space: name, Lines: ForecastDemand(in.Roles, cases, now, known...), Method: DemandMethod}, nil
+}
+
+// knownDates are the days ahead that lift space name's roles (SB-9004): each open project's
+// end for the roles it is staffed with, and each account's renewal for the role that
+// handles renewals.
+func (x Stewards) knownDates(ctx context.Context, name string, now time.Time) ([]KnownDate, error) {
+	var out []KnownDate
+	until := now.AddDate(0, 0, 7*ForecastWeeks)
+	if x.ProjectsIn != nil {
+		ps, err := x.ProjectsIn(ctx, name)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range ps {
+			d, err := time.Parse(time.DateOnly, p.Ends)
+			if err != nil || p.State != ProjectOpen || d.Before(now) || !d.Before(until) {
+				continue
+			}
+			for _, r := range p.Roles {
+				if sp, role, ok := strings.Cut(r, "/"); ok && sp == name {
+					out = append(out, KnownDate{Role: role, Day: d, Why: "project " + p.Name + " ends " + p.Ends})
+				}
+			}
+		}
+	}
+	first, texts, err := x.spaceDocs(ctx, name, time.Time{})
+	if err != nil {
+		return nil, err
+	}
+	role, found := "", false
+	for k, c := range first {
+		f := accountFacts(c, texts[k])
+		d, err := time.Parse(time.DateOnly, f.Renewal)
+		if c.Kind != "crm" || err != nil || d.Before(now) || !d.Before(until) {
+			continue
+		}
+		if role == "" && !found {
+			m, ok, err := x.owningRole(ctx, name, "renewals accounts customers renew")
+			if err != nil {
+				return nil, err
+			}
+			role, found = m.Name, ok
+		}
+		if found {
+			out = append(out, KnownDate{Role: role, Day: d, Why: "renewal of " + f.Name + " on " + f.Renewal})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].Day.Before(out[j].Day) || out[i].Day.Equal(out[j].Day) && out[i].Why < out[j].Why
+	})
+	return out, nil
 }
 
 // history are space name's cases since from, as a drill copies them.
@@ -863,8 +1026,9 @@ func monthEndWeek(start time.Time) bool {
 	return start.AddDate(0, 0, 6).Month() != start.Month()
 }
 
-// ForecastDemand forecasts each role's next ForecastWeeks from cases. Pure.
-func ForecastDemand(roles []DrillRole, cases []DrillCase, now time.Time) []DemandLine {
+// ForecastDemand forecasts each role's next ForecastWeeks from cases, a week with a known
+// date for the role lifted by one more week's mean (at least one item) each. Pure.
+func ForecastDemand(roles []DrillRole, cases []DrillCase, now time.Time, known ...KnownDate) []DemandLine {
 	start := now.AddDate(0, 0, -7*HistoryWeeks)
 	out := []DemandLine{}
 	for _, r := range roles {
@@ -899,6 +1063,13 @@ func ForecastDemand(roles []DrillRole, cases []DrillCase, now time.Time) []Deman
 			f := sum / HistoryWeeks
 			if monthEndWeek(now.AddDate(0, 0, 7*w)) {
 				f *= l.MonthEndRate
+			}
+			from, to := now.AddDate(0, 0, 7*w), now.AddDate(0, 0, 7*(w+1))
+			for _, k := range known {
+				if k.Role == r.Name && !k.Day.Before(from) && k.Day.Before(to) {
+					f += math.Max(1, sum/HistoryWeeks)
+					l.Known = append(l.Known, k.Why)
+				}
 			}
 			l.Forecast = append(l.Forecast, round1(f))
 			l.Over = l.Over || f > l.Capacity

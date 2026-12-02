@@ -124,7 +124,7 @@ func TestJira(t *testing.T) {
 		t.Fatalf("sync: %v %+v", err, set)
 	}
 	d, err := j.Fetch(ctx, ports.SourceRef{Kind: "tickets", ID: "OPS-1"})
-	if err != nil || !strings.HasPrefix(d.Text, "Labels: sev-1\nStatus: Done (closed)\n\nThe queue stopped at 9.") || !strings.Contains(d.Text, "Restarted.") || d.Title != "OPS-1 Queue stopped" {
+	if err != nil || !strings.HasPrefix(d.Text, "Labels: sev-1\nStatus: Done (closed)\nOpened: ") || !strings.Contains(d.Text, "\n\nThe queue stopped at 9.") || !strings.Contains(d.Text, "Restarted.") || d.Title != "OPS-1 Queue stopped" {
 		t.Fatalf("fetch: %v %q", err, d.Text)
 	}
 	if d, _ := j.Fetch(ctx, ports.SourceRef{Kind: "tickets", ID: "OPS-2"}); len(d.ACLPrefilter) != 1 || d.ACLPrefilter[0] != "sam@acme.example" {

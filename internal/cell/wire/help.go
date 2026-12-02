@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/audit"
+	"example.com/second-brain/internal/core/canary"
 	"example.com/second-brain/internal/core/manifest"
 )
 
@@ -146,13 +148,27 @@ func (c *Cell) customersDrillsMoney(ctx context.Context, now time.Time) ([]ask.W
 		x.PeopleChanges,   // SB-8901
 		x.CoverAhead,      // SB-8902
 	} {
-		ns, err := part(ctx, now)
+		ns, err := c.Safely(ctx, part, now)
 		if err != nil {
 			return nil, err
 		}
 		out = append(out, ns...)
 	}
 	return out, nil
+}
+
+// Safely runs one part of the business tick: a panic in it is recovered, audited and raised
+// as a Sev-2 alert, and the tick goes on without that part's notices (SB-9003).
+func (c *Cell) Safely(ctx context.Context, part func(context.Context, time.Time) ([]ask.WorkNotice, error), now time.Time) (out []ask.WorkNotice, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			out, err = nil, nil
+			c.Metrics.Add("sb_tick_panics_total", "Parts of the business tick that panicked and were recovered (SB-9003).", nil, 1)
+			_, _ = c.Audit.Write(ctx, audit.Event{Actor: "sys_jobs", Kind: "config", Subject: "business-tick", State: "panic_recovered", Reason: "a part of the business tick panicked"})
+			_ = c.Alerter.Alert(ctx, canary.Alert{Severity: "sev2", Kind: "tick_panic", Tenant: c.Config.Tenant, Where: "business tick", Ref: "SB-9003"})
+		}
+	}()
+	return part(ctx, now)
 }
 
 // money is the business tick's part for the ledger (SB-8802, SB-8804, SB-8806): last month's

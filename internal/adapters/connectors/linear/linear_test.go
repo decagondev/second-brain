@@ -186,8 +186,20 @@ func TestLabelsAndStatusLead(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.HasPrefix(d.Text, tc.want) {
-			t.Errorf("%s: text %q, want it to start %q", tc.state, d.Text, tc.want)
+		// SB-9004: an Opened line follows Labels and Status; the rest is as before.
+		lines := strings.Split(d.Text, "\n")
+		kept := lines[:0]
+		opened := false
+		for _, l := range lines {
+			if strings.HasPrefix(l, "Opened: ") {
+				opened = true
+				continue
+			}
+			kept = append(kept, l)
+		}
+		text := strings.TrimPrefix(strings.Join(kept, "\n"), "\n")
+		if !opened || !strings.HasPrefix(text, tc.want) {
+			t.Errorf("%s: text %q, want an Opened line and it to start %q", tc.state, d.Text, tc.want)
 		}
 	}
 }

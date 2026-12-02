@@ -562,7 +562,51 @@ func (x Stewards) DecideCommitment(ctx context.Context, s tenancy.Scope, name, i
 		Reason: "commitment to " + u.Commitment.Account, Space: auditSpace(SpaceKey(name))}); err != nil {
 		return CommitmentView{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
 	}
+	if err := x.commitmentWork(ctx, name, u, state); err != nil {
+		return CommitmentView{}, err
+	}
 	return x.commitmentView(ctx, s, u)
+}
+
+// commitmentWork gives a confirmed commitment to its role's agent as a work item when the
+// role has one working (SB-9004), on the commitment's own clock; the item is done when the
+// commitment is kept. A role with no agent keeps it in the queue as before.
+func (x Stewards) commitmentWork(ctx context.Context, name string, q StewardQuestion, state string) error {
+	if x.Work == nil {
+		return nil
+	}
+	if state == CommitKept {
+		return x.closeCommitmentWork(ctx, name, q.ID)
+	}
+	if state != CommitConfirmed {
+		return nil
+	}
+	h, why, err := x.HeadOf(ctx, name, q.Commitment.Role)
+	if err != nil || why != "" {
+		return nil //nolint:nilerr // no working agent: it stays with the role's holders
+	}
+	w := x.newWork(h, FromCommitment, q.ID, "Keep the promise to "+q.Commitment.AccountName+" by "+q.Commitment.Due.Format(time.DateOnly))
+	due := q.Commitment.Due
+	w.Due, w.PromisedBy = due.Format(time.DateOnly), &due
+	return x.putWork(ctx, &w)
+}
+
+// closeCommitmentWork marks the work items of commitment id done.
+func (x Stewards) closeCommitmentWork(ctx context.Context, name, id string) error {
+	items, err := x.Work.WorkIn(ctx, x.Agent.Tenant, name)
+	if err != nil {
+		return fmt.Errorf("%w: work: %v", ErrUnavailable, err)
+	}
+	for _, w := range items {
+		if w.From == FromCommitment && w.Source == id && w.Open() {
+			w := w
+			w.State, w.Outcome = WorkDone, OutcomeAccepted
+			if err := x.putWork(ctx, &w); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func (x Stewards) mayDecideCommitment(ctx context.Context, s tenancy.Scope, name, role string) bool {
@@ -672,6 +716,11 @@ func (x Stewards) Commitments(ctx context.Context, now time.Time) ([]WorkNotice,
 			default:
 				continue
 			}
+			if state == CommitKept {
+				if err := x.closeCommitmentWork(ctx, name, q.ID); err != nil { // SB-9004
+					return nil, err
+				}
+			}
 			if _, err := x.Store.UpdateStewardQuestion(ctx, x.Agent.Tenant, q.ID, func(u *StewardQuestion) error {
 				if nudge {
 					u.Commitment.Nudged = true
@@ -750,7 +799,11 @@ type AccountView struct {
 	LastCite      string           `json:"last_contact_cite,omitempty"`
 	Commitments   []CommitmentView `json:"commitments"`
 	NothingToGoOn int              `json:"nothing_to_go_on"`
-	Method        string           `json:"method"`
+	// OpenedRecent and OpenedBefore are its tickets opened in the last 90 days and the 90
+	// before, from each ticket's Opened line (SB-9004).
+	OpenedRecent int    `json:"tickets_opened_90_days"`
+	OpenedBefore int    `json:"tickets_opened_prior_90_days"`
+	Method       string `json:"method"`
 }
 
 // AccountMethod is how an account is put together.
@@ -808,6 +861,20 @@ func (x Stewards) AccountOf(ctx context.Context, s tenancy.Scope, name, id strin
 		v.LastContact = last.Format(time.DateOnly)
 	}
 	sort.Slice(v.Tickets, func(i, j int) bool { return v.Tickets[i].AgeDays > v.Tickets[j].AgeDays })
+	for _, k := range keys { // SB-9004: tickets opened in the last 90 days and the 90 before
+		c := first[k]
+		if c.Kind != "tickets" || strings.HasPrefix(c.SourceID, "articles/") || !names(f, c.Title, texts[k]) {
+			continue
+		}
+		if d, ok := openedOn(texts[k]); ok {
+			switch age := now.Sub(d); {
+			case age <= 90*24*time.Hour:
+				v.OpenedRecent++
+			case age <= 180*24*time.Hour:
+				v.OpenedBefore++
+			}
+		}
+	}
 	qs, err := x.Store.StewardQueue(ctx, x.Agent.Tenant, SpaceKey(name))
 	if err != nil {
 		return AccountView{}, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
@@ -915,6 +982,18 @@ func (x Stewards) Renewals(ctx context.Context, now time.Time) ([]WorkNotice, er
 	return out, nil
 }
 
+var openedRe = regexp.MustCompile(`(?m)^Opened: (\d{4}-\d{2}-\d{2})$`)
+
+// openedOn is the day a ticket's text says it was opened (SB-9004).
+func openedOn(text string) (time.Time, bool) {
+	m := openedRe.FindStringSubmatch(text)
+	if m == nil {
+		return time.Time{}, false
+	}
+	d, err := time.Parse(time.DateOnly, m[1])
+	return d, err == nil
+}
+
 // accountWarnings are an account's early warnings, by code (SB-8504): two commitments
 // missed in 90 days, or no contact in QuietDays.
 func accountWarnings(v AccountView, now time.Time) []string {
@@ -927,6 +1006,9 @@ func accountWarnings(v AccountView, now time.Time) []string {
 	}
 	if missed >= 2 {
 		out = append(out, fmt.Sprintf("%d commitments missed in 90 days", missed))
+	}
+	if v.OpenedBefore > 0 && v.OpenedRecent >= 2*v.OpenedBefore && v.OpenedRecent >= 4 { // SB-9004
+		out = append(out, fmt.Sprintf("tickets doubled: %d in the last 90 days, %d in the 90 before", v.OpenedRecent, v.OpenedBefore))
 	}
 	if v.LastContact != "" {
 		if t, err := time.Parse(time.DateOnly, v.LastContact); err == nil && now.Sub(t) > QuietDays*24*time.Hour {

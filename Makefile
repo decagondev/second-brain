@@ -37,6 +37,7 @@ fuzz:                  ## each fuzz target for FUZZTIME (default 30s); make chec
 	$(GO) test -run=^$$ -fuzz=^FuzzSheetText$$ -fuzztime=$(or $(FUZZTIME),30s) ./internal/adapters/connectors/folder
 	$(GO) test -run=^$$ -fuzz=^FuzzDraftSections$$ -fuzztime=$(or $(FUZZTIME),30s) ./internal/core/ask
 	$(GO) test -run=^$$ -fuzz=^FuzzMaskPII$$ -fuzztime=$(or $(FUZZTIME),30s) ./internal/core/ingest
+	$(GO) test -run=^$$ -fuzz=^FuzzLedgerAndPeopleText$$ -fuzztime=$(or $(FUZZTIME),30s) ./internal/core/ask
 lint:                  ## gofmt + golangci-lint (includes depguard, SB-008)
 	@test -z "$$(gofmt -l .)" || { gofmt -l .; echo "gofmt: files above need formatting"; exit 1; }
 	golangci-lint run ./...
@@ -44,6 +45,8 @@ lint:                  ## gofmt + golangci-lint (includes depguard, SB-008)
 	$(PY) tools/check/custody.py
 	$(PY) tools/check/toolbus.py
 	$(PY) tools/check/manual_code.py   # the manual and the code agree (SB-1404)
+	$(PY) tools/check/manual_fields.py # every space and cell field in the manual, and only those (SB-9007)
+	$(PY) tools/check/wallclock.py     # tests read the real clock no more than they did (SB-9001)
 deps:                  ## the dependency rule, independent of the linter (SB-008)
 	$(PY) tools/check/deps.py
 gen:                   ## regenerate code from the manual
@@ -63,6 +66,10 @@ coverage:              ## every core package above its floor, over every Go suit
 	rm -rf build/cover
 	$(MAKE) build test laws smoke COVERAGE=1
 	$(PY) tools/check/coverage.py
+bench:                 ## the code-only parts at the scale fixture's size against their budgets, and their benchmarks (SB-9006); its own CI job
+	SB_BENCH=1 $(GO) test -count=1 -run '^TestBudgetsAtScale$$' -bench 'AtScale$$' -benchtime 3x ./internal/core/ask/
+flaky:                 ## the cell and law suites FLAKY_COUNT times (default 20), shuffled, under the race detector (SB-9001); a nightly CI job
+	$(GO) test -race -shuffle=on -count=$(or $(FLAKY_COUNT),20) ./tests/cell/... ./laws/...
 regress:               ## one test per bug, forever (SB-016)
 	@if ls tests/regress/*_test.go >/dev/null 2>&1; then $(GO) test ./tests/regress/...; fi
 	$(PY) -m unittest discover -s tests/regress -p "test_*.py" -q

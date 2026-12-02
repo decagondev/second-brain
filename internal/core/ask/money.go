@@ -137,7 +137,7 @@ func ParseBudget(text string, names map[string]string) map[string]map[string]flo
 			continue
 		}
 		line, v := strings.TrimSpace(m[1]), num(m[2])
-		if mon, code, ok := strings.Cut(line, " "); ok && len(mon) == 7 && mon[4] == '-' {
+		if mon, code, ok := strings.Cut(line, " "); ok && isMonth(mon) {
 			if n := names[code]; n != "" {
 				code = n
 			}
@@ -149,6 +149,12 @@ func ParseBudget(text string, names map[string]string) map[string]map[string]flo
 		}
 	}
 	return out
+}
+
+// isMonth says whether s is a month, YYYY-MM (found by FuzzLedgerAndPeopleText).
+func isMonth(s string) bool {
+	_, err := time.Parse("2006-01", s)
+	return err == nil && len(s) == 7
 }
 
 // isLedger says whether a document is a ledger's, of the cell's accounting connector.

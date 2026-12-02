@@ -130,3 +130,18 @@ findings:
     found: 2026-11-21
     bug: BUG-0026
     source: internal
+  - id: PT-0017
+    title: The help page sent a customer's earlier questions to the model unscreened
+    severity: medium
+    status: fixed
+    laws: [LAW-09, LAW-47]
+    found: 2026-12-02
+    bug: BUG-0040
+    source: internal
+  - id: PT-0018
+    title: Four state files outside the database (help link key and counts, HR last-seen facts, cursor times) are not backed up
+    severity: low
+    status: accepted
+    laws: [LAW-13]
+    found: 2026-12-02
+    source: internal

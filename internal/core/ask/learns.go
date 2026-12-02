@@ -376,6 +376,9 @@ type StaffingLine struct {
 	Missing    int      `json:"missing_this_month,omitempty"` // SB-8205
 	Suggest    string   `json:"suggest,omitempty"`            // a job agent of the release
 	SuggestWhy string   `json:"suggest_why,omitempty"`
+	// Over says demand ahead passes the role's hands (SB-8605, SB-9004), with why.
+	Over      bool     `json:"over_capacity,omitempty"`
+	OverKnown []string `json:"over_known,omitempty"`
 }
 
 // StaffingList is GET /v1/spaces/NAME/staffing.
@@ -421,6 +424,20 @@ func (x Stewards) staffing(ctx context.Context, name string) (StaffingList, erro
 	if err != nil {
 		return StaffingList{}, err
 	}
+	over := map[string]DemandLine{} // SB-9004: demand ahead joins the list
+	if in, err := x.drillInput(ctx, name, now); err == nil {
+		if cases, err := x.history(ctx, name, now.AddDate(0, 0, -7*HistoryWeeks)); err == nil {
+			known, err := x.knownDates(ctx, name, now)
+			if err != nil {
+				return StaffingList{}, err
+			}
+			for _, l := range ForecastDemand(in.Roles, cases, now, known...) {
+				if l.Over {
+					over[l.Role] = l
+				}
+			}
+		}
+	}
 	for _, r := range cand {
 		m, ok := ParseRole(r.c.Text, r.c.SourceID)
 		if !ok || m.Agent != "" {
@@ -431,6 +448,9 @@ func (x Stewards) staffing(ctx context.Context, name string) (StaffingList, erro
 			return StaffingList{}, err
 		}
 		l := StaffingLine{Space: name, Role: m.Name}
+		if d, ok := over[m.Name]; ok {
+			l.Over, l.OverKnown = true, d.Known
+		}
 		words := ""
 		for _, c := range lines {
 			words += " " + c.Text

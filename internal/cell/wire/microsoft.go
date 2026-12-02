@@ -114,7 +114,7 @@ func (c *Cell) mailEvents(ctx context.Context) error {
 		if err := os.MkdirAll(c.mailDir(), 0o700); err != nil {
 			return err
 		}
-		if err := os.WriteFile(p, []byte(next+"\n"), 0o600); err != nil {
+		if err := writeAtomic(p, []byte(next+"\n")); err != nil { // SB-9003
 			return err
 		}
 	}

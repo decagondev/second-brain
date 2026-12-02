@@ -9,6 +9,7 @@ import (
 
 	"example.com/second-brain/internal/adapters/audit/syslogtls"
 	"example.com/second-brain/internal/adapters/audit/syslogtls/syslogtest"
+	"example.com/second-brain/internal/cell/jobsvc"
 	"example.com/second-brain/internal/core/audit"
 	"example.com/second-brain/internal/core/auditstream"
 )
@@ -39,11 +40,25 @@ func TestAuditStreamToASIEM(t *testing.T) {
 	var last time.Time
 	write(3)
 	svc.StreamStep(ctx, st, &last)
-
+	// The SIEM reads on its own goroutine: it goes down only once it has what was sent, as a
+	// real one that had read them would (SB-9001; a row in flight when a SIEM dies is lost to
+	// syslog, which has no acknowledgement, and the export has it).
+	for until := time.Now().Add(20 * time.Second); len(siem.Got()) < 3 && time.Now().Before(until); { // wall clock ok: waiting on a goroutine
+		time.Sleep(5 * time.Millisecond)
+	}
 	siem.Down()
 	write(4)
-	for i := 0; i < 3; i++ { // a closed peer may take a write or two to notice
-		svc.StreamStep(ctx, st, &last)
+	// A closed peer may take a write or two to notice (SB-9001): write and step until the
+	// stream says it failed, never a fixed number of tries the kernel's buffers can outlast.
+	noticed := false
+	for i := 0; i < 200 && !noticed; i++ {
+		noticed = svc.StreamStep(ctx, st, &last) == jobsvc.StreamRetry
+		if !noticed {
+			write(1)
+		}
+	}
+	if !noticed {
+		t.Fatal("the stream never noticed the SIEM was down")
 	}
 	c.t = c.t.Add(61 * time.Minute)
 	svc.StreamStep(ctx, st, &last)
@@ -70,7 +85,7 @@ func TestAuditStreamToASIEM(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	deadline := time.Now().Add(3 * time.Second)
+	deadline := time.Now().Add(20 * time.Second) // the SIEM reads on its own goroutine; only a hung one takes this long
 	for time.Now().Before(deadline) && len(siem.Got()) < len(rows) {
 		time.Sleep(10 * time.Millisecond)
 	}

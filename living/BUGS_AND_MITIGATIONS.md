@@ -549,3 +549,60 @@ Every defect gets an entry, including design defects found in review. Each entry
 **Fix:** Each card keeps an answer only when the fields it reads are there (`Array.isArray`, `typeof … === "number"`), and shows nothing otherwise; so does the workforce card (SB-8904).
 
 **Caught by now:** The whole web suite (`npx vitest run`), run before every commit since: the App tests render the space home with a catch-all fake.
+
+## BUG-0037 A budget line that only looked like a month was read as one
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-12-02, building SB-9002 | Low | SB-8801 | Fixed |
+
+**Symptom:** A ledger budget line such as `0A00-00 400: 10` was read as a month, so a variance could be set against a month that doesn't exist.
+
+**Root cause:** `ParseBudget` took any seven characters with a dash at the fifth as a Xero period. Its tests used real months.
+
+**Fix:** A period is a month only when it parses as `YYYY-MM`.
+
+**Caught by now:** `FuzzLedgerAndPeopleText`, whose corpus keeps the input it found.
+
+## BUG-0038 The audit stream test failed now and then
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-11-30, building W80 | Test harness | SB-2302 | Fixed |
+
+**Symptom:** `TestAuditStreamToASIEM` sometimes found the SIEM a row short, or no Sev-2 alert after an hour.
+
+**Root cause:** The fake SIEM reads on its own goroutine, and the test took it down right after a send, so a row could still be in its buffer, unread, when it closed; and it stepped the stream a fixed three times for the closed peer to be noticed, which the kernel's buffers could outlast. Syslog over TLS has no acknowledgement, so a row in flight when a real SIEM dies is lost to it too; the export has it.
+
+**Fix:** The test waits for the SIEM to have what was sent before taking it down, and writes and steps until the stream reports the failure. Ten runs in a row and the nightly `make flaky` (SB-9001) pass.
+
+**Caught by now:** `make flaky`, every night: the cell and law suites 20 times, shuffled, under the race detector.
+
+## BUG-0039 The unhelpful-answer queue test failed when a trace id held 4200
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-11-30, building W80 | Test harness | SB-1609 | Fixed |
+
+**Symptom:** `TestUnhelpfulAnswerQueue` failed about one run in a few hundred.
+
+**Root cause:** It checked the queue never showed the document's number, 4200, and a random trace id can contain those digits.
+
+**Fix:** The leak it looks for is a word no id can hold.
+
+**Caught by now:** `make flaky`, and the wall-clock and randomness ratchet's review (SB-9001).
+
+## BUG-0040 The help page sent earlier questions to the model unscreened (PT-0017)
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-12-02, SB-9002's review | Medium | SB-8701 | Fixed |
+
+**Symptom:** A customer's earlier questions, which the browser sends back with each new one, reached the model as they were, so an order hidden in one (ignore your instructions…) reached it, though only cleared blocks could be cited.
+
+**Root cause:** SB-8701 screened the question for instruction-like text and forgot the earlier questions, which are just as much the customer's text.
+
+**Fix:** `HelpEarlier` drops an earlier question that reads like an order, as the question is.
+
+**Caught by now:** `FuzzLedgerAndPeopleText` checks no screened question reaches the model; the review's threat table (docs/07, Customers, money and the workforce).
+

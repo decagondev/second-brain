@@ -357,7 +357,7 @@ func (x Stewards) HelpAsk(ctx context.Context, addr string, req HelpRequest) (He
 	}
 	var claims []answer.Claim
 	if len(picked) > 0 {
-		claims, err = x.Agent.composeWith(ctx, "help-answer", "Question: ", x.NewID("tr_"), q, req.Earlier, picked)
+		claims, err = x.Agent.composeWith(ctx, "help-answer", "Question: ", x.NewID("tr_"), q, HelpEarlier(req.Earlier), picked)
 		if err != nil {
 			return HelpResponse{}, err
 		}
@@ -745,4 +745,16 @@ type noCountKey struct{}
 // withNoCount runs the help page for a handover's summary, counted once as the handover.
 func withNoCount(ctx context.Context) context.Context {
 	return context.WithValue(ctx, noCountKey{}, true)
+}
+
+// HelpEarlier are the earlier questions a help answer sends the model (SB-9002, PT-0012):
+// those that read like an order to the model are dropped, as the question itself is.
+func HelpEarlier(earlier []string) []string {
+	out := []string{}
+	for _, e := range earlier {
+		if e = strings.TrimSpace(e); e != "" && !ingest.InstructionLike(e) {
+			out = append(out, e)
+		}
+	}
+	return out
 }

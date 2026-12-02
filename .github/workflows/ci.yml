@@ -37,6 +37,14 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pyyaml markdown cedarpy
       - run: make coverage
+  bench:                  # SB-9006: the code-only parts at the scale fixture's size, against their budgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - run: make bench
+        env: { GOTOOLCHAIN: local }
   postgres:               # SB-105: registry adapter against a real Postgres
     runs-on: ubuntu-latest
     services:

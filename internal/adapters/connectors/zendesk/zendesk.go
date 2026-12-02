@@ -156,6 +156,7 @@ type ticket struct {
 	Description string   `json:"description"`
 	Status      string   `json:"status"`
 	Updated     string   `json:"updated_at"`
+	Created     string   `json:"created_at"` // SB-9004
 	GroupID     *int64   `json:"group_id"`
 	Tags        []string `json:"tags"`
 }
@@ -278,6 +279,9 @@ func (c *Connector) Fetch(ctx context.Context, ref ports.SourceRef) (ports.Docum
 		t := p.Ticket
 		var b strings.Builder
 		b.WriteString("Status: " + t.Status + "\n")
+		if len(t.Created) >= 10 { // SB-9004: when it was opened
+			b.WriteString("Opened: " + t.Created[:10] + "\n")
+		}
 		if len(t.Tags) > 0 {
 			b.WriteString("Labels: " + strings.Join(t.Tags, ", ") + "\n")
 		}

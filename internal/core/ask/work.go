@@ -42,6 +42,7 @@ const (
 	FromStep         = "step"
 	FromOrchestrator = "orchestrator"
 	FromHandoff      = "handoff"
+	FromCommitment   = "commitment" // SB-9004: a promise to a customer its role's agent works on
 )
 
 // How a work item ended.

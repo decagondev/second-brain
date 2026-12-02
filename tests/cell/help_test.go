@@ -41,7 +41,7 @@ func TestServeCustomersDirectlyThroughARunningCell(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	now := time.Now().UTC()
+	now := time.Now().UTC() // wall clock ok: fixture dates relative to today
 	due := now.AddDate(0, 0, 10).Format(time.DateOnly)
 	lin, hub := lineartest.New(), hubspottest.New()
 	t.Cleanup(lin.Server.Close)

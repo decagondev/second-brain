@@ -184,7 +184,7 @@ func TestUnhelpfulAnswerQueue(t *testing.T) {
 	r, drive := docsCell(t)
 	ctx := context.Background()
 	r.signIn(t, "ann")
-	drive.Put("doc1", "Refunds", "text/plain", "The zebra refund limit is 4200 dollars.", "ann@acme.example")
+	drive.Put("doc1", "Refunds", "text/plain", "The zebra refund limit is 4200 quokka dollars.", "ann@acme.example")
 	if fails := (&ingestsvc.Service{Cell: r.cell, Alert: &alerts{}}).SyncAll(ctx); len(fails) > 0 {
 		t.Fatal(fails)
 	}
@@ -205,7 +205,7 @@ func TestUnhelpfulAnswerQueue(t *testing.T) {
 	if code != 200 {
 		t.Fatalf("queue: %d %s", code, body)
 	}
-	for _, leak := range []string{"zebra", "4200", "docs:doc1"} {
+	for _, leak := range []string{"zebra", "quokka", "docs:doc1"} { // never a number a random trace id can hold (SB-9001)
 		if strings.Contains(body, leak) {
 			t.Fatalf("the queue shows %q: %s", leak, body)
 		}

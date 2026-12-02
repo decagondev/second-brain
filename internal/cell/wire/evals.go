@@ -200,7 +200,7 @@ func writeSmallHeld(state string, held bool) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(p, []byte("held\n"), 0o600)
+	return writeAtomic(p, []byte("held\n")) // SB-9003
 }
 
 // smallHeld is whether the small tier is held; one that can't be read is held.
@@ -293,7 +293,7 @@ func writeGate(p, release string, passed bool) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(p, []byte(release+"\n"), 0o600)
+	return writeAtomic(p, []byte(release+"\n")) // SB-9003
 }
 
 // gate counts the cases one more model ran after the main model passed them.

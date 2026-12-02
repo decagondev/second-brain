@@ -213,14 +213,20 @@ type BillFlag struct {
 // that no agreed spend request names.
 func CheckBills(bills []LedgerTxn, reg map[string]VendorMeta, agreed []string) []BillFlag {
 	out := []BillFlag{}
+	byParty := map[string][]int{} // SB-9006: duplicates are looked for within a vendor's bills only
+	for i, b := range bills {
+		k := strings.ToLower(b.Party)
+		byParty[k] = append(byParty[k], i)
+	}
 	for i, b := range bills {
 		if b.Open <= 0 {
 			continue
 		}
 		var why []string
 		bd, _ := time.Parse(time.DateOnly, b.Dated)
-		for j, o := range bills {
-			if i == j || !strings.EqualFold(o.Party, b.Party) || math.Abs(o.Amount-b.Amount) >= 0.005 {
+		for _, j := range byParty[strings.ToLower(b.Party)] {
+			o := bills[j]
+			if i == j || math.Abs(o.Amount-b.Amount) >= 0.005 {
 				continue
 			}
 			od, _ := time.Parse(time.DateOnly, o.Dated)

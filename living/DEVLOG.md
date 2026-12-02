@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W89: Make It Solid
+
+**Wave/slice:** W89 / S89.1 to S89.3 (SB-9001 to SB-9007) · **Status:** Done, except SB-9005 (sandbox accounts) and SB-9006 (a whole-cell run at scale) In review
+
+**What:** The two flaky tests are fixed at their cause, a ratchet stops tests reading the real clock more than they do, and every night the cell and law suites run twenty times, shuffled, under the race detector. A review of W71 to W88 added the new surfaces to the threat model and found one medium finding (the help page's earlier questions reached the model unscreened), fixed, and one low one, accepted; a new fuzz target over the ledger, budget, time-off and people text found a budget line read as a month that isn't one. A part of the business tick that panics is recovered, audited and alerted, and the tick goes on; cursor and eval state files are written whole. What W83 to W85 narrowed is finished: known dates in demand ahead and over-capacity roles on the staffing list, tickets' opened dates and the renewal warning on doubled tickets, commitments as work items for a role's agent, drills as documents, and a test holding the stand-up and waits on the operator's morning. A runbook names a free sandbox for every write tool. The business tick's code-only parts have budgets at a company's size in `make bench`, and a check holds every space and cell field to its manual.
+
+**Why this way:** Each flake was a test racing a goroutine or matching digits a random id can hold, so each is fixed where it races and the nightly run catches the next one; a flake becomes a bug entry, never a retry. Budgets are on the parts code runs every tick, the ones that grow with a company's size, measured where CI can run them without a database.
+
+**Learned:** `make check` doesn't run the web suite, so a card that trusted any answer's shape (BUG-0036) went in with W87; the web suite now runs before every commit. A row in flight when a syslog SIEM closes is lost to it: the protocol has no acknowledgement, and the export has the row.
+
+**Laws:** LAW-05, LAW-09, LAW-11, LAW-16, LAW-45, LAW-47, LAW-48 tested again. Every law test is green except LAW-23, as before.
+
 ## 2026-12-02 W88: One Workforce
 
 **Wave/slice:** W88 / S88.1 and S88.2 (SB-8901 to SB-8906) · **Status:** Done

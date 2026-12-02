@@ -136,7 +136,7 @@ func (c *Cell) supportEvents(ctx context.Context) error {
 		if err := os.MkdirAll(c.requestsDir(), 0o700); err != nil {
 			return err
 		}
-		if err := os.WriteFile(p, []byte(newest.Format(time.RFC3339Nano)+"\n"), 0o600); err != nil {
+		if err := writeAtomic(p, []byte(newest.Format(time.RFC3339Nano)+"\n")); err != nil { // SB-9003: whole or not at all
 			return err
 		}
 	}

@@ -93,7 +93,7 @@ summary: Epics, waves, slices and tickets.
 | W86 Serve Customers Directly | 7 | 0 | 0 | Planned 2026-12-02 with the user (E87), built: A help page that answers, A customer's own requests, A person one click away, Every customer language, Replies sent under a grant, Lose it on a slip, How customers are served ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W87 Run the Money | 6 | 1 | 0 | Planned 2026-12-02 with the user (E88), built: The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W88 One Workforce | 6 | 0 | 0 | Planned 2026-12-02 with the user (E89), built: Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
-| W89 Make It Solid | 0 | 0 | 7 | Planned 2026-12-02 with the user (E90): No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W89 Make It Solid | 5 | 2 | 0 | Planned 2026-12-02 with the user (E90), built: No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1510,10 +1510,10 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-9001](E90-make-it-solid/SB-9001-no-flaky-tests.md) | S89.1 | E90 | No flaky tests | Open |
-| [SB-9002](E90-make-it-solid/SB-9002-fresh-eyes-w71-w88.md) | S89.1 | E90 | Fresh eyes on W71 to W88 | Open |
-| [SB-9003](E90-make-it-solid/SB-9003-safe-to-crash.md) | S89.1 | E90 | Safe to crash | Open |
-| [SB-9004](E90-make-it-solid/SB-9004-narrowings-finished.md) | S89.2 | E90 | What W83 to W85 narrowed, finished | Open |
-| [SB-9005](E90-make-it-solid/SB-9005-write-tools-ready.md) | S89.2 | E90 | Write tools ready for real vendors | Open |
-| [SB-9006](E90-make-it-solid/SB-9006-fast-at-size.md) | S89.3 | E90 | Fast at a company's size | Open |
-| [SB-9007](E90-make-it-solid/SB-9007-manual-agrees-again.md) | S89.3 | E90 | The manual and the code agree again | Open |
+| [SB-9001](E90-make-it-solid/SB-9001-no-flaky-tests.md) | S89.1 | E90 | No flaky tests | Done |
+| [SB-9002](E90-make-it-solid/SB-9002-fresh-eyes-w71-w88.md) | S89.1 | E90 | Fresh eyes on W71 to W88 | Done |
+| [SB-9003](E90-make-it-solid/SB-9003-safe-to-crash.md) | S89.1 | E90 | Safe to crash | Done |
+| [SB-9004](E90-make-it-solid/SB-9004-narrowings-finished.md) | S89.2 | E90 | What W83 to W85 narrowed, finished | Done |
+| [SB-9005](E90-make-it-solid/SB-9005-write-tools-ready.md) | S89.2 | E90 | Write tools ready for real vendors | In review |
+| [SB-9006](E90-make-it-solid/SB-9006-fast-at-size.md) | S89.3 | E90 | Fast at a company's size | In review |
+| [SB-9007](E90-make-it-solid/SB-9007-manual-agrees-again.md) | S89.3 | E90 | The manual and the code agree again | Done |

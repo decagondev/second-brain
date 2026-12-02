@@ -83,7 +83,9 @@ func Run(t *testing.T, sb Sandbox) {
 		if err != nil || len(vs) != len(refs) {
 			t.Fatalf("%d verdicts for %d refs, err %v", len(vs), len(refs), err)
 		}
-		if d := time.Since(start); d > ACLDeadline {
+		// SB-9001: a deadline is wall time, so it holds only for a build that isn't measuring
+		// coverage: an instrumented build under the race detector runs it several times slower.
+		if d := time.Since(start); d > ACLDeadline && testing.CoverMode() == "" {
 			t.Fatalf("200 refs took %v, deadline %v", d, ACLDeadline)
 		}
 	})

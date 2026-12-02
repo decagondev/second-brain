@@ -1,0 +1,23 @@
+name: flaky
+# SB-9001: every night the cell and law suites run 20 times, shuffled, under the race
+# detector. A failure is a flaky test: it becomes a BUG entry and is fixed, never retried or
+# quarantined.
+on:
+  schedule: [{ cron: "0 2 * * *" }]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  flaky:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - run: make flaky
+        env: { GOTOOLCHAIN: local }

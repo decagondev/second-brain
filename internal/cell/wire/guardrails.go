@@ -84,7 +84,7 @@ func (c *Cell) GuardrailAlerts(ctx context.Context, now time.Time) error {
 		return err
 	}
 	b, _ := json.Marshal(done)
-	return os.WriteFile(path, b, 0o600)
+	return writeAtomic(path, b) // SB-9003
 }
 
 // GuardrailEvents are the guardrail events at or after since (sb-observability(7),

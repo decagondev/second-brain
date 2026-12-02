@@ -370,3 +370,6 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-12-02 | LAW-12 | Tested | SB-8901: a confirmed leaver's grants and delegations end on their last day (TestOneWorkforceThroughARunningCell) |
 | 2026-12-02 | LAW-44 | Tested | SB-8903, SB-8904: knowledge risk and the workforce plan count roles and seats, never name a person; learning progress stays in the browser (TestOneWorkforceThroughARunningCell, web workforce.test.tsx) |
 | 2026-12-02 | LAW-07 | Tested | SB-8901, SB-8902: pay and the kind of leave are never read from the HR system (TestDatesAndWhoIsAway, TestOneWorkforceThroughARunningCell) |
+| 2026-12-02 | LAW-09 | Tested | SB-9002: the help page's earlier questions are screened before the model (FuzzLedgerAndPeopleText, PT-0017) |
+| 2026-12-02 | LAW-11 | Tested | SB-9001: the audit stream test is deterministic and runs 20 times a night (TestAuditStreamToASIEM, make flaky) |
+| 2026-12-02 | LAW-16 | Tested | SB-9007: every sb-space(5) and sb-cell(5) field is in its manual (tools/check/manual_fields.py) |

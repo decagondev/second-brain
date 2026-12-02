@@ -68,7 +68,7 @@ func TestRunTheMoneyThroughARunningCell(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	now := time.Now().UTC()
+	now := time.Now().UTC() // wall clock ok: fixture dates relative to today
 	this := now.Format("2006-01")
 	last := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC).AddDate(0, -1, 0)
 	lastMonth := last.Format("2006-01")
