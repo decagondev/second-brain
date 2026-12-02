@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W90 to W92 plan proposed: any model, one gateway; run it on your machine; choose and watch models
+
+**Wave/slice:** W90 to W92 (planning) · **Status:** Proposed, waiting on the user's decisions.
+
+**What:** `docs/34-any-model-local.md` and epics E91 to E93: twenty features (SB-9101 to SB-9107, SB-9201 to SB-9207, SB-9301 to SB-9306). W90 puts any provider behind the existing gateway by name: one registry of sixteen providers with their bases, key variables, capabilities and data notes (ADR-0028 proposed, standard library), keys from `env:`, `file:` or the vault, Ollama spoken to directly with `:cloud` models known to run off the machine, thinking off except on the deep tier with reasoning text never kept, each tier its own provider, failover across providers, and `sb model check` and `sb model gate` with LAW-49 proposed (no model serves a route it hasn't passed on this cell, and off the machine is never local). W91 runs the whole system on one machine: `make local` against Ollama with `glm-5.2:cloud` and `nomic-embed-text`, `sb local doctor`, a seeded synthetic company, `docs/runbooks/local.md` run by CI, fully offline, a web dev loop and the same stack in containers. W92 chooses and watches models: a model per job, `sb model compare` on the company's own questions, where each model's data goes, providers' health, spend and caps, keys rotated without a restart, and a model settings screen.
+
+**Why this way:** The user asked for a pluggable provider layer and the whole system on his machine. A provider-neutral gateway already exists (ADR-0019: `openaicompat`, `anthropic`, `groq`, `openrouter`, `extractive`), so W90 extends it rather than adding a proxy service: what's missing is a registry, environment keys, Ollama, thinking models and mixed tiers. `make cell` (SB-1508) already runs a cell in WSL, so W91 builds on it.
+
+**Learned:** On this machine (2026-12-02) Ollama 0.40.17 runs on Windows with `OLLAMA_HOST=0.0.0.0`, so WSL reaches it at the Windows host's address but not at `localhost` (NAT networking). `glm-5.2:cloud` is a cloud model: Ollama forwards it to ollama.com, so it can't be treated as local. Through `/v1/chat/completions` it spends the whole token budget in a `reasoning` field and returns empty content unless `reasoning_effort: "none"` is sent; the `openaicompat` adapter sends an effort only for the deep tier and never reads `reasoning`. `nomic-embed-text` embeds on the machine.
+
+**Laws:** none changed yet; LAW-49 is proposed, with a law test on SB-9107.
+
 ## 2026-12-02 W89: Make It Solid
 
 **Wave/slice:** W89 / S89.1 to S89.3 (SB-9001 to SB-9007) · **Status:** Done, except SB-9005 (sandbox accounts) and SB-9006 (a whole-cell run at scale) In review

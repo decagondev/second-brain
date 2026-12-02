@@ -386,6 +386,9 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W87 | Run the Money | — | Finance work runs on the AI staff: the books closed on a checklist code checks, every variance explained with its evidence, cash forecast by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money. |
 | W88 | One Workforce | — | People and the AI staff are one workforce: changes in the HR system move roles, cover and handovers without retyping, one plan shows every seat, no role's knowledge rests on one person unseen, and a new holder learns the role from the brain. |
 | W89 | Make It Solid | — | Before more features, the platform is solid again: no flaky test, the new surfaces reviewed and threat-modelled, every job safe to crash, the narrowings of recent waves finished, the write tools one command from real vendors, fast at a company's size, and the manual and coverage honest. |
+| W90 | Any Model, One Gateway | — | Any model provider works behind the one gateway the cell already has by naming it, with keys from the environment or the vault, Ollama and thinking models handled, each tier from its own provider, failover across providers, and no model serving until it has passed this cell's gate. |
+| W91 | Run It on Your Machine | — | The whole system runs on one machine in one command, with a real model by default (Ollama with glm-5.2:cloud and nomic-embed-text), a company's worth of documents to ask about, a doctor for what goes wrong, a runbook that CI keeps true, and a fully offline mode. |
+| W92 | Choose and Watch Models | — | An operator picks the right model for each job on the company's own evidence, sees where each model's data goes, watches every provider's health and spend, rotates keys without a restart, and changes models from one screen without typing a key into it. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -1950,6 +1953,54 @@ gantt
 | S89.1 | Solid | No flaky tests, Fresh eyes on W71 to W88, Safe to crash | [SB-9001](../epics/E90-make-it-solid/SB-9001-no-flaky-tests.md), [SB-9002](../epics/E90-make-it-solid/SB-9002-fresh-eyes-w71-w88.md), [SB-9003](../epics/E90-make-it-solid/SB-9003-safe-to-crash.md) |
 | S89.2 | Finished | What W83 to W85 narrowed, finished, Write tools ready for real vendors | [SB-9004](../epics/E90-make-it-solid/SB-9004-narrowings-finished.md), [SB-9005](../epics/E90-make-it-solid/SB-9005-write-tools-ready.md) |
 | S89.3 | Fast and honest | Fast at a company's size, The manual and the code agree again | [SB-9006](../epics/E90-make-it-solid/SB-9006-fast-at-size.md), [SB-9007](../epics/E90-make-it-solid/SB-9007-manual-agrees-again.md) |
+
+#### W90 Any Model, One Gateway
+
+*Any model provider works behind the one gateway the cell already has by naming it, with keys from the environment or the vault, Ollama and thinking models handled, each tier from its own provider, failover across providers, and no model serving until it has passed this cell's gate. Proposed 2026-12-02, waiting on the user ([34-any-model-local.md](34-any-model-local.md)).*
+
+**Exit gate**
+
+- [ ] Every registry provider passes the model contract test against its recorded fake, and every existing configuration validates unchanged
+- [ ] No key appears in any trace, log, health body, inventory or support bundle (a LAW-07 law test)
+- [ ] No reasoning text reaches an answer, a trace or a log; thinking is off except on the deep tier
+- [ ] LAW-49 (proposed) green over every route and every registry provider; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S90.1 | Providers | One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled | [SB-9101](../epics/E91-any-model/SB-9101-provider-list.md), [SB-9102](../epics/E91-any-model/SB-9102-env-keys.md), [SB-9103](../epics/E91-any-model/SB-9103-ollama-provider.md), [SB-9104](../epics/E91-any-model/SB-9104-thinking-models.md) |
+| S90.2 | Mix and fail over | Each tier its own provider, Fail over across providers, Check a model before you use it | [SB-9105](../epics/E91-any-model/SB-9105-tier-providers.md), [SB-9106](../epics/E91-any-model/SB-9106-failover.md), [SB-9107](../epics/E91-any-model/SB-9107-model-check-gate.md) |
+
+#### W91 Run It on Your Machine
+
+*The whole system runs on one machine in one command, with a real model by default (Ollama with glm-5.2:cloud and nomic-embed-text), a company's worth of documents to ask about, a doctor for what goes wrong, a runbook that CI keeps true, and a fully offline mode. Proposed 2026-12-02, waiting on the user ([34-any-model-local.md](34-any-model-local.md)).*
+
+**Exit gate**
+
+- [ ] `make local` reaches ready on WSL with Windows Ollama and answers a seeded question with a cite; a second run changes nothing
+- [ ] Every doctor failure names a fix that exists in docs/runbooks/local.md, and CI runs every `run` block of the runbook
+- [ ] Offline mode makes no connection beyond loopback and the Ollama host
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S91.1 | One command | One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI | [SB-9201](../epics/E92-run-it-locally/SB-9201-make-local.md), [SB-9202](../epics/E92-run-it-locally/SB-9202-local-doctor.md), [SB-9203](../epics/E92-run-it-locally/SB-9203-local-seed.md), [SB-9204](../epics/E92-run-it-locally/SB-9204-local-runbook.md) |
+| S91.2 | Your way | Fully offline, Change the web, see it, The same stack in containers | [SB-9205](../epics/E92-run-it-locally/SB-9205-offline.md), [SB-9206](../epics/E92-run-it-locally/SB-9206-web-dev-loop.md), [SB-9207](../epics/E92-run-it-locally/SB-9207-selfhost-ollama.md) |
+
+#### W92 Choose and Watch Models
+
+*An operator picks the right model for each job on the company's own evidence, sees where each model's data goes, watches every provider's health and spend, rotates keys without a restart, and changes models from one screen without typing a key into it. Proposed 2026-12-02, waiting on the user ([34-any-model-local.md](34-any-model-local.md)).*
+
+**Exit gate**
+
+- [ ] Every route's model is gated on its own and named in the trace
+- [ ] A compare report holds no answer text; the inventory labels every model's place and never calls an off-machine model local
+- [ ] A reached provider cap and a rotated key each work without a restart
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S92.1 | Choose | A model for each job, Compare models on your own questions, Where each model's data goes | [SB-9301](../epics/E93-choose-watch-models/SB-9301-model-routes.md), [SB-9302](../epics/E93-choose-watch-models/SB-9302-model-compare.md), [SB-9303](../epics/E93-choose-watch-models/SB-9303-model-data-place.md) |
+| S92.2 | Watch | Providers' health and spend, Rotate a key without a restart, The model settings screen | [SB-9304](../epics/E93-choose-watch-models/SB-9304-provider-health-spend.md), [SB-9305](../epics/E93-choose-watch-models/SB-9305-key-rotation.md), [SB-9306](../epics/E93-choose-watch-models/SB-9306-models-screen.md) |
 
 #### Parked: Portfolio Department Grants
 

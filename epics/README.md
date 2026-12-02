@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-91 epics, 229 user stories and 658 tickets across 90 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+94 epics, 235 user stories and 678 tickets across 93 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -94,6 +94,9 @@ summary: Epics, waves, slices and tickets.
 | W87 Run the Money | 6 | 1 | 0 | Planned 2026-12-02 with the user (E88), built: The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W88 One Workforce | 6 | 0 | 0 | Planned 2026-12-02 with the user (E89), built: Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W89 Make It Solid | 5 | 2 | 0 | Planned 2026-12-02 with the user (E90), built: No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W90 Any Model, One Gateway | 0 | 0 | 7 | Proposed 2026-12-02, waiting on the user (E91): One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled, Each tier its own provider, Fail over across providers, Check a model before you use it ([34-any-model-local.md](../docs/34-any-model-local.md)) |
+| W91 Run It on Your Machine | 0 | 0 | 7 | Proposed 2026-12-02, waiting on the user (E92): One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
+| W92 Choose and Watch Models | 0 | 0 | 6 | Proposed 2026-12-02, waiting on the user (E93): A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -307,6 +310,12 @@ flowchart LR
   E87 --> E88
   E88 --> E89
   E89 --> E90
+  E91["E91 Any Model, One Gateway"]
+  E92["E92 Run It on Your Machine"]
+  E93["E93 Choose and Watch Models"]
+  E90 --> E91
+  E91 --> E92
+  E92 --> E93
 ```
 
 ## Epics
@@ -404,6 +413,9 @@ flowchart LR
 | [E88 Run the Money](E88-run-the-money/README.md) | Finance work runs on the AI staff: the books closed on a checklist code checks, every variance explained with its evidence, cash forecast by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money. | W87 | 7 |
 | [E89 One Workforce](E89-one-workforce/README.md) | People and the AI staff are one workforce: changes in the HR system move roles, cover and handovers without retyping, one plan shows every seat, no role's knowledge rests on one person unseen, and a new holder learns the role from the brain. | W88 | 6 |
 | [E90 Make It Solid](E90-make-it-solid/README.md) | Before more features, the platform is solid again: no flaky test, the new surfaces reviewed and threat-modelled, every job safe to crash, the narrowings of recent waves finished, the write tools one command from real vendors, fast at a company's size, and the manual and coverage honest. | W89 | 7 |
+| [E91 Any Model, One Gateway](E91-any-model/README.md) | Any model provider works behind the one gateway the cell already has by naming it, with keys from the environment or the vault, Ollama and thinking models handled, each tier from its own provider, failover across providers, and no model serving until it has passed this cell's gate. | W90 | 7 |
+| [E92 Run It on Your Machine](E92-run-it-locally/README.md) | The whole system runs on one machine in one command, with a real model by default (Ollama with glm-5.2:cloud and nomic-embed-text), a company's worth of documents to ask about, a doctor for what goes wrong, a runbook that CI keeps true, and a fully offline mode. | W91 | 7 |
+| [E93 Choose and Watch Models](E93-choose-watch-models/README.md) | An operator picks the right model for each job on the company's own evidence, sees where each model's data goes, watches every provider's health and spend, rotates keys without a restart, and changes models from one screen without typing a key into it. | W92 | 6 |
 
 ## All tickets by wave
 
@@ -1517,3 +1529,38 @@ flowchart LR
 | [SB-9005](E90-make-it-solid/SB-9005-write-tools-ready.md) | S89.2 | E90 | Write tools ready for real vendors | In review |
 | [SB-9006](E90-make-it-solid/SB-9006-fast-at-size.md) | S89.3 | E90 | Fast at a company's size | In review |
 | [SB-9007](E90-make-it-solid/SB-9007-manual-agrees-again.md) | S89.3 | E90 | The manual and the code agree again | Done |
+
+### W90 Any Model, One Gateway
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-9101](E91-any-model/SB-9101-provider-list.md) | S90.1 | E91 | One list of providers | Open |
+| [SB-9102](E91-any-model/SB-9102-env-keys.md) | S90.1 | E91 | Keys from the environment | Open |
+| [SB-9103](E91-any-model/SB-9103-ollama-provider.md) | S90.1 | E91 | Ollama as a provider | Open |
+| [SB-9104](E91-any-model/SB-9104-thinking-models.md) | S90.1 | E91 | Thinking models handled | Open |
+| [SB-9105](E91-any-model/SB-9105-tier-providers.md) | S90.2 | E91 | Each tier its own provider | Open |
+| [SB-9106](E91-any-model/SB-9106-failover.md) | S90.2 | E91 | Fail over across providers | Open |
+| [SB-9107](E91-any-model/SB-9107-model-check-gate.md) | S90.2 | E91 | Check a model before you use it | Open |
+
+### W91 Run It on Your Machine
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-9201](E92-run-it-locally/SB-9201-make-local.md) | S91.1 | E92 | One command on your machine | Open |
+| [SB-9202](E92-run-it-locally/SB-9202-local-doctor.md) | S91.1 | E92 | A doctor for the local stack | Open |
+| [SB-9203](E92-run-it-locally/SB-9203-local-seed.md) | S91.1 | E92 | A company to try it on | Open |
+| [SB-9204](E92-run-it-locally/SB-9204-local-runbook.md) | S91.1 | E92 | The local runbook, run by CI | Open |
+| [SB-9205](E92-run-it-locally/SB-9205-offline.md) | S91.2 | E92 | Fully offline | Open |
+| [SB-9206](E92-run-it-locally/SB-9206-web-dev-loop.md) | S91.2 | E92 | Change the web, see it | Open |
+| [SB-9207](E92-run-it-locally/SB-9207-selfhost-ollama.md) | S91.2 | E92 | The same stack in containers | Open |
+
+### W92 Choose and Watch Models
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-9301](E93-choose-watch-models/SB-9301-model-routes.md) | S92.1 | E93 | A model for each job | Open |
+| [SB-9302](E93-choose-watch-models/SB-9302-model-compare.md) | S92.1 | E93 | Compare models on your own questions | Open |
+| [SB-9303](E93-choose-watch-models/SB-9303-model-data-place.md) | S92.1 | E93 | Where each model's data goes | Open |
+| [SB-9304](E93-choose-watch-models/SB-9304-provider-health-spend.md) | S92.2 | E93 | Providers' health and spend | Open |
+| [SB-9305](E93-choose-watch-models/SB-9305-key-rotation.md) | S92.2 | E93 | Rotate a key without a restart | Open |
+| [SB-9306](E93-choose-watch-models/SB-9306-models-screen.md) | S92.2 | E93 | The model settings screen | Open |
