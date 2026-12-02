@@ -382,6 +382,10 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W83 | The Team on One Page | — | The team W82 built is where people work: on their screens and the operator's morning, with a promise on every request, staffing from a template, waits by step, and cover and handover finished. |
 | W84 | Keep Promises to Customers | — | The AI staff helps the company keep its word to its customers: it knows what was promised to each one, sees each account whole before a renewal, drafts customer words only from knowledge cleared for customers, and turns what customers keep asking into answers. |
 | W85 | Drill the Company | — | The company finds out where its AI staff breaks before it breaks: drills run bad weeks through the staff in a sealed copy, every big change is replayed over last month's work first, and each role's demand is forecast against its hands. |
+| W86 | Serve Customers Directly | — | Customers get answers straight from the company's cleared knowledge at any hour and in their language, see their own requests, reach a person in one click, and the support agent replies itself only under a signed grant it loses on a slip. |
+| W87 | Run the Money | — | Finance work runs on the AI staff: the books closed on a checklist code checks, every variance explained with its evidence, cash forecast by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money. |
+| W88 | One Workforce | — | People and the AI staff are one workforce: changes in the HR system move roles, cover and handovers without retyping, one plan shows every seat, no role's knowledge rests on one person unseen, and a new holder learns the role from the brain. |
+| W89 | Make It Solid | — | Before more features, the platform is solid again: no flaky test, the new surfaces reviewed and threat-modelled, every job safe to crash, the narrowings of recent waves finished, the write tools one command from real vendors, fast at a company's size, and the manual and coverage honest. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -1881,6 +1885,71 @@ gantt
 |---|---|---|---|
 | S85.1 | Drills | A drill, Drills from what went wrong, Who covers whom | [SB-8601](../epics/E86-drill-the-company/SB-8601-drill.md), [SB-8602](../epics/E86-drill-the-company/SB-8602-drills-from-wrong.md), [SB-8603](../epics/E86-drill-the-company/SB-8603-who-covers.md) |
 | S85.2 | Plan ahead | Replay a change, Demand ahead, A drill rhythm and its scorecard | [SB-8604](../epics/E86-drill-the-company/SB-8604-replay-change.md), [SB-8605](../epics/E86-drill-the-company/SB-8605-demand-ahead.md), [SB-8606](../epics/E86-drill-the-company/SB-8606-drill-rhythm.md) |
+
+#### W86 Serve Customers Directly
+
+*Customers get answers straight from the company's cleared knowledge at any hour and in their language, see their own requests, reach a person in one click, and the support agent replies itself only under a signed grant it loses on a slip. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+
+**Exit gate**
+
+- [ ] The help page answers only from cleared knowledge, offers a person on every answer, and is off unless `help:` is set
+- [ ] A customer's signed link shows only that account's requests and commitments
+- [ ] A reply the agent sends passes every check under a signed grant, and a slip pauses the grant (LAW-47 green)
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S86.1 | Answers for customers | A help page that answers, A customer's own requests, A person one click away, Every customer language | [SB-8701](../epics/E87-serve-customers-directly/SB-8701-help-page.md), [SB-8702](../epics/E87-serve-customers-directly/SB-8702-customer-link.md), [SB-8703](../epics/E87-serve-customers-directly/SB-8703-person-one-click.md), [SB-8704](../epics/E87-serve-customers-directly/SB-8704-customer-languages.md) |
+| S86.2 | Replies the agent sends | Replies sent under a grant, Lose it on a slip, How customers are served | [SB-8705](../epics/E87-serve-customers-directly/SB-8705-replies-under-grant.md), [SB-8706](../epics/E87-serve-customers-directly/SB-8706-lose-on-slip.md), [SB-8707](../epics/E87-serve-customers-directly/SB-8707-customers-served.md) |
+
+#### W87 Run the Money
+
+*Finance work runs on the AI staff: the books closed on a checklist code checks, every variance explained with its evidence, cash forecast by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+
+**Exit gate**
+
+- [ ] The ledger is read from QuickBooks and Xero with no account number in any chunk
+- [ ] The close's steps are checked by code; each variance over its threshold is explained with cites or says none was found
+- [ ] No tool declaring `money` can run, be linted in or be granted (LAW-48 green)
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S87.1 | The books | The ledger, read, Close the month, Every variance explained, Cash ahead | [SB-8801](../epics/E88-run-the-money/SB-8801-ledger-read.md), [SB-8802](../epics/E88-run-the-money/SB-8802-close-month.md), [SB-8803](../epics/E88-run-the-money/SB-8803-variance-explained.md), [SB-8804](../epics/E88-run-the-money/SB-8804-cash-ahead.md) |
+| S87.2 | Spending | Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs | [SB-8805](../epics/E88-run-the-money/SB-8805-ask-to-spend.md), [SB-8806](../epics/E88-run-the-money/SB-8806-bills-checked.md), [SB-8807](../epics/E88-run-the-money/SB-8807-no-agent-moves-money.md) |
+
+#### W88 One Workforce
+
+*People and the AI staff are one workforce: changes in the HR system move roles, cover and handovers without retyping, one plan shows every seat, no role's knowledge rests on one person unseen, and a new holder learns the role from the brain. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+
+**Exit gate**
+
+- [ ] Every HR change becomes a proposal a steward confirms; pay, reasons and personal fields are never read
+- [ ] One plan shows every seat, person or agent, with cost by arithmetic and no per-person pay
+- [ ] A learner's progress and a hiring kit read nothing about a person beyond what LAW-44 and LAW-30 allow
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S88.1 | People changes | Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person | [SB-8901](../epics/E89-one-workforce/SB-8901-joiners-movers-leavers.md), [SB-8902](../epics/E89-one-workforce/SB-8902-time-off-cover.md), [SB-8903](../epics/E89-one-workforce/SB-8903-rests-on-one.md) |
+| S88.2 | One plan | One workforce plan, Learn the role, Hire a person well | [SB-8904](../epics/E89-one-workforce/SB-8904-workforce-plan.md), [SB-8905](../epics/E89-one-workforce/SB-8905-learn-role.md), [SB-8906](../epics/E89-one-workforce/SB-8906-hiring-kit.md) |
+
+#### W89 Make It Solid
+
+*Before more features, the platform is solid again: no flaky test, the new surfaces reviewed and threat-modelled, every job safe to crash, the narrowings of recent waves finished, the write tools one command from real vendors, fast at a company's size, and the manual and coverage honest. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+
+**Exit gate**
+
+- [ ] Twenty shuffled race runs of the cell and law suites green; no test reads the wall clock unmarked
+- [ ] No open critical or high finding; the threat model covers every surface added since W71
+- [ ] Every scheduled job passes the crash test; the narrowings of W83 to W85 are closed
+- [ ] Budgets met at the scale fixture and enforced in CI; the manual check and the coverage floor green
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S89.1 | Solid | No flaky tests, Fresh eyes on W71 to W88, Safe to crash | [SB-9001](../epics/E90-make-it-solid/SB-9001-no-flaky-tests.md), [SB-9002](../epics/E90-make-it-solid/SB-9002-fresh-eyes-w71-w88.md), [SB-9003](../epics/E90-make-it-solid/SB-9003-safe-to-crash.md) |
+| S89.2 | Finished | What W83 to W85 narrowed, finished, Write tools ready for real vendors | [SB-9004](../epics/E90-make-it-solid/SB-9004-narrowings-finished.md), [SB-9005](../epics/E90-make-it-solid/SB-9005-write-tools-ready.md) |
+| S89.3 | Fast and honest | Fast at a company's size, The manual and the code agree again | [SB-9006](../epics/E90-make-it-solid/SB-9006-fast-at-size.md), [SB-9007](../epics/E90-make-it-solid/SB-9007-manual-agrees-again.md) |
 
 #### Parked: Portfolio Department Grants
 

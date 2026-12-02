@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W86 to W89 plan proposed: serve customers directly, run the money, one workforce, make it solid
+
+**Wave/slice:** W86 to W89 (planning) · **Status:** Proposed, waiting on the user's decisions.
+
+**What:** `docs/33-customers-money-workforce.md` and epics E87 to E90: twenty features (SB-8701 to SB-8707, SB-8801 to SB-8807, SB-8901 to SB-8906) and a hardening wave (SB-9001 to SB-9007). W86 serves customers directly: a help page and widget that answer from cleared knowledge only, a customer's own requests behind a signed link, a person one click away, every customer language, replies the support agent sends under a signed grant (LAW-47 proposed) that pauses itself on a slip, and how customers are served. W87 runs the money: the ledger read further from QuickBooks and from Xero (ADR-0027 proposed), the month closed on checks, every variance explained with cites, 13 weeks of cash by arithmetic, asking to spend, bills checked before a person approves them, and no agent tool that moves money (LAW-48 proposed). W88 makes one workforce: HR changes and time off proposed as holder changes, handovers and cover, knowledge resting on one person found, one plan for every seat, a cited path to learn a role and a hiring kit with no candidate data. W89 makes it solid: the flaky audit-stream and unhelpful-queue tests fixed with a nightly 20-run shuffle, fresh eyes and a threat-model update, every job safe to crash, W83 to W85's narrowings finished, write tools one command from real vendors, speed budgets at a company's size, and the manual check extended.
+
+**Why this way:** The three biggest gaps left against an AI staff that runs a company are customers who still wait for a person, money the staff can't touch, and people planned apart from agents. Each reuses records and connectors the cell already has (the cleared-knowledge split of LAW-45, grants and autonomy, the QuickBooks and BambooHR connectors, drills and replays). The loose ends of W83 to W85 go to W89, which the user asked for after the features.
+
+**Learned:** The coordinator's list named the stand-up and where work waits as missing from the operator's morning; SB-8403 put them there (web `TeamPart` in `Chief.tsx`), so W89 only adds a test that holds them.
+
+**Laws:** none changed yet; LAW-47 and LAW-48 are proposed, each with a law test on its ticket.
+
 ## 2026-12-02 W85: Drill the Company
 
 **Wave/slice:** W85 / S85.1 and S85.2 (SB-8601 to SB-8606) · **Status:** Done

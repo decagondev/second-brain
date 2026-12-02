@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-87 epics, 222 user stories and 631 tickets across 86 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+91 epics, 229 user stories and 658 tickets across 90 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -90,6 +90,10 @@ summary: Epics, waves, slices and tickets.
 | W83 The Team on One Page | 7 | 0 | 0 | Planned 2026-12-02 with the user (E84), built: The team's day on screen, Growing the staff on screen, The team on the operator's morning, A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W84 Keep Promises to Customers | 7 | 0 | 0 | Planned 2026-12-02 with the user (E85), built: Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W85 Drill the Company | 6 | 0 | 0 | Planned 2026-12-02 with the user (E86), built: A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
+| W86 Serve Customers Directly | 0 | 0 | 7 | Proposed 2026-12-02, waiting on the user (E87): A help page that answers, A customer's own requests, A person one click away, Every customer language, Replies sent under a grant, Lose it on a slip, How customers are served ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W87 Run the Money | 0 | 0 | 7 | Proposed 2026-12-02, waiting on the user (E88): The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W88 One Workforce | 0 | 0 | 6 | Proposed 2026-12-02, waiting on the user (E89): Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W89 Make It Solid | 0 | 0 | 7 | Proposed 2026-12-02, waiting on the user (E90): No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -295,6 +299,14 @@ flowchart LR
   E83 --> E84
   E84 --> E85
   E85 --> E86
+  E87["E87 Serve Customers Directly"]
+  E88["E88 Run the Money"]
+  E89["E89 One Workforce"]
+  E90["E90 Make It Solid"]
+  E86 --> E87
+  E87 --> E88
+  E88 --> E89
+  E89 --> E90
 ```
 
 ## Epics
@@ -388,6 +400,10 @@ flowchart LR
 | [E84 The Team on One Page](E84-team-on-one-page/README.md) | The team W82 built is where people work: on their screens and the operator's morning, with a promise on every request, staffing from a template, waits by step, and cover and handover finished. | W83 | 7 |
 | [E85 Keep Promises to Customers](E85-promises-to-customers/README.md) | The AI staff helps the company keep its word to its customers: it knows what was promised to each one, sees each account whole before a renewal, drafts customer words only from knowledge cleared for customers, and turns what customers keep asking into answers. | W84 | 7 |
 | [E86 Drill the Company](E86-drill-the-company/README.md) | The company finds out where its AI staff breaks before it breaks: drills run bad weeks through the staff in a sealed copy, every big change is replayed over last month's work first, and each role's demand is forecast against its hands. | W85 | 6 |
+| [E87 Serve Customers Directly](E87-serve-customers-directly/README.md) | Customers get answers straight from the company's cleared knowledge at any hour and in their language, see their own requests, reach a person in one click, and the support agent replies itself only under a signed grant it loses on a slip. | W86 | 7 |
+| [E88 Run the Money](E88-run-the-money/README.md) | Finance work runs on the AI staff: the books closed on a checklist code checks, every variance explained with its evidence, cash forecast by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money. | W87 | 7 |
+| [E89 One Workforce](E89-one-workforce/README.md) | People and the AI staff are one workforce: changes in the HR system move roles, cover and handovers without retyping, one plan shows every seat, no role's knowledge rests on one person unseen, and a new holder learns the role from the brain. | W88 | 6 |
+| [E90 Make It Solid](E90-make-it-solid/README.md) | Before more features, the platform is solid again: no flaky test, the new surfaces reviewed and threat-modelled, every job safe to crash, the narrowings of recent waves finished, the write tools one command from real vendors, fast at a company's size, and the manual and coverage honest. | W89 | 7 |
 
 ## All tickets by wave
 
@@ -1454,3 +1470,50 @@ flowchart LR
 | [SB-8604](E86-drill-the-company/SB-8604-replay-change.md) | S85.2 | E86 | Replay a change | Done |
 | [SB-8605](E86-drill-the-company/SB-8605-demand-ahead.md) | S85.2 | E86 | Demand ahead | Done |
 | [SB-8606](E86-drill-the-company/SB-8606-drill-rhythm.md) | S85.2 | E86 | A drill rhythm and its scorecard | Done |
+
+### W86 Serve Customers Directly
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8701](E87-serve-customers-directly/SB-8701-help-page.md) | S86.1 | E87 | A help page that answers | Open |
+| [SB-8702](E87-serve-customers-directly/SB-8702-customer-link.md) | S86.1 | E87 | A customer's own requests | Open |
+| [SB-8703](E87-serve-customers-directly/SB-8703-person-one-click.md) | S86.1 | E87 | A person one click away | Open |
+| [SB-8704](E87-serve-customers-directly/SB-8704-customer-languages.md) | S86.1 | E87 | Every customer language | Open |
+| [SB-8705](E87-serve-customers-directly/SB-8705-replies-under-grant.md) | S86.2 | E87 | Replies sent under a grant | Open |
+| [SB-8706](E87-serve-customers-directly/SB-8706-lose-on-slip.md) | S86.2 | E87 | Lose it on a slip | Open |
+| [SB-8707](E87-serve-customers-directly/SB-8707-customers-served.md) | S86.2 | E87 | How customers are served | Open |
+
+### W87 Run the Money
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8801](E88-run-the-money/SB-8801-ledger-read.md) | S87.1 | E88 | The ledger, read | Open |
+| [SB-8802](E88-run-the-money/SB-8802-close-month.md) | S87.1 | E88 | Close the month | Open |
+| [SB-8803](E88-run-the-money/SB-8803-variance-explained.md) | S87.1 | E88 | Every variance explained | Open |
+| [SB-8804](E88-run-the-money/SB-8804-cash-ahead.md) | S87.1 | E88 | Cash ahead | Open |
+| [SB-8805](E88-run-the-money/SB-8805-ask-to-spend.md) | S87.2 | E88 | Ask to spend | Open |
+| [SB-8806](E88-run-the-money/SB-8806-bills-checked.md) | S87.2 | E88 | Bills checked before they're approved | Open |
+| [SB-8807](E88-run-the-money/SB-8807-no-agent-moves-money.md) | S87.2 | E88 | No agent moves money, and what each department costs | Open |
+
+### W88 One Workforce
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8901](E89-one-workforce/SB-8901-joiners-movers-leavers.md) | S88.1 | E89 | Joiners, movers and leavers | Open |
+| [SB-8902](E89-one-workforce/SB-8902-time-off-cover.md) | S88.1 | E89 | Time off moves cover | Open |
+| [SB-8903](E89-one-workforce/SB-8903-rests-on-one.md) | S88.1 | E89 | Knowledge that rests on one person | Open |
+| [SB-8904](E89-one-workforce/SB-8904-workforce-plan.md) | S88.2 | E89 | One workforce plan | Open |
+| [SB-8905](E89-one-workforce/SB-8905-learn-role.md) | S88.2 | E89 | Learn the role | Open |
+| [SB-8906](E89-one-workforce/SB-8906-hiring-kit.md) | S88.2 | E89 | Hire a person well | Open |
+
+### W89 Make It Solid
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-9001](E90-make-it-solid/SB-9001-no-flaky-tests.md) | S89.1 | E90 | No flaky tests | Open |
+| [SB-9002](E90-make-it-solid/SB-9002-fresh-eyes-w71-w88.md) | S89.1 | E90 | Fresh eyes on W71 to W88 | Open |
+| [SB-9003](E90-make-it-solid/SB-9003-safe-to-crash.md) | S89.1 | E90 | Safe to crash | Open |
+| [SB-9004](E90-make-it-solid/SB-9004-narrowings-finished.md) | S89.2 | E90 | What W83 to W85 narrowed, finished | Open |
+| [SB-9005](E90-make-it-solid/SB-9005-write-tools-ready.md) | S89.2 | E90 | Write tools ready for real vendors | Open |
+| [SB-9006](E90-make-it-solid/SB-9006-fast-at-size.md) | S89.3 | E90 | Fast at a company's size | Open |
+| [SB-9007](E90-make-it-solid/SB-9007-manual-agrees-again.md) | S89.3 | E90 | The manual and the code agree again | Open |
