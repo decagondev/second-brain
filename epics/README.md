@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-84 epics, 216 user stories and 611 tickets across 83 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+87 epics, 222 user stories and 631 tickets across 86 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -87,6 +87,9 @@ summary: Epics, waves, slices and tickets.
 | W80 Close the Loops | 7 | 0 | 0 | Planned 2026-11-30 with the user (E81), built: Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere, Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W81 Proven, and What's Missing | 5 | 1 | 1 | Planned 2026-11-30 with the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W82 The Staff Works as a Team | 6 | 0 | 0 | Planned 2026-11-30 with the user (E83), built: A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
+| W83 The Team on One Page | 0 | 0 | 7 | Proposed 2026-12-02, waiting on the user (E84): The team's day on screen, Growing the staff on screen, The team on the operator's morning, A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
+| W84 Keep Promises to Customers | 0 | 0 | 7 | Proposed 2026-12-02, waiting on the user (E85): Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
+| W85 Drill the Company | 0 | 0 | 6 | Proposed 2026-12-02, waiting on the user (E86): A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -286,6 +289,12 @@ flowchart LR
   E80 --> E81
   E81 --> E82
   E82 --> E83
+  E84["E84 The Team on One Page"]
+  E85["E85 Keep Promises to Customers"]
+  E86["E86 Drill the Company"]
+  E83 --> E84
+  E84 --> E85
+  E85 --> E86
 ```
 
 ## Epics
@@ -376,6 +385,9 @@ flowchart LR
 | [E81 Close the Loops](E81-close-the-loops/README.md) | Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. | W80 | 7 |
 | [E82 Proven, and What's Missing](E82-proven-and-missing/README.md) | What was proved with stand-ins is proved for real, and the staff says what knowledge it's missing, before a holder leaves and role by role. | W81 | 7 |
 | [E83 The Staff Works as a Team](E83-staff-works-as-team/README.md) | The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. | W82 | 6 |
+| [E84 The Team on One Page](E84-team-on-one-page/README.md) | The team W82 built is where people work: on their screens and the operator's morning, with a promise on every request, staffing from a template, waits by step, and cover and handover finished. | W83 | 7 |
+| [E85 Keep Promises to Customers](E85-promises-to-customers/README.md) | The AI staff helps the company keep its word to its customers: it knows what was promised to each one, sees each account whole before a renewal, drafts customer words only from knowledge cleared for customers, and turns what customers keep asking into answers. | W84 | 7 |
+| [E86 Drill the Company](E86-drill-the-company/README.md) | The company finds out where its AI staff breaks before it breaks: drills run bad weeks through the staff in a sealed copy, every big change is replayed over last month's work first, and each role's demand is forecast against its hands. | W85 | 6 |
 
 ## All tickets by wave
 
@@ -1407,3 +1419,38 @@ flowchart LR
 | [SB-8304](E83-staff-works-as-team/SB-8304-business-case.md) | S82.2 | E83 | A business case before a hire | Done |
 | [SB-8305](E83-staff-works-as-team/SB-8305-staff-department.md) | S82.2 | E83 | Staff a new department | Done |
 | [SB-8306](E83-staff-works-as-team/SB-8306-staff-project.md) | S82.2 | E83 | Staff a project | Done |
+
+### W83 The Team on One Page
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8401](E84-team-on-one-page/SB-8401-team-day-screens.md) | S83.1 | E84 | The team's day on screen | Open |
+| [SB-8402](E84-team-on-one-page/SB-8402-growing-staff-screens.md) | S83.1 | E84 | Growing the staff on screen | Open |
+| [SB-8403](E84-team-on-one-page/SB-8403-team-on-morning.md) | S83.1 | E84 | The team on the operator's morning | Open |
+| [SB-8404](E84-team-on-one-page/SB-8404-promise-every-request.md) | S83.2 | E84 | A promise on every request | Open |
+| [SB-8405](E84-team-on-one-page/SB-8405-staff-from-template.md) | S83.2 | E84 | Staff a department from its template | Open |
+| [SB-8406](E84-team-on-one-page/SB-8406-waits-by-step.md) | S83.2 | E84 | Where work waits, step by step | Open |
+| [SB-8407](E84-team-on-one-page/SB-8407-cover-handover-finished.md) | S83.2 | E84 | Cover and handover, finished | Open |
+
+### W84 Keep Promises to Customers
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8501](E85-promises-to-customers/SB-8501-commitments-found.md) | S84.1 | E85 | Commitments found | Open |
+| [SB-8502](E85-promises-to-customers/SB-8502-commitments-kept.md) | S84.1 | E85 | Commitments kept | Open |
+| [SB-8503](E85-promises-to-customers/SB-8503-account-glance.md) | S84.1 | E85 | The account at a glance | Open |
+| [SB-8504](E85-promises-to-customers/SB-8504-before-renewal.md) | S84.1 | E85 | Before a renewal | Open |
+| [SB-8505](E85-promises-to-customers/SB-8505-cleared-for-customers.md) | S84.2 | E85 | Cleared for customers | Open |
+| [SB-8506](E85-promises-to-customers/SB-8506-replies-from-cleared.md) | S84.2 | E85 | Replies only from what's cleared | Open |
+| [SB-8507](E85-promises-to-customers/SB-8507-customers-keep-asking.md) | S84.2 | E85 | What customers keep asking | Open |
+
+### W85 Drill the Company
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-8601](E86-drill-the-company/SB-8601-drill.md) | S85.1 | E86 | A drill | Open |
+| [SB-8602](E86-drill-the-company/SB-8602-drills-from-wrong.md) | S85.1 | E86 | Drills from what went wrong | Open |
+| [SB-8603](E86-drill-the-company/SB-8603-who-covers.md) | S85.1 | E86 | Who covers whom | Open |
+| [SB-8604](E86-drill-the-company/SB-8604-replay-change.md) | S85.2 | E86 | Replay a change | Open |
+| [SB-8605](E86-drill-the-company/SB-8605-demand-ahead.md) | S85.2 | E86 | Demand ahead | Open |
+| [SB-8606](E86-drill-the-company/SB-8606-drill-rhythm.md) | S85.2 | E86 | A drill rhythm and its scorecard | Open |

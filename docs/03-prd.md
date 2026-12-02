@@ -379,6 +379,9 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W80 | Close the Loops | — | Every loose end of W77 to W79 is tied: hiring and cover done from the web, the drafts that matter written by a model and checked by code, the front door reachable from chat with nowhere to fall through, and every notice and briefing saying what it should. |
 | W81 | Proven, and What's Missing | — | What was proved with stand-ins is proved for real, and the staff says what knowledge it's missing, before a holder leaves and role by role. |
 | W82 | The Staff Works as a Team | — | The AI staff works as a team people can run: a daily picture of each department, a promised time for every request, the places work waits, and whole departments and projects staffed with one decision and the evidence behind it. |
+| W83 | The Team on One Page | — | The team W82 built is where people work: on their screens and the operator's morning, with a promise on every request, staffing from a template, waits by step, and cover and handover finished. |
+| W84 | Keep Promises to Customers | — | The AI staff helps the company keep its word to its customers: it knows what was promised to each one, sees each account whole before a renewal, drafts customer words only from knowledge cleared for customers, and turns what customers keep asking into answers. |
+| W85 | Drill the Company | — | The company finds out where its AI staff breaks before it breaks: drills run bad weeks through the staff in a sealed copy, every big change is replayed over last month's work first, and each role's demand is forecast against its hands. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -1830,6 +1833,54 @@ gantt
 |---|---|---|---|
 | S82.1 | The team's day | A stand-up for each department, Promised times for requests, Where work waits | [SB-8301](../epics/E83-staff-works-as-team/SB-8301-standup.md), [SB-8302](../epics/E83-staff-works-as-team/SB-8302-promised-times.md), [SB-8303](../epics/E83-staff-works-as-team/SB-8303-where-work-waits.md) |
 | S82.2 | Growing the staff | A business case before a hire, Staff a new department, Staff a project | [SB-8304](../epics/E83-staff-works-as-team/SB-8304-business-case.md), [SB-8305](../epics/E83-staff-works-as-team/SB-8305-staff-department.md), [SB-8306](../epics/E83-staff-works-as-team/SB-8306-staff-project.md) |
+
+#### W83 The Team on One Page
+
+*The team W82 built is where people work: on their screens and the operator's morning, with a promise on every request, staffing from a template, waits by step, and cover and handover finished. Proposed 2026-12-02, waiting on the user's decisions ([32-team-customers-drills.md](32-team-customers-drills.md)).*
+
+**Exit gate**
+
+- [ ] The stand-up, promised times, where work waits, the business case, batch hires and a project's work are on screens using built endpoints, and pass the accessibility suite
+- [ ] The operator's morning carries the team, as counts where they can't open
+- [ ] Every request carries a promise; a department is staffed from its template; a delegate is picked from a list
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S83.1 | On the screen | The team's day on screen, Growing the staff on screen, The team on the operator's morning | [SB-8401](../epics/E84-team-on-one-page/SB-8401-team-day-screens.md), [SB-8402](../epics/E84-team-on-one-page/SB-8402-growing-staff-screens.md), [SB-8403](../epics/E84-team-on-one-page/SB-8403-team-on-morning.md) |
+| S83.2 | Gaps closed | A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished | [SB-8404](../epics/E84-team-on-one-page/SB-8404-promise-every-request.md), [SB-8405](../epics/E84-team-on-one-page/SB-8405-staff-from-template.md), [SB-8406](../epics/E84-team-on-one-page/SB-8406-waits-by-step.md), [SB-8407](../epics/E84-team-on-one-page/SB-8407-cover-handover-finished.md) |
+
+#### W84 Keep Promises to Customers
+
+*The AI staff helps the company keep its word to its customers: it knows what was promised to each one, sees each account whole before a renewal, drafts customer words only from knowledge cleared for customers, and turns what customers keep asking into answers. Proposed 2026-12-02, waiting on the user's decisions ([32-team-customers-drills.md](32-team-customers-drills.md)).*
+
+**Exit gate**
+
+- [ ] A commitment is tracked only after the owning role's holder confirms it, and is nudged, climbed and marked kept or missed with evidence
+- [ ] Each account shows its commitments, tickets, key dates and last contact as cited lines, with no score
+- [ ] Every customer-kind draft cites only cleared documents and the customer's own threads (LAW-45 green); a person sends
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S84.1 | What we promised | Commitments found, Commitments kept, The account at a glance, Before a renewal | [SB-8501](../epics/E85-promises-to-customers/SB-8501-commitments-found.md), [SB-8502](../epics/E85-promises-to-customers/SB-8502-commitments-kept.md), [SB-8503](../epics/E85-promises-to-customers/SB-8503-account-glance.md), [SB-8504](../epics/E85-promises-to-customers/SB-8504-before-renewal.md) |
+| S84.2 | Speaking to customers | Cleared for customers, Replies only from what's cleared, What customers keep asking | [SB-8505](../epics/E85-promises-to-customers/SB-8505-cleared-for-customers.md), [SB-8506](../epics/E85-promises-to-customers/SB-8506-replies-from-cleared.md), [SB-8507](../epics/E85-promises-to-customers/SB-8507-customers-keep-asking.md) |
+
+#### W85 Drill the Company
+
+*The company finds out where its AI staff breaks before it breaks: drills run bad weeks through the staff in a sealed copy, every big change is replayed over last month's work first, and each role's demand is forecast against its hands. Proposed 2026-12-02, waiting on the user's decisions ([32-team-customers-drills.md](32-team-customers-drills.md)).*
+
+**Exit gate**
+
+- [ ] A drill runs sealed: every write tool refused and nothing kept but its record (LAW-46 green)
+- [ ] Every role shows its cover, and one where an absence stops work is flagged and checked by a drill
+- [ ] A reorg and a staffing batch can't be decided without their replay; demand ahead shows its inputs
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S85.1 | Drills | A drill, Drills from what went wrong, Who covers whom | [SB-8601](../epics/E86-drill-the-company/SB-8601-drill.md), [SB-8602](../epics/E86-drill-the-company/SB-8602-drills-from-wrong.md), [SB-8603](../epics/E86-drill-the-company/SB-8603-who-covers.md) |
+| S85.2 | Plan ahead | Replay a change, Demand ahead, A drill rhythm and its scorecard | [SB-8604](../epics/E86-drill-the-company/SB-8604-replay-change.md), [SB-8605](../epics/E86-drill-the-company/SB-8605-demand-ahead.md), [SB-8606](../epics/E86-drill-the-company/SB-8606-drill-rhythm.md) |
 
 #### Parked: Portfolio Department Grants
 
