@@ -1956,7 +1956,7 @@ gantt
 
 #### W90 Any Model, One Gateway
 
-*Any model provider works behind the one gateway the cell already has by naming it, with keys from the environment or the vault, Ollama and thinking models handled, each tier from its own provider, failover across providers, and no model serving until it has passed this cell's gate. Proposed 2026-12-02, waiting on the user ([34-any-model-local.md](34-any-model-local.md)).*
+*Any model provider works behind the one gateway the cell already has by naming it, with keys from the environment or the vault, Ollama and thinking models handled, each tier from its own provider, failover across providers, and no model serving until it has passed this cell's gate. Planned 2026-12-02 with the user, every recommended decision ([34-any-model-local.md](34-any-model-local.md)).*
 
 **Exit gate**
 
@@ -1972,7 +1972,7 @@ gantt
 
 #### W91 Run It on Your Machine
 
-*The whole system runs on one machine in one command, with a real model by default (Ollama with glm-5.2:cloud and nomic-embed-text), a company's worth of documents to ask about, a doctor for what goes wrong, a runbook that CI keeps true, and a fully offline mode. Proposed 2026-12-02, waiting on the user ([34-any-model-local.md](34-any-model-local.md)).*
+*The whole system runs on one machine in one command, with a real model by default (Ollama with glm-5.2:cloud and nomic-embed-text), a company's worth of documents to ask about, a doctor for what goes wrong, a runbook that CI keeps true, and a fully offline mode. Planned 2026-12-02 with the user, every recommended decision ([34-any-model-local.md](34-any-model-local.md)).*
 
 **Exit gate**
 
@@ -1988,7 +1988,7 @@ gantt
 
 #### W92 Choose and Watch Models
 
-*An operator picks the right model for each job on the company's own evidence, sees where each model's data goes, watches every provider's health and spend, rotates keys without a restart, and changes models from one screen without typing a key into it. Proposed 2026-12-02, waiting on the user ([34-any-model-local.md](34-any-model-local.md)).*
+*An operator picks the right model for each job on the company's own evidence, sees where each model's data goes, watches every provider's health and spend, rotates keys without a restart, and changes models from one screen without typing a key into it. Planned 2026-12-02 with the user, every recommended decision ([34-any-model-local.md](34-any-model-local.md)).*
 
 **Exit gate**
 

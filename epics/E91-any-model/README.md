@@ -9,7 +9,7 @@ summary: "Any model provider works behind the one gateway the cell already has b
 
 **Waves:** W90 · **Tickets:** 7 · **Stories:** 2
 
-Proposed 2026-12-02 after W89, with the user. The concept is in [34-any-model-local.md](../../docs/34-any-model-local.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module (every provider on the standard library, ADR-0028 proposed), keys never written to a configuration file, trace, log, health, inventory or support bundle, and no model serving a route it hasn't passed on this cell (LAW-49 proposed).
+Planned 2026-12-02 after W89, with the user. The concept is in [34-any-model-local.md](../../docs/34-any-model-local.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module (every provider on the standard library, ADR-0028 proposed), keys never written to a configuration file, trace, log, health, inventory or support bundle, and no model serving a route it hasn't passed on this cell (LAW-49 proposed).
 
 ## User stories
 
@@ -44,4 +44,4 @@ Proposed 2026-12-02 after W89, with the user. The concept is in [34-any-model-lo
 
 ## Decisions for the user
 
-Waiting on the user ([34-any-model-local.md](../../docs/34-any-model-local.md#decisions-for-the-user)).
+Approved by the user on 2026-12-02 ([34-any-model-local.md](../../docs/34-any-model-local.md#decisions-for-the-user)), every recommended decision.

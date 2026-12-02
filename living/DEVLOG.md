@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W90 to W92 plan accepted: any model, one gateway; run it on your machine; choose and watch models
+
+**Wave/slice:** W90 to W92 (planning) · **Status:** Accepted.
+
+**What:** The user approved `docs/34-any-model-local.md` with every recommended decision: all twenty in order, `glm-5.2:cloud` through the local Ollama as the default for `make local` (labelled as running on Ollama's servers) with `OFFLINE=1` for `llama3.1:8b`, thinking off except on the deep tier, `env:` and `file:` keys on every cell, sixteen providers without Bedrock and Vertex, a provider per tier, failover only to listed gated models, `make local` in WSL against Windows Ollama, a settings screen that proposes gated changes, LAW-49 proposed, and no separate hardening wave.
+
+**Why this way:** The user clarified that "local" means served through the local Ollama port; a cloud model behind it is intended.
+
+**Learned:** Nothing new.
+
+**Laws:** none changed yet; LAW-49 is proposed.
+
 ## 2026-12-02 W90 to W92 plan proposed: any model, one gateway; run it on your machine; choose and watch models
 
 **Wave/slice:** W90 to W92 (planning) · **Status:** Proposed, waiting on the user's decisions.

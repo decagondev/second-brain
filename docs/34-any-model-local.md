@@ -1,13 +1,13 @@
 ---
 title: Any Model, One Gateway; Run It on Your Machine; Choose and Watch Models
-summary: Concept for W90 to W92 (proposed 2026-12-02). Twenty features. First any model provider behind the one gateway the cell already has (one list of providers with their defaults, keys from the environment or the vault, Ollama as a provider, thinking models handled, each tier from its own provider, failover across providers, and every model checked and gated before it serves, LAW-49 proposed). Then the whole system on one machine (make local, a doctor, a company to try it on, a runbook that CI runs, fully offline, a web dev loop, and the same defaults in containers), defaulting to Ollama with glm-5.2:cloud and nomic-embed-text. Then choosing and watching models (a model for each job, comparing models on the company's own questions, where each model's data goes, providers' health and spend, keys rotated without a restart, and a model settings screen). No new service, store or Go module.
+summary: Concept for W90 to W92 (accepted 2026-12-02). Twenty features. First any model provider behind the one gateway the cell already has (one list of providers with their defaults, keys from the environment or the vault, Ollama as a provider, thinking models handled, each tier from its own provider, failover across providers, and every model checked and gated before it serves, LAW-49 proposed). Then the whole system on one machine (make local, a doctor, a company to try it on, a runbook that CI runs, fully offline, a web dev loop, and the same defaults in containers), defaulting to Ollama with glm-5.2:cloud and nomic-embed-text. Then choosing and watching models (a model for each job, comparing models on the company's own questions, where each model's data goes, providers' health and spend, keys rotated without a restart, and a model settings screen). No new service, store or Go module.
 ---
 
 # Any model, one gateway; run it on your machine; choose and watch models
 
 | Version | Date | Owner | Status | Related |
 |---|---|---|---|---|
-| 0.1 | 2026-12-02 | Platform lead | Proposed, waiting on the user's decisions | [Principles](01-principles.md) · [ADR-0019](adr/ADR-0019-provider-neutral-model-gateway.md) · [09-team-knowledge.md](09-team-knowledge.md) · [23-place-carry-reach.md](23-place-carry-reach.md) · [33-customers-money-workforce.md](33-customers-money-workforce.md) · [PRD waves](03-prd.md#waves) |
+| 0.2 | 2026-12-02 | Platform lead | Accepted by the user 2026-12-02, with every recommended decision | [Principles](01-principles.md) · [ADR-0019](adr/ADR-0019-provider-neutral-model-gateway.md) · [09-team-knowledge.md](09-team-knowledge.md) · [23-place-carry-reach.md](23-place-carry-reach.md) · [33-customers-money-workforce.md](33-customers-money-workforce.md) · [PRD waves](03-prd.md#waves) |
 
 ## Summary
 
@@ -181,7 +181,7 @@ The goal is that an operator picks the right model for each job on the company's
 
 ## Decisions for the user
 
-Waiting on the user. A recommended option for each:
+Decided by the user 2026-12-02: every recommended option. On decision 2 the user confirmed that `glm-5.2:cloud` running on Ollama's servers is intended: "local" here means served through the local Ollama port, not run on the machine; offline mode is for when nothing may leave it.
 
 1. **Scope and order.** *Recommended:* all twenty features in the order W90 (providers), W91 (your machine), W92 (choose and watch). *Other:* W91 first with only Ollama, then the rest.
 2. **The local default model (SB-9201).** *Recommended:* Ollama with `glm-5.2:cloud` as you asked, with `nomic-embed-text` on the machine for embeddings, labelled "off this machine" because Ollama sends its prompts to ollama.com, and `make local OFFLINE=1` switching to `llama3.1:8b`. *Other:* default to `llama3.1:8b` fully offline and make `glm-5.2:cloud` the opt-in.

@@ -9,7 +9,7 @@ summary: "An operator picks the right model for each job on the company's own ev
 
 **Waves:** W92 · **Tickets:** 6 · **Stories:** 2
 
-Proposed 2026-12-02 after W89, with the user. The concept is in [34-any-model-local.md](../../docs/34-any-model-local.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new Go module, compare reports with counts and case ids only, a provider's data practices stated by the operator and never assumed, and no key field anywhere in the web.
+Planned 2026-12-02 after W89, with the user. The concept is in [34-any-model-local.md](../../docs/34-any-model-local.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new Go module, compare reports with counts and case ids only, a provider's data practices stated by the operator and never assumed, and no key field anywhere in the web.
 
 ## User stories
 
@@ -43,4 +43,4 @@ Proposed 2026-12-02 after W89, with the user. The concept is in [34-any-model-lo
 
 ## Decisions for the user
 
-Waiting on the user ([34-any-model-local.md](../../docs/34-any-model-local.md#decisions-for-the-user)).
+Approved by the user on 2026-12-02 ([34-any-model-local.md](../../docs/34-any-model-local.md#decisions-for-the-user)), every recommended decision.

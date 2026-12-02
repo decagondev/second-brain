@@ -9,7 +9,7 @@ summary: "The whole system runs on one machine in one command, with a real model
 
 **Waves:** W91 · **Tickets:** 7 · **Stories:** 2
 
-Proposed 2026-12-02 after W89, with the user. The concept is in [34-any-model-local.md](../../docs/34-any-model-local.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new Go module, no real names in the seeded company, the development IdP's picker on loopback only, and a model off the machine always labelled so.
+Planned 2026-12-02 after W89, with the user. The concept is in [34-any-model-local.md](../../docs/34-any-model-local.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new Go module, no real names in the seeded company, the development IdP's picker on loopback only, and a model off the machine always labelled so.
 
 ## User stories
 
@@ -44,4 +44,4 @@ Proposed 2026-12-02 after W89, with the user. The concept is in [34-any-model-lo
 
 ## Decisions for the user
 
-Waiting on the user ([34-any-model-local.md](../../docs/34-any-model-local.md#decisions-for-the-user)).
+Approved by the user on 2026-12-02 ([34-any-model-local.md](../../docs/34-any-model-local.md#decisions-for-the-user)), every recommended decision.
