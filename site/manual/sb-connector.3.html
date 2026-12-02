@@ -347,11 +347,11 @@ type Connector interface {
 </tr>
 <tr>
 <td>Documents</td>
-<td>One structured document per employee, <code>employees/ID</code>, titled with the display name, and one text document per company file shared with all employees (policies, the handbook), <code>files/ID</code>, titled with the file's name. An employee's version is BambooHR's <code>lastChanged</code>, a file's its <code>dateCreated</code>, both in microseconds (a new version of a file is a new file)</td>
+<td>One structured document per employee, <code>employees/ID</code>, titled with the display name, one text document per company file shared with all employees (policies, the handbook), <code>files/ID</code>, titled with the file's name, and <code>timeoff</code>, who is away in the next 30 days (SB-8902): one line <code>Away: EMAIL from YYYY-MM-DD to YYYY-MM-DD</code> each, dates only, never the kind of leave or why. An employee's version is BambooHR's <code>lastChanged</code>, a file's its <code>dateCreated</code>, both in microseconds (a new version of a file is a new file)</td>
 </tr>
 <tr>
 <td>Fields</td>
-<td>Declared and not sensitive: <code>displayName</code>, <code>firstName</code>, <code>lastName</code>, <code>jobTitle</code>, <code>department</code>, <code>division</code>, <code>location</code>, <code>workEmail</code>, <code>supervisor</code>. Declared and sensitive: <code>payRate</code>, <code>payType</code>, <code>ssn</code>, <code>dateOfBirth</code>, <code>address1</code>, <code>homePhone</code>, <code>mobilePhone</code>, <code>maritalStatus</code>, <code>gender</code>, <code>ethnicity</code>, <code>terminationReason</code>. The connector asks BambooHR only for the non-sensitive fields and the sensitive ones a space's <code>fields</code> allow-list names (sb-space(5)), so other sensitive values are never read, let alone ingested (sb-ingest(7), Fields). Anything BambooHR returns that isn't declared is dropped</td>
+<td>Declared and not sensitive: <code>displayName</code>, <code>firstName</code>, <code>lastName</code>, <code>jobTitle</code>, <code>department</code>, <code>division</code>, <code>location</code>, <code>workEmail</code>, <code>supervisor</code>, <code>hireDate</code>, <code>terminationDate</code> (SB-8901). Declared and sensitive: <code>payRate</code>, <code>payType</code>, <code>ssn</code>, <code>dateOfBirth</code>, <code>address1</code>, <code>homePhone</code>, <code>mobilePhone</code>, <code>maritalStatus</code>, <code>gender</code>, <code>ethnicity</code>, <code>terminationReason</code>. The connector asks BambooHR only for the non-sensitive fields and the sensitive ones a space's <code>fields</code> allow-list names (sb-space(5)), so other sensitive values are never read, let alone ingested (sb-ingest(7), Fields). Anything BambooHR returns that isn't declared is dropped</td>
 </tr>
 <tr>
 <td>Location and label</td>
@@ -359,11 +359,11 @@ type Connector interface {
 </tr>
 <tr>
 <td>ACL</td>
-<td>Live: the asker is found by work email in the directory. An <strong>active</strong> employee → <code>Allow</code> for employee records and shared files; someone BambooHR doesn't list, or lists as inactive → <code>Deny</code>. A file no longer shared with all employees, or a record or file that's gone → <code>Deny</code>. Anything else → <code>Unknown</code>. Spaces, labels and the allow-list decide who sees what beyond that (sb-spaces(7))</td>
+<td>Live: the asker is found by work email in the directory. An <strong>active</strong> employee → <code>Allow</code> for employee records, shared files and <code>timeoff</code>; someone BambooHR doesn't list, or lists as inactive → <code>Deny</code>. A file no longer shared with all employees, or a record or file that's gone → <code>Deny</code>. Anything else → <code>Unknown</code>. Spaces, labels and the allow-list decide who sees what beyond that (sb-spaces(7))</td>
 </tr>
 <tr>
 <td>Changes</td>
-<td>The cursor holds the newest <code>lastChanged</code> seen and the ids of the shared files. <code>employees/changed?since=</code> gives inserted and updated employees (changes) and deleted ones (deletes); a file that appears is a change, and one that's gone or no longer shared is a delete. An empty cursor lists every employee and shared file</td>
+<td>The cursor holds the newest <code>lastChanged</code> seen and the ids of the shared files. <code>employees/changed?since=</code> gives inserted and updated employees (changes) and deleted ones (deletes); a file that appears is a change, and one that's gone or no longer shared is a delete. An empty cursor lists every employee and shared file. <code>timeoff</code> is listed on the first sync and once an hour after (<code>time_off/whos_out</code>)</td>
 </tr>
 <tr>
 <td>Act</td>
