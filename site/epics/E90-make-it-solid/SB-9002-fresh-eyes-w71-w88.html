@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,22 +60,23 @@
 <p>Acts, grants, write tools and new public surfaces haven't had a review since W13.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>A review of W71 to W88 with findings in <code>security/findings.yaml</code>; critical and high fixed in the wave</li>
-<li class="task"><span class="box"></span>The threat model covers the help page, customer links, sent replies, the ledger and HR changes</li>
-<li class="task"><span class="box"></span>Fuzz targets for drill bodies, commitment dates, <code>audience</code> and <code>translation_of</code>, customer links and the help request</li>
+<li class="task done"><span class="box">✓</span>A review of W71 to W88 with findings in <code>security/findings.yaml</code>; critical and high fixed in the wave</li>
+<li class="task done"><span class="box">✓</span>The threat model covers the help page, customer links, sent replies, the ledger and HR changes</li>
+<li class="task done"><span class="box">✓</span>Fuzz targets for drill bodies, commitment dates, <code>audience</code> and <code>translation_of</code>, customer links and the help request</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Review</li>
-<li class="task"><span class="box"></span>Threat model</li>
-<li class="task"><span class="box"></span>Fuzz targets</li>
-<li class="task"><span class="box"></span>PT-0004 checked again</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Review</li>
+<li class="task done"><span class="box">✓</span>Threat model</li>
+<li class="task done"><span class="box">✓</span>Fuzz targets</li>
+<li class="task done"><span class="box">✓</span>PT-0004 checked again</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/33-customers-money-workforce.html#the-hardening-wave">33-customers-money-workforce.md</a>.</p>
+<p>2026-12-02: built. The review of W71 to W88 found PT-0017 (the help page's earlier questions reached the model unscreened; fixed by <code>HelpEarlier</code>, BUG-0040) and PT-0018 (four state files outside the database aren't backed up; low, accepted, each safe to lose); docs/07 gains Customers, money and the workforce; <code>FuzzLedgerAndPeopleText</code> in <code>make fuzz</code> (ledger text, budgets, time off, people, earlier questions, commitment dates) found BUG-0037. No critical or high finding is open. PT-0004 stays accepted, unchanged.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E90-make-it-solid/SB-9002-fresh-eyes-w71-w88.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>

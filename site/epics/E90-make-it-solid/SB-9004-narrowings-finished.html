@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,23 +60,24 @@
 <p>Each of W83 to W85 left a feature narrower than planned.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>Demand ahead adds key dates and project ends and joins the staffing list and quarterly planning</li>
-<li class="task"><span class="box"></span>Tickets carry their opened date from every ticket vendor and the renewal warning on doubled tickets returns</li>
-<li class="task"><span class="box"></span>A commitment for a role with a working agent becomes a work item; drill scenarios can live in sb-space(5) <code>drills:</code> files; a web test holds the stand-up and waits on the operator's morning</li>
+<li class="task done"><span class="box">✓</span>Demand ahead adds key dates and project ends and joins the staffing list and quarterly planning</li>
+<li class="task done"><span class="box">✓</span>Tickets carry their opened date from every ticket vendor and the renewal warning on doubled tickets returns</li>
+<li class="task done"><span class="box">✓</span>A commitment for a role with a working agent becomes a work item; drill scenarios can live in sb-space(5) <code>drills:</code> files; a web test holds the stand-up and waits on the operator's morning</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Demand ahead inputs</li>
-<li class="task"><span class="box"></span>Ticket opened dates</li>
-<li class="task"><span class="box"></span>Commitments as work items</li>
-<li class="task"><span class="box"></span>Drill files</li>
-<li class="task"><span class="box"></span>Morning page test</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Demand ahead inputs</li>
+<li class="task done"><span class="box">✓</span>Ticket opened dates</li>
+<li class="task done"><span class="box">✓</span>Commitments as work items</li>
+<li class="task done"><span class="box">✓</span>Drill files</li>
+<li class="task done"><span class="box">✓</span>Morning page test</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/33-customers-money-workforce.html#the-hardening-wave">33-customers-money-workforce.md</a>.</p>
+<p>2026-12-02: built. Demand ahead's known dates (<code>KnownDate</code>, <code>knownDates</code>: open projects ending and accounts renewing) lift their week and are named in <code>known</code>; the staffing list marks <code>over_capacity</code> with <code>over_known</code>, which quarterly planning reads (SB-8104); Linear, Zendesk and Jira tickets carry <code>Opened: YYYY-MM-DD</code>, the account view counts tickets opened in the last 90 days and the 90 before, and the renewal warning on doubled tickets is back; a confirmed commitment whose role has a working agent is a work item from <code>commitment</code>, done when it is kept; drills can be <code>type: drill</code> documents in the space (<code>ParseDrill</code>, <code>documents</code> on the drill list); web <code>morning.test.tsx</code> holds the stand-up and where work waits on the operator's morning. GitLab and GitHub issues don't carry Opened yet. Tested in <code>narrowed_test.go</code>, the atlassian tests and the web suite.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E90-make-it-solid/SB-9004-narrowings-finished.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>

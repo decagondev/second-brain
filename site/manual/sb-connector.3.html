@@ -468,7 +468,7 @@ type Connector interface {
 </tr>
 <tr>
 <td>Documents</td>
-<td>One document per issue: id is Linear's issue id, title <code>KEY-123 title</code>, text a first line <code>Labels: a, b</code> when the issue has labels (SB-4204), a line <code>Status: NAME</code>, with <code>(closed)</code> after the name when its workflow state is completed or canceled (SB-4604), then the description and comments. Version is <code>updatedAt</code> in microseconds</td>
+<td>One document per issue: id is Linear's issue id, title <code>KEY-123 title</code>, text a first line <code>Labels: a, b</code> when the issue has labels (SB-4204), a line <code>Status: NAME</code>, with <code>(closed)</code> after the name when its workflow state is completed or canceled (SB-4604), a line <code>Opened: YYYY-MM-DD</code> from <code>createdAt</code> (SB-9004), then the description and comments. Version is <code>updatedAt</code> in microseconds</td>
 </tr>
 <tr>
 <td>Act (<code>ticket-update</code>)</td>

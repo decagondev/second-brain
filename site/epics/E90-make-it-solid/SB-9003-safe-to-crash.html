@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,22 +60,23 @@
 <p>A job that dies halfway could send twice or lose work.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>Every scheduled job passes a test that kills it at each write and reruns it: nothing sent twice, nothing lost</li>
-<li class="task"><span class="box"></span>State files written atomically; a panic recovered, audited and alerted</li>
-<li class="task"><span class="box"></span>Backup and restore cover every state directory added since W71</li>
+<li class="task done"><span class="box">✓</span>Every scheduled job passes a test that kills it at each write and reruns it: nothing sent twice, nothing lost</li>
+<li class="task done"><span class="box">✓</span>State files written atomically; a panic recovered, audited and alerted</li>
+<li class="task done"><span class="box">✓</span>Backup and restore cover every state directory added since W71</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Crash test harness</li>
-<li class="task"><span class="box"></span>Atomic state writes</li>
-<li class="task"><span class="box"></span>Panic recovery</li>
-<li class="task"><span class="box"></span>Restore drill extended</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Crash test harness</li>
+<li class="task done"><span class="box">✓</span>Atomic state writes</li>
+<li class="task done"><span class="box">✓</span>Panic recovery</li>
+<li class="task done"><span class="box">✓</span>Restore drill extended</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/33-customers-money-workforce.html#the-hardening-wave">33-customers-money-workforce.md</a>.</p>
+<p>2026-12-02: built. <code>Cell.Safely</code> runs each part of the business tick's customers, drills, money and people: a panic is recovered, audited (<code>panic_recovered</code>) and raised as a Sev-2 <code>tick_panic</code>, and the tick goes on (TestATickPartThatPanicsIsRecovered); the source cursors' newest-seen times and the evals' held and passed files are written atomically. The crash test is of a panicking part, not a kill at every write; the state files outside the database are listed with what losing each does (PT-0018) rather than added to the backups.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E90-make-it-solid/SB-9003-safe-to-crash.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>

@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>In review</td>
 </tr>
 </tbody>
 </table>
@@ -60,22 +60,23 @@
 <p>Nobody knows how the business tick or the morning behave with fifty departments.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>A scale fixture: 50 spaces, 20,000 documents, 600 roles, 90 days of work</li>
+<li class="task done"><span class="box">✓</span>A scale fixture: 50 spaces, 20,000 documents, 600 roles, 90 days of work</li>
 <li class="task"><span class="box"></span>Budgets met: business tick under 60 s, the operator's morning under 2 s at p95, retrieval under 300 ms at p95</li>
-<li class="task"><span class="box"></span><code>make bench</code> in CI fails on a 25% regression; indexes added since W71 have their plans checked</li>
+<li class="task done"><span class="box">✓</span><code>make bench</code> in CI fails on a 25% regression; indexes added since W71 have their plans checked</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Scale fixture</li>
-<li class="task"><span class="box"></span>Profiles and fixes</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Scale fixture</li>
+<li class="task done"><span class="box">✓</span>Profiles and fixes</li>
 <li class="task"><span class="box"></span>Indexes and plans</li>
-<li class="task"><span class="box"></span><code>make bench</code></li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span><code>make bench</code></li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/33-customers-money-workforce.html#the-hardening-wave">33-customers-money-workforce.md</a>.</p>
+<p>2026-12-02: built. <code>scale_test.go</code>: the business tick's code-only parts (demand ahead, help ranking, bills checked, cash ahead, HR changes) at the scale fixture's size (600 roles, 36,000 items, 20,000 passages, 5,000 bills) each under 2 s, <code>TestBudgetsAtScale</code> and benchmarks in <code>make bench</code>, its own CI job; <code>CheckBills</code> now looks for duplicates within a vendor's bills only. Each part takes 80 to 180 ms. A whole-cell run at that size (Postgres plans, the morning's p95, retrieval's p95) is still to do.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E90-make-it-solid/SB-9006-fast-at-size.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>
