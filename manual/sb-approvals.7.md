@@ -99,6 +99,11 @@ Exactly (SB-408):
 - **Unconfirmed.** An `Act` that returns an error or times out leaves the action `DidNotRun` with `unconfirmed: true`. A target that answered with no receipt is `DidNotRun` and confirmed: nothing to reconcile.
 - **Reconciling.** Every 5 minutes for 24 hours, the reconciler asks the connector (`Find` by idempotency key) about each unconfirmed action. If the target has the change, the reconciler writes a `Ran` audit row with the receipt, stores the receipt, records it on the action (`receipt`, `reason: reconciled`, `unconfirmed: false`) and notifies. The action's state stays `DidNotRun`, because `DidNotRun` is terminal in the model, so the API reports the receipt alongside it. After 24 hours with nothing found, it records `reason: not found after 24h` and stops. A connector without `Find` leaves the action unconfirmed for a person to check.
 
+
+### Replayed before decided (SB-8604)
+
+A batch of hires is decided only with each hire's replay over the last 30 days, and a reorg's tree plan carries its replay (sb-agents(7), Drill the company): the decider sees what would have been stuck and missed before and after.
+
 ## LAWS
 
 [LAW-04](sb-laws.7.md#law-04), [LAW-05](sb-laws.7.md#law-05), [LAW-10](sb-laws.7.md#law-10), [LAW-15](sb-laws.7.md#law-15).

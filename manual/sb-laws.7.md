@@ -42,6 +42,7 @@ LAW-42 a tool acts only as it was declared
 LAW-43 every act shows what it relied on
 LAW-44 the staff's numbers count roles, never a person
 LAW-45 customer words come only from knowledge cleared for customers
+LAW-46 a drill never leaves its sandbox
 ```
 
 ## DESCRIPTION
@@ -330,6 +331,12 @@ What the AI staff had nothing to go on, how ready a role is, where an agent woul
 A draft meant for a customer (a support reply, a mail reply, a renewal note to send) cites only documents cleared for customers (a published note with `audience: customers` and a `public` label, or a Help Center article with no segment) and that customer's own ticket or mail. Every claim with any other cite, or none, is kept back for the person under Internal: don't send, never lost and never in the customer's text. A person sends; no grant covers a customer reply.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW45_CustomerWordsComeOnlyFromClearedKnowledge`: random claims citing a mix of cleared and uncleared documents through the real split; SB-8505) · Selftest (`TestSelfCustomerWordsFromUnclearedAreCaught`: a split that sends every cited claim goes red) · Cell (`TestKeepPromisesToCustomersThroughARunningCell`).
+
+### LAW-46: A drill never leaves its sandbox {#law-46}
+
+A drill and a replay work copies of a space's work and roles, call no model and no tool, and write nothing but the drill's one record: no item, question, act, message or note changes. The same drill gives the same report, every piece of work is accounted for as done, stuck or held, and a drill without events is the same as its "without".
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW46_ADrillNeverLeavesItsSandbox`: random copies and events through the real drill and replay; SB-8601, SB-8604) · Selftest (`TestSelfADrillThatWritesIsCaught`: a drill that changes what it was given, or loses work, goes red) · Cell (`TestDrillTheCompanyThroughARunningCell`: the cell's items and questions are unchanged by a run).
 
 ### External review (SB-612)
 

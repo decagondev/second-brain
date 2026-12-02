@@ -25,10 +25,10 @@ Planned 2026-12-02 after W82, with the user. The concept is in [32-team-customer
 
 ## Exit gate
 
-- [ ] A drill runs sealed: every write tool refused and nothing kept but its record (LAW-46 green)
-- [ ] Every role shows its cover, and one where an absence stops work is flagged and checked by a drill
-- [ ] A reorg and a staffing batch can't be decided without their replay; demand ahead shows its inputs
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A drill runs sealed: every write tool refused and nothing kept but its record (LAW-46 green)
+- [x] Every role shows its cover, and one where an absence stops work is flagged and checked by a drill
+- [x] A reorg and a staffing batch can't be decided without their replay; demand ahead shows its inputs
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

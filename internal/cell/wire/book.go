@@ -183,7 +183,11 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
-	promises = append(append(append(append(promises, found...), kept...), renewals...), gaps...)
+	drills, err := x.DrillRhythm(ctx, now) // SB-8606: a quarter's first working days
+	if err != nil {
+		return nil, err
+	}
+	promises = append(append(append(append(append(promises, found...), kept...), renewals...), gaps...), drills...)
 	reviews = append(append(append(append(append(append(append(reviews, duties...), probations...), stale...), changes...), missing...), standups...), promises...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
@@ -389,4 +393,12 @@ func (c *Cell) away(ctx context.Context, email string, at time.Time) (bool, erro
 		return false, err
 	}
 	return ask.AwayFrom(evs, at), nil
+}
+
+// drillsOf says whether a space drills each quarter (sb-space(5) drills, SB-8606).
+func drillsOf(m manifest.Tenant) func(name string) bool {
+	return func(name string) bool {
+		d := m.Spaces[name].Drills
+		return d == nil || *d
+	}
 }

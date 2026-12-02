@@ -39,6 +39,12 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/spaces/{name}/hires/template", h.spaceRead("template")) // SB-8405
 	mux.HandleFunc("GET /v1/spaces/{name}/commitments", h.spaceRead("commitments")) // SB-8501, SB-8502
 	mux.HandleFunc("POST /v1/spaces/{name}/commitments/{id}", h.decideCommitment)
+	mux.HandleFunc("GET /v1/spaces/{name}/drills", h.spaceRead("drills")) // SB-8601 to SB-8606
+	mux.HandleFunc("POST /v1/spaces/{name}/drills", h.keepDrill)
+	mux.HandleFunc("POST /v1/spaces/{name}/drills/{drill}/run", h.runDrill)
+	mux.HandleFunc("GET /v1/spaces/{name}/cover", h.spaceRead("cover"))             // SB-8603
+	mux.HandleFunc("POST /v1/spaces/{name}/replay", h.replay)                       // SB-8604
+	mux.HandleFunc("GET /v1/spaces/{name}/demand", h.spaceRead("demand"))           // SB-8605
 	mux.HandleFunc("GET /v1/accounts/{id...}", h.account)                           // SB-8503
 	mux.HandleFunc("GET /v1/me/agents/{space}/{role}/delegates", h.delegateChoices) // SB-8407
 	mux.HandleFunc("POST /v1/spaces/{name}/roles/{role}/handover", h.askHandover)
@@ -282,6 +288,34 @@ func (h Questions) delegate(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// keepDrill is a steward keeping a drafted drill, or writing one (SB-8602).
+func (h Questions) keepDrill(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with name, title and events, or the name of a drafted drill.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.DrillScenario) (ask.DrillScenario, error) {
+		return h.Service.ConfirmDrill(ctx, s, r.PathValue("name"), body)
+	})
+}
+
+// runDrill runs a drill, sealed (SB-8601, LAW-46).
+func (h Questions) runDrill(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	out, err := h.Service.RunDrill(r.Context(), s, r.PathValue("name"), r.PathValue("drill"))
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", out)
+}
+
+// replay is a change replayed over the last 30 days (SB-8604).
+func (h Questions) replay(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with kind and role.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.ReplayChange) (ask.ReplayResult, error) {
+		return h.Service.Replay(ctx, s, r.PathValue("name"), body)
+	})
+}
+
 // decideCommitment confirms, declines or marks kept a commitment to a customer (SB-8501).
 func (h Questions) decideCommitment(w http.ResponseWriter, r *http.Request) {
 	serveJSON(h, w, r, "The body must be JSON with confirm, or kept.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.CommitmentDecision) (ask.CommitmentView, error) {
@@ -441,6 +475,12 @@ func (h Questions) spaceRead(what string) http.HandlerFunc {
 			out, err = h.Service.Missing(r.Context(), s, r.PathValue("name"))
 		case "promises":
 			out, err = h.Service.PromisesOf(r.Context(), s, r.PathValue("name"))
+		case "drills":
+			out, err = h.Service.Drills(r.Context(), s, r.PathValue("name"))
+		case "cover":
+			out, err = h.Service.CoverOf(r.Context(), s, r.PathValue("name"))
+		case "demand":
+			out, err = h.Service.Demand(r.Context(), s, r.PathValue("name"))
 		case "commitments":
 			out, err = h.Service.CommitmentsOf(r.Context(), s, r.PathValue("name"))
 		case "template":

@@ -746,7 +746,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			return true, nil // no active user has it: they left, or were deprovisioned (SB-2201)
 		}, Evals: c.Traces, Feedback: c.Traces, Marks: c.Traces, Replies: c.Traces, Claimant: c.claimant,
 		StartItems: func(name string) []string { return m.Effective(name).StartHere }, Members: c.noteReaders(m),
-		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, Consult: consultOf(m), Standup: standupOf(m), RenewalDays: func(name string) int { return m.Spaces[name].RenewalDays }, Away: c.away, CRMFields: func(name string) []string { return m.Spaces[name].CRMFields }, DraftsFolder: func(name string) string { return m.Spaces[name].DraftsFolder }, // SB-7603, SB-7605
+		Children: m.Children, MaxWorking: func(name string) int { return m.Spaces[name].MaxWorking }, Consult: consultOf(m), Standup: standupOf(m), RenewalDays: func(name string) int { return m.Spaces[name].RenewalDays }, DrillsOn: drillsOf(m), Away: c.away, CRMFields: func(name string) []string { return m.Spaces[name].CRMFields }, DraftsFolder: func(name string) string { return m.Spaces[name].DraftsFolder }, // SB-7603, SB-7605
 		ChannelSpace: channelSpace(m),   // SB-7601
 		PauseAgent:   c.pauseEverywhere, // SB-7704
 		Policies:     c.Traces, ScopeOf: c.ownerScope, ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays },
@@ -845,7 +845,10 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		AgentHistory: c.agentHistory, Restore: c.restore, // SB-5104
 		Rollouts: c.Rollouts, HoldFeature: c.holdAdmin, // SB-5106
 		Compare: c.compare, Compared: c.compared, AnswerTime: c.AnswerTime} // SB-6307, SB-6406
-	admin.InFlight = c.inFlight(m) // SB-4806
+	admin.InFlight = c.inFlight(m)                                                // SB-4806
+	admin.Replay = func(ctx context.Context, space, parent string) (any, error) { // SB-8604
+		return stewards.ReplayMove(ctx, space, parent)
+	}
 	admin.Register(mux)
 	api.Sessions{Revoker: revoker}.Register(mux)
 	api.Tokens{Sessions: c.Sessions, Audit: c.Audit, Now: time.Now, Clients: cfg.MCPClients, Families: c.mcpFamilies()}.Register(mux)

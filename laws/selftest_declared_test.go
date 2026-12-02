@@ -143,3 +143,29 @@ func TestSelfCustomerWordsFromUnclearedAreCaught(t *testing.T) {
 		}})
 	})
 }
+
+func TestSelfADrillThatWritesIsCaught(t *testing.T) {
+	failsSomewhere(t, "a drill that marks the work it was given", func(r *rand.Rand) error {
+		d := RealDriller
+		d.Simulate = func(in ask.DrillInput) ask.DrillResult {
+			for i := range in.Cases {
+				in.Cases[i].From = "drilled" // a write to what it was given
+			}
+			return ask.SimulateDrill(in)
+		}
+		return law46(r, d)
+	})
+	failsSomewhere(t, "a drill that loses work", func(r *rand.Rand) error {
+		d := RealDriller
+		d.Simulate = func(in ask.DrillInput) ask.DrillResult {
+			out := ask.SimulateDrill(in)
+			for i := range out.Roles {
+				if out.Roles[i].Stuck > 0 {
+					out.Roles[i].Stuck--
+				}
+			}
+			return out
+		}
+		return law46(r, d)
+	})
+}

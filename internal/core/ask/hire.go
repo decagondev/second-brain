@@ -66,6 +66,9 @@ type Hire struct {
 	// Case is its business case (SB-8304), and Batch the batch it was proposed in (SB-8305).
 	Case  *BusinessCase `json:"case,omitempty"`
 	Batch string        `json:"batch,omitempty"`
+	// Replay is what the hire would have changed over the last 30 days (SB-8604), which a
+	// batch needs before it is decided.
+	Replay *ReplaySummary `json:"replay,omitempty"`
 }
 
 // HireCheck is one check of a hiring's checklist, run by code.

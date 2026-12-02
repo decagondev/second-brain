@@ -201,6 +201,9 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "standup": // SB-8301
 		s.Standup = c.boolOf(v, f)
 		return
+	case "drills": // SB-8606
+		s.Drills = c.boolOf(v, f)
+		return
 	case "renewal_days": // SB-8504
 		if s.RenewalDays = c.intIn(v, f, 7, MaxRenewalDays); s.RenewalDays == DefaultRenewalDays {
 			s.RenewalDays = 0 // one form for the default, so Format reads back the same
@@ -271,6 +274,9 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.Standup != nil { // SB-8301
 		out += fmt.Sprintf("    standup: %t%s", *sp.Standup, nl)
+	}
+	if sp.Drills != nil { // SB-8606
+		out += fmt.Sprintf("    drills: %t%s", *sp.Drills, nl)
 	}
 	if sp.RenewalDays != 0 { // SB-8504
 		out += fmt.Sprintf("    renewal_days: %d%s", sp.RenewalDays, nl)

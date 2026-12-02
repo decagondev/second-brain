@@ -159,6 +159,9 @@ func (x Stewards) ProposeBatch(ctx context.Context, s tenancy.Scope, name string
 			continue
 		}
 		h.Batch = out.Batch
+		if h.Replay, err = x.replaySummary(ctx, name, ReplayChange{Kind: ChangeHire, Role: b.Role}); err != nil {
+			return BatchResponse{}, err
+		}
 		if err := x.Work.PutHire(ctx, h); err != nil {
 			return BatchResponse{}, fmt.Errorf("%w: hires: %v", ErrUnavailable, err)
 		}
@@ -176,6 +179,11 @@ func (x Stewards) DecideBatch(ctx context.Context, s tenancy.Scope, name, batch 
 	}
 	out := BatchResponse{Batch: batch, Hires: []Hire{}, LeftOut: []LeftOut{}}
 	found := false
+	for _, h := range hs {
+		if h.Batch == batch && h.Space == name && h.State == HireProposed && h.Replay == nil {
+			return BatchResponse{}, fmt.Errorf("%w: %s's hire has no replay: propose the batch again (SB-8604)", ErrInvalid, h.Role)
+		}
+	}
 	for _, h := range hs {
 		if h.Batch != batch || h.Space != name || h.State != HireProposed {
 			continue

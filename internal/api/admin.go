@@ -40,7 +40,10 @@ type Manifests interface {
 type Admin struct {
 	// InFlight counts what is under way in each space a reorg touches (SB-4806); nil
 	// counts nothing.
-	InFlight  func(ctx context.Context, spaces []string) (map[string]reorg.InFlight, error)
+	InFlight func(ctx context.Context, spaces []string) (map[string]reorg.InFlight, error)
+	// Replay replays a space's last 30 days as it would be under a new parent (SB-8604),
+	// which every tree plan carries; nil carries none.
+	Replay    func(ctx context.Context, space, parent string) (any, error)
 	Tenant    string
 	Policy    policy.Kernel
 	Manifests Manifests
@@ -440,6 +443,14 @@ func (h Admin) treePlan(w http.ResponseWriter, r *http.Request, _ tenancy.Scope)
 			return
 		}
 		out["in_flight"] = in
+	}
+	if h.Replay != nil && q.Get("op") == reorg.OpMove {
+		rep, err := h.Replay(r.Context(), q.Get("space"), q.Get("to"))
+		if err != nil {
+			h.fail(w, errs.New(errs.EUNAVAIL, "The move can't be replayed right now."))
+			return
+		}
+		out["replay"] = rep
 	}
 	h.ok(w, out)
 }

@@ -681,3 +681,7 @@ func TestLAW44_TheStaffsNumbersCountRolesNeverAPerson(t *testing.T) {
 func TestLAW45_CustomerWordsComeOnlyFromClearedKnowledge(t *testing.T) {
 	Check(t, "LAW-45", runs, func(r *rand.Rand) error { return law45(r, RealCustomerSplit) })
 }
+
+func TestLAW46_ADrillNeverLeavesItsSandbox(t *testing.T) {
+	Check(t, "LAW-46", runs, func(r *rand.Rand) error { return law46(r, RealDriller) })
+}

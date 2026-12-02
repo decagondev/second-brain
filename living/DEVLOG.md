@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W85: Drill the Company
+
+**Wave/slice:** W85 / S85.1 and S85.2 (SB-8601 to SB-8606) · **Status:** Done
+
+**What:** A drill runs a bad month through a space's staff before it happens: code copies the last 30 days of work and the roles, applies events (a holder away, an agent paused, a rush, a stale source, a vendor down, a customer escalating), works the copy day by day at each role's hands and reports, by role, what was done, stuck, held and past a promise, beside the same days without the events, with a proposed fix for each finding. Five drills come with every space, more are drafted from incidents and roles that changed hands, and a steward keeps one before it runs. Each role's cover is shown, with the roles one absence stops; a hire, grant, procedure or move is replayed before it is decided, and a batch of hires and a reorg's plan carry their replay; demand ahead is forecast by arithmetic against each role's hands; and each department drills once a quarter, its findings proposed as issues.
+
+**Why this way:** A drill is a pure function over copies, so it can't touch the cell: it calls no model and no tool, and its only write is its record (LAW-46, with a law test that a drill never changes what it was given and loses no work). Working the copy by code, not through the model, makes a drill free to run and the same twice; rehearsals still replay answers through the model.
+
+**Learned:** A law test comparing inputs must keep nil and empty slices apart, or it flags a copy as a change. A quarterly drill on a role whose work falls early in the window finds nothing, so the rhythm's drill takes its last two weeks.
+
+**Laws:** LAW-46 stated and tested; LAW-14, LAW-29, LAW-35, LAW-44. Every law test is green except LAW-23, as before.
+
 ## 2026-12-02 W84: Keep Promises to Customers
 
 **Wave/slice:** W84 / S84.1 and S84.2 (SB-8501 to SB-8507) · **Status:** Done

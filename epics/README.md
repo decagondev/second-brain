@@ -89,7 +89,7 @@ summary: Epics, waves, slices and tickets.
 | W82 The Staff Works as a Team | 6 | 0 | 0 | Planned 2026-11-30 with the user (E83), built: A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W83 The Team on One Page | 7 | 0 | 0 | Planned 2026-12-02 with the user (E84), built: The team's day on screen, Growing the staff on screen, The team on the operator's morning, A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W84 Keep Promises to Customers | 7 | 0 | 0 | Planned 2026-12-02 with the user (E85), built: Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
-| W85 Drill the Company | 0 | 0 | 6 | Planned 2026-12-02 with the user (E86): A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
+| W85 Drill the Company | 6 | 0 | 0 | Planned 2026-12-02 with the user (E86), built: A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1448,9 +1448,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8601](E86-drill-the-company/SB-8601-drill.md) | S85.1 | E86 | A drill | Open |
-| [SB-8602](E86-drill-the-company/SB-8602-drills-from-wrong.md) | S85.1 | E86 | Drills from what went wrong | Open |
-| [SB-8603](E86-drill-the-company/SB-8603-who-covers.md) | S85.1 | E86 | Who covers whom | Open |
-| [SB-8604](E86-drill-the-company/SB-8604-replay-change.md) | S85.2 | E86 | Replay a change | Open |
-| [SB-8605](E86-drill-the-company/SB-8605-demand-ahead.md) | S85.2 | E86 | Demand ahead | Open |
-| [SB-8606](E86-drill-the-company/SB-8606-drill-rhythm.md) | S85.2 | E86 | A drill rhythm and its scorecard | Open |
+| [SB-8601](E86-drill-the-company/SB-8601-drill.md) | S85.1 | E86 | A drill | Done |
+| [SB-8602](E86-drill-the-company/SB-8602-drills-from-wrong.md) | S85.1 | E86 | Drills from what went wrong | Done |
+| [SB-8603](E86-drill-the-company/SB-8603-who-covers.md) | S85.1 | E86 | Who covers whom | Done |
+| [SB-8604](E86-drill-the-company/SB-8604-replay-change.md) | S85.2 | E86 | Replay a change | Done |
+| [SB-8605](E86-drill-the-company/SB-8605-demand-ahead.md) | S85.2 | E86 | Demand ahead | Done |
+| [SB-8606](E86-drill-the-company/SB-8606-drill-rhythm.md) | S85.2 | E86 | A drill rhythm and its scorecard | Done |
