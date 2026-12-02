@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W83 to W85 plan accepted: the team on one page, keep promises to customers, drill the company
+
+**Wave/slice:** W83 to W85 (planning) · **Status:** Accepted by the user, with every recommended decision.
+
+**What:** `docs/32-team-customers-drills.md` and epics E84 to E86: twenty features (SB-8401 to SB-8407, SB-8501 to SB-8507, SB-8601 to SB-8606). W83 puts the team W82 built where people work: the stand-up, promised times, where work waits, the business case and staffing in bulk on screen and on the operator's morning, a promise on every request, staffing from a department template, waits by procedure step, readiness on the org chart, and a delegate picked from a list with a handover brief for a successor. W84 helps the company keep its word to customers: commitments found (code, then the small tier, then the holder confirms) and kept, each account at a glance, a brief 90 days before a renewal, customer words drafted only from knowledge cleared for customers (LAW-45 proposed) and sent by a person, and what customers keep asking turned into answers. W85 drills the company: scenarios run through the AI staff in a sealed copy with every write tool refused (LAW-46 proposed), drills from what went wrong, who covers whom, a change replayed over last month's work before a reorg or a staffing batch, demand ahead by code's arithmetic, and one drill per department each quarter.
+
+**Why this way:** Checking W80 to W82 against each ticket's Progress section showed W82 shipped endpoints with no screens and left promises, staffing and waits narrower than planned, so W83 finishes them first. Customers and drills are the two gaps left against the goal of an AI staff a company can run; both reuse records the cell keeps, with no new service, store or Go module.
+
+**Learned:** SB-8203 and the other real-account runs stay open on sandbox accounts, not code; the site check (`tools/check/site_current.py`) lets the committed site lag by one wave at most.
+
+**Laws:** none changed yet; LAW-45 and LAW-46 are proposed, each with a law test on its ticket.
+
 ## 2026-12-01 W82: The Staff Works as a Team
 
 **Wave/slice:** W82 / S82.1 and S82.2 (SB-8301 to SB-8306) · **Status:** Done
