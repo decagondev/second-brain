@@ -72,6 +72,7 @@ import { MarkLine } from "./Marked";
 import { RetrievalView } from "./Steer";
 import { TestQuestions } from "./Sharper";
 import { MyData } from "./Session";
+import { HandoverAsk, StandupPost, when } from "./Team";
 import {
   AboutMe,
   AgentCases,
@@ -221,6 +222,8 @@ export function QuestionsView({ fetcher }: { fetcher?: Fetch }) {
                     category: q.request.category,
                     due: q.request.due.slice(0, 10),
                   })}
+                  {q.request.promised_by &&
+                    ` · ${t("promised by {time}", { time: when(q.request.promised_by) })}`}
                 </p>
               )}
               {q.reply && (
@@ -602,7 +605,18 @@ export function StewardQuestions({
                     category: q.request.category,
                     due: q.request.due.slice(0, 10),
                   })}
+                  {q.request.promised_by &&
+                    ` · ${t("promised by {time}", { time: when(q.request.promised_by) })}`}
                 </p>
+              )}
+              {q.handover_ask && !q.handover_ask.answered && q.state === "open" && (
+                <HandoverAsk
+                  id={q.id}
+                  forEmail={q.handover_ask.for_email}
+                  role={q.handover_ask.role}
+                  fetcher={fetcher}
+                  onDone={() => void load()}
+                />
               )}
               {q.waiting && (
                 <p className="meta">
@@ -772,7 +786,47 @@ export function StewardQuestions({
                   )}
                 </div>
               )}
-              {q.thread && !q.thread.agent && (
+              {q.thread &&
+                !q.thread.agent &&
+                (q.thread.kind === "standup" ||
+                  q.thread.kind === "successor") && (
+                  <div
+                    className="report"
+                    role="group"
+                    aria-label={
+                      q.thread.kind === "standup"
+                        ? t("Today's stand-up")
+                        : t("Your handover brief")
+                    }
+                  >
+                    <p className="meta">
+                      <strong>
+                        {q.thread.kind === "standup"
+                          ? t("Today's stand-up, drafted by code. Edit it below, then post it if you want to.")
+                          : t("Your handover brief, written with the last holder's agreement.")}
+                      </strong>
+                    </p>
+                    {q.thread.kind === "standup" &&
+                      q.state === "open" &&
+                      q.thread.dept && (
+                        <StandupPost
+                          dept={q.thread.dept}
+                          label={q.thread.label}
+                          text={text[q.id] ?? q.thread.text}
+                          fetcher={fetcher}
+                        />
+                      )}
+                    {q.state === "open" && (
+                      <button type="button" onClick={() => discard(q.id)}>
+                        {t("Discard")}
+                      </button>
+                    )}
+                  </div>
+                )}
+              {q.thread &&
+                !q.thread.agent &&
+                q.thread.kind !== "standup" &&
+                q.thread.kind !== "successor" && (
                 <div
                   className="report"
                   role="group"

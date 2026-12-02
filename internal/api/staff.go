@@ -36,6 +36,10 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/spaces/{name}/promises", h.spaceRead("promises")) // SB-8302
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/batch", h.proposeBatch)      // SB-8305
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/batch/{id}/decide", h.decideBatch)
+	mux.HandleFunc("GET /v1/spaces/{name}/hires/template", h.spaceRead("template")) // SB-8405
+	mux.HandleFunc("GET /v1/me/agents/{space}/{role}/delegates", h.delegateChoices) // SB-8407
+	mux.HandleFunc("POST /v1/spaces/{name}/roles/{role}/handover", h.askHandover)
+	mux.HandleFunc("POST /v1/me/handover/{id}", h.answerHandover)
 	mux.HandleFunc("GET /v1/spaces/{name}/roles/{role}/readiness", h.readiness) // SB-8207
 	mux.HandleFunc("GET /v1/me/capture", h.myCaptures)                          // SB-8206
 	mux.HandleFunc("POST /v1/me/capture/{id}", h.answerCapture)
@@ -275,6 +279,41 @@ func (h Questions) delegate(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// delegateChoices are who the caller may name as their role's delegate (SB-8407).
+func (h Questions) delegateChoices(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	out, err := h.Service.DelegateChoicesOf(r.Context(), s, r.PathValue("space"), r.PathValue("role"))
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", out)
+}
+
+// askHandover is a role's new holder asking its last holder for a handover brief (SB-8407).
+func (h Questions) askHandover(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	out, err := h.Service.AskForHandover(r.Context(), s, r.PathValue("name"), r.PathValue("role"))
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", out)
+}
+
+// answerHandover is the last holder agreeing to, or declining, a handover ask (SB-8407).
+func (h Questions) answerHandover(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with yes.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.HandoverAnswer) (ask.HandoverAnswered, error) {
+		return h.Service.AnswerHandover(ctx, s, r.PathValue("id"), body)
+	})
+}
+
 // delegated are the acts waiting for the caller's tap as a delegate (SB-8004).
 func (h Questions) delegated(w http.ResponseWriter, r *http.Request) {
 	s, ok := h.k().scope(w, r)
@@ -373,6 +412,8 @@ func (h Questions) spaceRead(what string) http.HandlerFunc {
 			out, err = h.Service.Missing(r.Context(), s, r.PathValue("name"))
 		case "promises":
 			out, err = h.Service.PromisesOf(r.Context(), s, r.PathValue("name"))
+		case "template":
+			out, err = h.Service.TemplateBatchOf(r.Context(), s, r.PathValue("name"))
 		default:
 			out, err = h.Service.Staffing(r.Context(), s, r.PathValue("name"))
 		}

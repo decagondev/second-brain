@@ -87,7 +87,7 @@ summary: Epics, waves, slices and tickets.
 | W80 Close the Loops | 7 | 0 | 0 | Planned 2026-11-30 with the user (E81), built: Hire and name a delegate from the web, Questions and changes drafted by a model, The front door everywhere, Where to hire, in quarterly planning, The briefing carries the handover, The tier mix in the cost notice, Holders publish their own duties ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W81 Proven, and What's Missing | 5 | 1 | 1 | Planned 2026-11-30 with the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W82 The Staff Works as a Team | 6 | 0 | 0 | Planned 2026-11-30 with the user (E83), built: A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
-| W83 The Team on One Page | 0 | 0 | 7 | Planned 2026-12-02 with the user (E84): The team's day on screen, Growing the staff on screen, The team on the operator's morning, A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
+| W83 The Team on One Page | 7 | 0 | 0 | Planned 2026-12-02 with the user (E84), built: The team's day on screen, Growing the staff on screen, The team on the operator's morning, A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W84 Keep Promises to Customers | 0 | 0 | 7 | Planned 2026-12-02 with the user (E85): Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W85 Drill the Company | 0 | 0 | 6 | Planned 2026-12-02 with the user (E86): A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1424,13 +1424,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8401](E84-team-on-one-page/SB-8401-team-day-screens.md) | S83.1 | E84 | The team's day on screen | Open |
-| [SB-8402](E84-team-on-one-page/SB-8402-growing-staff-screens.md) | S83.1 | E84 | Growing the staff on screen | Open |
-| [SB-8403](E84-team-on-one-page/SB-8403-team-on-morning.md) | S83.1 | E84 | The team on the operator's morning | Open |
-| [SB-8404](E84-team-on-one-page/SB-8404-promise-every-request.md) | S83.2 | E84 | A promise on every request | Open |
-| [SB-8405](E84-team-on-one-page/SB-8405-staff-from-template.md) | S83.2 | E84 | Staff a department from its template | Open |
-| [SB-8406](E84-team-on-one-page/SB-8406-waits-by-step.md) | S83.2 | E84 | Where work waits, step by step | Open |
-| [SB-8407](E84-team-on-one-page/SB-8407-cover-handover-finished.md) | S83.2 | E84 | Cover and handover, finished | Open |
+| [SB-8401](E84-team-on-one-page/SB-8401-team-day-screens.md) | S83.1 | E84 | The team's day on screen | Done |
+| [SB-8402](E84-team-on-one-page/SB-8402-growing-staff-screens.md) | S83.1 | E84 | Growing the staff on screen | Done |
+| [SB-8403](E84-team-on-one-page/SB-8403-team-on-morning.md) | S83.1 | E84 | The team on the operator's morning | Done |
+| [SB-8404](E84-team-on-one-page/SB-8404-promise-every-request.md) | S83.2 | E84 | A promise on every request | Done |
+| [SB-8405](E84-team-on-one-page/SB-8405-staff-from-template.md) | S83.2 | E84 | Staff a department from its template | Done |
+| [SB-8406](E84-team-on-one-page/SB-8406-waits-by-step.md) | S83.2 | E84 | Where work waits, step by step | Done |
+| [SB-8407](E84-team-on-one-page/SB-8407-cover-handover-finished.md) | S83.2 | E84 | Cover and handover, finished | Done |
 
 ### W84 Keep Promises to Customers
 

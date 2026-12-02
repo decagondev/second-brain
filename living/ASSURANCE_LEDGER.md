@@ -354,3 +354,6 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-12-01 | LAW-44 | Tested | SB-8301, SB-8302: the stand-up and promises name roles and agents, never a person (TestTheStaffWorksAsATeamThroughARunningCell) |
 | 2026-12-01 | LAW-35 | Tested | SB-8303, SB-8306: the flow shows spaces the operator isn't a member of as counts only, and a project's lead sees an item only when they can open its source (TestTheStaffWorksAsATeamThroughARunningCell) |
 | 2026-12-01 | LAW-39 | Tested | SB-8305: a batch decided once hires only the hirings whose checklist passes (TestTheStaffWorksAsATeamThroughARunningCell) |
+| 2026-12-02 | LAW-44 | Tested | SB-8403, SB-8404: the operator's morning and promises on requests count by department and role, never a person (TestTheTeamOnOnePageThroughARunningCell) |
+| 2026-12-02 | LAW-35 | Tested | SB-8406, SB-8407: procedure steps in spaces the operator isn't a member of are counts only, and a successor's handover holds only claims they can open (TestTheTeamOnOnePageThroughARunningCell) |
+| 2026-12-02 | LAW-12 | Tested | SB-8407: a last holder who left can't be asked for a handover, and declining writes and sends nothing (TestTheTeamOnOnePageThroughARunningCell) |

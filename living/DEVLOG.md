@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W83: The Team on One Page
+
+**Wave/slice:** W83 / S83.1 and S83.2 (SB-8401 to SB-8407) · **Status:** Done
+
+**What:** The team W82 built is on people's screens: the stand-up in its holder's queue with Post the stand-up, a front door on the Questions tab that says what a request is promised, promises by role on a space's home, where work waits on the console, a project's work for its lead, and hirings with their business case, Decide the batch and a batch started from the department template. The operator's morning gains a Team part: each department's stand-up, promises near and missed by role, the longest waits and the roles with nothing to go on. A request to a role with no agent keeps the role's promise: its holders are nudged and the role above told when it is missed. The flow times each procedure step from the step before it, the review list has what was missing, each role on the chart says how ready it is, a holder picks a delegate from a list, and a new holder asks the last holder for a handover brief, which reaches them only if the last holder agrees.
+
+**Why this way:** Everything new on the server is computed by code from the items, questions, actions and hirings the cell keeps; the only stored fields are a request's promise and a handover ask. The successor's brief runs as the last holder, which `brief_handover` already allows, and is then cut to the claims the new holder can open, so no policy changed. The morning's Team part is counts by department and role (LAW-44); waits are for operators and counts only where they aren't members (LAW-35).
+
+**Learned:** The memory store refuses a second Put of a question, so changes to one go through UpdateStewardQuestion. A department template's jobs match a space's roles by their words, which is enough to prefill a batch the steward edits.
+
+**Laws:** LAW-29, LAW-32, LAW-35, LAW-37, LAW-38, LAW-39, LAW-44. Every law test is green except LAW-23, as before.
+
 ## 2026-12-02 W83 to W85 plan accepted: the team on one page, keep promises to customers, drill the company
 
 **Wave/slice:** W83 to W85 (planning) · **Status:** Accepted by the user, with every recommended decision.

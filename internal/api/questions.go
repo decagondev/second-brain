@@ -288,6 +288,15 @@ func (h Questions) review(w http.ResponseWriter, r *http.Request) {
 		h.k().out().ok(w, "", res)
 		return
 	}
+	if r.URL.Query().Get("section") == "missing" { // SB-8406: what the staff had nothing to go on, most first
+		res, err := h.Service.Missing(r.Context(), s, name)
+		if err != nil {
+			h.fail(w, err)
+			return
+		}
+		h.k().out().ok(w, "", res)
+		return
+	}
 	if r.URL.Query().Get("section") == "uncited" { // SB-2803
 		res, err := h.Service.Uncited(r.Context(), s, name, h.Reviews)
 		if err != nil {

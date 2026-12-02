@@ -108,6 +108,8 @@ type StewardQuestion struct {
 	Proposal *ProposalMeta `json:"proposal,omitempty"`
 	// Capture is the questions put to a holder leaving a role (SB-8206).
 	Capture *Capture `json:"capture,omitempty"`
+	// HandoverAsk is a new holder's request for this person's handover brief (SB-8407).
+	HandoverAsk *HandoverAsk `json:"handover_ask,omitempty"`
 	// Rule marks a company rule's notice to its owner that it blocked an agent's output
 	// (SB-7201); StandIn asks a role's holder to let its head work as them (SB-7203).
 	Rule    *RuleBlock  `json:"rule,omitempty"`
@@ -210,6 +212,9 @@ type Stewards struct {
 	// Away says whether a person's calendar shows them out of office at a moment (SB-8004);
 	// nil reads no calendar.
 	Away func(ctx context.Context, email string, at time.Time) (bool, error)
+	// HandoverBrief writes person's handover brief as s (SB-1707), for a successor whom the
+	// last holder agreed to brief (SB-8407); nil writes none.
+	HandoverBrief func(ctx context.Context, s tenancy.Scope, person string) (HandoverResponse, error)
 	// Children are a department's team spaces, by name (SB-3905); nil is a flat cell.
 	Children func(name string) []string
 	// ReviewAfter is a space's review_after_days, for its row in a roll-up; nil uses the
@@ -287,12 +292,14 @@ type AskerItem struct {
 
 // StewardItem is a question as stewards see it: never who asked.
 type StewardItem struct {
-	ID       string        `json:"id"`
-	Question string        `json:"question"`
-	At       time.Time     `json:"at"`
-	State    string        `json:"state"`
-	Reply    *StewardReply `json:"reply,omitempty"`
-	Claim    *ClaimView    `json:"claim,omitempty"`
+	// HandoverAsk is a new holder asking for this person's handover brief (SB-8407).
+	HandoverAsk *HandoverAsk  `json:"handover_ask,omitempty"`
+	ID          string        `json:"id"`
+	Question    string        `json:"question"`
+	At          time.Time     `json:"at"`
+	State       string        `json:"state"`
+	Reply       *StewardReply `json:"reply,omitempty"`
+	Claim       *ClaimView    `json:"claim,omitempty"`
 	// FromSpace is the space with no active steward it came from (SB-3102), or the space
 	// that left it open Waited working days (SB-3404).
 	FromSpace string `json:"from_space,omitempty"`
@@ -455,7 +462,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 		it := StewardItem{ID: q.ID, Question: q.Question, At: q.At, State: "open", Reply: q.Reply, FromSpace: q.FromSpace, Like: partner(q, qs), Waiting: q.Waiting}
 		if q.Thread != nil {
 			it.Thread = &ThreadView{By: q.Asker, Link: q.Thread.Link, Text: q.Thread.Text, Agent: q.Thread.Agent, Kind: q.Thread.Kind, Actions: q.Thread.Actions, Supersede: q.Thread.Supersede,
-				Versions: q.Thread.Versions, Rounds: q.Thread.Rounds, Diff: threadDiff(q.Thread), Mark: draftMark(q.Thread), Lender: q.Thread.Lender, Front: q.Thread.Front}
+				Versions: q.Thread.Versions, Rounds: q.Thread.Rounds, Diff: threadDiff(q.Thread), Mark: draftMark(q.Thread), Lender: q.Thread.Lender, Front: q.Thread.Front, Dept: q.Thread.Dept, Label: q.Thread.Label}
 			if q.Thread.Agent != "" {
 				it.Thread.Trace = q.Trace
 				it.Thread.Sections, it.Thread.Comments = DraftSections(q.Thread.Text), roundComments(q.Thread) // SB-4902
@@ -477,6 +484,7 @@ func (x Stewards) Queue(ctx context.Context, s tenancy.Scope, name string) ([]St
 		}
 		it.Draft, it.Request, it.Rhythm, it.Project, it.Issue = q.Draft, q.Request, q.Rhythm, q.Project, q.Issue
 		it.Role, it.Handover, it.Offer, it.Dates, it.Proposal = q.Role, q.Handover, q.Offer, q.Dates, q.Proposal
+		it.HandoverAsk = q.HandoverAsk
 		if it.Shared, it.SharedHidden, err = x.sharedView(ctx, s, q.Shared); err != nil {
 			return nil, err
 		}

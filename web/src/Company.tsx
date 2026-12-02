@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Fetch } from "./api";
 import { call } from "./Steward";
 import { msg, t, tn } from "./i18n";
+import { when } from "./Team";
 
 // Run the company (SB-4101 to SB-4103): a space's goals, its teams' latest updates and the
 // policies its members are asked to read, on its Start tab; and the stewards' policy list.
@@ -254,7 +255,7 @@ interface MyRequest {
   question: string;
   space: string;
   state: string;
-  request?: { category: string; due: string };
+  request?: { category: string; due: string; promised_by?: string };
 }
 
 // Ask the department (SB-4104): a request in one of the space's categories goes to its
@@ -303,6 +304,7 @@ export function Requests({ space, fetcher = fetch }: { space: string; fetcher?: 
               {r.question}{" "}
               <span className="meta">
                 · {r.request!.category} · {t("due {due}", { due: r.request!.due.slice(0, 10) })}
+                {r.request!.promised_by && ` · ${t("promised by {time}", { time: when(r.request!.promised_by) })}`}
               </span>
             </li>
           ))}

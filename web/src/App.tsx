@@ -22,6 +22,7 @@ import { DecideCard, HealthCheckCard } from "./Decide";
 import { AskRecords, ControlsCard, OperatingCard, SetupCard } from "./Prove";
 import { MyAgents, WorkCard } from "./Work";
 import { ChiefReply, MorningBrief, PlanView, type TalkReply } from "./Chief";
+import { FrontDoor, HiresCard, PromisesCard } from "./Team";
 import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
 import { SharedRoutines, SkillHint } from "./Shape";
@@ -421,6 +422,8 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <RolesCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <ProceduresCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <StaffingCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <HiresCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <PromisesCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <CalendarCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <VendorsCard space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <RisksCard space={space.replace(BRANCH, "")} fetcher={fetcher} />}
@@ -744,6 +747,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
       </div>
       <div role="tabpanel" id={`${base}-panel-questions`} aria-labelledby={`${base}-tab-questions`} hidden={tab !== "questions"}>
         {tab === "questions" && <MorningBrief fetcher={fetcher} />}
+        {tab === "questions" && <FrontDoor fetcher={fetcher} />}
         {tab === "questions" && <MyAgents fetcher={fetcher} />}
         {tab === "questions" && <DutiesCard fetcher={fetcher} />}
         {tab === "questions" && <CaptureCard fetcher={fetcher} />}

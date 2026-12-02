@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Fetch } from "./api";
 import { call } from "./Steward";
 import { t, tn } from "./i18n";
+import { RoleReadiness } from "./Team";
 
 // Who does what (SB-6701 to SB-6704): a space's roles as a chart with Ask this role, the
 // roles the person holds with the questions sent to them, and the space's procedures with
@@ -50,7 +51,7 @@ function statusText(status: string): string {
   }
 }
 
-function RoleList({ roles, onAsk, onCover, onHire }: { roles: Role[]; onAsk: (r: Role) => void; onCover: (r: Role) => void; onHire: (r: Role) => void }) {
+function RoleList({ roles, onAsk, onCover, onHire, fetcher }: { roles: Role[]; onAsk: (r: Role) => void; onCover: (r: Role) => void; onHire: (r: Role) => void; fetcher: Fetch }) {
   return (
     <ul>
       {roles.map((r) => (
@@ -62,7 +63,8 @@ function RoleList({ roles, onAsk, onCover, onHire }: { roles: Role[]; onAsk: (r:
           </span>{" "}
           <button type="button" onClick={() => onAsk(r)} aria-label={t("Ask {role}", { role: r.title })}>
             {t("Ask this role")}
-          </button>
+          </button>{" "}
+          <RoleReadiness space={r.space} role={r.name} title={r.title} fetcher={fetcher} />
           {r.agent && (
             <p className="meta" aria-label={t("The agent for {role}", { role: r.title })}>
               <span className="mark">{r.agent.mark}</span> {r.agent.name} · {statusText(r.agent.status)}
@@ -87,7 +89,7 @@ function RoleList({ roles, onAsk, onCover, onHire }: { roles: Role[]; onAsk: (r:
               ))}
             </ul>
           )}
-          {r.under && r.under.length > 0 && <RoleList roles={r.under} onAsk={onAsk} onCover={onCover} onHire={onHire} />}
+          {r.under && r.under.length > 0 && <RoleList roles={r.under} onAsk={onAsk} onCover={onCover} onHire={onHire} fetcher={fetcher} />}
         </li>
       ))}
     </ul>
@@ -139,7 +141,7 @@ export function RolesCard({ space, fetcher = fetch }: { space: string; fetcher?:
   return (
     <section aria-label={t("Who does what")} className="start">
       <h2>{t("Who does what")}</h2>
-      <RoleList roles={d.roles} onAsk={setAsking} onCover={(r) => void cover(r)} onHire={(r) => void hire(r)} />
+      <RoleList roles={d.roles} onAsk={setAsking} onCover={(r) => void cover(r)} onHire={(r) => void hire(r)} fetcher={fetcher} />
       {d.vacant > 0 && <p className="meta overdue">{tn(d.vacant, "{n} role has no holder; its work goes to the stewards.", "{n} roles have no holder; their work goes to the stewards.")}</p>}
       {d.hidden > 0 && <p className="refused">{tn(d.hidden, "{n} role is not shown because you can't open it.", "{n} roles are not shown because you can't open them.")}</p>}
       {asking && (

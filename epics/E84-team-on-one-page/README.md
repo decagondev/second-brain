@@ -25,10 +25,10 @@ Planned 2026-12-02 after W82, with the user. The concept is in [32-team-customer
 
 ## Exit gate
 
-- [ ] The stand-up, promised times, where work waits, the business case, batch hires and a project's work are on screens using built endpoints, and pass the accessibility suite
-- [ ] The operator's morning carries the team, as counts where they can't open
-- [ ] Every request carries a promise; a department is staffed from its template; a delegate is picked from a list
-- [ ] Every law test still green; no new store, service or Go module
+- [x] The stand-up, promised times, where work waits, the business case, batch hires and a project's work are on screens using built endpoints, and pass the accessibility suite
+- [x] The operator's morning carries the team, as counts where they can't open
+- [x] Every request carries a promise; a department is staffed from its template; a delegate is picked from a list
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

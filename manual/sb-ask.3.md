@@ -693,6 +693,10 @@ An ask whose normalised question (lower case, words only), space, source kinds, 
 
 `GET /v1/me/left-off` is up to 3 of the caller's own open things from the last 14 days, overdue first, then newest: `{ "items": [INBOX ITEM] }` with `kind` `question` (a question they asked that waits on a steward, SB-1704), `research` (a research plan waiting for their approval or a checkpoint, SB-4903), `action` (an action they confirmed and haven't done, whose transcript they can open now, SB-4203) or `wait` (an overdue wait they set in a space they are a member of now, SB-4504), each with its `link`. Everything is read from the stores those live in, as the caller now, so an item they can no longer open isn't shown, and nothing new is kept. A new conversation on the web starts with them, and **Not now** hides them for the day in that browser; the person's first direct message to the Slack bot each day starts with them too.
 
+### Make a request (SB-8401)
+
+The Questions tab's **Make a request** sends what you need through the front door (`POST /v1/requests`, sb-agents(7), One front door): you see the role and space it went to and, when that role promises a time, **They promise an answer within N working hours**; when more than one role does it, you choose; when none does, it goes to your own space's stewards. Your open requests show their **promised by** time. In your own queue, a stand-up drafted for you (sb-agents(7), The team on one page) has **Post the stand-up**, never for one with a confidential item, and a new holder's request for your handover brief has **Agree** and **Decline**.
+
 ### The notice to everyone (SB-3207)
 
 While an admin's notice stands (sb-admin(3), `PUT /v1/admin/notice`), the web UI shows it at the top of every screen, read from `GET /v1/notice` on load and every five minutes, and the chat apps put it as the first line of every answer, `Notice: …`. It is shown as plain text, never as a link or markup, and it is gone once its end time passes.

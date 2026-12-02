@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Fetch } from "./api";
 import { call } from "./Steward";
 import { msg, t, tn } from "./i18n";
+import { AskHandover } from "./Team";
 
 // Agents that follow the book (SB-7203 to SB-7206): a space's Work board on its home, and the
 // caller's heads with the work waiting on them, answered or accepted here.
@@ -114,6 +115,7 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
   const [acts, setActs] = useState<Act[]>([]);
   const [delegated, setDelegated] = useState<DelegatedAct[]>([]);
   const [naming, setNaming] = useState<Record<string, string>>({});
+  const [choices, setChoices] = useState<Record<string, string[]>>({});
   const [status, setStatus] = useState<string>();
   const load = () => {
     call(fetcher, "GET", "/v1/me/acts/delegated")
@@ -123,7 +125,17 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
       .then((x) => Array.isArray(x.acts) && setActs(x.acts as Act[]))
       .catch(() => undefined);
     call(fetcher, "GET", "/v1/me/agents")
-      .then((x) => Array.isArray(x.roles) && setRoles(x.roles as MyAgent[]))
+      .then((x) => {
+        if (!Array.isArray(x.roles)) return;
+        const rs = x.roles as MyAgent[];
+        setRoles(rs);
+        // SB-8407: who may be the delegate, for each role whose agent works as them.
+        for (const r of rs.filter((r) => r.working)) {
+          call(fetcher, "GET", `/v1/me/agents/${encodeURIComponent(r.space)}/${encodeURIComponent(r.role)}/delegates`)
+            .then((d) => Array.isArray(d.people) && setChoices((c) => ({ ...c, [`${r.space}/${r.role}`]: d.people as string[] })))
+            .catch(() => undefined);
+        }
+      })
       .catch(() => undefined);
     call(fetcher, "GET", "/v1/me/work")
       .then((x) => Array.isArray(x.items) && setItems(x.items as Item[]))
@@ -154,7 +166,8 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
               <button type="button" onClick={() => act(r.working ? "DELETE" : "PUT", `/v1/me/agents/${encodeURIComponent(r.space)}/${encodeURIComponent(r.role)}`)}>
                 {r.working ? t("Stop it working as me") : t("Let the agent work as me")}
               </button>
-            )}
+            )}{" "}
+            <AskHandover space={r.space} role={r.role} fetcher={fetcher} />
             {(r.working || r.delegate) && (
               <form
                 aria-label={t("Your delegate for {role}", { role: r.role })}
@@ -165,7 +178,18 @@ export function MyAgents({ fetcher = fetch }: { fetcher?: Fetch }) {
               >
                 <label>
                   {t("Who taps for you while you're away")}{" "}
-                  <input type="email" value={naming[`${r.space}/${r.role}`] ?? r.delegate ?? ""} onChange={(e) => setNaming({ ...naming, [`${r.space}/${r.role}`]: e.target.value })} />
+                  {choices[`${r.space}/${r.role}`] ? (
+                    <select value={naming[`${r.space}/${r.role}`] ?? r.delegate ?? ""} onChange={(e) => setNaming({ ...naming, [`${r.space}/${r.role}`]: e.target.value })}>
+                      <option value="">{t("Choose someone")}</option>
+                      {choices[`${r.space}/${r.role}`]!.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input type="email" value={naming[`${r.space}/${r.role}`] ?? r.delegate ?? ""} onChange={(e) => setNaming({ ...naming, [`${r.space}/${r.role}`]: e.target.value })} />
+                  )}
                 </label>{" "}
                 <button type="submit">{t("Name the delegate")}</button>
                 {r.delegate && (

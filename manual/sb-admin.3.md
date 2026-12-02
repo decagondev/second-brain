@@ -158,7 +158,7 @@ The nightly `retention` job counts the leftovers and keeps the counts, and **`GE
 
 ### The control room (SB-7306)
 
-**`GET /v1/admin/flow`**, for operators, is where work waits over the last 30 days, by space, role and where items came from, with each group's median and 90th-percentile hours and how many wait on a person; a space the operator isn't a member of is counts only (sb-agents(7), The staff works as a team; SB-8303). Anyone else gets `EPERM`.
+**`GET /v1/admin/flow`**, for operators, is where work waits over the last 30 days, by space, role and where items came from, with each group's median and 90th-percentile hours and how many wait on a person, and `steps`, each procedure step's wait from the step before it (SB-8406); a space the operator isn't a member of is counts only (sb-agents(7), The staff works as a team; SB-8303). Anyone else gets `EPERM`.
 
 **`GET /v1/admin/staffing`**, for operators, is where an agent would help next across every space (sb-agents(7), Close the loops; SB-8104): `{ "lines": [{ "space", "role", "procedures_passed", "responsibilities_with_triggers", "minutes_declared", "open_items", "suggest"?, "suggest_why"? }], "counted": [{ "space", "roles", "procedures_passed", "open_items" }], "method" }`; a space the operator isn't a member of is only counted. Anyone else gets `EPERM`.
 

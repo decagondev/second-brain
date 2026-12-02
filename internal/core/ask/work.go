@@ -459,7 +459,7 @@ func (x Stewards) TakeRequest(ctx context.Context, q StewardQuestion) (*WorkItem
 		return nil, err
 	}
 	w := x.newWork(h, FromRequest, q.ID, q.Question)
-	w.Category, w.Due = q.Request.Category, q.Request.Due.Format("2006-01-02")
+	w.Category, w.Due, w.PromisedBy = q.Request.Category, q.Request.Due.Format("2006-01-02"), q.Request.PromisedBy
 	if err := x.putWork(ctx, &w); err != nil {
 		return nil, err
 	}

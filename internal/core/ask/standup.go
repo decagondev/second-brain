@@ -124,7 +124,7 @@ func (x Stewards) Standups(ctx context.Context, now time.Time) ([]WorkNotice, er
 			continue
 		}
 		q := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: RuleAsker, Space: key, At: now.UTC(), Question: title,
-			Thread: &SavedThread{Kind: DraftStandup, Text: u.Text()}}
+			Thread: &SavedThread{Kind: DraftStandup, Text: u.Text(), Dept: name, Label: u.Label}}
 		if err := x.Store.PutStewardQuestion(ctx, q); err != nil {
 			return nil, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
 		}

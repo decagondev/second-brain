@@ -137,6 +137,8 @@ type Brief struct {
 	PastDue []BriefLine `json:"past_due"`
 	Spend   BriefSpend  `json:"spend"`
 	Hidden  int         `json:"hidden"`
+	// Team is the staff as a team (SB-8403): counts by department and role, never a person.
+	Team *BriefTeam `json:"team,omitempty"`
 }
 
 // BriefSpend is this month's spend by heads against orchestrator_usd and each head's cap.
@@ -215,6 +217,11 @@ func (l Legwork) MorningBrief(ctx context.Context, s tenancy.Scope, since time.T
 			out.PastDue = append(out.PastDue, bl)
 		}
 	}
+	team, err := l.team(ctx, s, now, items)
+	if err != nil {
+		return Brief{}, err
+	}
+	out.Team = team
 	return out, nil
 }
 

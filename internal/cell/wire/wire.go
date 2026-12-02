@@ -791,7 +791,10 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	stewards.Acts = bus
 	bus.Own, bus.Grants = ownTools(c.agentTools(stewards)), stewards.GrantHolds
 	legwork := c.legwork(m, agent, stewards)
-	legwork.Approvals = inboxApprovals(bus)   // SB-4301
+	legwork.Approvals = inboxApprovals(bus)                                                                            // SB-4301
+	stewards.HandoverBrief = func(ctx context.Context, s tenancy.Scope, person string) (ask.HandoverResponse, error) { // SB-8407
+		return agent.Handover(ctx, s, person, emails, c.relations(m), c.Policy)
+	}
 	stewards.ActionsOf = legwork.DraftActions // a decisions draft carries its action items (SB-4203)
 	for _, app := range savers {
 		app.Saver = stewards

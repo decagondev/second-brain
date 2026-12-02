@@ -21,6 +21,12 @@ type RequestMeta struct {
 	Category string    `json:"category"`
 	DueDays  int       `json:"due_days"`
 	Due      time.Time `json:"due"`
+	// PromisedBy is when its role's responsibility promised an answer (SB-8302, SB-8404):
+	// the same clock whether an agent or a person takes it. Due is never later than it.
+	// Nudged and Climbed mark the 75% nudge and the climb once missed, each sent once.
+	PromisedBy *time.Time `json:"promised_by,omitempty"`
+	Nudged     bool       `json:"nudged,omitempty"`
+	Climbed    bool       `json:"climbed,omitempty"`
 }
 
 // AddWorkingDays is the day n working days (Monday to Friday, in zone) after from, at the
@@ -101,6 +107,15 @@ func (x Stewards) RequestTo(ctx context.Context, s tenancy.Scope, name, category
 	now := x.Now().UTC()
 	sq := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: s.User(), Question: q, Space: key, At: now,
 		Request: &RequestMeta{Category: cat, DueDays: due, Due: AddWorkingDays(now, due, x.Zone)}, Shared: shared, Role: to}
+	if to != nil { // SB-8404: a role's promise is the request's clock, with or without an agent
+		if h := x.promiseHours(ctx, name, to.Name, cat); h > 0 {
+			by := AddWorkingHours(now, h, x.Zone)
+			sq.Request.PromisedBy = &by
+			if by.Before(sq.Request.Due) {
+				sq.Request.Due = by
+			}
+		}
+	}
 	if _, err := x.Audit.Write(ctx, audit.Event{Actor: s.User(), Kind: "access", Subject: sq.ID, State: "asked",
 		PayloadSHA256: hashOf(q), Reason: "request to stewards", Space: name}); err != nil {
 		return StewardQuestion{}, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)

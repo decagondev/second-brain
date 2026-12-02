@@ -670,10 +670,13 @@ export interface RequestMeta {
   category: string;
   due_days: number;
   due: string;
+  promised_by?: string; // its role's promise (SB-8302, SB-8404)
 }
 
 export interface QueueQuestion {
   id: string;
+  // A new holder asking for this person's handover brief (SB-8407).
+  handover_ask?: { space: string; role: string; for_email: string; answered?: string };
   trace?: string; // the answer it came from (SB-5507)
   question: string;
   at: string;
@@ -726,6 +729,9 @@ export interface QueueQuestion {
     changed?: string[]; // the sources a source-changed redraft was made for (SB-4905)
     // The redrafts' changes to accept or reject (SB-5202).
     suggestions?: DraftSuggestion[];
+    // A stand-up's department and label (SB-8401).
+    dept?: string;
+    label?: string;
   }; // SB-4602, SB-4606, SB-4706
   // A request waiting on another space (SB-4504).
   waiting?: { on: string; reason: string; until: string };

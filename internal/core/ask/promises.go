@@ -86,6 +86,11 @@ func (x Stewards) Promises(ctx context.Context, now time.Time) ([]WorkNotice, er
 		if err != nil {
 			return nil, fmt.Errorf("%w: work: %v", ErrUnavailable, err)
 		}
+		qs, err := x.questionPromises(ctx, name, now, items)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, qs...)
 		for _, w := range items {
 			if w.From != FromRequest || w.Role == "" || !w.Open() {
 				continue
@@ -118,6 +123,77 @@ func (x Stewards) Promises(ctx context.Context, now time.Time) ([]WorkNotice, er
 				if err := x.Work.PutWork(ctx, w); err != nil {
 					return nil, fmt.Errorf("%w: work: %v", ErrUnavailable, err)
 				}
+			}
+		}
+	}
+	return out, nil
+}
+
+// promisedQuestions are space name's requests to a role that no work item took and whose
+// role promised a time (SB-8404): they keep the same clock as an agent's items.
+func (x Stewards) promisedQuestions(ctx context.Context, name string, items []WorkItem) ([]StewardQuestion, error) {
+	taken := map[string]bool{}
+	for _, w := range items {
+		if w.From == FromRequest {
+			taken[w.Source] = true
+		}
+	}
+	queue, err := x.Store.StewardQueue(ctx, x.Agent.Tenant, SpaceKey(name))
+	if err != nil {
+		return nil, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
+	}
+	var out []StewardQuestion
+	for _, q := range queue {
+		if q.Request != nil && q.Request.PromisedBy != nil && q.Role != nil && !taken[q.ID] {
+			out = append(out, q)
+		}
+	}
+	return out, nil
+}
+
+// questionPromises nudges a promised request's role holders (or their delegates) at 75% and
+// tells the holder of the role it reports to when missed, each once (SB-8404). Nothing
+// moves the question: it stays with its role.
+func (x Stewards) questionPromises(ctx context.Context, name string, now time.Time, items []WorkItem) ([]WorkNotice, error) {
+	qs, err := x.promisedQuestions(ctx, name, items)
+	if err != nil {
+		return nil, err
+	}
+	var out []WorkNotice
+	for _, q := range qs {
+		if q.Reply != nil {
+			continue
+		}
+		r := q.Request
+		by := *r.PromisedBy
+		changed := false
+		switch {
+		case !now.Before(by) && !r.Climbed:
+			r.Climbed, changed = true, true
+			if to := x.managersOf(ctx, name, q.Role.Name); len(to) > 0 {
+				out = append(out, WorkNotice{To: to, Key: "promise-missed/" + q.ID,
+					Text: fmt.Sprintf("A request to %s in %s, \"%s\", was promised by %s and is still open. It stays with the role: nothing moves it by itself.", q.Role.Name, name, firstLine(q.Question), by.Format(time.RFC3339))})
+			}
+		case now.Sub(q.At) >= by.Sub(q.At)*3/4 && !r.Nudged:
+			r.Nudged, changed = true, true
+			holders := []string{}
+			if m, _, found, err := x.roleMeta(ctx, name, q.Role.Name); err == nil && found {
+				holders, _, _ = x.activeHolders(ctx, m.Holders)
+			}
+			if to := x.usersOf(ctx, x.withDelegates(ctx, name, q.Role.Name, holders)); len(to) > 0 {
+				out = append(out, WorkNotice{To: to, Key: "promise-near/" + q.ID,
+					Text: fmt.Sprintf("A request to %s in %s, \"%s\", is promised by %s.", q.Role.Name, name, firstLine(q.Question), by.Format(time.RFC3339))})
+			}
+		}
+		if changed {
+			nudged, climbed := r.Nudged, r.Climbed
+			if _, err := x.Store.UpdateStewardQuestion(ctx, x.Agent.Tenant, q.ID, func(u *StewardQuestion) error {
+				if u.Request != nil {
+					u.Request.Nudged, u.Request.Climbed = u.Request.Nudged || nudged, u.Request.Climbed || climbed
+				}
+				return nil
+			}); err != nil {
+				return nil, fmt.Errorf("%w: questions: %v", ErrUnavailable, err)
 			}
 		}
 	}
@@ -204,6 +280,29 @@ func (x Stewards) PromisesOf(ctx context.Context, s tenancy.Scope, name string) 
 		case w.Open() && now.Before(*w.PromisedBy):
 			l.Open++
 		case !w.Open() && !w.Updated.After(*w.PromisedBy):
+			l.Kept++
+		default:
+			l.Missed++
+		}
+	}
+	qs, err := x.promisedQuestions(ctx, name, items) // SB-8404: requests no agent took count too
+	if err != nil {
+		return PromiseList{}, err
+	}
+	for _, q := range qs {
+		if q.At.Before(from) {
+			continue
+		}
+		l := by[q.Role.Name]
+		if l == nil {
+			l = &PromiseLine{Role: q.Role.Name}
+			by[q.Role.Name] = l
+		}
+		l.Promised++
+		switch p := *q.Request.PromisedBy; {
+		case q.Reply == nil && now.Before(p):
+			l.Open++
+		case q.Reply != nil && !q.Reply.At.After(p):
 			l.Kept++
 		default:
 			l.Missed++

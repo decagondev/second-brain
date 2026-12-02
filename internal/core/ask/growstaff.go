@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"time"
 
 	"example.com/second-brain/internal/core/tenancy"
@@ -192,6 +193,89 @@ func (x Stewards) DecideBatch(ctx context.Context, s tenancy.Scope, name, batch 
 	}
 	if !found {
 		return BatchResponse{}, ErrNotFound
+	}
+	return out, nil
+}
+
+// Staff a department from its template (sb-agents(7), The team on one page; SB-8405). A
+// steward starts a batch (SB-8305) from the space's department template (SB-7106): each of
+// its roles that names no agent yet is matched by code to the template's job (SB-7501) whose
+// words share the most with the role's description and duties. The steward takes out what
+// they don't want and proposes the rest; one decision decides them, and each agent still
+// passes its own induction pack, knowledge check and probation.
+
+// TemplateBatch is GET /v1/spaces/NAME/hires/template.
+type TemplateBatch struct {
+	Space    string      `json:"space"`
+	Template string      `json:"template"`
+	Hires    []BatchHire `json:"hires"`
+	Why      []string    `json:"why"`    // for each hire, what its job does
+	Unused   []string    `json:"unused"` // the template's jobs no role matched
+	Method   string      `json:"method"`
+}
+
+// TemplateMethod is how a template batch is matched.
+const TemplateMethod = "each role naming no agent, matched to the department template's job whose words share the most with the role's description and duties; a job matches one role at most"
+
+// TemplateBatchOf is space name's batch from its template, for its stewards.
+func (x Stewards) TemplateBatchOf(ctx context.Context, s tenancy.Scope, name string) (TemplateBatch, error) {
+	if _, _, err := x.steward(ctx, s, name); err != nil {
+		return TemplateBatch{}, err
+	}
+	out := TemplateBatch{Space: name, Hires: []BatchHire{}, Why: []string{}, Unused: []string{}, Method: TemplateMethod}
+	if x.Agent.SpaceOf != nil {
+		if sp, found, err := x.Agent.SpaceOf(ctx, SpaceKey(name)); err == nil && found {
+			out.Template = sp.Template
+		}
+	}
+	var jobs []Job
+	for _, j := range JobCatalog {
+		if j.Template == out.Template && out.Template != "" {
+			jobs = append(jobs, j)
+		}
+	}
+	cand, err := x.candidates(ctx, []string{name}, RecordRole)
+	if err != nil {
+		return TemplateBatch{}, err
+	}
+	type match struct {
+		role, job string
+		score     float64
+	}
+	var ms []match
+	seen := map[string]bool{}
+	for _, r := range cand {
+		m, ok := ParseRole(r.c.Text, r.c.SourceID)
+		if !ok || m.Agent != "" || seen[m.Name] {
+			continue
+		}
+		seen[m.Name] = true
+		for _, j := range jobs {
+			if sc := wordShare(r.c.Text, j.Does); sc > 0 {
+				ms = append(ms, match{m.Name, j.Name, sc})
+			}
+		}
+	}
+	sort.Slice(ms, func(i, j int) bool {
+		if ms[i].score != ms[j].score {
+			return ms[i].score > ms[j].score
+		}
+		return ms[i].role+"/"+ms[i].job < ms[j].role+"/"+ms[j].job
+	})
+	roleUsed, jobUsed := map[string]bool{}, map[string]bool{}
+	for _, m := range ms {
+		if roleUsed[m.role] || jobUsed[m.job] || len(out.Hires) == MaxBatch {
+			continue
+		}
+		roleUsed[m.role], jobUsed[m.job] = true, true
+		j, _ := JobOf(m.job)
+		out.Hires = append(out.Hires, BatchHire{Role: m.role, Agent: m.job})
+		out.Why = append(out.Why, j.Does)
+	}
+	for _, j := range jobs {
+		if !jobUsed[j.Name] {
+			out.Unused = append(out.Unused, j.Name)
+		}
 	}
 	return out, nil
 }

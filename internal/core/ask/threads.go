@@ -74,6 +74,11 @@ type SavedThread struct {
 	// Lines are a business review's or update's lines with the documents each came from
 	// (SB-6805, SB-6806).
 	Lines []DraftLine `json:"lines,omitempty"`
+	// Dept and Label are a stand-up's department and the highest label of its items
+	// (SB-8301, SB-8401): its holder may post it to Dept's channel, never with a confidential
+	// or restricted label (LAW-32).
+	Dept  string `json:"dept,omitempty"`
+	Label string `json:"label,omitempty"`
 }
 
 // ThreadView is a saved thread on the steward screen.
@@ -115,6 +120,9 @@ type ThreadView struct {
 	// Front are the front matter lines it publishes with: a decision's (SB-7002) or a
 	// precedent's (SB-7206).
 	Front []string `json:"front,omitempty"`
+	// Dept and Label: a stand-up's department and label (SB-8401).
+	Dept  string `json:"dept,omitempty"`
+	Label string `json:"label,omitempty"`
 }
 
 // ThreadText is a thread's messages as lines EMAIL: text, at most MaxThreadMessages of them

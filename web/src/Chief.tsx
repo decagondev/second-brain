@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Fetch } from "./api";
 import { call } from "./Steward";
 import { t, tn } from "./i18n";
+import { TeamPart, type BriefTeam } from "./Team";
 
 // One orchestrator, every department (SB-7301 to SB-7306): the orchestrator's reply in the
 // ask box (@chief), a plan with Run and Stop and its report, the operator's morning, and the
@@ -102,6 +103,7 @@ interface Brief {
   blocked: BriefLine[];
   past_due: BriefLine[];
   hidden: number;
+  team?: BriefTeam;
 }
 
 export function MorningBrief({ fetcher = fetch }: { fetcher?: Fetch }) {
@@ -139,6 +141,7 @@ export function MorningBrief({ fetcher = fetch }: { fetcher?: Fetch }) {
         ))}
       </ul>
       {b.hidden > 0 && <p className="refused">{tn(b.hidden, "{n} item is not shown because you can't open its source.", "{n} items are not shown because you can't open their sources.")}</p>}
+      {b.team && <TeamPart team={b.team} />}
     </section>
   );
 }

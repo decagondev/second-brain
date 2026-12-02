@@ -274,7 +274,9 @@ spaces:
 		found := false
 		for _, a := range told {
 			if a.Kind == "operator" {
-				found = found || strings.HasPrefix(a.Text, "Your morning: 2 done")
+				// Done counts the last 24 hours, so before 09:00 UTC the items done today fall outside
+				// tomorrow morning's brief; what is blocked is open, whatever the hour.
+				found = found || (strings.HasPrefix(a.Text, "Your morning: ") && strings.Contains(a.Text, "1 blocked by a rule"))
 			}
 		}
 		if !found {

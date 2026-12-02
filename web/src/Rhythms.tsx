@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Fetch } from "./api";
 import { call } from "./Steward";
 import { t, tn } from "./i18n";
+import { ProjectWork } from "./Team";
 
 // Ways of working (SB-4801 to SB-4804): a space's rhythms in flight and its projects, on
 // the space's home. Every step is a draft in its approver's queue; nothing here publishes.
@@ -106,6 +107,7 @@ export function ProjectsCard({ space, fetcher = fetch }: { space: string; fetche
   const [items, setItems] = useState<Project[]>([]);
   const [name, setName] = useState("");
   const [members, setMembers] = useState("");
+  const [showing, setShowing] = useState<string>();
   const [status, setStatus] = useState<string>();
   const base = `/v1/spaces/${encodeURIComponent(space)}/projects`;
   async function load() {
@@ -157,7 +159,13 @@ export function ProjectsCard({ space, fetcher = fetch }: { space: string; fetche
                 <button type="button" onClick={() => void close(p.id)}>
                   {t("Close project")}
                 </button>
+              )}{" "}
+              {p.lead && (
+                <button type="button" onClick={() => setShowing(showing === p.id ? undefined : p.id)} aria-label={t("The work of {project}", { project: p.name })}>
+                  {showing === p.id ? t("Hide its work") : t("Show its work")}
+                </button>
               )}
+              {showing === p.id && <ProjectWork id={p.id} fetcher={fetcher} />}
             </li>
           ))}
         </ul>

@@ -5,6 +5,7 @@ import { t, tj, tn, msg } from "./i18n";
 import { AdminTokens } from "./AdminTokens";
 import { AdminAgents } from "./Agents";
 import { ControlRoom } from "./Chief";
+import { WhereWorkWaits } from "./Team";
 import { AdminAIUsage, AdminGuardrails, AdminSpend } from "./Company";
 
 interface Proposal {
@@ -421,6 +422,7 @@ export function AdminConsole({ fetcher = fetch }: { fetcher?: Fetch }) {
       </section>
       <AdminAgents fetcher={fetcher} />
       <ControlRoom fetcher={fetcher} />
+      <WhereWorkWaits fetcher={fetcher} />
       <AdminSpend fetcher={fetcher} />
       <AdminAIUsage fetcher={fetcher} />
       <AdminGuardrails fetcher={fetcher} />
