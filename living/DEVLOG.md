@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W84: Keep Promises to Customers
+
+**Wave/slice:** W84 / S84.1 and S84.2 (SB-8501 to SB-8507) · **Status:** Done
+
+**What:** Each day code reads a space's tickets, CRM records, mail and contracts for promises to a customer with a date, the small tier confirms each, and the owning role's holders confirm or decline it. A confirmed commitment is nudged at three quarters of its time, told to the role above once missed, and kept when its ticket closes or a holder says so; promises gain each role's commitments for the month. Each account has a page of cited lines with no score, and its owning role gets a renewal brief before the renewal, with early warnings when it goes quiet or commitments are missed. A draft meant for a customer cites only notes cleared for customers and Help Center articles anyone can read; everything else goes under Internal: don't send. What customers keep asking with nothing cleared to answer comes back each month as a draft to write, and a rising theme as an issue.
+
+**Why this way:** Finding is code first, with the small tier only to say no, so a cell with no model still finds promises. A commitment lives in the space's queue with its role, on the same clock as a promised request, because many roles that make promises have no agent. Clearing is a property of the document (a published public note marked for customers), checked by code on every cite, so LAW-45 is one pure split with a law test.
+
+**Learned:** A note's label can only be raised by its front matter, so knowledge cleared for customers lives in a space whose label is public. HubSpot record ids hold a slash, so the account route takes the rest of the path.
+
+**Laws:** LAW-45 stated and tested; LAW-09, LAW-14, LAW-15, LAW-29, LAW-35, LAW-38, LAW-39, LAW-44. Every law test is green except LAW-23, as before.
+
 ## 2026-12-02 W83: The Team on One Page
 
 **Wave/slice:** W83 / S83.1 and S83.2 (SB-8401 to SB-8407) · **Status:** Done

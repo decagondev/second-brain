@@ -732,6 +732,10 @@ export interface QueueQuestion {
     // A stand-up's department and label (SB-8401).
     dept?: string;
     label?: string;
+    // A draft meant for a customer (SB-8506): only the part before "Internal: don't send"
+    // may go to them; nothing_cleared when nothing cleared covered it.
+    customer?: boolean;
+    nothing_cleared?: boolean;
   }; // SB-4602, SB-4606, SB-4706
   // A request waiting on another space (SB-4504).
   waiting?: { on: string; reason: string; until: string };

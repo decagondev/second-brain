@@ -167,6 +167,23 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
+	found, err := x.FindCommitments(ctx, now) // SB-8501
+	if err != nil {
+		return nil, err
+	}
+	kept, err := x.Commitments(ctx, now) // SB-8502
+	if err != nil {
+		return nil, err
+	}
+	renewals, err := x.Renewals(ctx, now) // SB-8504
+	if err != nil {
+		return nil, err
+	}
+	gaps, err := x.CustomerGaps(ctx, now) // SB-8507: the month's first day
+	if err != nil {
+		return nil, err
+	}
+	promises = append(append(append(append(promises, found...), kept...), renewals...), gaps...)
 	reviews = append(append(append(append(append(append(append(reviews, duties...), probations...), stale...), changes...), missing...), standups...), promises...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert

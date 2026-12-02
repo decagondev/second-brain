@@ -1856,10 +1856,10 @@ gantt
 
 **Exit gate**
 
-- [ ] A commitment is tracked only after the owning role's holder confirms it, and is nudged, climbed and marked kept or missed with evidence
-- [ ] Each account shows its commitments, tickets, key dates and last contact as cited lines, with no score
-- [ ] Every customer-kind draft cites only cleared documents and the customer's own threads (LAW-45 green); a person sends
-- [ ] Every law test still green; no new store, service or Go module
+- [x] A commitment is tracked only after the owning role's holder confirms it, and is nudged, climbed and marked kept or missed with evidence
+- [x] Each account shows its commitments, tickets, key dates and last contact as cited lines, with no score
+- [x] Every customer-kind draft cites only cleared documents and the customer's own threads (LAW-45 green); a person sends
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

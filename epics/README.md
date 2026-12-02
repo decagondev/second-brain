@@ -88,7 +88,7 @@ summary: Epics, waves, slices and tickets.
 | W81 Proven, and What's Missing | 5 | 1 | 1 | Planned 2026-11-30 with the user (E82): Hire to start with hired agents, Out of office on a real calendar, Write tools proven on real vendors, The docs site kept current, What the staff had nothing to go on, Capture it before they leave, How ready each role is ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W82 The Staff Works as a Team | 6 | 0 | 0 | Planned 2026-11-30 with the user (E83), built: A stand-up for each department, Promised times for requests, Where work waits, A business case before a hire, Staff a new department, Staff a project ([31-close-prove-team.md](../docs/31-close-prove-team.md)) |
 | W83 The Team on One Page | 7 | 0 | 0 | Planned 2026-12-02 with the user (E84), built: The team's day on screen, Growing the staff on screen, The team on the operator's morning, A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
-| W84 Keep Promises to Customers | 0 | 0 | 7 | Planned 2026-12-02 with the user (E85): Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
+| W84 Keep Promises to Customers | 7 | 0 | 0 | Planned 2026-12-02 with the user (E85), built: Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W85 Drill the Company | 0 | 0 | 6 | Planned 2026-12-02 with the user (E86): A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1436,13 +1436,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8501](E85-promises-to-customers/SB-8501-commitments-found.md) | S84.1 | E85 | Commitments found | Open |
-| [SB-8502](E85-promises-to-customers/SB-8502-commitments-kept.md) | S84.1 | E85 | Commitments kept | Open |
-| [SB-8503](E85-promises-to-customers/SB-8503-account-glance.md) | S84.1 | E85 | The account at a glance | Open |
-| [SB-8504](E85-promises-to-customers/SB-8504-before-renewal.md) | S84.1 | E85 | Before a renewal | Open |
-| [SB-8505](E85-promises-to-customers/SB-8505-cleared-for-customers.md) | S84.2 | E85 | Cleared for customers | Open |
-| [SB-8506](E85-promises-to-customers/SB-8506-replies-from-cleared.md) | S84.2 | E85 | Replies only from what's cleared | Open |
-| [SB-8507](E85-promises-to-customers/SB-8507-customers-keep-asking.md) | S84.2 | E85 | What customers keep asking | Open |
+| [SB-8501](E85-promises-to-customers/SB-8501-commitments-found.md) | S84.1 | E85 | Commitments found | Done |
+| [SB-8502](E85-promises-to-customers/SB-8502-commitments-kept.md) | S84.1 | E85 | Commitments kept | Done |
+| [SB-8503](E85-promises-to-customers/SB-8503-account-glance.md) | S84.1 | E85 | The account at a glance | Done |
+| [SB-8504](E85-promises-to-customers/SB-8504-before-renewal.md) | S84.1 | E85 | Before a renewal | Done |
+| [SB-8505](E85-promises-to-customers/SB-8505-cleared-for-customers.md) | S84.2 | E85 | Cleared for customers | Done |
+| [SB-8506](E85-promises-to-customers/SB-8506-replies-from-cleared.md) | S84.2 | E85 | Replies only from what's cleared | Done |
+| [SB-8507](E85-promises-to-customers/SB-8507-customers-keep-asking.md) | S84.2 | E85 | What customers keep asking | Done |
 
 ### W85 Drill the Company
 

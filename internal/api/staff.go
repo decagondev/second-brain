@@ -37,6 +37,9 @@ func (h Questions) registerStaff(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/batch", h.proposeBatch)      // SB-8305
 	mux.HandleFunc("POST /v1/spaces/{name}/hires/batch/{id}/decide", h.decideBatch)
 	mux.HandleFunc("GET /v1/spaces/{name}/hires/template", h.spaceRead("template")) // SB-8405
+	mux.HandleFunc("GET /v1/spaces/{name}/commitments", h.spaceRead("commitments")) // SB-8501, SB-8502
+	mux.HandleFunc("POST /v1/spaces/{name}/commitments/{id}", h.decideCommitment)
+	mux.HandleFunc("GET /v1/accounts/{id...}", h.account)                           // SB-8503
 	mux.HandleFunc("GET /v1/me/agents/{space}/{role}/delegates", h.delegateChoices) // SB-8407
 	mux.HandleFunc("POST /v1/spaces/{name}/roles/{role}/handover", h.askHandover)
 	mux.HandleFunc("POST /v1/me/handover/{id}", h.answerHandover)
@@ -279,6 +282,32 @@ func (h Questions) delegate(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// decideCommitment confirms, declines or marks kept a commitment to a customer (SB-8501).
+func (h Questions) decideCommitment(w http.ResponseWriter, r *http.Request) {
+	serveJSON(h, w, r, "The body must be JSON with confirm, or kept.", h.fail, func(ctx context.Context, s tenancy.Scope, body ask.CommitmentDecision) (ask.CommitmentView, error) {
+		return h.Service.DecideCommitment(ctx, s, r.PathValue("name"), r.PathValue("id"), body)
+	})
+}
+
+// account is one customer account at a glance, in the space ?space= names (SB-8503).
+func (h Questions) account(w http.ResponseWriter, r *http.Request) {
+	s, ok := h.k().scope(w, r)
+	if !ok {
+		return
+	}
+	space := r.URL.Query().Get("space")
+	if space == "" {
+		h.k().out().fail(w, "", errs.New(errs.EINVAL, "Name the account's space: ?space=NAME."))
+		return
+	}
+	out, err := h.Service.AccountOf(r.Context(), s, space, r.PathValue("id"))
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	h.k().out().ok(w, "", out)
+}
+
 // delegateChoices are who the caller may name as their role's delegate (SB-8407).
 func (h Questions) delegateChoices(w http.ResponseWriter, r *http.Request) {
 	s, ok := h.k().scope(w, r)
@@ -412,6 +441,8 @@ func (h Questions) spaceRead(what string) http.HandlerFunc {
 			out, err = h.Service.Missing(r.Context(), s, r.PathValue("name"))
 		case "promises":
 			out, err = h.Service.PromisesOf(r.Context(), s, r.PathValue("name"))
+		case "commitments":
+			out, err = h.Service.CommitmentsOf(r.Context(), s, r.PathValue("name"))
 		case "template":
 			out, err = h.Service.TemplateBatchOf(r.Context(), s, r.PathValue("name"))
 		default:

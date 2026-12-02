@@ -110,6 +110,8 @@ type StewardQuestion struct {
 	Capture *Capture `json:"capture,omitempty"`
 	// HandoverAsk is a new holder's request for this person's handover brief (SB-8407).
 	HandoverAsk *HandoverAsk `json:"handover_ask,omitempty"`
+	// Commitment is a promise to a customer found in a document (SB-8501), with its role.
+	Commitment *Commitment `json:"commitment,omitempty"`
 	// Rule marks a company rule's notice to its owner that it blocked an agent's output
 	// (SB-7201); StandIn asks a role's holder to let its head work as them (SB-7203).
 	Rule    *RuleBlock  `json:"rule,omitempty"`
@@ -215,6 +217,8 @@ type Stewards struct {
 	// HandoverBrief writes person's handover brief as s (SB-1707), for a successor whom the
 	// last holder agreed to brief (SB-8407); nil writes none.
 	HandoverBrief func(ctx context.Context, s tenancy.Scope, person string) (HandoverResponse, error)
+	// RenewalDays is a space's renewal_days (SB-8504); nil or 0 is 90.
+	RenewalDays func(name string) int
 	// Children are a department's team spaces, by name (SB-3905); nil is a flat cell.
 	Children func(name string) []string
 	// ReviewAfter is a space's review_after_days, for its row in a roll-up; nil uses the

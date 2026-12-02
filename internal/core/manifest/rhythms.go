@@ -201,6 +201,11 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "standup": // SB-8301
 		s.Standup = c.boolOf(v, f)
 		return
+	case "renewal_days": // SB-8504
+		if s.RenewalDays = c.intIn(v, f, 7, MaxRenewalDays); s.RenewalDays == DefaultRenewalDays {
+			s.RenewalDays = 0 // one form for the default, so Format reads back the same
+		}
+		return
 	case "max_working": // SB-7507
 		if s.MaxWorking = c.intIn(v, f, 1, MaxMaxWorking); s.MaxWorking == DefaultMaxWorking {
 			s.MaxWorking = 0 // one form for the default, so Format reads back the same
@@ -266,6 +271,9 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.Standup != nil { // SB-8301
 		out += fmt.Sprintf("    standup: %t%s", *sp.Standup, nl)
+	}
+	if sp.RenewalDays != 0 { // SB-8504
+		out += fmt.Sprintf("    renewal_days: %d%s", sp.RenewalDays, nl)
 	}
 	if sp.MaxWorking != 0 { // SB-7507
 		out += fmt.Sprintf("    max_working: %d%s", sp.MaxWorking, nl)
@@ -423,6 +431,13 @@ func (c *checker) contractFolders(v *node, f string) []string {
 	}
 	return out
 }
+
+// DefaultRenewalDays and MaxRenewalDays bound a space's renewal_days (SB-8504): how many
+// days before an account's renewal its owning role gets the renewal brief.
+const (
+	DefaultRenewalDays = 90
+	MaxRenewalDays     = 365
+)
 
 // DefaultMaxWorking and MaxMaxWorking bound a space's max_working (SB-7507).
 const (

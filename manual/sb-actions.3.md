@@ -105,6 +105,11 @@ On approval, the executor runs the action. Poll `GET /v1/actions/{id}` or subscr
 
 `Drafted`, `PendingApproval`, `Approved`, `Rejected`, `Expired`, `Executing`, `Ran`, `DidNotRun`. See [sb-approvals(7)](sb-approvals.7.md).
 
+
+### Replies to customers (SB-8506)
+
+No grant covers a reply to a customer: a support or mail reply drafted for a customer is sent by a person, and its text cites only what is cleared for customers (LAW-45).
+
 ## ERRORS
 
 | Code | When |

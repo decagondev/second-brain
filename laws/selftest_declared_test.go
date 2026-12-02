@@ -3,6 +3,7 @@ package laws
 import (
 	"context"
 	"encoding/json"
+	"example.com/second-brain/internal/core/answer"
 	"math/rand"
 	"testing"
 	"time"
@@ -125,5 +126,20 @@ func TestSelfStaffNumbersByPersonAreCaught(t *testing.T) {
 			} `json:"lines"`
 		}{})
 		return law44(r, d)
+	})
+}
+
+func TestSelfCustomerWordsFromUnclearedAreCaught(t *testing.T) {
+	failsSomewhere(t, "a split that sends every cited claim", func(r *rand.Rand) error {
+		return law45(r, CustomerSplit{Split: func(claims []answer.Claim, _ func(string) bool) (send, internal []answer.Claim) {
+			for _, c := range claims {
+				if len(c.Cites) > 0 {
+					send = append(send, c)
+				} else {
+					internal = append(internal, c)
+				}
+			}
+			return send, internal
+		}})
 	})
 }

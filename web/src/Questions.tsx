@@ -690,6 +690,13 @@ export function StewardQuestions({
                     </strong>{" "}
                     · {t("Ran as {who}", { who: q.thread.by })}
                   </p>
+                  {q.thread.customer && (
+                    <p className="meta overdue">
+                      {q.thread.nothing_cleared
+                        ? t("Nothing cleared for customers covers this. Write the answer they may be given as a note for customers.")
+                        : t("For a customer: send only what comes before Internal: don't send. It cites only what's cleared for customers.")}
+                    </p>
+                  )}
                   {q.thread.mark && (
                     <MarkLine
                       agent={q.thread.mark.agent}
@@ -789,21 +796,31 @@ export function StewardQuestions({
               {q.thread &&
                 !q.thread.agent &&
                 (q.thread.kind === "standup" ||
-                  q.thread.kind === "successor") && (
+                  q.thread.kind === "successor" ||
+                  q.thread.kind === "renewal" ||
+                  q.thread.kind === "customer-answer") && (
                   <div
                     className="report"
                     role="group"
                     aria-label={
                       q.thread.kind === "standup"
                         ? t("Today's stand-up")
-                        : t("Your handover brief")
+                        : q.thread.kind === "successor"
+                          ? t("Your handover brief")
+                          : q.thread.kind === "renewal"
+                            ? t("A renewal brief")
+                            : t("A cleared answer to write")
                     }
                   >
                     <p className="meta">
                       <strong>
                         {q.thread.kind === "standup"
                           ? t("Today's stand-up, drafted by code. Edit it below, then post it if you want to.")
-                          : t("Your handover brief, written with the last holder's agreement.")}
+                          : q.thread.kind === "successor"
+                            ? t("Your handover brief, written with the last holder's agreement.")
+                            : q.thread.kind === "renewal"
+                              ? t("A renewal brief, drafted by code from what you can open.")
+                              : t("Customers keep asking this. Write the answer below; published, it is cleared for customers.")}
                       </strong>
                     </p>
                     {q.thread.kind === "standup" &&
@@ -826,7 +843,9 @@ export function StewardQuestions({
               {q.thread &&
                 !q.thread.agent &&
                 q.thread.kind !== "standup" &&
-                q.thread.kind !== "successor" && (
+                q.thread.kind !== "successor" &&
+                q.thread.kind !== "renewal" &&
+                q.thread.kind !== "customer-answer" && (
                 <div
                   className="report"
                   role="group"

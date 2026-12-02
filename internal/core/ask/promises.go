@@ -248,6 +248,8 @@ type PromiseList struct {
 	Space string        `json:"space"`
 	Month string        `json:"month"`
 	Lines []PromiseLine `json:"lines"`
+	// Commitments are this month's commitments to customers by role (SB-8502).
+	Commitments []CommitmentLine `json:"commitments"`
 }
 
 // PromisesOf is space name's promises this month, by role, for its stewards.
@@ -310,6 +312,9 @@ func (x Stewards) PromisesOf(ctx context.Context, s tenancy.Scope, name string) 
 	}
 	for _, l := range by {
 		out.Lines = append(out.Lines, *l)
+	}
+	if out.Commitments, err = x.CommitmentLines(ctx, name, from, from.AddDate(0, 1, 0)); err != nil {
+		return PromiseList{}, err
 	}
 	sort.Slice(out.Lines, func(i, j int) bool { return strings.Compare(out.Lines[i].Role, out.Lines[j].Role) < 0 })
 	return out, nil

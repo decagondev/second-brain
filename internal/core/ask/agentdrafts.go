@@ -2,6 +2,7 @@ package ask
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"unicode/utf8"
@@ -81,8 +82,18 @@ func (x Stewards) AgentDraftFor(ctx context.Context, s tenancy.Scope, kind, titl
 		return StewardQuestion{}, err
 	}
 	resp, text, err := x.draftAnswer(ctx, s, kind, req)
+	own, customer := customerOf(ctx)
+	if customer && errors.Is(err, ErrInvalid) { // SB-8506: nothing cited still asks for a cleared answer
+		resp, err = Response{}, nil
+	}
 	if err != nil {
 		return StewardQuestion{}, err
+	}
+	nothing := false
+	if customer { // SB-8506, LAW-45: only cleared knowledge reaches the customer's text
+		if text, nothing, err = x.Agent.customerText(ctx, resp.Answer.Claims, own); err != nil {
+			return StewardQuestion{}, err
+		}
 	}
 	// SB-7201, LAW-40: the space's rules, checked by code before the draft is queued.
 	if _, err := x.Guard(ctx, strings.TrimPrefix(s.Space(), "spc_"), Output{Agent: agent, Head: headRun(ctx), Text: text, Label: resp.Label}); err != nil {
@@ -91,7 +102,7 @@ func (x Stewards) AgentDraftFor(ctx context.Context, s tenancy.Scope, kind, titl
 	title = firstLine(title)
 	sq := StewardQuestion{ID: x.NewID("qs_"), Tenant: x.Agent.Tenant, Asker: s.User(), Question: title, Space: s.Space(),
 		Trace: resp.Trace, At: x.Now().UTC(), Thread: &SavedThread{Text: text, Agent: agent, Kind: kind, Release: resp.Release,
-			Asked: req.Question, AskDocs: req.Documents, Sources: draftSources(resp)}} // SB-4602: what a redraft asks again
+			Asked: req.Question, AskDocs: req.Documents, Sources: draftSources(resp), Customer: customer, NothingCleared: nothing}} // SB-4602: what a redraft asks again
 	if kind == DraftDecisions && len(req.Documents) == 1 { // SB-4203: the meeting's action items, for this steward
 		sq.Thread.Doc = req.Documents[0]
 		sq.Thread.Supersede = supersedeSuggestions(resp.Answer.Claims, req.Documents[0]) // SB-4505

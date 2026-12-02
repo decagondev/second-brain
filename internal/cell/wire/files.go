@@ -126,7 +126,7 @@ func (c *Cell) supportEvents(ctx context.Context) error {
 			key := "#" + strconv.FormatInt(t.ID, 10)
 			text := "Ticket " + key + ": " + t.Subject + "\n\n" + t.Description
 			req := ask.Request{Question: ask.RequestQuestion(t.Subject), File: &ask.FileUpload{Name: "ticket.txt", Data: []byte(text)}}
-			if _, err := c.runDraft(ctx, ask.SpaceKey(name), ask.DraftServiceRequest, "Ticket: "+key+" "+t.Subject, req, false, ""); err != nil {
+			if _, err := c.runDraft(ask.WithCustomer(ctx), ask.SpaceKey(name), ask.DraftServiceRequest, "Ticket: "+key+" "+t.Subject, req, false, ""); err != nil {
 				return err
 			}
 			if t.Created.After(newest) {

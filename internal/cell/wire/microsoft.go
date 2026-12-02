@@ -107,7 +107,7 @@ func (c *Cell) mailEvents(ctx context.Context) error {
 		}
 		for _, ml := range mails {
 			req := ask.Request{Question: ask.MailQuestion(ml.Subject), File: &ask.FileUpload{Name: "message.txt", Data: mailText(ml)}}
-			if _, err := c.runDraft(ctx, ask.SpaceKey(name), ask.DraftMail, "Mail: "+ml.Subject, req, false, ""); err != nil {
+			if _, err := c.runDraft(ask.WithCustomer(ctx), ask.SpaceKey(name), ask.DraftMail, "Mail: "+ml.Subject, req, false, ""); err != nil {
 				return err
 			}
 		}

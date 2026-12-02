@@ -79,6 +79,11 @@ type SavedThread struct {
 	// or restricted label (LAW-32).
 	Dept  string `json:"dept,omitempty"`
 	Label string `json:"label,omitempty"`
+	// Customer marks a draft meant for a customer (SB-8506, LAW-45): its text cites only
+	// cleared knowledge, the rest under InternalHeading; NothingCleared that nothing cleared
+	// covered it.
+	Customer       bool `json:"customer,omitempty"`
+	NothingCleared bool `json:"nothing_cleared,omitempty"`
 }
 
 // ThreadView is a saved thread on the steward screen.

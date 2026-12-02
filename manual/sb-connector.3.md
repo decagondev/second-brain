@@ -93,6 +93,11 @@ Each is an adapter over the vendor's REST API with the standard library, read-on
 
 A page with no sitemap `lastmod` is read once, and again with `sb index refresh`. A wiki page, which GitLab dates nowhere, gets a new version whenever its text changes.
 
+
+### Promises in what connectors bring (SB-8501)
+
+Tickets, CRM records, mail and contracts are read for promises to customers with a date (sb-agents(7), Keep promises to customers); nothing is written back, and a sentence is shown only to someone who can open its document.
+
 ## ERRORS
 
 | Error | Meaning |
