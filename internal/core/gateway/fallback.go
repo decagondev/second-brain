@@ -32,10 +32,11 @@ type Fallback struct {
 	// Switched is told when calls move to the fallback and when they move back.
 	Switched func(on bool)
 
-	mu       sync.Mutex
-	failures []time.Time
-	until    time.Time
-	down     bool
+	mu        sync.Mutex
+	failures  []time.Time
+	until     time.Time
+	down      bool
+	failovers int // calls a fallback answered after the one before it failed (SB-9106)
 }
 
 // NewFallback is a fallback ready to use.
@@ -104,7 +105,8 @@ func (f *Fallback) Complete(ctx context.Context, req ports.ModelRequest) (ports.
 		if f.Secondary == nil {
 			return ports.ModelResponse{}, ErrUnavailable
 		}
-		return f.Secondary.Complete(ctx, req)
+		// SB-9106: the first fallback is what's forced; a chain behind it runs as usual.
+		return f.Secondary.Complete(context.WithValue(ctx, forceKey{}, false), req)
 	}
 	now := f.now()
 	f.mu.Lock()
@@ -126,7 +128,14 @@ func (f *Fallback) Complete(ctx context.Context, req ports.ModelRequest) (ports.
 		f.settle(true)
 		return resp, err
 	}
-	return f.second(ctx, req)
+	noteFailover(ctx, err) // SB-9106: the trace says why
+	resp, err = f.second(ctx, req)
+	if err == nil {
+		f.mu.Lock()
+		f.failovers++
+		f.mu.Unlock()
+	}
+	return resp, err
 }
 
 func (f *Fallback) second(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, error) {
@@ -183,6 +192,13 @@ type State struct {
 	Busy map[string]BusyCounts `json:"busy,omitempty"`
 	// Regions is each provider's region and whether it may be called (SB-5705).
 	Regions []Region `json:"regions,omitempty"`
+	// Failovers counts each hop along the fallbacks that ended in an answer: main down and
+	// the first fallback ungated is two (SB-9106).
+	Failovers int `json:"failovers,omitempty"`
+	// Ungated are the routes whose model hasn't passed this cell's gate, and Fix what does it
+	// (LAW-49 proposed; SB-9107).
+	Ungated []string `json:"ungated,omitempty"`
+	Fix     string   `json:"fix,omitempty"`
 }
 
 // Region is one provider the cell may call, by tier (main, small, deep, fallback, embed):
@@ -200,8 +216,13 @@ func (f *Fallback) State() State {
 	now := f.now()
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	st := State{Gated: f.Secondary != nil && f.Gated != nil && f.Gated(), Down: f.down}
-	if g, ok := f.Primary.(Gateway); ok {
+	st := State{Gated: f.Secondary != nil && f.Gated != nil && f.Gated(), Down: f.down, Failovers: f.failovers}
+	if inner, ok := f.Secondary.(*Fallback); ok { // SB-9106: a chain's failovers add up
+		f.mu.Unlock()
+		st.Failovers += inner.State().Failovers
+		f.mu.Lock()
+	}
+	if g, ok := gatewayOf(f.Primary); ok {
 		st.Busy = g.Busy.Counts()
 	}
 	if now.Before(f.until) {

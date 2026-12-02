@@ -26,9 +26,9 @@ Planned 2026-12-02 after W89, with the user. The concept is in [34-any-model-loc
 ## Exit gate
 
 - [ ] `make local` reaches ready on WSL with Windows Ollama and answers a seeded question with a cite; a second run changes nothing
-- [ ] Every doctor failure names a fix that exists in docs/runbooks/local.md, and CI runs every `run` block of the runbook
-- [ ] Offline mode makes no connection beyond loopback and the Ollama host
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every doctor failure names a fix that exists in docs/runbooks/local.md, and CI runs every `run` block of the runbook
+- [x] Offline mode makes no connection beyond loopback and the Ollama host
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

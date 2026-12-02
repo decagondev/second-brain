@@ -12,6 +12,7 @@ import (
 	"example.com/second-brain/internal/adapters/model/openaicompat"
 	"example.com/second-brain/internal/adapters/model/openrouter"
 	"example.com/second-brain/internal/core/ports"
+	"example.com/second-brain/internal/core/providers"
 )
 
 const key = "sk-test-model-key"
@@ -102,5 +103,57 @@ func TestAnthropicShape(t *testing.T) {
 	}
 	if f.Headers()[0].Get("anthropic-version") != anthropic.Version {
 		t.Error("anthropic-version header missing")
+	}
+}
+
+// SB-9101: every provider in the registry passes the contract with its own settings (auth
+// header, extra fields, thinking off) against the recorded fake.
+func TestRegistryProvidersPassTheContract(t *testing.T) {
+	reply := `{"claims":[{"text":"ok","cites":["C1"]}]}`
+	for _, p := range providers.All() {
+		t.Run(p.Name, func(t *testing.T) {
+			k := key
+			if p.Keyless {
+				k = ""
+			}
+			f := modeltest.New(k, reply)
+			defer f.Close()
+			kf := func(context.Context) (string, error) { return k, nil }
+			var m ports.Model
+			switch p.Wire {
+			case providers.WireAnthropic:
+				m = anthropic.Client{BaseURL: f.URL, Key: kf}
+			case providers.WireOpenAI:
+				q := ""
+				if p.APIVersion {
+					q = "api-version=2024-10-21"
+				}
+				m = openaicompat.Client{BaseURL: f.URL, Key: kf, AuthHeader: p.AuthHeader, Query: q, Extra: p.Extra, Headers: p.Headers, ThinkingOff: p.ThinkingOff}
+			default:
+				t.Fatalf("no adapter for wire %q", p.Wire)
+			}
+			resp, err := m.Complete(context.Background(), ports.ModelRequest{Model: "m-1", System: "s", Messages: []ports.Message{{Role: "user", Content: "q"}}, JSON: p.JSON})
+			if err != nil || resp.Text != reply {
+				t.Fatalf("%q %v", resp.Text, err)
+			}
+			if p.Base == "" && p.Name != "azure-openai" && p.Name != "openaicompat" {
+				t.Error("no default base")
+			}
+			if !p.Keyless && p.KeyEnv == "" {
+				t.Error("a provider that needs a key names no variable")
+			}
+		})
+	}
+}
+
+// SB-9104: Anthropic's thinking blocks never reach the answer.
+func TestAnthropicThinkingDropped(t *testing.T) {
+	f := modeltest.New(key, "ok")
+	defer f.Close()
+	f.Think("anthropic", "SECRET-REASONING")
+	m := anthropic.Client{BaseURL: f.URL, Key: func(context.Context) (string, error) { return key, nil }}
+	resp, err := m.Complete(context.Background(), ports.ModelRequest{Model: "m", Messages: []ports.Message{{Role: "user", Content: "hi"}}})
+	if err != nil || resp.Text != "ok" {
+		t.Fatalf("%q %v", resp.Text, err)
 	}
 }

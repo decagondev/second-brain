@@ -36,7 +36,11 @@ def support(claim, cited_text):
 
 
 def claim_support(c):
-    """A claim's support: its own `support` if given (judge or mock), else lexical."""
+    """A claim's support: its own `support` if given (judge or mock), else lexical. A claim
+    written in another language than its source (`translated`, BUG-0041) can't share its
+    words, so only its numbers are checked: one the source doesn't say is still 0."""
     if "support" in c:
         return float(c["support"])
+    if c.get("translated"):
+        return 0.0 if _numbers(c.get("text", "")) - _numbers(c.get("cited_text", "")) else 1.0
     return support(c.get("text", ""), c.get("cited_text", ""))

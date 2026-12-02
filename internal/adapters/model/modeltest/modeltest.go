@@ -23,7 +23,16 @@ type Fake struct {
 	reply     string // the assistant's text
 	limitNext int    // answer 429 to this many requests first
 	fail      bool
+	think     string // how answers carry reasoning (SB-9104): see Think
+	thought   string
 }
+
+// Think makes every answer carry reasoning text (SB-9104), as thinking models do: form
+// "reasoning" (a reasoning field, as Ollama and OpenRouter send), "reasoning_content"
+// (DeepSeek's), "tags" (<think>...</think> before the content) or "anthropic" (a thinking
+// block). Form "starve" spends the whole budget thinking, returning empty content that
+// stopped on length, unless the request turns thinking off with reasoning_effort none.
+func (f *Fake) Think(form, text string) { f.mu.Lock(); f.think, f.thought = form, text; f.mu.Unlock() }
 
 // New starts a fake that answers reply to every completion.
 func New(key, reply string) *Fake {
@@ -76,13 +85,16 @@ func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 	if limited {
 		f.limitNext--
 	}
-	reply := f.reply
+	reply, think, thought := f.reply, f.think, f.thought
 	f.mu.Unlock()
 
 	anthropic := strings.HasSuffix(r.URL.Path, "/v1/messages")
 	key := r.Header.Get("x-api-key")
 	if !anthropic {
 		key = strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if k := r.Header.Get("api-key"); k != "" && key == "" { // Azure OpenAI (SB-9101)
+			key = k
+		}
 	}
 	switch {
 	case r.Method != http.MethodPost:
@@ -112,16 +124,31 @@ func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 	out := len(reply) / 4
 	w.Header().Set("Content-Type", "application/json")
 	if anthropic {
+		content := []map[string]any{{"type": "text", "text": reply}}
+		if think == "anthropic" {
+			content = append([]map[string]any{{"type": "thinking", "thinking": thought, "signature": "sig"}}, content...)
+		}
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"id": "msg_fake", "type": "message", "role": "assistant",
-			"content": []map[string]any{{"type": "text", "text": reply}},
+			"content": content,
 			"usage":   map[string]int{"input_tokens": in, "output_tokens": out},
 		})
 		return
 	}
+	msg, finish := map[string]string{"role": "assistant", "content": reply}, "stop"
+	switch think {
+	case "reasoning", "reasoning_content":
+		msg[think] = thought
+	case "tags":
+		msg["content"] = "<think>" + thought + "</think>\n" + reply
+	case "starve":
+		if !strings.Contains(string(body), `"reasoning_effort":"none"`) {
+			msg["content"], msg["reasoning"], finish = "", thought, "length"
+		}
+	}
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"id": "chatcmpl-fake", "object": "chat.completion",
-		"choices": []map[string]any{{"index": 0, "message": map[string]string{"role": "assistant", "content": reply}, "finish_reason": "stop"}},
+		"choices": []map[string]any{{"index": 0, "message": msg, "finish_reason": finish}},
 		"usage":   map[string]int{"prompt_tokens": in, "completion_tokens": out, "total_tokens": in + out},
 	})
 }

@@ -59,6 +59,23 @@ jobs:
         with: { go-version: "1.24" }
       - run: make integration
         env: { SB_TEST_POSTGRES_DSN: "postgres://postgres:sb@localhost:5432/sb_test?sslmode=disable" }
+  local:                  # SB-9204: every run block of docs/runbooks/local.md, in order, against a recorded Ollama
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_PASSWORD: sb, POSTGRES_DB: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get install -y postgresql-client
+      - run: python3 tools/check/runbook_run.py --exec
+        env: { GOTOOLCHAIN: local, PGPASSWORD: sb, SB_LOCAL_DSN: "postgres://postgres:sb@localhost:5432/sb_local?sslmode=disable" }
   selfhost:               # SB-1601 to SB-1606: the images, and a self-hosted cell checked from outside
     runs-on: ubuntu-latest
     steps:

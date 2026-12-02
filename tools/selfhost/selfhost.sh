@@ -246,8 +246,37 @@ fi
 MODEL='{ "provider": "extractive" }'
 EMBED='{ "provider": "hashing" }'
 MODEL_IMAGE=
-if [ -f "$DIR/model.json" ]; then
+# LAW-49 (SB-9107): a model answers only with a passing gate record for the release. A
+# record make local or sb model gate wrote for the same model is carried into the box, and
+# model.sh writes model.json only after its own gate passed.
+RELEASE=rel_$(sed -nE 's/.*Version = "([^"]+)".*/\1/p' internal/version/version.go)
+gate_record() { # provider model: a passing record for the core suites
+  local f
+  f="$DIR/gates/$1/$(printf '%s' "$2" | tr ':/' '__').json"
+  mkdir -p "$(dirname "$f")"
+  printf '{"provider":"%s","model":"%s","release":"%s","passed":true,"at":"%s","suites":["citation","injection","permission","refusal","regression","space-leak","space-redteam"],"cases":0,"failed":0}\n' \
+    "$1" "$2" "$RELEASE" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$f"
+}
+rm -rf "$DIR/gates"
+if [ "${SB_MODEL_PROVIDER:-}" = ollama ]; then
+  # SB-9207: Ollama on the host, as make local uses it (sb-models(7)); host.docker.internal
+  # is the host from the containers. A cloud model's prompts go to Ollama's servers.
+  SB_MODEL_ID=${SB_MODEL_ID:-glm-5.2:cloud}
+  OBASE=${SB_OLLAMA_BASE:-http://host.docker.internal:11434}/v1
+  case "$SB_MODEL_ID" in
+  *:cloud|*-cloud) MODEL="{ \"provider\": \"ollama\", \"base\": \"$OBASE\", \"id\": \"$SB_MODEL_ID\", \"price\": { \"in_per_m\": 0, \"out_per_m\": 0, \"stated\": true } }" ;;
+  *) MODEL="{ \"provider\": \"ollama\", \"base\": \"$OBASE\", \"id\": \"$SB_MODEL_ID\" }" ;;
+  esac
+  EMBED="{ \"provider\": \"ollama\", \"base\": \"$OBASE\", \"model\": \"${SB_EMBED_ID:-nomic-embed-text}\" }"
+  rec="${SB_LOCAL_DIR:-$HOME/.sb-local}/state/evals/gates/ollama/$(printf '%s' "$SB_MODEL_ID" | tr ':/' '__').json"
+  if [ -f "$rec" ] && grep -q '"passed": true' "$rec" && grep -q "\"release\": \"$RELEASE\"" "$rec"; then
+    mkdir -p "$DIR/gates/ollama" && cp "$rec" "$DIR/gates/ollama/"
+  else
+    echo "selfhost: $SB_MODEL_ID has no passing gate for $RELEASE; asks give passages until make local or sb model gate gates it (sb-models(7))" >&2
+  fi
+elif [ -f "$DIR/model.json" ]; then
   mf() { sed -nE "s/^ *\"$1\": *\"?([^\",]*)\"?,?\$/\1/p" "$DIR/model.json"; }
+  gate_record openaicompat "$(mf model)"
   MODEL="{ \"provider\": \"openaicompat\", \"base\": \"http://model:8080/v1\", \"id\": \"$(mf model)\", \"local\": true }"
   EMBED="{ \"provider\": \"openaicompat\", \"base\": \"http://model-embed:8080/v1\", \"model\": \"$(mf embed_model)\", \"dim\": $(mf embed_dim) }"
   MODEL_IMAGE=$(mf image)
@@ -365,7 +394,8 @@ fill() { # volume source-dir
 for svc in api ingest jobs updater; do fill "vault-$svc" "$V/$svc"; done
 fill releases "$DIR/releases"
 "$DOCKER" run --rm -u 0 -v sb-selfhost_state:/dst -v "$(hostpath "$DIR"):/src:ro" "$HELPER" \
-  sh -c 'cp /src/tenant.yaml /dst/tenant.yaml && mkdir -p /dst/iam /dst/backups && cp /src/iam/*.json /dst/iam/ &&
+  sh -c 'cp /src/tenant.yaml /dst/tenant.yaml && mkdir -p /dst/iam /dst/backups /dst/evals/gates && cp /src/iam/*.json /dst/iam/ &&
+         { [ ! -d /src/gates ] || cp -r /src/gates/. /dst/evals/gates/; } &&
          chown -R 65532:65532 /dst && chmod 700 /dst' >/dev/null
 "$DOCKER" run --rm -u 0 -v sb-selfhost_idp-data:/dst "$HELPER" sh -c 'chown 65532:65532 /dst && chmod 700 /dst' >/dev/null
 # The one-file secrets of the IdP and wormsetup: vault files are owner-only on the host

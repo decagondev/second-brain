@@ -45,6 +45,7 @@ LAW-45 customer words come only from knowledge cleared for customers
 LAW-46 a drill never leaves its sandbox
 LAW-47 an agent speaks to a customer only under a signed grant, from cleared knowledge, with a person one click away
 LAW-48 no agent moves money
+LAW-49 a model serves only what it passed, and off the machine is never local
 ```
 
 ## DESCRIPTION
@@ -351,6 +352,12 @@ What a customer reads from the cell comes from knowledge cleared for customers (
 No tool an agent can call pays, transfers, refunds, charges, approves or rejects a bill, issues a credit or changes a bank or payee detail. Such a tool is never in the release's registry; a company's MCP tool that declares the effect `money`, or whose name says it does one of them, is refused at the cell's configuration, left out of the tool bus, never proposed and never granted. The staff reads the ledger, checks, explains and drafts; a person moves money, in the ledger itself.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW48_NoAgentMovesMoney`: random tools named with words that move money and words that don't, with random declared effects, through the real check and grant check, and the registry walked; SB-8807) · Selftest (`TestSelfMoneyToolsAreCaught`: a check that ignores declared effects, or reads only them, goes red) · Cell (`TestRunTheMoneyThroughARunningCell`, `TestAToolThatMovesMoneyIsNeverDeclared`).
+
+### LAW-49: A model serves only what it passed, and off the machine is never local {#law-49}
+
+A model answers on a route only while the cell holds a record that it passed the eval gate's core suites (permission, citation, injection, refusal, regression, space leaks and red-team) on this cell, for the release the cell runs (`state/evals/gates/`, written by `sb model gate`; sb-models(7), The gate). A model without one is unavailable: the call falls back to a gated model or the ask shows passages, and health names the fix. The extractive model is gated by every release's own evals; a fallback still waits for its own gate. A model that runs anywhere but the cell's own machine, a hosted API or an Ollama cloud model reached through the local Ollama, is never counted as on it: it is priced or stated, checked against `model.region`, and shown as off the machine, however the configuration marks it.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW49_AModelServesOnlyWhatItPassed`: random providers, models and gate records through the real gate check and gated model, and every registry provider through the real place check; SB-9103, SB-9107) · Selftest (`TestSelfUngatedModelsAreCaught`: a gate that ignores the release, or a place check that believes the local mark, goes red) · Cell (`TestTiersAndFailoverThroughARunningCell`, `TestOllamaModelNotPulled`).
 
 ### External review (SB-612)
 

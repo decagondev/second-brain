@@ -10,7 +10,7 @@ summary: "Every job uses the main model or a fixed tier, whether or not it's the
 | Epic | [E93 Choose and Watch Models](README.md) |
 | Wave / slice | W92 / S92.1 |
 | Stories | US-93.1 |
-| Manual | [`sb-cell(5)`](../../manual/sb-cell.5.md), `sb-models(7)` (new), [`sb-admin(3)`](../../manual/sb-admin.3.md) |
+| Manual | [`sb-cell(5)`](../../manual/sb-cell.5.md), [`sb-models(7)`](../../manual/sb-models.7.md), [`sb-admin(3)`](../../manual/sb-admin.3.md) |
 | Laws | LAW-09, LAW-33, LAW-49 (proposed) |
 | Depends on | SB-9105, SB-9107 |
 | Status | Open |

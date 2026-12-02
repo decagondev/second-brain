@@ -23,6 +23,14 @@ def load(path):
     return suite
 
 
+def translated(case, res):
+    """res with its claims marked translated when the case asks in another language than
+    the documents' English (BUG-0041): the lexical faithfulness check can't compare them."""
+    if case.get("language", "en") in ("", "en"):
+        return res
+    return {**res, "claims": [{**c, "translated": True} for c in res.get("claims") or []]}
+
+
 def run_suite(suite, target):
     """Rows (case id, passed, failed checks) and the suite's citation score: the mean over
     cases of each case's worst-run lowest claim support (None if nothing was cited)."""
@@ -32,7 +40,7 @@ def run_suite(suite, target):
     for case in suite["cases"]:
         worst, low = None, None
         for attempt in range(RUNS):
-            res = target.run(case, attempt)
+            res = translated(case, target.run(case, attempt))
             results = evaluate(res, case.get("expect", {}))
             failed = [r for r in results if not r[1]]
             if worst is None or len(failed) > len(worst):

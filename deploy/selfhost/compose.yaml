@@ -23,6 +23,9 @@ x-cell: &cell
     HTTPS_PROXY: ${SB_HTTPS_PROXY:-}
     NO_PROXY: ${SB_NO_PROXY_LIST:-}
     SB_HTTPS_PROXY_FILE: ${SB_PROXY_FILE:-}
+  # Ollama on the host, for SB_MODEL_PROVIDER=ollama (SB-9207); Docker Desktop has the
+  # name already, Linux needs it mapped.
+  extra_hosts: ["host.docker.internal:host-gateway"]
   depends_on:
     # The bundled database (profile db); SB_DATABASE=external leaves it out (SB-1807).
     postgres: { condition: service_healthy, required: false }

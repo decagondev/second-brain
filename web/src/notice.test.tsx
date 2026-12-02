@@ -55,4 +55,14 @@ describe("the notice to everyone (SB-3207)", () => {
     await flush();
     expect(screen.queryByRole("status")).toBeNull();
   });
+
+  it("says when the cell is offline, with or without a notice (SB-9205)", async () => {
+    render(<NoticeBanner fetcher={async () => json({ offline: true })} />);
+    await flush();
+    expect(screen.getByRole("status").textContent).toBe("Offline: nothing leaves this machine");
+    cleanup();
+    render(<NoticeBanner fetcher={async () => json({ text: "Upgrade at 18:00.", until: "2999-01-01T00:00:00Z", offline: true })} />);
+    await flush();
+    expect(screen.getAllByRole("status").map((e) => e.textContent)).toEqual(["Offline: nothing leaves this machine", "Notice: Upgrade at 18:00."]);
+  });
 });

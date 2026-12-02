@@ -48,7 +48,7 @@ agents: [ask]
 		cfg := celltest.FixtureFor(t, idp, base, m, nil)
 		cfg.Connectors = map[string]wire.ConnectorConfig{"docs": {Base: "file://" + share}}
 		cfg.Model.Provider, cfg.Model.Base, cfg.Model.ID, cfg.Model.Local = "openaicompat", down.URL, "main-model", true
-		cfg.Model.Fallback.Provider = "extractive"
+		cfg.Model.Fallback = wire.FallbackList{{Provider: "extractive"}}
 		state = cfg.State
 		return cfg
 	})

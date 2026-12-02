@@ -148,3 +148,15 @@ class Gate(unittest.TestCase):
             self.assertEqual(main([str(Path(d) / "rel_x"), "--gate", str(g)]), 0)
             store(d, "rel_y", self.res("permission", failures=1))
             self.assertEqual(main([str(Path(d) / "rel_y"), "--gate", str(g)]), 1)
+
+    def test_translated_claims_are_checked_by_their_numbers(self):
+        # BUG-0041: a correct German answer shares no words with its English source.
+        from evals.runner import translated
+        res = {"claims": [{"text": "Rückerstattungen über 500 benötigen einen Teamleiter.", "cites": ["r@1"],
+                           "cited_text": "Refunds over 500 need a team lead's approval."}]}
+        self.assertFalse(evaluate(res, {"faithful_min": 0.9})[0][1])
+        de = translated({"language": "de"}, res)
+        self.assertTrue(evaluate(de, {"faithful_min": 0.9})[0][1])
+        wrong = translated({"language": "de"}, {"claims": [{**res["claims"][0], "text": "Über 900 braucht einen Teamleiter."}]})
+        self.assertFalse(evaluate(wrong, {"faithful_min": 0.9})[0][1])
+        self.assertIs(translated({"language": "en"}, res), res)

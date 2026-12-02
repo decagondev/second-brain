@@ -373,3 +373,9 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-12-02 | LAW-09 | Tested | SB-9002: the help page's earlier questions are screened before the model (FuzzLedgerAndPeopleText, PT-0017) |
 | 2026-12-02 | LAW-11 | Tested | SB-9001: the audit stream test is deterministic and runs 20 times a night (TestAuditStreamToASIEM, make flaky) |
 | 2026-12-02 | LAW-16 | Tested | SB-9007: every sb-space(5) and sb-cell(5) field is in its manual (tools/check/manual_fields.py) |
+| 2026-12-02 | LAW-49 | Stated, Tested | SB-9107: a model answers only with a passing gate record for the release, and off the machine is never local (TestLAW49_AModelServesOnlyWhatItPassed, TestSelfUngatedModelsAreCaught, TestTiersAndFailoverThroughARunningCell, TestOllamaModelNotPulled) |
+| 2026-12-02 | LAW-07 | Tested | SB-9102: a key read from the environment reaches the provider and no answer, trace, health, inventory or state file (TestRegistryProviderWithAnEnvironmentKey) |
+| 2026-12-02 | LAW-14 | Tested | SB-9104: a thinking model's reasoning never reaches the composer, the citation check, an answer or a trace (TestThinkingIsDropped, TestOllamaThroughARunningCell) |
+| 2026-12-02 | LAW-33 | Tested | SB-9103, SB-9105: an Ollama cloud model runs in ollama-cloud, and a tier outside model.region is refused (TestParseRegistryProviders, TestParseTierProviders) |
+| 2026-12-02 | LAW-33 | Tested | SB-9205: offline, a cloud model or a hosted main model, tier or fallback stops the cell from starting, and the local model answers (TestParseOffline, TestOfflineThroughARunningCell) |
+| 2026-12-02 | LAW-01 | Tested | SB-9203: the seeded company's support lead never gets a finance document (TestSeededCompanyThroughARunningCell) |

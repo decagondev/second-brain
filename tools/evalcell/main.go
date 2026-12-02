@@ -21,6 +21,7 @@ import (
 	"example.com/second-brain/internal/adapters/connectors/mock"
 	"example.com/second-brain/internal/adapters/embed/hashing"
 	memindex "example.com/second-brain/internal/adapters/index/memory"
+	"example.com/second-brain/internal/adapters/model/anthropic"
 	"example.com/second-brain/internal/adapters/model/extractive"
 	oai "example.com/second-brain/internal/adapters/model/openaicompat"
 	"example.com/second-brain/internal/adapters/policy/cedar"
@@ -31,6 +32,7 @@ import (
 	"example.com/second-brain/internal/core/ingest"
 	"example.com/second-brain/internal/core/policy"
 	"example.com/second-brain/internal/core/ports"
+	"example.com/second-brain/internal/core/providers"
 	"example.com/second-brain/internal/core/retrieve"
 	"example.com/second-brain/internal/core/spaces"
 	"example.com/second-brain/internal/core/tenancy"
@@ -168,11 +170,19 @@ func build(ctx context.Context, w world, modelName, policies string) (*cell, err
 		return nil, fmt.Errorf("world has no tenant")
 	}
 	var model ports.Model
-	switch modelName {
-	case "extractive":
+	switch {
+	case modelName == "extractive":
 		model = extractive.Model{}
-	case "misattributing":
+	case modelName == "misattributing":
 		model = extractive.Model{Shift: true}
+	case strings.HasPrefix(modelName, "provider="):
+		// provider=NAME@BASE#MODEL (sb model gate, SB-9107): any registry provider, its key in
+		// SB_GATE_MODEL_KEY, with the registry's settings (thinking off, auth header, extras).
+		m, err := registryModel(strings.TrimPrefix(modelName, "provider="))
+		if err != nil {
+			return nil, err
+		}
+		model = m
 	default:
 		// openaicompat=BASE#MODEL: the eval gate run on a model on the cell's own machine
 		// (sb-selfhost(7), A model on the box; SB-1710), with no key.
@@ -464,6 +474,41 @@ type modelAt struct {
 }
 
 func (m modelAt) Complete(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, error) {
+	req.Model = m.id
+	if req.MaxTokens == 0 {
+		req.MaxTokens = 1024
+	}
+	return m.c.Complete(ctx, req)
+}
+
+// registryModel is NAME@BASE#MODEL[?api-version=V] as the registry's provider NAME (SB-9107).
+func registryModel(spec string) (ports.Model, error) {
+	head, id, ok := strings.Cut(spec, "#")
+	name, base, _ := strings.Cut(head, "@")
+	p, known := providers.Lookup(name)
+	if !ok || !known || id == "" {
+		return nil, fmt.Errorf("unknown model %q (provider=NAME@BASE#MODEL with NAME one of %s)", "provider="+spec, strings.Join(providers.Names(), ", "))
+	}
+	if base == "" {
+		base = p.Base
+	}
+	id, query, _ := strings.Cut(id, "?")
+	key := func(context.Context) (string, error) { return os.Getenv("SB_GATE_MODEL_KEY"), nil }
+	hc := &http.Client{Timeout: 5 * time.Minute}
+	if p.Wire == providers.WireAnthropic {
+		return modelAnthropic{anthropic.Client{BaseURL: base, Key: key, HTTP: hc}, id}, nil
+	}
+	return modelAt{oai.Client{BaseURL: base, Key: key, HTTP: hc, AuthHeader: p.AuthHeader, Query: query,
+		Headers: p.Headers, Extra: p.Extra, ThinkingOff: p.ThinkingOff}, id}, nil
+}
+
+// modelAnthropic asks one model id at Anthropic's API.
+type modelAnthropic struct {
+	c  anthropic.Client
+	id string
+}
+
+func (m modelAnthropic) Complete(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, error) {
 	req.Model = m.id
 	if req.MaxTokens == 0 {
 		req.MaxTokens = 1024

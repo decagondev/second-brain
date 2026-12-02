@@ -204,7 +204,8 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 // what those and the economy tier saved against the list price (SB-5604 to SB-5606).
 func (g Gateway) spent(ctx context.Context, req ports.ModelRequest, u ports.Usage, batched bool) {
 	g.meter(u)
-	budget.TallyOf(ctx).AddTokens(u.Input, u.Cached) // SB-5706
+	budget.TallyOf(ctx).AddTokens(u.Input, u.Cached)           // SB-5706
+	budget.TallyOf(ctx).AddModel(g.Provider + "/" + g.ModelID) // SB-9105: the trace names every model called
 	if g.Budget == nil {
 		return
 	}

@@ -1,0 +1,4 @@
+# Finance only
+read fin@acme.example
+read ann@acme.example
+label confidential

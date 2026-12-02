@@ -151,7 +151,7 @@ func (c Batching) CollectBatch(ctx context.Context, id string) (ports.ModelRespo
 		if line.Response == nil || line.Response.StatusCode/100 != 2 {
 			return ports.ModelResponse{}, true, fmt.Errorf("%w: the batched request failed", ports.ErrModelDown)
 		}
-		resp, err := line.Response.Body.model()
+		resp, _, err := line.Response.Body.model() // a batched answer lost to thinking fails the check like any empty one
 		return resp, true, err
 	}
 	return ports.ModelResponse{}, true, fmt.Errorf("%w: the batch had no result", ports.ErrModelDown)

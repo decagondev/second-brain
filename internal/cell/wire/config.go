@@ -10,6 +10,8 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -20,6 +22,7 @@ import (
 	"example.com/second-brain/internal/core/ask"
 	"example.com/second-brain/internal/core/manifest"
 	"example.com/second-brain/internal/core/offsite"
+	"example.com/second-brain/internal/core/providers"
 	"example.com/second-brain/internal/core/session"
 )
 
@@ -54,15 +57,26 @@ type Config struct {
 	// widely (sb-cell(5), wide_group_size; SB-5401); 0 is ask.DefaultWideGroup.
 	WideGroupSize int `json:"wide_group_size,omitempty"`
 	Model         struct {
+		// Provider is a registry provider (internal/core/providers, SB-9101) or extractive;
+		// Base defaults from the registry.
 		Provider string `json:"provider"`
 		Base     string `json:"base"`
 		ID       string `json:"id"`
-		Price    struct {
+		// Key is where the key is read at each call (SB-9102): env:NAME, file:PATH or
+		// vault://tenants/TENANT/PATH; "" is vault://tenants/TENANT/model, or none for a
+		// keyless provider on the machine.
+		Key string `json:"key,omitempty"`
+		// APIVersion is Azure OpenAI's api-version (SB-9101).
+		APIVersion string `json:"api_version,omitempty"`
+		Price      struct {
 			InPerM  float64 `json:"in_per_m"`
 			OutPerM float64 `json:"out_per_m"`
 			// CachedInPerM is the price of input tokens the provider read from its prompt
 			// cache (SB-5605); 0 is in_per_m.
 			CachedInPerM float64 `json:"cached_in_per_m,omitempty"`
+			// Stated says an operator stated the price, so a model off the machine may cost
+			// 0, as an Ollama cloud model does on its free tier (SB-9103).
+			Stated bool `json:"stated,omitempty"`
 		} `json:"price"`
 		// Local is a model on the cell's own machine (SB-1710): no key, and a price of 0.
 		Local bool `json:"local"`
@@ -76,31 +90,39 @@ type Config struct {
 		Batch bool `json:"batch,omitempty"`
 		// Small is a second, smaller model of the same provider, base and key (SB-4405).
 		Small struct {
+			// TierSource names another provider for the tier (SB-9105); empty is the main one.
+			TierSource
 			ID    string `json:"id"`
 			Price struct {
 				InPerM  float64 `json:"in_per_m"`
 				OutPerM float64 `json:"out_per_m"`
+				Stated  bool    `json:"stated,omitempty"` // SB-9105
 			} `json:"price"`
 		} `json:"small"`
 		// Deep is a deeper model of the same provider, base and key, or the main model with a
 		// higher reasoning effort (SB-5704), used only for the work that needs it and only
 		// while the evals job has gated it. Empty is none.
 		Deep struct {
+			TierSource
 			ID     string `json:"id"`
 			Effort string `json:"effort"`
 			Price  struct {
 				InPerM  float64 `json:"in_per_m"`
 				OutPerM float64 `json:"out_per_m"`
+				Stated  bool    `json:"stated,omitempty"`
 			} `json:"price"`
 		} `json:"deep"`
 		// Vision reads scans and images at ingest (SB-6101): a model of the same provider, base
 		// and key that takes pictures, used only while the evals job has gated it. Empty is
 		// none: images are skipped and counted.
 		Vision struct {
+			// TierSource names another provider for the tier (SB-9105); empty is the main one.
+			TierSource
 			ID    string `json:"id"`
 			Price struct {
 				InPerM  float64 `json:"in_per_m"`
 				OutPerM float64 `json:"out_per_m"`
+				Stated  bool    `json:"stated,omitempty"` // SB-9105
 			} `json:"price"`
 		} `json:"vision"`
 		// Transcribe turns recordings into transcripts at ingest (SB-6102): whispercpp (the
@@ -127,21 +149,14 @@ type Config struct {
 			Local    bool    `json:"local,omitempty"`
 			Per1KUSD float64 `json:"per_1k_usd,omitempty"`
 		} `json:"rerank"`
-		// Fallback is a second provider and model, used only while it passes the release's
-		// eval gate (sb-cell(5), model.fallback; SB-5601); its key is at
-		// vault://tenants/TENANT/model-fallback. Empty is none.
-		Fallback struct {
-			Provider string `json:"provider"`
-			Base     string `json:"base"`
-			ID       string `json:"id"`
-			Region   string `json:"region,omitempty"` // SB-5705
-			Price    struct {
-				InPerM  float64 `json:"in_per_m"`
-				OutPerM float64 `json:"out_per_m"`
-			} `json:"price"`
-		} `json:"fallback"`
+		// Fallback are further providers and models for the main tier, tried in order, each
+		// only while it passes its gate (sb-cell(5), model.fallback; SB-5601, SB-9106). The
+		// first one's key defaults to vault://tenants/TENANT/model-fallback, the Nth's to
+		// model-fallback-N. One object is a list of one. Empty is none.
+		Fallback FallbackList `json:"fallback"`
 	} `json:"model"`
-	// Embed is the embedder (sb-ingest(7); SB-1710): "" or hashing, or openaicompat.
+	// Embed is the embedder (sb-ingest(7); SB-1710): "" or hashing, openaicompat, or ollama
+	// (SB-9103), whose base defaults to the registry's and whose dim Ollama is asked for.
 	Embed struct {
 		Provider string `json:"provider"`
 		Base     string `json:"base"`
@@ -298,11 +313,133 @@ type WormConfig struct {
 	Offsite  bool   `json:"offsite"`
 }
 
+// TierSource is a tier's own provider (sb-cell(5); SB-9105): its address, key, region and
+// Azure's api-version. An empty Provider is the main model's provider, base and key.
+type TierSource struct {
+	Provider   string `json:"provider,omitempty"`
+	Base       string `json:"base,omitempty"`
+	Key        string `json:"key,omitempty"`
+	Region     string `json:"region,omitempty"`
+	APIVersion string `json:"api_version,omitempty"`
+}
+
+// FallbackModel is one fallback provider and model (SB-5601, SB-9106).
+type FallbackModel struct {
+	Provider   string `json:"provider"`
+	Base       string `json:"base"`
+	ID         string `json:"id"`
+	Key        string `json:"key,omitempty"`
+	Region     string `json:"region,omitempty"` // SB-5705
+	APIVersion string `json:"api_version,omitempty"`
+	Price      struct {
+		InPerM  float64 `json:"in_per_m"`
+		OutPerM float64 `json:"out_per_m"`
+		Stated  bool    `json:"stated,omitempty"`
+	} `json:"price"`
+}
+
+// FallbackList is model.fallback: one object, or a list tried in order (SB-9106).
+type FallbackList []FallbackModel
+
+// UnmarshalJSON reads an object as a list of one, strictly: unknown fields are errors.
+func (f *FallbackList) UnmarshalJSON(b []byte) error {
+	t := bytes.TrimSpace(b)
+	if bytes.Equal(t, []byte("null")) {
+		*f = nil
+		return nil
+	}
+	d := json.NewDecoder(bytes.NewReader(t))
+	d.DisallowUnknownFields()
+	if len(t) > 0 && t[0] == '{' {
+		var one FallbackModel
+		if err := d.Decode(&one); err != nil {
+			return err
+		}
+		if one.Provider == "" && one.ID == "" && one.Base == "" {
+			*f = nil
+			return nil
+		}
+		*f = FallbackList{one}
+		return nil
+	}
+	var many []FallbackModel
+	if err := d.Decode(&many); err != nil {
+		return err
+	}
+	*f = many
+	return nil
+}
+
 // ErrConfig is a configuration a cell can't start with.
 var ErrConfig = errors.New("wire: bad cell configuration")
 
-// Providers are the model providers a cell can run (ADR-0019), and the local one.
-var Providers = map[string]bool{"extractive": true, "openaicompat": true, "anthropic": true, "groq": true, "openrouter": true}
+// knownProvider says a model provider is one a cell can run: the registry's (ADR-0019,
+// SB-9101), or extractive.
+func knownProvider(name string) bool {
+	_, ok := providers.Lookup(name)
+	return ok || name == "extractive"
+}
+
+// applyRegistry fills what the registry knows and the configuration left out (SB-9101,
+// SB-9103): a provider's base, whether a model runs on the machine, and an Ollama cloud
+// model's region. It refuses an Ollama cloud model marked local.
+func (c *Config) applyRegistry() error {
+	if c.Embed.Provider == "ollama" {
+		if c.Embed.Base == "" {
+			c.Embed.Base = p0("ollama").Base
+		}
+		c.Embed.Local = true // an embedder Ollama runs, never a cloud one
+	}
+	p, ok := providers.Lookup(c.Model.Provider)
+	if !ok {
+		return nil
+	}
+	if c.Model.Base == "" {
+		c.Model.Base = p.Base
+	}
+	if c.Model.Provider == "ollama" && providers.CloudModel(c.Model.ID) {
+		if c.Model.Local {
+			return fmt.Errorf("%w: model.id %s is an Ollama cloud model: its prompts go to Ollama's servers, so it can't be model.local", ErrConfig, c.Model.ID)
+		}
+		switch c.Model.ProviderRegion {
+		case "":
+			c.Model.ProviderRegion = providers.OllamaCloudRegion
+		case providers.OllamaCloudRegion:
+		default:
+			return fmt.Errorf("%w: model.id %s runs on Ollama's servers, region %s, not %s", ErrConfig, c.Model.ID, providers.OllamaCloudRegion, c.Model.ProviderRegion)
+		}
+	} else if p.Place == providers.PlaceMachine {
+		c.Model.Local = true
+	}
+	if c.Model.Local && !providers.OnMachine(c.Model.Provider, c.Model.ID, true) { // LAW-49 proposed
+		return fmt.Errorf("%w: model.provider %s is a hosted API: it can't be model.local", ErrConfig, c.Model.Provider)
+	}
+	return nil
+}
+
+func p0(name string) providers.Provider { p, _ := providers.Lookup(name); return p }
+
+var keyEnvName = regexp.MustCompile(`^[A-Z_][A-Z0-9_]{0,63}$`)
+
+// checkKey checks a key source (SB-9102): env:NAME, file:/ABSOLUTE or this tenant's vault.
+func (c Config) checkKey(field, spec string) error {
+	switch {
+	case spec == "":
+		return nil
+	case strings.HasPrefix(spec, "env:"):
+		if !keyEnvName.MatchString(strings.TrimPrefix(spec, "env:")) {
+			return fmt.Errorf("%w: %s %q: env: needs a variable name in capitals", ErrConfig, field, spec)
+		}
+	case strings.HasPrefix(spec, "file:"):
+		if p := strings.TrimPrefix(spec, "file:"); !filepath.IsAbs(p) {
+			return fmt.Errorf("%w: %s %q: file: needs an absolute path", ErrConfig, field, spec)
+		}
+	case strings.HasPrefix(spec, "vault://tenants/"+c.Tenant+"/") && len(spec) > len("vault://tenants/"+c.Tenant+"/"):
+	default:
+		return fmt.Errorf("%w: %s %q is not env:NAME, file:PATH or vault://tenants/%s/PATH", ErrConfig, field, spec, c.Tenant)
+	}
+	return nil
+}
 
 // Load reads and checks a configuration file strictly: unknown fields, missing required
 // fields and bad values are errors.
@@ -337,6 +474,9 @@ func Parse(b []byte) (Config, error) {
 	}
 	if _, _, err := net.SplitHostPort(c.Listen.API); err != nil {
 		return Config{}, fmt.Errorf("%w: listen.api %q must be host:port", ErrConfig, c.Listen.API)
+	}
+	if err := c.applyRegistry(); err != nil { // SB-9101: defaults before anything is checked
+		return Config{}, err
 	}
 	for name, v := range map[string]string{"base_url": c.BaseURL, "oidc.issuer": c.OIDC.Issuer, "model.base": c.Model.Base} {
 		if v == "" {
@@ -507,31 +647,54 @@ func (c Config) checkMattermost() error {
 }
 
 func (c Config) checkModel() error {
-	if !Providers[c.Model.Provider] {
-		return fmt.Errorf("%w: model.provider %q is not one of extractive, openaicompat, anthropic, groq, openrouter", ErrConfig, c.Model.Provider)
+	if err := c.checkProvider(); err != nil {
+		return err
 	}
+	return c.checkModelRest()
+}
+
+// checkProvider checks the main model's provider, address, Azure version and key (SB-9101,
+// SB-9102).
+func (c Config) checkProvider() error {
+	if !knownProvider(c.Model.Provider) {
+		return fmt.Errorf("%w: model.provider %q is not one of extractive, %s", ErrConfig, c.Model.Provider, strings.Join(providers.Names(), ", "))
+	}
+	p, _ := providers.Lookup(c.Model.Provider)
 	if c.Model.Provider != "extractive" && (c.Model.Base == "" || c.Model.ID == "") {
 		return fmt.Errorf("%w: model.provider %s needs model.base and model.id", ErrConfig, c.Model.Provider)
 	}
+	if p.APIVersion && c.Model.APIVersion == "" {
+		return fmt.Errorf("%w: model.provider %s needs model.api_version", ErrConfig, c.Model.Provider)
+	}
+	return c.checkKey("model.key", c.Model.Key) // SB-9102
+}
+
+func (c Config) checkModelRest() error {
+	p, _ := providers.Lookup(c.Model.Provider)
 	switch c.Embed.Provider {
 	case "", "hashing":
 	case "openaicompat":
 		if c.Embed.Base == "" || c.Embed.Model == "" || c.Embed.Dim < 1 || c.Embed.Dim > 4096 {
 			return fmt.Errorf("%w: embed.provider openaicompat needs embed.base, embed.model and embed.dim (1 to 4096)", ErrConfig)
 		}
+	case "ollama": // SB-9103: the dim is Ollama's to say when left out
+		if c.Embed.Model == "" || c.Embed.Dim < 0 || c.Embed.Dim > 4096 {
+			return fmt.Errorf("%w: embed.provider ollama needs embed.model, and embed.dim if given 1 to 4096", ErrConfig)
+		}
 	default:
-		return fmt.Errorf("%w: embed.provider %q is not hashing or openaicompat", ErrConfig, c.Embed.Provider)
+		return fmt.Errorf("%w: embed.provider %q is not hashing, openaicompat or ollama", ErrConfig, c.Embed.Provider)
 	}
-	if c.Model.Batch && (c.Model.Provider != "openaicompat" || c.Model.Local) {
-		return fmt.Errorf("%w: model.batch is for an openaicompat provider with the Batch API, not %s", ErrConfig, c.Model.Provider)
+	if c.Model.Batch && (p.Wire != providers.WireOpenAI || (!p.Batch && c.Model.Provider != "openaicompat") || c.Model.Local) {
+		return fmt.Errorf("%w: model.batch is for an OpenAI-compatible provider with the Batch API, not %s", ErrConfig, c.Model.Provider)
 	}
-	if c.Model.Local && c.Model.Provider != "openaicompat" {
-		return fmt.Errorf("%w: model.local is for an openaicompat model on the cell's own machine", ErrConfig)
+	if c.Model.Local && p.Wire != providers.WireOpenAI {
+		return fmt.Errorf("%w: model.local is for an OpenAI-compatible model on the cell's own machine", ErrConfig)
 	}
-	if c.Model.Provider != "extractive" && !c.Model.Local && (c.Model.Price.InPerM <= 0 || c.Model.Price.OutPerM <= 0) {
+	free := c.Model.Local || c.Model.Price.Stated // SB-9103: an operator may state a price of 0
+	if c.Model.Provider != "extractive" && !free && (c.Model.Price.InPerM <= 0 || c.Model.Price.OutPerM <= 0) {
 		return fmt.Errorf("%w: model.provider %s needs model.price, or the budget can't be kept", ErrConfig, c.Model.Provider)
 	}
-	if s := c.Model.Small; s.ID != "" && c.Model.Provider != "extractive" && !c.Model.Local && (s.Price.InPerM <= 0 || s.Price.OutPerM <= 0) {
+	if s := c.Model.Small; s.ID != "" && s.Provider == "" && c.Model.Provider != "extractive" && !free && (s.Price.InPerM <= 0 || s.Price.OutPerM <= 0) {
 		return fmt.Errorf("%w: model.small needs model.small.price, or the budget can't be kept", ErrConfig)
 	}
 	if err := c.checkRegion(); err != nil {
@@ -552,6 +715,9 @@ func (c Config) checkModel() error {
 	if c.Ingest.Context == "model" && c.Model.Provider == "extractive" {
 		return fmt.Errorf("%w: ingest.context: model needs a gateway provider", ErrConfig)
 	}
+	if err := c.checkTiers(); err != nil { // SB-9105, SB-9106
+		return err
+	}
 	return c.checkDeep()
 }
 
@@ -563,7 +729,7 @@ func (c Config) checkReaders() error {
 		if c.Model.Provider == "extractive" {
 			return fmt.Errorf("%w: model.vision needs a gateway provider", ErrConfig)
 		}
-		if !c.Model.Local && (v.Price.InPerM <= 0 || v.Price.OutPerM <= 0) {
+		if v.Provider == "" && !c.Model.Local && !c.Model.Price.Stated && (v.Price.InPerM <= 0 || v.Price.OutPerM <= 0) {
 			return fmt.Errorf("%w: model.vision needs model.vision.price, or the budget can't be kept", ErrConfig)
 		}
 	}
@@ -593,6 +759,9 @@ func (c Config) checkReaders() error {
 // has no passages to fall back on, so the cell doesn't start rather than send text out.
 // Models are refused call by call in the gateway.
 func (c Config) checkRegion() error {
+	if c.Model.Region == OfflineRegion && !c.Model.Local && c.Model.Provider != "extractive" { // SB-9205
+		return fmt.Errorf("%w: model.region %s keeps every call on this machine, but %s %s runs elsewhere", ErrConfig, OfflineRegion, c.Model.Provider, c.Model.ID)
+	}
 	if c.Model.Region == "" || c.Embed.Provider == "" || c.Embed.Provider == "hashing" || c.Embed.Local {
 		return nil
 	}
@@ -618,7 +787,7 @@ func (c Config) checkDeep() error {
 	if d.Effort != "" && c.Model.Provider == "anthropic" {
 		return fmt.Errorf("%w: model.deep.effort is for an OpenAI-compatible provider; for anthropic name a deeper model.deep.id", ErrConfig)
 	}
-	if !c.Model.Local && (d.Price.InPerM <= 0 || d.Price.OutPerM <= 0) {
+	if d.Provider == "" && !c.Model.Local && !c.Model.Price.Stated && (d.Price.InPerM <= 0 || d.Price.OutPerM <= 0) {
 		return fmt.Errorf("%w: model.deep needs model.deep.price, or the budget can't be kept", ErrConfig)
 	}
 	return nil
@@ -679,6 +848,9 @@ func (c Config) Secrets() (required, optional []string) {
 	}
 	if c.Atlassian.Base != "" { // SB-6201 to SB-6207
 		required = append(required, "atlassian")
+	}
+	if p, ok := strings.CutPrefix(c.Model.Key, "vault://tenants/"+c.Tenant+"/"); ok { // SB-9102
+		required = append(required, p)
 	}
 	optional = []string{"email"}
 	return required, optional

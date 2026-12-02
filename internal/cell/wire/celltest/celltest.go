@@ -10,6 +10,8 @@ import (
 
 	"example.com/second-brain/internal/adapters/oidc/oidctest"
 	"example.com/second-brain/internal/cell/wire"
+	"example.com/second-brain/internal/core/modelgate"
+	"example.com/second-brain/internal/version"
 )
 
 const tenant = "acme-logistics"
@@ -96,4 +98,17 @@ func FixtureFor(t *testing.T, idp *oidctest.IdP, base, manifest string, more map
 		t.Fatal(err)
 	}
 	return cfg
+}
+
+// Gate writes passing gate records for the models cfg names (main, small and any other
+// tier), as sb model gate does after the suites pass (LAW-49 proposed; SB-9107), so a test
+// cell's model may answer.
+func Gate(t testing.TB, cfg wire.Config) {
+	t.Helper()
+	for _, m := range wire.ModelsOf(cfg) {
+		if err := modelgate.Write(cfg.State, modelgate.Record{Provider: m[0], Model: m[1], Release: "rel_" + version.Version,
+			Passed: true, Suites: modelgate.CoreSuites, Cases: 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
 }

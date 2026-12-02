@@ -71,13 +71,15 @@ export function spaceQuery(space: string): string {
 // The asker's spaces (GET /v1/spaces). Any failure shows no switcher, so the UI asks
 // company-wide; it never guesses a space.
 // The admin's notice to everyone while it stands, or null (SB-3207). A failure is no notice.
-export type CellNotice = { text: string; until: string };
+export type CellNotice = { text: string; until: string; offline?: boolean };
 
 export async function readNotice(f: Fetch = fetch): Promise<CellNotice | null> {
   try {
     const res = await f("/v1/notice", { credentials: "same-origin" });
     if (!res.ok) return null;
-    const d = (await res.json()) as { text?: unknown; until?: unknown };
+    const d = (await res.json()) as { text?: unknown; until?: unknown; offline?: unknown };
+    if (d?.offline === true && typeof d?.text !== "string")
+      return { text: "", until: "", offline: true }; // SB-9205
     if (
       typeof d?.text !== "string" ||
       d.text === "" ||
@@ -85,7 +87,7 @@ export async function readNotice(f: Fetch = fetch): Promise<CellNotice | null> {
     )
       return null;
     if (!(Date.parse(d.until) > Date.now())) return null;
-    return { text: d.text, until: d.until };
+    return { text: d.text, until: d.until, offline: d.offline === true };
   } catch {
     return null;
   }

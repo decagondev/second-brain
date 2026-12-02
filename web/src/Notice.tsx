@@ -23,15 +23,24 @@ export function NoticeBanner({ fetcher }: { fetcher?: Fetch }) {
     };
   }, [fetcher]);
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || notice.until === "") return;
     const left = Date.parse(notice.until) - Date.now();
     const id = setTimeout(() => setNotice(null), Math.max(0, Math.min(left, noticeEvery)));
     return () => clearTimeout(id);
   }, [notice]);
   if (!notice) return null;
   return (
-    <div className="cell-notice" role="status" aria-label={t("Notice from your admins")}>
-      <strong>{t("Notice:")}</strong> {notice.text}
-    </div>
+    <>
+      {notice.offline && (
+        <div className="cell-offline" role="status">
+          {t("Offline: nothing leaves this machine")}
+        </div>
+      )}
+      {notice.text !== "" && (
+        <div className="cell-notice" role="status" aria-label={t("Notice from your admins")}>
+          <strong>{t("Notice:")}</strong> {notice.text}
+        </div>
+      )}
+    </>
   );
 }

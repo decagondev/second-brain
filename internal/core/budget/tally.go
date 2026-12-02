@@ -2,6 +2,7 @@ package budget
 
 import (
 	"context"
+	"slices"
 	"sync"
 )
 
@@ -17,6 +18,7 @@ type Tally struct {
 	// input and cached are the input tokens the calls sent, and those the provider read from
 	// its prompt cache (SB-5706).
 	input, cached int
+	calls         calls
 }
 
 // AddTokens counts one call's input tokens and the cached ones among them (SB-5706).
@@ -116,4 +118,56 @@ func (t *Tally) USD() float64 {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return t.usd
+}
+
+// calls are the providers and models the tally's calls went to, and why any moved to a
+// fallback (SB-9105, SB-9106). They ride the tally so one answer's trace names them.
+type calls struct {
+	models    []string
+	failovers []string
+}
+
+// AddModel records that a call went to provider/model; each is kept once, in order.
+func (t *Tally) AddModel(name string) {
+	if t == nil || name == "" {
+		return
+	}
+	t.mu.Lock()
+	if !slices.Contains(t.calls.models, name) {
+		t.calls.models = append(t.calls.models, name)
+	}
+	t.mu.Unlock()
+	t.parent.AddModel(name)
+}
+
+// Models are the providers and models the calls went to, in order.
+func (t *Tally) Models() []string {
+	if t == nil {
+		return nil
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return append([]string(nil), t.calls.models...)
+}
+
+// FailOver records that a call moved to a fallback, and why (busy, unavailable, rate
+// limited, timeout, not gated).
+func (t *Tally) FailOver(why string) {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	t.calls.failovers = append(t.calls.failovers, why)
+	t.mu.Unlock()
+	t.parent.FailOver(why)
+}
+
+// FailedOver are the reasons calls moved to a fallback, in order.
+func (t *Tally) FailedOver() []string {
+	if t == nil {
+		return nil
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return append([]string(nil), t.calls.failovers...)
 }

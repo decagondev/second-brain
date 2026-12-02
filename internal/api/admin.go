@@ -85,6 +85,9 @@ type Admin struct {
 	// ModelDown says no gated model could answer the last call (SB-5602); the notice
 	// banner then says so. nil is never.
 	ModelDown func() bool
+	// Offline says every model call stays on this machine (model.region this-machine;
+	// SB-9205); the notice says so, for the web's banner.
+	Offline func() bool
 	// Saved is what a month's answers saved (SB-5606); nil leaves it out.
 	Saved func(ctx context.Context, month string) (costs.Saved, error)
 	// Cache is the month's prompt cache hits by space and agent (SB-5706); nil serves EUNAVAIL.

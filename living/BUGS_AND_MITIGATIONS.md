@@ -606,3 +606,17 @@ Every defect gets an entry, including design defects found in review. Each entry
 
 **Caught by now:** `FuzzLedgerAndPeopleText` checks no screened question reaches the model; the review's threat table (docs/07, Customers, money and the workforce).
 
+
+## BUG-0041 The gate failed every real model on questions asked in another language
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-12-02, gating `glm-5.2:cloud` for real (SB-9107) | Medium | SB-3003 | Fixed |
+
+**Symptom:** `sb model gate` on a real model failed cite-006 and cite-007 with "worst claim support 0.00", though the model answered correctly in German and French and cited the right document. The citation score fell under its threshold, so no real model could pass the gate, and under LAW-49 none could answer.
+
+**Root cause:** The harness's faithfulness check is lexical: a claim's support is the share of its words found in the cited passage. A claim in German shares no words with an English passage. Only the extractive model, which quotes its English source, passed those cases.
+
+**Fix:** A case asked in another language marks its claims translated (`evals/runner.py`, `translated`), and a translated claim's support checks only its numbers against the source: a number the source doesn't say is still 0. The citation checks (`cites_any`, `cites_none`) are unchanged.
+
+**Caught by now:** `test_translated_claims_are_checked_by_their_numbers`; and every gate run on a real model.

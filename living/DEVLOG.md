@@ -7,6 +7,30 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W91: Run It on Your Machine
+
+**Wave/slice:** W91 (S91.1, S91.2) · **Status:** Built; SB-9207 In review (not yet run on Docker Desktop).
+
+**What:** `make local` (SB-9201) brings up the whole system in WSL against the Windows Ollama with `glm-5.2:cloud` and `nomic-embed-text`, after `sb local doctor` (SB-9202), with a seeded synthetic company in `examples/local` provisioned by `sb local seed` (SB-9203). `docs/runbooks/local.md` is the playbook, its `run` blocks checked in `make examples` and run in order by a new CI job against `tools/local/fakeollama` (SB-9204). `make local OFFLINE=1` keeps every call on the machine, refused at configuration and shown in the web (SB-9205). `make local-web` and the development IdP's sign-in picker (SB-9206). `SB_MODEL_PROVIDER=ollama make selfhost` with gate records carried into the box (SB-9207).
+
+**Why this way:** `make cell` (SB-1508) already ran the binaries flat in WSL, so `make local` extends it with a real model, a web UI, a company and the gate. WSL reaches Windows Ollama at its default route when Ollama listens on `0.0.0.0`, which the doctor checks and the runbook explains.
+
+**Learned:** Run for real on the user's machine: the stack came up on port 8090 (the doctor caught 8080 in use), the picker signed in, Ollama embedded the share and the late-shipment procedure came back first. `sb model gate` on `glm-5.2:cloud` first failed seven cases; two were the harness's fault (BUG-0041: the lexical faithfulness check scored correct German and French answers 0). Fixed, it fails three: two cite nothing for a document that names no amounts, one marks no disagreement. Under LAW-49 the model gives passages until one passes. `deepseek-v3.1:671b-cloud` failed ten. A SCIM user's session cookie is for `localhost`, so the picker must send people to the cell's `base_url`, not `127.0.0.1`.
+
+**Laws:** LAW-33 tested offline (TestParseOffline, TestOfflineThroughARunningCell); LAW-49 holds on the real run.
+
+## 2026-12-02 W90: Any Model, One Gateway
+
+**Wave/slice:** W90 (S90.1, S90.2) · **Status:** Built; every ticket Done.
+
+**What:** One registry of model providers (`internal/core/providers`, ADR-0028): OpenAI, Anthropic, Groq, OpenRouter, xAI, Mistral, DeepSeek, Gemini, Together, Fireworks, Cerebras, Azure OpenAI, Ollama, llama.cpp, vLLM and LM Studio, each named with an id and a price, its base defaulted (SB-9101). Keys from `env:`, `file:` or the vault, read at call time and registered with the redactor; a missing one stops the start by name (SB-9102). Ollama as a provider, probed at start, with cloud models (`glm-5.2:cloud`) known to run on Ollama's servers (SB-9103). Thinking off unless a tier asks, reasoning dropped in the adapter, and an answer lost to thinking retried once (SB-9104). Each tier and fallback its own provider (SB-9105); fallbacks as a gated list (SB-9106); `sb model check`, `sb model gate` and gate records under `state/evals/gates/`, with LAW-49 proposed (SB-9107). New page sb-models(7).
+
+**Why this way:** The gateway of ADR-0019 already holds the budget, region, kill switch and secret checks, so providers are data behind it rather than a proxy service. Every registry provider speaks one of the two formats the adapters already spoke, so no new module. The gate records reuse the Python harness through evalcell, as the box's model profile did.
+
+**Learned:** The answer cache (SB-5603) answers a repeated question without a model call, so a failover test must ask fresh. A fallback chain made of nested fallbacks needs the forced probe stripped at the second level, or the evals job would gate the wrong model. `glm-5.2:cloud` on this machine answers empty through `/v1/chat/completions` unless `reasoning_effort: "none"` is sent.
+
+**Laws:** LAW-49 proposed and green (TestLAW49_AModelServesOnlyWhatItPassed, TestSelfUngatedModelsAreCaught); LAW-07 tested for environment keys; LAW-33 for Ollama cloud models and tiers.
+
 ## 2026-12-02 W90 to W92 plan accepted: any model, one gateway; run it on your machine; choose and watch models
 
 **Wave/slice:** W90 to W92 (planning) · **Status:** Accepted.

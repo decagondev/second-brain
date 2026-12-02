@@ -4,7 +4,8 @@
 //
 //	go run ./tools/devidp --listen 127.0.0.1:8081 --tenant acme-logistics --client sb-acme-logistics --secret-file FILE
 //
-// `POST /dev/user?id=usr_…` changes who signs in next.
+// `POST /dev/user?id=usr_…` changes who signs in next. With --people, `/dev/pick` lists the
+// seeded people of make local to sign in as (SB-9206), to loopback only.
 package main
 
 import (
@@ -29,6 +30,9 @@ func main() {
 	secretFile := flag.String("secret-file", "", "a file holding the client secret (the cell reads the same from its vault)")
 	user := flag.String("user", "usr_dev", "who signs in until /dev/user changes it")
 	issuer := flag.String("issuer", "", "the issuer URL, when it isn't http://LISTEN (a container's published name)")
+	people := flag.String("people", "", "the seeded people (examples/local/people.json) for the picker at /dev/pick (SB-9206)")
+	ids := flag.String("ids", "", "their ids, written by sb local seed")
+	cell := flag.String("cell", "", "the cell's address, where the picker sends whoever signs in")
 	demo := flag.Bool("demo", false, "allow a non-loopback address, for a demo container whose port is published on loopback only (sb-selfhost(7))")
 	flag.Parse()
 	host, _, err := net.SplitHostPort(*listen)
@@ -61,6 +65,9 @@ func main() {
 		idp.User = id
 		_, _ = fmt.Fprintln(w, "next sign-in:", id)
 	})
+	if *people != "" && !*demo { // never on a demo container, whose port others may reach
+		mux.Handle("/dev/pick", picker(*people, *ids, strings.TrimRight(*cell, "/"), func(id string) { idp.User = id }))
+	}
 	srv := &http.Server{Addr: *listen, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 	fmt.Fprintln(os.Stderr, "devidp: issuer", idp.Issuer())
 	if err := srv.ListenAndServe(); err != nil {

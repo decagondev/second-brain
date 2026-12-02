@@ -10,7 +10,7 @@ summary: "Nobody can see at a glance which models run on the machine and which s
 | Epic | [E93 Choose and Watch Models](README.md) |
 | Wave / slice | W92 / S92.1 |
 | Stories | US-93.1 |
-| Manual | `sb-models(7)` (new), [`sb-admin(3)`](../../manual/sb-admin.3.md) |
+| Manual | [`sb-models(7)`](../../manual/sb-models.7.md), [`sb-admin(3)`](../../manual/sb-admin.3.md) |
 | Laws | LAW-33, LAW-49 (proposed) |
 | Depends on | SB-9101, SB-9103, SB-5007, SB-5001, SB-4606 |
 | Status | Open |

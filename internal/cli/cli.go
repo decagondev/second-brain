@@ -69,6 +69,9 @@ commands:
   selfhost doctor|verify-bundle|check-proxy|check-dsn|check-email|check-notify|check-chat|check-microsoft|check-atlassian|check-connector|retire-statement|verify-retirement
                                        a self-hosted box's checks, bundles, settings and retirement (sb-selfhost(7))
   cell    check-config FILE [--vault DIR]...   a cell's configuration and its secrets, before a restart
+  model   check --config FILE [--route R]   each model's key, presence, answers, speed, price and gate
+  model   gate --config FILE [--route R] [--all]   run the eval gate on a model; it answers only once passed
+  local   doctor|seed ...                  make local's checks and its seeded company (docs/runbooks/local.md)
   secrets scan [--known PATH]... PATH...   find stored secrets and secret shapes in files
   prove   TICKET --config FILE ...  |  --verify FILE  |  --list
                                        prove a ticket on the real system, signed, with no content (SB-6001)
@@ -221,6 +224,14 @@ func (e *env) boxCommand(name string, args []string) (code int, ok bool) {
 		return e.selfhostCheckAtlassian(args), true
 	case "cell check-config":
 		return e.cellCheckConfig(args), true
+	case "model check": // SB-9107
+		return e.modelCheck(args), true
+	case "model gate": // SB-9107
+		return e.modelGate(args), true
+	case "local doctor": // SB-9202
+		return e.localDoctor(args), true
+	case "local seed": // SB-9203
+		return e.localSeed(args), true
 	case "secrets scan":
 		return e.secretsScan(args), true
 	case "backup keygen":

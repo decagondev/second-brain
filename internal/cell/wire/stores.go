@@ -296,7 +296,7 @@ func (c *Cell) box(now time.Time) *health.Box {
 
 // embedderFor is the configured embedder (sb-cell(5), embed; SB-1710).
 func embedderFor(cfg Config) ports.Embedder {
-	if cfg.Embed.Provider == "openaicompat" {
+	if cfg.Embed.Provider == "openaicompat" || cfg.Embed.Provider == "ollama" { // SB-9103: Ollama embeds through /v1
 		return embedoai.Embedder{Base: cfg.Embed.Base, Name: cfg.Embed.Model, Dim: cfg.Embed.Dim, HTTP: &http.Client{Timeout: 2 * time.Minute}}
 	}
 	return hashing.Embedder{}
@@ -304,7 +304,7 @@ func embedderFor(cfg Config) ports.Embedder {
 
 // embedDim is the configured embedder's vector size, which the Postgres index is made with.
 func embedDim(cfg Config) int {
-	if cfg.Embed.Provider == "openaicompat" {
+	if cfg.Embed.Provider == "openaicompat" || cfg.Embed.Provider == "ollama" { // SB-9103: Ollama embeds through /v1
 		return cfg.Embed.Dim
 	}
 	return hashing.Dim

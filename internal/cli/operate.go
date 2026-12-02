@@ -381,7 +381,8 @@ func (e *env) cellCheckConfig(args []string) int {
 		vaults = []string{cfg.Vault}
 	}
 	required, optional := cfg.Secrets()
-	var problems, ok []string
+	problems := cfg.KeyProblems() // SB-9102: env: and file: keys, by name, never their values
+	var ok []string
 	check := func(p string, need bool) {
 		// Found owner-only in one vault is enough; exposed in any is not.
 		err := os.ErrNotExist

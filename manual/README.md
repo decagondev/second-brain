@@ -18,6 +18,7 @@ New here? Take the [tour](sb-tour.7.md) first.
 | [sb-tenancy(7)](sb-tenancy.7.md) | Cells, isolation, regions |
 | [sb-runtime(7)](sb-runtime.7.md) | How a cell runs on GCP: Cloud Run services, the in-cell updater, Binary Authorization, Cloud SQL (W9) |
 | [sb-selfhost(7)](sb-selfhost.7.md) | A cell on one machine the company owns: containers, write-once storage, upgrades, the install (W15) |
+| [sb-models(7)](sb-models.7.md) | Which model providers a cell can name, keys from the environment or the vault, Ollama, thinking models and where each model runs (W90) |
 | [sb-spaces(7)](sb-spaces.7.md) | Department spaces inside a cell: membership, labels, barriers, company-wide asks (W8 draft) |
 | [sb-departments(7)](sb-departments.7.md) | The twelve department templates and the access practices behind them (W8 draft) |
 | [sb-factory(7)](sb-factory.7.md) | The factory, custody levels and hand-off |

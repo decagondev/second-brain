@@ -140,6 +140,16 @@ button { font: inherit; padding: 0.5rem 1rem; min-height: 44px; justify-self: st
   border-radius: 4px;
 }
 
+/* Offline: every model call stays on this machine (make local OFFLINE=1; SB-9205). */
+.cell-offline {
+  border: 1px solid var(--uncited-border);
+  color: var(--fg);
+  padding: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
 /* Glossary where it's used (SB-3302), sources that disagree (SB-3304), See also (SB-3301). */
 .term {
   text-decoration: underline dotted;

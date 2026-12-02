@@ -89,14 +89,19 @@ func (h Admin) notice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	down := h.ModelDown != nil && h.ModelDown() // SB-5602
+	var out map[string]any
 	switch {
 	case !ok && down:
-		h.ok(w, map[string]any{"text": ModelDownNotice, "model_down": true})
+		out = map[string]any{"text": ModelDownNotice, "model_down": true}
 	case !ok:
-		h.ok(w, map[string]any{})
+		out = map[string]any{}
 	default:
-		h.ok(w, map[string]any{"text": n.Text, "until": n.Until, "model_down": down})
+		out = map[string]any{"text": n.Text, "until": n.Until, "model_down": down}
 	}
+	if h.Offline != nil && h.Offline() { // SB-9205: every model call stays on this machine
+		out["offline"] = true
+	}
+	h.ok(w, out)
 }
 
 // ModelDownNotice is the banner while no gated model can answer (SB-5602).

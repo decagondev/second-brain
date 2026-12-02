@@ -39,9 +39,8 @@ import (
 	logfs "example.com/second-brain/internal/adapters/logs/localfs"
 	"example.com/second-brain/internal/adapters/model/anthropic"
 	"example.com/second-brain/internal/adapters/model/extractive"
-	"example.com/second-brain/internal/adapters/model/groq"
+	"example.com/second-brain/internal/adapters/model/ollama"
 	"example.com/second-brain/internal/adapters/model/openaicompat"
-	"example.com/second-brain/internal/adapters/model/openrouter"
 	"example.com/second-brain/internal/adapters/msgraph"
 	"example.com/second-brain/internal/adapters/oidc"
 	"example.com/second-brain/internal/adapters/policy/cedar"
@@ -66,6 +65,7 @@ import (
 	"example.com/second-brain/internal/core/policy"
 	"example.com/second-brain/internal/core/ports"
 	"example.com/second-brain/internal/core/proposals"
+	"example.com/second-brain/internal/core/providers"
 	"example.com/second-brain/internal/core/reorg"
 	"example.com/second-brain/internal/core/report"
 	"example.com/second-brain/internal/core/retention"
@@ -357,6 +357,9 @@ func Build(ctx context.Context, cfg Config, opt Options) (*Cell, error) {
 			return nil, fmt.Errorf("%w: %s is not a directory", ErrConfig, d)
 		}
 	}
+	if cfg, err = modelsReady(ctx, cfg, opt.HTTP); err != nil { // SB-9102, SB-9103
+		return nil, err
+	}
 	c := &Cell{Config: cfg, Release: "rel_" + version.Version, Metrics: obs.NewMetrics(), opt: opt, engine: engine}
 	tenant := cfg.Tenant
 	vault := localvault.Dir{Root: cfg.Vault}
@@ -450,30 +453,16 @@ func Build(ctx context.Context, cfg Config, opt Options) (*Cell, error) {
 			if g, ok := primary.(gateway.Gateway); ok {
 				mp := budget.Price{InputPerM: cfg.Model.Price.InPerM, OutputPerM: cfg.Model.Price.OutPerM}
 				g.MainPrice = &mp
-				return g, nil
+				primary = g
 			}
-			return primary, nil
+			return gateway.Gated{Model: primary, Ok: c.servesGated(mc)}, nil // LAW-49 proposed
 		}
-		// SB-5601: the main tier falls back to a second provider while it passes the gate.
-		var second ports.Model
-		if fb := cfg.Model.Fallback; fb.Provider != "" {
-			fc := cfg
-			fc.Model.Provider, fc.Model.Base, fc.Model.ID, fc.Model.Local = fb.Provider, fb.Base, fb.ID, false
-			fc.Model.ProviderRegion, fc.Model.Batch = fb.Region, false // SB-5705: the fallback's own region
-			fc.Model.Price.InPerM, fc.Model.Price.OutPerM = fb.Price.InPerM, fb.Price.OutPerM
-			fguard := guardFor(budget.Price{InputPerM: fb.Price.InPerM, OutputPerM: fb.Price.OutPerM})
-			fsecret := func(p string) func(context.Context) (string, error) {
-				if p == "model" {
-					p = "model-fallback"
-				}
-				return secret(p)
-			}
-			if second, err = buildModel(fc, tenant, fsecret, redact, c.Usage, fguard); err != nil {
-				return nil, err
-			}
-			second = c.laterBatches(second, zone, fc.Model.Base)
+		// SB-5601, SB-9106: the main tier falls back along the list while each passes its gate.
+		second, gates, err := c.fallbackChain(cfg, tenant, secret, redact, zone, guardFor)
+		if err != nil {
+			return nil, err
 		}
-		f := gateway.NewFallback(primary, second, c.fallbackGated, time.Now)
+		f := gateway.NewFallback(gateway.Gated{Model: primary, Ok: c.servesGated(mc)}, second, anyOf(gates), time.Now) // LAW-49 proposed
 		c.fallback.Store(f)
 		return f, nil
 	}
@@ -839,7 +828,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		Meter: c.Usage, Prices: modelPrices(cfg), Tiers: modelTiers(cfg), Guardrails: c.Guardrails, GuardrailEvents: c.GuardrailEvents,
 		BudgetUSD: m.BudgetUSDMonth, Now: time.Now, Erasure: ret, Sessions: revoker, Tokens: c.tokenLister(), NotifyTest: c.testEmail,
 		AgentKilled: c.agentKilled, EvalHeld: c.evalHeld, Index: indexReports{c},
-		ActiveByEmail: c.activeByEmail, Notices: c.Traces, ModelDown: c.modelDown, Saved: c.SavedIn, Cache: c.CacheIn, SpaceSpend: c.spaceSpend, OwnerActive: c.ownerActive,
+		ActiveByEmail: c.activeByEmail, Notices: c.Traces, ModelDown: c.modelDown, Offline: c.offline, Saved: c.SavedIn, Cache: c.CacheIn, SpaceSpend: c.spaceSpend, OwnerActive: c.ownerActive,
 		AgentValue: func(ctx context.Context) (ask.ValueReport, error) { return c.agentValue(ctx, nil) }, PausedIn: c.Kill.PausedIn, // SB-4701, SB-4702
 		AIUsage:   c.aiUsage,                        // SB-5001
 		AIClients: c.aiClients,                      // SB-6006
@@ -943,21 +932,6 @@ func (c *Cell) Ready() bool { return c.ready.Load() }
 
 // Stop marks the cell not ready, so the platform stops sending it requests.
 func (c *Cell) Stop() { c.ready.Store(false) }
-
-// tierConfig is cfg with tier's model id and price: the small, deep and vision tiers are
-// the main provider, base and key with another id (SB-4405, SB-5704, SB-6101).
-func tierConfig(cfg Config, tier string) Config {
-	mc := cfg
-	switch tier {
-	case ask.TierSmall:
-		mc.Model.ID, mc.Model.Price.InPerM, mc.Model.Price.OutPerM = cfg.Model.Small.ID, cfg.Model.Small.Price.InPerM, cfg.Model.Small.Price.OutPerM
-	case ask.TierDeep:
-		mc = deepConfig(cfg)
-	case ask.TierVision:
-		mc.Model.ID, mc.Model.Price.InPerM, mc.Model.Price.OutPerM = cfg.Model.Vision.ID, cfg.Model.Vision.Price.InPerM, cfg.Model.Vision.Price.OutPerM
-	}
-	return mc
-}
 
 // Listen keeps the chat apps' websockets open until ctx ends (SB-6005); it returns at once
 // on a cell with none.
@@ -1070,30 +1044,108 @@ func buildModel(cfg Config, tenant string, secret func(string) func(context.Cont
 	meter gateway.Counter, guard *budget.Guard) (ports.Model, error) {
 	var adapter ports.Model
 	hc := &http.Client{Timeout: 60 * time.Second}
-	key := secret("model")
-	if cfg.Model.Local {
-		key = func(context.Context) (string, error) { return "", nil } // a model on the box holds no secret
-	}
-	switch cfg.Model.Provider {
-	case "extractive":
+	key := modelKey(cfg, tenant, "model", secret, redact)
+	p, known := providers.Lookup(cfg.Model.Provider)
+	switch {
+	case cfg.Model.Provider == "extractive":
 		adapter = extractive.Model{}
-	case "openaicompat":
-		adapter = &openaicompat.Client{BaseURL: cfg.Model.Base, Key: key, HTTP: hc}
-		if cfg.Model.Batch { // SB-5702: only a provider that says it has the Batch API
-			adapter = openaicompat.Batching{Client: openaicompat.Client{BaseURL: cfg.Model.Base, Key: key, HTTP: hc}}
-		}
-	case "anthropic":
-		adapter = &anthropic.Client{BaseURL: cfg.Model.Base, Key: key, HTTP: hc}
-	case "groq":
-		adapter = &groq.Client{BaseURL: cfg.Model.Base, Key: key, HTTP: hc}
-	case "openrouter":
-		adapter = &openrouter.Client{BaseURL: cfg.Model.Base, Key: key, HTTP: hc}
-	default:
+	case !known:
 		return nil, fmt.Errorf("%w: model.provider %q", ErrConfig, cfg.Model.Provider)
+	case p.Wire == providers.WireAnthropic:
+		adapter = &anthropic.Client{BaseURL: cfg.Model.Base, Key: key, HTTP: hc}
+	default: // SB-9101: every OpenAI-compatible provider, with the registry's settings
+		c := openaicompat.Client{BaseURL: cfg.Model.Base, Key: key, HTTP: hc, AuthHeader: p.AuthHeader,
+			Headers: p.Headers, Extra: p.Extra, ThinkingOff: p.ThinkingOff}
+		if cfg.Model.APIVersion != "" {
+			c.Query = "api-version=" + url.QueryEscape(cfg.Model.APIVersion)
+		}
+		adapter = &c
+		if cfg.Model.Batch { // SB-5702: only a provider that says it has the Batch API
+			adapter = openaicompat.Batching{Client: c}
+		}
 	}
 	return gateway.Gateway{Tenant: tenant, Provider: cfg.Model.Provider, ModelID: cfg.Model.ID, Model: adapter, Secrets: redact,
 		Metrics: meter, Budget: guard, Region: cfg.Model.ProviderRegion, Allowed: cfg.Model.Region, // SB-5705
 		Local: cfg.Model.Local || cfg.Model.Provider == "extractive"}, nil
+}
+
+// modelKey is where a model's key is read at each call (sb-models(7), Keys; SB-9102):
+// model.key's env:NAME, file:PATH or vault path; else the vault's PATH, or none for a model
+// on the machine or a keyless provider. Every key read is registered with the redactor, so
+// no log line, trace or error can carry it (LAW-07).
+func modelKey(cfg Config, tenant, vaultPath string, secret func(string) func(context.Context) (string, error), redact *obs.Redactor) func(context.Context) (string, error) {
+	none := func(context.Context) (string, error) { return "", nil }
+	p, _ := providers.Lookup(cfg.Model.Provider)
+	spec := cfg.Model.Key
+	if spec == "" && (cfg.Model.Local || p.Keyless) {
+		return none // a model on the box holds no secret
+	}
+	read := keyReader(spec, tenant, vaultPath, secret)
+	return func(ctx context.Context) (string, error) {
+		k, err := read(ctx)
+		if err == nil && redact != nil {
+			redact.Register(k)
+		}
+		return k, err
+	}
+}
+
+func keyReader(spec, tenant, vaultPath string, secret func(string) func(context.Context) (string, error)) func(context.Context) (string, error) {
+	switch {
+	case strings.HasPrefix(spec, "env:"):
+		name := strings.TrimPrefix(spec, "env:")
+		return func(context.Context) (string, error) {
+			if v := strings.TrimSpace(os.Getenv(name)); v != "" {
+				return v, nil
+			}
+			return "", fmt.Errorf("the environment variable %s is not set", name)
+		}
+	case strings.HasPrefix(spec, "file:"):
+		path := strings.TrimPrefix(spec, "file:")
+		return func(context.Context) (string, error) {
+			st, err := os.Stat(path)
+			if err != nil {
+				return "", fmt.Errorf("the key file can't be read")
+			}
+			if st.Mode().Perm()&0o077 != 0 {
+				return "", fmt.Errorf("the key file %s is readable by others: chmod 600 it", path)
+			}
+			b, err := os.ReadFile(path)
+			if err != nil {
+				return "", fmt.Errorf("the key file can't be read")
+			}
+			return strings.TrimSpace(string(b)), nil
+		}
+	case spec != "":
+		return secret(strings.TrimPrefix(spec, "vault://tenants/"+tenant+"/"))
+	}
+	return secret(vaultPath)
+}
+
+// KeyProblems are the model keys a cell can't read now (SB-9102): an env: variable that
+// isn't set, or a file: key that is missing or readable by others. The cell refuses to
+// start with any, and sb cell check-config names them; a vault key is checked there.
+func (c Config) KeyProblems() []string {
+	var out []string
+	check := func(field, spec string) {
+		switch {
+		case strings.HasPrefix(spec, "env:"):
+			if strings.TrimSpace(os.Getenv(strings.TrimPrefix(spec, "env:"))) == "" {
+				out = append(out, fmt.Sprintf("%s: the environment variable %s is not set", field, strings.TrimPrefix(spec, "env:")))
+			}
+		case strings.HasPrefix(spec, "file:"):
+			if _, err := keyReader(spec, c.Tenant, "", nil)(context.Background()); err != nil {
+				out = append(out, field+": "+err.Error())
+			}
+		}
+	}
+	check("model.key", c.Model.Key)
+	for _, t := range c.tierSources() { // SB-9105
+		if t.Cfg.Model.Key != c.Model.Key {
+			check(t.Label+".key", t.Cfg.Model.Key)
+		}
+	}
+	return out
 }
 
 // classification reads the Drive label that carries sensitivity (sb-connector(3)): none
@@ -1531,4 +1583,92 @@ func channelSpace(m manifest.Tenant) func(string) (string, bool) {
 		}
 		return "", false
 	}
+}
+
+// probeOllama asks an Ollama server about the cell's models at start (sb-models(7), Ollama;
+// SB-9103). A model that isn't pulled stops the start, naming the pull command; a model the
+// server says is a cloud model can't be model.local; and an Ollama embedder with no
+// embed.dim takes the server's. A server that can't be reached is only logged for the
+// chat model (asks then fall back or give passages, sb-ask(3)), but an embedder whose size
+// isn't known can't build the index, so that stops the start.
+func probeOllama(ctx context.Context, cfg Config, client *http.Client) (Config, error) {
+	if client == nil {
+		client = &http.Client{Timeout: 10 * time.Second}
+	}
+	if cfg.Model.Provider == "ollama" {
+		m, err := ollama.Probe{Base: cfg.Model.Base, HTTP: client}.Show(ctx, cfg.Model.ID)
+		switch {
+		case errors.Is(err, ollama.ErrNotPulled):
+			return cfg, fmt.Errorf("%w: model.id: %v", ErrConfig, err)
+		case err != nil:
+			slog.Warn("ollama can't be reached; asks give passages until it can", "base", cfg.Model.Base)
+		case m.Remote && cfg.Model.Local:
+			return cfg, fmt.Errorf("%w: model.id %s is a cloud model on %s, not on this machine: it can't be model.local", ErrConfig, cfg.Model.ID, m.RemoteHost)
+		case m.Remote && cfg.Model.ProviderRegion == "":
+			cfg.Model.ProviderRegion = providers.OllamaCloudRegion
+		}
+	}
+	if cfg.Embed.Provider == "ollama" && cfg.Embed.Dim == 0 {
+		m, err := ollama.Probe{Base: cfg.Embed.Base, HTTP: client}.Show(ctx, cfg.Embed.Model)
+		switch {
+		case err != nil:
+			return cfg, fmt.Errorf("%w: embed: %v; or set embed.dim", ErrConfig, err)
+		case m.EmbedDim < 1 || m.EmbedDim > 4096:
+			return cfg, fmt.Errorf("%w: embed.model %s is not an embedding model", ErrConfig, cfg.Embed.Model)
+		}
+		cfg.Embed.Dim = m.EmbedDim
+	}
+	return cfg, nil
+}
+
+// anyOf says any of the gates is open.
+func anyOf(gates []func() bool) func() bool {
+	return func() bool {
+		for _, g := range gates {
+			if g() {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// modelsReady stops the start when a model key can't be read (SB-9102), and asks Ollama
+// about the cell's models (SB-9103).
+func modelsReady(ctx context.Context, cfg Config, client *http.Client) (Config, error) {
+	if probs := cfg.KeyProblems(); len(probs) > 0 {
+		return cfg, fmt.Errorf("%w: %s", ErrConfig, strings.Join(probs, "; "))
+	}
+	return probeOllama(ctx, cfg, client)
+}
+
+// fallbackChain is the main tier's fallbacks (SB-5601, SB-9106): each gated (the first also
+// by the evals job), the first falling back to the second and so on, and their gates.
+func (c *Cell) fallbackChain(cfg Config, tenant string, secret func(string) func(context.Context) (string, error), redact *obs.Redactor,
+	zone *time.Location, guardFor func(budget.Price) *budget.Guard) (ports.Model, []func() bool, error) {
+	var chain []ports.Model
+	var gates []func() bool
+	for i := range cfg.Model.Fallback {
+		fc := fallbackConfig(cfg, i)
+		fm, err := buildModel(fc, tenant, secret, redact, c.Usage, guardFor(budget.Price{InputPerM: fc.Model.Price.InPerM, OutputPerM: fc.Model.Price.OutPerM}))
+		if err != nil {
+			return nil, nil, err
+		}
+		ok := c.gatedFor(fc)
+		if i == 0 { // the evals job's own gate for the first fallback (SB-5601)
+			byRecord := ok
+			ok = func() bool { return c.fallbackGated() || byRecord() }
+		}
+		chain = append(chain, gateway.Gated{Model: c.laterBatches(fm, zone, fc.Model.Base), Ok: ok})
+		gates = append(gates, ok)
+	}
+	var second ports.Model
+	for i := len(chain) - 1; i >= 0; i-- { // fb0 falls back to fb1, and so on
+		if second == nil {
+			second = chain[i]
+			continue
+		}
+		second = gateway.NewFallback(chain[i], second, anyOf(gates[i+1:]), time.Now)
+	}
+	return second, gates, nil
 }

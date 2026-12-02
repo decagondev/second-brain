@@ -123,6 +123,7 @@ agents: [ask]
 		cfg.Connectors = map[string]wire.ConnectorConfig{"docs": {Base: "file://" + share}}
 		cfg.Model.Provider, cfg.Model.Base, cfg.Model.ID, cfg.Model.Local = "openaicompat", model.URL, "main-model", true
 		cfg.Model.Vision.ID = "vision-1"
+		celltest.Gate(t, cfg) // LAW-49 proposed: a model answers only once gated
 		return cfg
 	})
 	ctx := context.Background()

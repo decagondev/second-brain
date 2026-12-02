@@ -22,11 +22,24 @@ type Client struct {
 	HTTP    *http.Client
 	Headers map[string]string // extra headers (OpenRouter's attribution headers)
 	Extra   map[string]any    // extra top-level body fields (OpenRouter's provider routing)
+	// AuthHeader is the header the key goes in (Azure OpenAI's api-key); "" is
+	// Authorization: Bearer (SB-9101).
+	AuthHeader string
+	// Query is added to every request's URL (Azure OpenAI's api-version=…).
+	Query string
+	// ThinkingOff are the body fields that turn a thinking model's reasoning off, sent on
+	// every call that asks for no effort (SB-9104): reasoning_effort none on Ollama.
+	ThinkingOff map[string]any
 }
 
+// message is the assistant's reply. A thinking model's reasoning arrives in Reasoning
+// (Ollama, OpenRouter, vLLM), ReasoningContent (DeepSeek) or <think> tags in Content; it is
+// read only to know a model thought, and never leaves the adapter (SB-9104).
 type message struct {
-	Role    string `json:"role"`
-	Content string `json:"content"`
+	Role             string `json:"role"`
+	Content          string `json:"content"`
+	Reasoning        string `json:"reasoning,omitempty"`
+	ReasoningContent string `json:"reasoning_content,omitempty"`
 }
 
 // outMessage is a message sent: its content a string, or parts with an image (SB-6101).
@@ -52,7 +65,8 @@ type request struct {
 
 type response struct {
 	Choices []struct {
-		Message message `json:"message"`
+		Message      message `json:"message"`
+		FinishReason string  `json:"finish_reason"`
 	} `json:"choices"`
 	Usage struct {
 		PromptTokens        int `json:"prompt_tokens"`
@@ -84,10 +98,14 @@ func (c Client) body(req ports.ModelRequest) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(c.Extra) > 0 {
+	extra := c.Extra
+	if req.Effort == "" && len(c.ThinkingOff) > 0 { // SB-9104: thinking off unless a tier asks
+		extra = merged(c.ThinkingOff, c.Extra)
+	}
+	if len(extra) > 0 {
 		var m map[string]any
 		_ = json.Unmarshal(b, &m)
-		for k, v := range c.Extra {
+		for k, v := range extra {
 			if _, taken := m[k]; !taken {
 				m[k] = v
 			}
@@ -99,38 +117,109 @@ func (c Client) body(req ports.ModelRequest) ([]byte, error) {
 	return b, nil
 }
 
-// Complete implements ports.Model.
+func merged(a, b map[string]any) map[string]any {
+	out := make(map[string]any, len(a)+len(b))
+	for k, v := range a {
+		out[k] = v
+	}
+	for k, v := range b {
+		out[k] = v
+	}
+	return out
+}
+
+// Complete implements ports.Model. A thinking model that spent its whole budget thinking
+// and answered nothing is asked once more with thinking off and twice the budget (SB-9104);
+// the cost of both calls is counted.
 func (c Client) Complete(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, error) {
+	resp, starved, err := c.complete(ctx, req)
+	if err != nil || !starved {
+		return resp, err
+	}
+	again := req
+	again.Effort = ""
+	if again.MaxTokens = 2 * req.MaxTokens; again.MaxTokens == 0 {
+		again.MaxTokens = 2048
+	}
+	retry := c
+	retry.ThinkingOff = map[string]any{"reasoning_effort": "none"}
+	resp2, _, err := retry.complete(ctx, again)
+	resp2.Usage.Input += resp.Usage.Input
+	resp2.Usage.Output += resp.Usage.Output
+	resp2.Usage.Cached += resp.Usage.Cached
+	return resp2, err
+}
+
+func (c Client) complete(ctx context.Context, req ports.ModelRequest) (ports.ModelResponse, bool, error) {
 	b, err := c.body(req)
 	if err != nil {
-		return ports.ModelResponse{}, err
+		return ports.ModelResponse{}, false, err
 	}
 	key, err := c.Key(ctx)
 	if err != nil {
-		return ports.ModelResponse{}, fmt.Errorf("%w: model key: %v", ports.ErrModelDown, err)
+		return ports.ModelResponse{}, false, fmt.Errorf("%w: model key: %v", ports.ErrModelDown, err)
 	}
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(c.BaseURL, "/")+"/chat/completions", bytes.NewReader(b))
+	u := strings.TrimRight(c.BaseURL, "/") + "/chat/completions"
+	if c.Query != "" {
+		u += "?" + c.Query
+	}
+	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, u, bytes.NewReader(b))
 	if err != nil {
-		return ports.ModelResponse{}, err
+		return ports.ModelResponse{}, false, err
 	}
-	hr.Header.Set("Authorization", "Bearer "+key)
+	switch {
+	case key == "": // a keyless server on the machine (SB-9101)
+	case c.AuthHeader != "":
+		hr.Header.Set(c.AuthHeader, key)
+	default:
+		hr.Header.Set("Authorization", "Bearer "+key)
+	}
 	hr.Header.Set("Content-Type", "application/json")
 	for k, v := range c.Headers {
 		hr.Header.Set(k, v)
 	}
 	var out response
 	if err := Do(c.HTTP, hr, &out); err != nil {
-		return ports.ModelResponse{}, err
+		return ports.ModelResponse{}, false, err
 	}
 	return out.model()
 }
 
-func (out response) model() (ports.ModelResponse, error) {
+// model is the reply with any reasoning dropped (SB-9104), and whether the model starved:
+// it stopped on length having thought and answered nothing.
+func (out response) model() (ports.ModelResponse, bool, error) {
 	if len(out.Choices) == 0 {
-		return ports.ModelResponse{}, fmt.Errorf("%w: no choices in the response", ports.ErrModelDown)
+		return ports.ModelResponse{}, false, fmt.Errorf("%w: no choices in the response", ports.ErrModelDown)
 	}
-	return ports.ModelResponse{Text: out.Choices[0].Message.Content,
-		Usage: ports.Usage{Input: out.Usage.PromptTokens, Output: out.Usage.CompletionTokens, Cached: out.Usage.PromptTokensDetails.CachedTokens}}, nil // SB-5605: providers cache a long stable prefix themselves
+	ch := out.Choices[0]
+	text, tagged := StripThinking(ch.Message.Content)
+	thought := tagged || ch.Message.Reasoning != "" || ch.Message.ReasoningContent != ""
+	starved := strings.TrimSpace(text) == "" && thought && ch.FinishReason == "length"
+	return ports.ModelResponse{Text: text,
+		Usage: ports.Usage{Input: out.Usage.PromptTokens, Output: out.Usage.CompletionTokens, Cached: out.Usage.PromptTokensDetails.CachedTokens}}, starved, nil // SB-5605: providers cache a long stable prefix themselves
+}
+
+// StripThinking drops <think>…</think> blocks from a reply (SB-9104), and an unclosed one
+// to the end, and says whether there was any.
+func StripThinking(s string) (string, bool) {
+	found := false
+	for {
+		i := strings.Index(s, "<think>")
+		if i < 0 {
+			break
+		}
+		found = true
+		j := strings.Index(s[i:], "</think>")
+		if j < 0 {
+			s = s[:i]
+			break
+		}
+		s = s[:i] + s[i+j+len("</think>"):]
+	}
+	if !found {
+		return s, false
+	}
+	return strings.TrimSpace(s), true
 }
 
 // Do sends hr and decodes a 2xx JSON body into out. 429 is ErrRateLimited; any other

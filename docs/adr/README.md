@@ -36,6 +36,7 @@ An ADR records one decision, the alternatives we rejected and the consequences w
 | [ADR-0025](ADR-0025-files-code-support.md) | Box, Dropbox, GitLab, Zendesk and public sites are reached through adapters built with the standard library, read-only, and ServiceNow and Salesforce wait | Proposed (plan, W64) |
 | [ADR-0026](ADR-0026-write-scopes.md) | The agents' write tools use each vendor's narrowest write scope, on the spaces that allow them, and each needs its own adapter proved on a sandbox | Proposed (plan, W81) |
 | [ADR-0027](ADR-0027-xero.md) | Xero is read through an adapter built with the standard library, read-only, writing the same ledger text as QuickBooks | Accepted (plan, W87) |
+| [ADR-0028](ADR-0028-provider-registry.md) | Model providers come from one registry in the cell, spoken to with the standard library, keys read at call time from the environment, a file or the vault | Accepted (plan, W90) |
 
 ## Sign-off (SB-014)
 

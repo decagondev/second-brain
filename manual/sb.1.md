@@ -49,6 +49,10 @@ sb selfhost check-microsoft --config FILE [--vault DIR] [--mailbox ADDR]... [--p
 sb selfhost check-atlassian --config FILE [--vault DIR]   (docs/runbooks/atlassian.md)
 sb selfhost check-connector box|dropbox|gitlab|zendesk|sites --config FILE [--vault DIR]   (docs/runbooks/connectors.md)
 sb cell check-config FILE [--vault DIR]...
+sb model check --config FILE [--route NAME]   (sb-models(7))
+sb model gate --config FILE [--route NAME] [--all]   (sb-models(7), The gate)
+sb local doctor [--ollama URL] [--dsn DSN] [--port N] [--provider P] [--model M] [--embed M] [--offline]   (docs/runbooks/local.md)
+sb local seed --cell URL --scim-token-file FILE --people FILE --ids FILE
 sb prove   TICKET --config FILE [--vault DIR] [--out DIR] [--person EMAIL] [--mailbox ADDR]... [--probe ADDR] [--facts FILE] [--ca FILE]
 sb prove   --verify FILE [--key ed25519:PUB] | --list
 sb record  graph --config FILE [--vault DIR] --out FILE [--person EMAIL] [--mailbox ADDR]
@@ -96,6 +100,14 @@ Every command:
 `sb selfhost check-atlassian --config FILE` checks a cell's Confluence and Jira setup (SB-6203): the API token signs in; its account holds no Jira write permission (creating, editing, deleting, commenting, transitioning, assigning or administering), site-wide or in a named project, since an API token carries its account's permissions (any is named and fails); each Confluence space in `atlassian.spaces` and Jira project in `atlassian.projects` answers; and the account's groups resolve. Each failure names its section of `docs/runbooks/atlassian.md`. It reads only and prints no secret.
 
 `sb selfhost check-connector VENDOR --config FILE` checks a cell's Box, Dropbox, GitLab, Zendesk or public sites setup (SB-6507): the credentials answer; a GitLab token or Zendesk OAuth token with any scope that can write (GitLab's `api`, `write_repository` and the like; anything but `read` on Zendesk) fails and is named; Box and Dropbox, which don't report an app's scopes, get a warning naming the scopes to confirm in the vendor's console; and each Box folder, Dropbox folder, GitLab project, Zendesk view a space names (sb-space(5) `support_view`) and public site a space names (`sites`) answers. Each failure names its section of `docs/runbooks/connectors.md`. It reads only and prints no secret.
+
+`sb model check --config FILE` checks every model the cell's configuration names, by route (`main`, `small`, `deep`, `vision`, `fallback`, `fallback-2` and on; `--route` for one), against its provider (SB-9107): where it runs, its region, whether its key can be read (`none needed`, `set`, or `missing:` and the variable or file), whether the model is there (Ollama says before a call: `no: ollama pull NAME`), a short answer, a JSON answer where the provider takes JSON, its context and whether it thinks (Ollama), its speed in tokens a second, its price, and whether it passed the gate for this release. It prints no key and no answer. It exits 1 when any model has a problem, each named.
+
+`sb model gate --config FILE` runs the eval gate's core suites (permission, citation, injection, refusal, regression, space leaks and red-team; `--all` adds every agent and template suite) on each route's model through the local eval cell, three runs a case, and writes the result under the cell's `state/evals/gates/` for the release `sb` is (SB-9107, LAW-49 proposed). The cell reads that record at every call: a model with no pass for its release doesn't answer (sb-models(7), The gate). It runs from inside the repository, with Python 3 and the harness's packages (`SB_PYTHON` names another interpreter); the model's key goes to the harness's environment only. A model on a hosted provider is asked a few hundred times. It exits 1 when any model fails, printing the failing cases by id.
+
+`sb local doctor` checks a machine for `make local` (SB-9202): on WSL, whether it reaches Ollama on Windows (which must listen on `0.0.0.0`); whether the model and the embedder are pulled, where the model runs and that it answers with thinking off; for a hosted provider, its key variable; Postgres and pgvector; the api's and the sign-in's ports; Go 1.24, Node 22 and 2 GB of disk. Each failure prints one fix and the section of `docs/runbooks/local.md` that explains it. It exits 1 when any check fails. `--key-variable PROVIDER` prints only the provider's usual key variable.
+
+`sb local seed` provisions the seeded company of `make local` (`examples/local/people.json`; SB-9203) in a cell over SCIM, as a company's IdP would: each person, then each group with its members. The ids it gets are kept in `--ids`, so running it again changes nothing, and the development IdP's sign-in picker reads them.
 
 During the build, every command in the SYNOPSIS exists. A command whose ticket hasn't landed yet exits 2 with `ENOTIMPL` and names the ticket, for example `sb tenant check: not built yet (SB-101)`. It never pretends to succeed.
 

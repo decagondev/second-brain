@@ -1,0 +1,70 @@
+[
+ {
+  "user": "ann",
+  "email": "ann@acme.example",
+  "name": "Ann",
+  "groups": [
+   "everyone",
+   "ops",
+   "ops-leads",
+   "support",
+   "finance",
+   "sb-operators"
+  ],
+  "role": "operations director and the cell's admin"
+ },
+ {
+  "user": "ola",
+  "email": "ola@acme.example",
+  "name": "Ola",
+  "groups": [
+   "everyone",
+   "ops",
+   "ops-leads"
+  ],
+  "role": "operations duty manager, steward of operations"
+ },
+ {
+  "user": "noor",
+  "email": "noor@acme.example",
+  "name": "Noor",
+  "groups": [
+   "everyone",
+   "ops",
+   "night-shift"
+  ],
+  "role": "a new joiner on the night shift"
+ },
+ {
+  "user": "sam",
+  "email": "sam@acme.example",
+  "name": "Sam",
+  "groups": [
+   "everyone",
+   "support"
+  ],
+  "role": "support agent"
+ },
+ {
+  "user": "sue",
+  "email": "sue@acme.example",
+  "name": "Sue",
+  "groups": [
+   "everyone",
+   "support",
+   "support-leads"
+  ],
+  "role": "support lead, steward of support"
+ },
+ {
+  "user": "fin",
+  "email": "fin@acme.example",
+  "name": "Farah",
+  "groups": [
+   "everyone",
+   "finance",
+   "finance-leads"
+  ],
+  "role": "finance lead, steward of finance"
+ }
+]

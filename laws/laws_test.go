@@ -693,3 +693,7 @@ func TestLAW47_AnAgentSpeaksToACustomerOnlyUnderAGrantFromClearedKnowledge(t *te
 func TestLAW48_NoAgentMovesMoney(t *testing.T) {
 	Check(t, "LAW-48", runs, func(r *rand.Rand) error { return law48(r, RealMoneyCheck) })
 }
+
+func TestLAW49_AModelServesOnlyWhatItPassed(t *testing.T) {
+	Check(t, "LAW-49", runs, func(r *rand.Rand) error { return law49(r, RealGateCheck) })
+}

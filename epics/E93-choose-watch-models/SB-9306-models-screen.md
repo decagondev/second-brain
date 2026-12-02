@@ -10,7 +10,7 @@ summary: "Changing a model means editing configuration by hand, with nothing che
 | Epic | [E93 Choose and Watch Models](README.md) |
 | Wave / slice | W92 / S92.2 |
 | Stories | US-93.2 |
-| Manual | [`sb-admin(3)`](../../manual/sb-admin.3.md), `sb-models(7)` (new) |
+| Manual | [`sb-admin(3)`](../../manual/sb-admin.3.md), [`sb-models(7)`](../../manual/sb-models.7.md) |
 | Laws | LAW-07, LAW-09, LAW-49 (proposed) |
 | Depends on | SB-9301, SB-9303, SB-9304, SB-1505 |
 | Status | Open |

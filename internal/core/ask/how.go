@@ -14,12 +14,16 @@ import (
 
 // HowMade is how one answer, draft or report was made.
 type HowMade struct {
-	Trace         string         `json:"trace,omitempty"`
-	Report        string         `json:"report,omitempty"`
-	Agent         string         `json:"agent"`
-	Release       string         `json:"release"`
-	Skill         string         `json:"skill,omitempty"`
-	Tier          string         `json:"tier,omitempty"`
+	Trace   string `json:"trace,omitempty"`
+	Report  string `json:"report,omitempty"`
+	Agent   string `json:"agent"`
+	Release string `json:"release"`
+	Skill   string `json:"skill,omitempty"`
+	Tier    string `json:"tier,omitempty"`
+	// Models are the providers and models the answer's calls went to, and FailedOver why any
+	// moved to a fallback (sb-models(7); SB-9105, SB-9106).
+	Models        []string       `json:"models,omitempty"`
+	FailedOver    []string       `json:"failed_over,omitempty"`
 	Steps         []string       `json:"steps,omitempty"`
 	Departments   []HowDept      `json:"departments"`
 	NotConsulted  []NotConsulted `json:"not_consulted"`
@@ -48,7 +52,7 @@ func (a Agent) How(ctx context.Context, s tenancy.Scope, id string) (HowMade, er
 	if err != nil {
 		return HowMade{}, err
 	}
-	out := HowMade{Trace: t.ID, Agent: t.Response.Agent, Release: t.Response.Release, Skill: t.Response.Skill, Tier: t.Tier}
+	out := HowMade{Trace: t.ID, Agent: t.Response.Agent, Release: t.Response.Release, Skill: t.Response.Skill, Tier: t.Tier, Models: t.Models, FailedOver: t.FailedOver}
 	if err := a.howOf(ctx, s, []Trace{t}, &out); err != nil {
 		return HowMade{}, err
 	}

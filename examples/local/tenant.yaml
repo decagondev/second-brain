@@ -1,0 +1,30 @@
+# The synthetic company make local seeds (SB-9203). Every name and number is made up.
+tenant: acme-logistics
+channel: stable
+idp: oidc://login.acme.example
+region: eu
+connectors: { docs: folder }
+agents: [ask, draft-reply]
+retention_days: 365
+budget_usd_month: 200
+spaces:
+  operations:
+    template: operations
+    members: [group:ops]
+    stewards: [group:ops-leads]
+    scope: { docs: ["/operations/**", "/company/**"] }
+  night-shift:
+    parent: operations
+    members: [group:night-shift]
+    stewards: [group:ops-leads]
+    scope: { docs: ["/operations/night-shift/**"] }
+  support:
+    template: support
+    members: [group:support]
+    stewards: [group:support-leads]
+    scope: { docs: ["/support/**", "/company/**"] }
+  finance:
+    template: finance
+    members: [group:finance]
+    stewards: [group:finance-leads]
+    scope: { docs: ["/finance/**"] }

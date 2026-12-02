@@ -1,4 +1,4 @@
-"""python3 -m evals run SUITE... [--model mock|extractive|misattributing|openaicompat=BASE#MODEL] [--tenant-dir DIR] (sb-eval(1))."""
+"""python3 -m evals run SUITE... [--model mock|extractive|misattributing|openaicompat=BASE#MODEL|provider=NAME@BASE#MODEL] [--tenant-dir DIR] (sb-eval(1))."""
 import sys
 
 import yaml
@@ -49,7 +49,9 @@ def main(argv):
         print("sb eval run: --results and --release go together [EUSAGE]", file=sys.stderr)
         return 2
     # A model on a cell's own machine (SB-1710): openaicompat=BASE#MODEL, run in the local cell.
-    if model not in MODELS and not (model or "").startswith("openaicompat="):
+    # Any registry provider (sb model gate, SB-9107): provider=NAME@BASE#MODEL, its key in
+    # SB_GATE_MODEL_KEY.
+    if model not in MODELS and not (model or "").startswith(("openaicompat=", "provider=")):
         print(f"sb eval run: --model must be one of {', '.join(MODELS)}; deployed cells arrive with SB-501 [ENOTIMPL]", file=sys.stderr)
         return 2
     print(f"{'suite':<26}{'case':<14}result")

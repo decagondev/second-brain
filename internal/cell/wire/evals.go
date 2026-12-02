@@ -89,7 +89,7 @@ func (c *Cell) RunEvals(ctx context.Context) (*ask.Hold, error) {
 	}
 	policy := routing(c.Manifest())
 	var fb, deep gate // SB-5601, SB-5704
-	hasFallback := c.Config.Model.Fallback.Provider != ""
+	hasFallback := len(c.Config.Model.Fallback) > 0
 	run := func(ec ask.EvalCase) (bool, error) {
 		if policy(ec.Space) == ask.RoutingEconomy && agent.Small != nil && ec.Agent != ask.AgentResearch {
 			// SB-5002: an economy space's case runs on the tier its policy uses, so a policy
@@ -355,7 +355,10 @@ func (c *Cell) ModelState() *gateway.State {
 		return nil
 	}
 	st := f.State()
-	st.Regions = modelRegions(c.Config) // SB-5705
+	st.Regions = modelRegions(c.Config)                // SB-5705
+	if st.Ungated = c.ungated(); len(st.Ungated) > 0 { // SB-9107, LAW-49 proposed
+		st.Fix = "sb model gate --config FILE (sb-models(7), The gate)"
+	}
 	return &st
 }
 
@@ -367,14 +370,16 @@ func modelRegions(cfg Config) []gateway.Region {
 		return gateway.Region{Tier: tier, Provider: provider, Region: region, Local: local, InRegion: gateway.InRegion(region, allowed, local)}
 	}
 	out := []gateway.Region{row(ask.TierMain, cfg.Model.Provider, cfg.Model.ProviderRegion, local)}
-	if cfg.Model.Small.ID != "" {
-		out = append(out, row(ask.TierSmall, cfg.Model.Provider, cfg.Model.ProviderRegion, local))
-	}
-	if d := cfg.Model.Deep; d.ID != "" || d.Effort != "" {
-		out = append(out, row(ask.TierDeep, cfg.Model.Provider, cfg.Model.ProviderRegion, local))
-	}
-	if fb := cfg.Model.Fallback; fb.Provider != "" {
-		out = append(out, row("fallback", fb.Provider, fb.Region, false))
+	for _, t := range cfg.tierSources() { // SB-9105: each tier where its own provider runs
+		tier := strings.TrimPrefix(t.Label, "model.")
+		if strings.HasPrefix(tier, "fallback") {
+			tier = "fallback"
+		}
+		if tier == "vision" {
+			continue
+		}
+		mc := t.Cfg
+		out = append(out, row(tier, mc.Model.Provider, mc.Model.ProviderRegion, mc.Model.Local || mc.Model.Provider == "extractive"))
 	}
 	if e := cfg.Embed; e.Provider != "" && e.Provider != "hashing" {
 		out = append(out, row("embed", e.Provider, e.Region, e.Local))

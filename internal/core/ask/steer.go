@@ -302,7 +302,7 @@ func (a Agent) Context(ctx context.Context, s tenancy.Scope, id string) (Context
 	if err != nil {
 		return ContextPanel{}, err
 	}
-	out := ContextPanel{HowMade: HowMade{Trace: t.ID, Agent: t.Response.Agent, Release: t.Response.Release, Skill: t.Response.Skill, Tier: t.Tier},
+	out := ContextPanel{HowMade: HowMade{Trace: t.ID, Agent: t.Response.Agent, Release: t.Response.Release, Skill: t.Response.Skill, Tier: t.Tier, Models: t.Models, FailedOver: t.FailedOver},
 		Memory: []MemoryLine{}, Documents: []HowSource{}, Kept: []HowSource{}, Dropped: []HowSource{},
 		Collection: t.Collection, EarlierDropped: t.Response.EarlierDropped, Skipped: t.Response.Skipped, Held: t.Response.Held, Reranked: t.Reranked, Times: t.Times}
 	if t.User == s.User() {

@@ -131,16 +131,6 @@ func (c *Cell) laterBatches(m ports.Model, zone *time.Location, base string) por
 	return g
 }
 
-// deepConfig is cfg with the deep tier's id (when it names one) and price (SB-5704).
-func deepConfig(cfg Config) Config {
-	mc := cfg
-	if d := cfg.Model.Deep; d.ID != "" {
-		mc.Model.ID = d.ID
-	}
-	mc.Model.Price.InPerM, mc.Model.Price.OutPerM = cfg.Model.Deep.Price.InPerM, cfg.Model.Deep.Price.OutPerM
-	return mc
-}
-
 // withEffort is m asking every call for effort, when m is a gateway.
 func withEffort(m ports.Model, effort string) ports.Model {
 	if g, ok := m.(gateway.Gateway); ok {

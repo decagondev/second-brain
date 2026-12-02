@@ -10,6 +10,8 @@ import (
 
 	"example.com/second-brain/internal/adapters/agenttools/mcpclient/mcptest"
 	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/modelgate"
+	"example.com/second-brain/internal/core/providers"
 )
 
 // SB-7607: a schema check that takes anything, a client that calls whatever the server lists,
@@ -198,5 +200,20 @@ func TestSelfMoneyToolsAreCaught(t *testing.T) {
 		d := RealMoneyCheck
 		d.Moves = func(_ string, effs []string) bool { return ask.MovesMoney("mcp:erp/x", effs) }
 		return law48(r, d)
+	})
+}
+
+func TestSelfUngatedModelsAreCaught(t *testing.T) {
+	failsSomewhere(t, "a gate that ignores the release", func(r *rand.Rand) error {
+		d := RealGateCheck
+		d.Passed = func(state, p, m, _ string) bool {
+			return modelgate.Passed(state, p, m, "rel_1") || modelgate.Passed(state, p, m, "rel_2")
+		}
+		return law49(r, d)
+	})
+	failsSomewhere(t, "a place check that believes the local mark", func(r *rand.Rand) error {
+		d := RealGateCheck
+		d.OnMachine = func(p, id string, marked bool) bool { return marked || providers.OnMachine(p, id, false) }
+		return law49(r, d)
 	})
 }

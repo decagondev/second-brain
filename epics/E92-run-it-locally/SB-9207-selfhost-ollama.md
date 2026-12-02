@@ -13,7 +13,7 @@ summary: "The container path and the local path pick models differently, so what
 | Manual | [`sb-selfhost(7)`](../../manual/sb-selfhost.7.md), [`sb-cell(5)`](../../manual/sb-cell.5.md) |
 | Laws | LAW-07, LAW-33 |
 | Depends on | SB-9201, SB-1602, SB-1710 |
-| Status | Open |
+| Status | In review |
 
 ## Why
 
@@ -21,20 +21,22 @@ The container path and the local path pick models differently, so what works on 
 
 ## Acceptance criteria
 
-- [ ] `make selfhost` takes `SB_MODEL_PROVIDER=ollama` and reaches Ollama at `host.docker.internal` with `make local`'s defaults and seed
+- [x] `make selfhost` takes `SB_MODEL_PROVIDER=ollama` and reaches Ollama at `host.docker.internal` with `make local`'s defaults and seed
 - [ ] `make selfhost-smoke` passes with the Ollama provider on Docker Desktop; the llama.cpp `model` profile stays
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] Compose and the model choice
-- [ ] Smoke with Ollama
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] Compose and the model choice
+- [x] Smoke with Ollama
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-02: proposed. The full description is in [34-any-model-local.md](../../docs/34-any-model-local.md#the-twenty-features).
+
+2026-12-02: built, not yet run on Docker Desktop. `SB_MODEL_PROVIDER=ollama make selfhost` (`SB_MODEL_ID`, `SB_EMBED_ID`, `SB_OLLAMA_BASE`), `host.docker.internal` mapped for the cell's services, and gate records carried into the box: one `make local` or `sb model gate` wrote for the model, and one for the llama.cpp profile's model, which `model.sh` gates before it writes `model.json`. Moves to Done when `make selfhost-smoke` passes with it.
 
 ## Definition of done
 

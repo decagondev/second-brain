@@ -192,3 +192,124 @@ func TestParseRerank(t *testing.T) {
 		}
 	}
 }
+
+// SB-9101 to SB-9103: a registry provider needs only an id and a price; its base and
+// where it runs come from the registry; keys come from env:, file: or this tenant's vault.
+func TestParseRegistryProviders(t *testing.T) {
+	with := func(model string) string {
+		return strings.Replace(good, `"model": {"provider": "extractive"}`, `"model": `+model, 1)
+	}
+	c, err := Parse([]byte(with(`{"provider": "xai", "id": "grok-4", "key": "env:XAI_API_KEY", "price": {"in_per_m": 3, "out_per_m": 15}}`)))
+	if err != nil || c.Model.Base != "https://api.x.ai/v1" || c.Model.Local {
+		t.Fatalf("xai: %+v %v", c.Model, err)
+	}
+	c, err = Parse([]byte(with(`{"provider": "ollama", "id": "llama3.1:8b"}`)))
+	if err != nil || c.Model.Base != "http://127.0.0.1:11434/v1" || !c.Model.Local {
+		t.Fatalf("ollama local: %+v %v", c.Model, err)
+	}
+	c, err = Parse([]byte(with(`{"provider": "ollama", "id": "glm-5.2:cloud", "price": {"in_per_m": 0, "out_per_m": 0, "stated": true}}`)))
+	if err != nil || c.Model.Local || c.Model.ProviderRegion != "ollama-cloud" {
+		t.Fatalf("ollama cloud: %+v %v", c.Model, err)
+	}
+	c, err = Parse([]byte(strings.Replace(with(`{"provider": "extractive"}`), `"model"`, `"embed": {"provider": "ollama", "model": "nomic-embed-text"}, "model"`, 1)))
+	if err != nil || c.Embed.Base != "http://127.0.0.1:11434/v1" || !c.Embed.Local {
+		t.Fatalf("ollama embed: %+v %v", c.Embed, err)
+	}
+	for name, tc := range map[string]struct{ model, want string }{
+		"unknown":          {`{"provider": "mystery", "id": "m"}`, "xai"},
+		"no price":         {`{"provider": "xai", "id": "grok-4"}`, "needs model.price"},
+		"azure no version": {`{"provider": "azure-openai", "base": "https://r.openai.azure.com/openai/deployments/d", "id": "gpt", "price": {"in_per_m": 1, "out_per_m": 1}}`, "api_version"},
+		"cloud unpriced":   {`{"provider": "ollama", "id": "glm-5.2:cloud"}`, "needs model.price"},
+		"cloud as local":   {`{"provider": "ollama", "id": "glm-5.2:cloud", "local": true}`, "can't be model.local"},
+		"cloud in eu":      {`{"provider": "ollama", "id": "glm-5.2:cloud", "provider_region": "eu", "price": {"stated": true}}`, "ollama-cloud"},
+		"key lower case":   {`{"provider": "xai", "id": "g", "key": "env:xai_key", "price": {"in_per_m": 1, "out_per_m": 1}}`, "capitals"},
+		"key relative":     {`{"provider": "xai", "id": "g", "key": "file:key.txt", "price": {"in_per_m": 1, "out_per_m": 1}}`, "absolute"},
+		"other tenant":     {`{"provider": "xai", "id": "g", "key": "vault://tenants/beta-freight/model", "price": {"in_per_m": 1, "out_per_m": 1}}`, "vault://tenants/acme-logistics"},
+		"batch on groq":    {`{"provider": "groq", "id": "g", "batch": true, "price": {"in_per_m": 1, "out_per_m": 1}}`, "Batch API"},
+	} {
+		if _, err := Parse([]byte(with(tc.model))); !errors.Is(err, ErrConfig) || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: %v, want %q", name, err, tc.want)
+		}
+	}
+	// A key that can't be read stops the start, by name, never by value.
+	c, _ = Parse([]byte(with(`{"provider": "xai", "id": "grok-4", "key": "env:SB_TEST_UNSET_KEY", "price": {"in_per_m": 3, "out_per_m": 15}}`)))
+	if p := c.KeyProblems(); len(p) != 1 || !strings.Contains(p[0], "SB_TEST_UNSET_KEY") {
+		t.Fatalf("problems %v", p)
+	}
+	t.Setenv("SB_TEST_UNSET_KEY", "xai-"+"test-value")
+	if p := c.KeyProblems(); len(p) != 0 {
+		t.Fatalf("problems %v", p)
+	}
+	dir := t.TempDir()
+	f := dir + "/key"
+	if err := os.WriteFile(f, []byte("k"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, _ = Parse([]byte(with(`{"provider": "xai", "id": "grok-4", "key": "file:` + f + `", "price": {"in_per_m": 3, "out_per_m": 15}}`)))
+	if p := c.KeyProblems(); len(p) != 1 || !strings.Contains(p[0], "chmod 600") {
+		t.Fatalf("problems %v", p)
+	}
+}
+
+// SB-9105, SB-9106: each tier and fallback may name its own provider; a tier left alone is
+// the main provider; a key defaults to the tier's own vault path; a tier outside
+// model.region is refused (LAW-33).
+func TestParseTierProviders(t *testing.T) {
+	body := strings.Replace(good, `"model": {"provider": "extractive"}`, `"model": {"provider": "ollama", "id": "glm-5.2:cloud", "price": {"stated": true},
+		"small": {"provider": "ollama", "id": "llama3.1:8b"},
+		"deep": {"provider": "anthropic", "id": "claude-deep", "price": {"in_per_m": 5, "out_per_m": 25}},
+		"fallback": [{"provider": "groq", "id": "g", "price": {"in_per_m": 1, "out_per_m": 1}}, {"provider": "xai", "base": "", "id": "grok-4", "key": "env:XAI_API_KEY", "price": {"in_per_m": 3, "out_per_m": 15}}]}`, 1)
+	c, err := Parse([]byte(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	small, deep := tierConfig(c, "small"), tierConfig(c, "deep")
+	fb0, fb1 := fallbackConfig(c, 0), fallbackConfig(c, 1)
+	if !small.Model.Local || small.Model.Key != "" || small.Model.ID != "llama3.1:8b" {
+		t.Fatalf("small %+v", small.Model)
+	}
+	if deep.Model.Provider != "anthropic" || deep.Model.Base != "https://api.anthropic.com" || deep.Model.Key != "vault://tenants/acme-logistics/model-deep" || deep.Model.Local {
+		t.Fatalf("deep %+v", deep.Model)
+	}
+	if fb0.Model.Key != "vault://tenants/acme-logistics/model-fallback" || fb1.Model.Key != "env:XAI_API_KEY" || fb1.Model.Base != "https://api.x.ai/v1" {
+		t.Fatalf("fallbacks %+v %+v", fb0.Model, fb1.Model)
+	}
+	if got := ModelsOf(c); len(got) != 5 {
+		t.Fatalf("models %v", got)
+	}
+	// The single form still reads.
+	one := strings.Replace(good, `"model": {"provider": "extractive"}`, `"model": {"provider": "extractive", "fallback": {"provider": "extractive"}}`, 1)
+	if c, err := Parse([]byte(one)); err != nil || len(c.Model.Fallback) != 1 {
+		t.Fatalf("single fallback: %v", err)
+	}
+	for name, tc := range map[string]struct{ model, want string }{
+		"tier unpriced":   {`{"provider": "extractive", "small": {"provider": "xai", "id": "g"}}`, "model.small needs a price"},
+		"fallback field":  {`{"provider": "extractive", "fallback": {"provider": "xai", "idd": "g"}}`, "unknown field"},
+		"tier off region": {`{"provider": "ollama", "id": "llama3.1:8b", "region": "eu", "deep": {"provider": "xai", "id": "g", "region": "us", "price": {"in_per_m": 1, "out_per_m": 1}}}`, "outside model.region"},
+	} {
+		b := strings.Replace(good, `"model": {"provider": "extractive"}`, `"model": `+tc.model, 1)
+		if _, err := Parse([]byte(b)); !errors.Is(err, ErrConfig) || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: %v, want %q", name, err, tc.want)
+		}
+	}
+}
+
+// SB-9205: offline keeps every model on this machine: a cloud model, or a hosted tier or
+// fallback, is refused.
+func TestParseOffline(t *testing.T) {
+	with := func(model string) string {
+		return strings.Replace(good, `"model": {"provider": "extractive"}`, `"model": `+model, 1)
+	}
+	if c, err := Parse([]byte(with(`{"provider": "ollama", "id": "llama3.1:8b", "region": "this-machine"}`))); err != nil || !c.Model.Local {
+		t.Fatalf("local offline: %v", err)
+	}
+	for name, m := range map[string]string{
+		"cloud model":     `{"provider": "ollama", "id": "glm-5.2:cloud", "region": "this-machine", "price": {"stated": true}}`,
+		"hosted main":     `{"provider": "xai", "id": "grok-4", "region": "this-machine", "price": {"in_per_m": 1, "out_per_m": 1}}`,
+		"hosted fallback": `{"provider": "ollama", "id": "llama3.1:8b", "region": "this-machine", "fallback": {"provider": "xai", "id": "g", "price": {"in_per_m": 1, "out_per_m": 1}}}`,
+	} {
+		if _, err := Parse([]byte(with(m))); !errors.Is(err, ErrConfig) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}

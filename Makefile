@@ -6,7 +6,7 @@ GO      ?= go
 PY      ?= python3
 LDFLAGS := -X example.com/second-brain/internal/version.Commit=$(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 
-.PHONY: images selfhost selfhost-smoke selfhost-update selfhost-bundle selfhost-model selfhost-transcribe selfhost-rerank selfhost-stop selfhost-clean cell cell-stop policy integration ci-rules check build test fuzz coverage lint deps gen gen-check laws smoke regress evals examples crosscheck proofs docs diagrams web release-build lockfiles tools clean
+.PHONY: local local-stop local-reset local-seed local-web images selfhost selfhost-smoke selfhost-update selfhost-bundle selfhost-model selfhost-transcribe selfhost-rerank selfhost-stop selfhost-clean cell cell-stop policy integration ci-rules check build test fuzz coverage lint deps gen gen-check laws smoke regress evals examples crosscheck proofs docs diagrams web release-build lockfiles tools clean
 
 check: gen-check lint deps build test laws smoke regress evals examples policy crosscheck ci-rules docs  ## everything that runs offline
 	@echo "make check: all green"
@@ -88,6 +88,7 @@ evals:                 ## eval harness: mock smoke, citation suite on the local 
 examples:              ## manual and example files are valid (SB-009)
 	$(PY) tools/check/examples.py
 	$(PY) tools/check/runbook.py
+	$(PY) tools/check/runbook_run.py   # the local runbook names only what exists (SB-9204)
 	$(PY) tools/check/findings.py   # no open critical or high pen-test finding (SB-612)
 policy:                ## policies validate, every permit is tenant-scoped (SB-112)
 	$(PY) tools/check/policy.py
@@ -143,6 +144,16 @@ selfhost-stop:
 	bash tools/selfhost/selfhost.sh stop
 selfhost-clean:        ## stop the self-hosted cell and delete its volumes
 	bash tools/selfhost/selfhost.sh clean
+local:                 ## the whole system on this machine against Ollama, seeded (SB-9201; docs/runbooks/local.md)
+	OFFLINE=$(OFFLINE) bash tools/local/local.sh up
+local-stop:            ## stop make local
+	bash tools/local/local.sh stop
+local-reset:           ## stop make local and delete its database and ~/.sb-local
+	bash tools/local/local.sh reset
+local-seed:            ## provision make local's seeded people again (SB-9203)
+	OFFLINE=$(OFFLINE) bash tools/local/local.sh seed
+local-web:             ## the web UI with hot reload against make local's cell (SB-9206)
+	npm --prefix web run dev -- --host 127.0.0.1
 cell:                  ## a whole cell on this machine against local Postgres (SB-1508); make cell-stop stops it
 	bash tools/cell/cell.sh
 cell-stop:

@@ -10,7 +10,7 @@ summary: "Choosing a model on public benchmarks says little about how it answers
 | Epic | [E93 Choose and Watch Models](README.md) |
 | Wave / slice | W92 / S92.1 |
 | Stories | US-93.1 |
-| Manual | [`sb(1)`](../../manual/sb.1.md), [`sb-evals(7)`](../../manual/sb-evals.7.md), `sb-models(7)` (new) |
+| Manual | [`sb(1)`](../../manual/sb.1.md), [`sb-evals(7)`](../../manual/sb-evals.7.md), [`sb-models(7)`](../../manual/sb-models.7.md) |
 | Laws | LAW-14, LAW-44 |
 | Depends on | SB-9107, SB-6306, SB-6307, SB-4401 |
 | Status | Open |

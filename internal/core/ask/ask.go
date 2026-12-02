@@ -306,6 +306,10 @@ type Trace struct {
 	// model (SB-4405), or deep (SB-5704), and TierWhy why the deep tier was used.
 	Tier    string `json:",omitempty"`
 	TierWhy string `json:",omitempty"`
+	// Models are the providers and models the answer's calls went to, and FailedOver why any
+	// moved to a fallback (sb-models(7); SB-9105, SB-9106). Names only.
+	Models     []string `json:",omitempty"`
+	FailedOver []string `json:",omitempty"`
 	// FlaggedFiles is 1 when the file's passages carried an injection flag (SB-4406).
 	FlaggedFiles int `json:",omitempty"`
 	// CostUSD is this one answer's model spend, its consultations' within it (SB-4606).
@@ -715,13 +719,13 @@ func (a Agent) ask(ctx context.Context, s tenancy.Scope, req Request, probe bool
 	}
 	inTok, cachedTok := tally.Tokens() // SB-5706
 	if probe {
-		t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked, Times: steps.done()}
+		t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Tier: tier, TierWhy: tierWhy, Models: tally.Models(), FailedOver: tally.FailedOver(), CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked, Times: steps.done()}
 		if err := a.Store.PutTrace(ctx, t); err != nil {
 			return Response{}, fmt.Errorf("%w: traces: %v", ErrUnavailable, err)
 		}
 		return resp, nil
 	}
-	t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Turn: turn, Files: files, FlaggedFiles: flaggedFiles, Tier: tier, TierWhy: tierWhy, CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked, Times: steps.done(),
+	t := Trace{ID: trace, Tenant: a.Tenant, User: s.User(), Space: s.Space(), At: a.Now(), Response: resp, Decisions: res.Decisions, Turn: turn, Files: files, FlaggedFiles: flaggedFiles, Tier: tier, TierWhy: tierWhy, Models: tally.Models(), FailedOver: tally.FailedOver(), CostUSD: tally.USD(), InputTokens: inTok, CachedTokens: cachedTok, Prefix: prefix.get(), Feature: feature, Suspect: sk.Cites(), Client: tenancy.ClientOf(ctx), Tool: tenancy.ToolOf(ctx), Translated: translated, Rewritten: rewritten, Reranked: reranked, Times: steps.done(),
 		Collection: req.Collection, Documents: docs, Kept: keep, Dropped: drop, Read: readSet(res.Context), Saved: tally.Saved()} // SB-5501, SB-5603, SB-5606
 	if err := a.keep(ctx, s, conv, q+choice, t); err != nil { // the conversation keeps the choice with the question
 		return Response{}, err

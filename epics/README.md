@@ -94,8 +94,8 @@ summary: Epics, waves, slices and tickets.
 | W87 Run the Money | 6 | 1 | 0 | Planned 2026-12-02 with the user (E88), built: The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W88 One Workforce | 6 | 0 | 0 | Planned 2026-12-02 with the user (E89), built: Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W89 Make It Solid | 5 | 2 | 0 | Planned 2026-12-02 with the user (E90), built: No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
-| W90 Any Model, One Gateway | 0 | 0 | 7 | Planned 2026-12-02 with the user (E91): One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled, Each tier its own provider, Fail over across providers, Check a model before you use it ([34-any-model-local.md](../docs/34-any-model-local.md)) |
-| W91 Run It on Your Machine | 0 | 0 | 7 | Planned 2026-12-02 with the user (E92): One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
+| W90 Any Model, One Gateway | 7 | 0 | 0 | Planned 2026-12-02 with the user (E91), built: One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled, Each tier its own provider, Fail over across providers, Check a model before you use it ([34-any-model-local.md](../docs/34-any-model-local.md)) |
+| W91 Run It on Your Machine | 6 | 1 | 0 | Planned 2026-12-02 with the user (E92), built: One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W92 Choose and Watch Models | 0 | 0 | 6 | Planned 2026-12-02 with the user (E93): A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1534,25 +1534,25 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-9101](E91-any-model/SB-9101-provider-list.md) | S90.1 | E91 | One list of providers | Open |
-| [SB-9102](E91-any-model/SB-9102-env-keys.md) | S90.1 | E91 | Keys from the environment | Open |
-| [SB-9103](E91-any-model/SB-9103-ollama-provider.md) | S90.1 | E91 | Ollama as a provider | Open |
-| [SB-9104](E91-any-model/SB-9104-thinking-models.md) | S90.1 | E91 | Thinking models handled | Open |
-| [SB-9105](E91-any-model/SB-9105-tier-providers.md) | S90.2 | E91 | Each tier its own provider | Open |
-| [SB-9106](E91-any-model/SB-9106-failover.md) | S90.2 | E91 | Fail over across providers | Open |
-| [SB-9107](E91-any-model/SB-9107-model-check-gate.md) | S90.2 | E91 | Check a model before you use it | Open |
+| [SB-9101](E91-any-model/SB-9101-provider-list.md) | S90.1 | E91 | One list of providers | Done |
+| [SB-9102](E91-any-model/SB-9102-env-keys.md) | S90.1 | E91 | Keys from the environment | Done |
+| [SB-9103](E91-any-model/SB-9103-ollama-provider.md) | S90.1 | E91 | Ollama as a provider | Done |
+| [SB-9104](E91-any-model/SB-9104-thinking-models.md) | S90.1 | E91 | Thinking models handled | Done |
+| [SB-9105](E91-any-model/SB-9105-tier-providers.md) | S90.2 | E91 | Each tier its own provider | Done |
+| [SB-9106](E91-any-model/SB-9106-failover.md) | S90.2 | E91 | Fail over across providers | Done |
+| [SB-9107](E91-any-model/SB-9107-model-check-gate.md) | S90.2 | E91 | Check a model before you use it | Done |
 
 ### W91 Run It on Your Machine
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-9201](E92-run-it-locally/SB-9201-make-local.md) | S91.1 | E92 | One command on your machine | Open |
-| [SB-9202](E92-run-it-locally/SB-9202-local-doctor.md) | S91.1 | E92 | A doctor for the local stack | Open |
-| [SB-9203](E92-run-it-locally/SB-9203-local-seed.md) | S91.1 | E92 | A company to try it on | Open |
-| [SB-9204](E92-run-it-locally/SB-9204-local-runbook.md) | S91.1 | E92 | The local runbook, run by CI | Open |
-| [SB-9205](E92-run-it-locally/SB-9205-offline.md) | S91.2 | E92 | Fully offline | Open |
-| [SB-9206](E92-run-it-locally/SB-9206-web-dev-loop.md) | S91.2 | E92 | Change the web, see it | Open |
-| [SB-9207](E92-run-it-locally/SB-9207-selfhost-ollama.md) | S91.2 | E92 | The same stack in containers | Open |
+| [SB-9201](E92-run-it-locally/SB-9201-make-local.md) | S91.1 | E92 | One command on your machine | Done |
+| [SB-9202](E92-run-it-locally/SB-9202-local-doctor.md) | S91.1 | E92 | A doctor for the local stack | Done |
+| [SB-9203](E92-run-it-locally/SB-9203-local-seed.md) | S91.1 | E92 | A company to try it on | Done |
+| [SB-9204](E92-run-it-locally/SB-9204-local-runbook.md) | S91.1 | E92 | The local runbook, run by CI | Done |
+| [SB-9205](E92-run-it-locally/SB-9205-offline.md) | S91.2 | E92 | Fully offline | Done |
+| [SB-9206](E92-run-it-locally/SB-9206-web-dev-loop.md) | S91.2 | E92 | Change the web, see it | Done |
+| [SB-9207](E92-run-it-locally/SB-9207-selfhost-ollama.md) | S91.2 | E92 | The same stack in containers | In review |
 
 ### W92 Choose and Watch Models
 

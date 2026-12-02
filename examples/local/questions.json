@@ -1,0 +1,59 @@
+{
+ "questions": [
+  {
+   "as": "noor",
+   "ask": "When does the Preston depot open?",
+   "cites": "operations/depot-hours.md"
+  },
+  {
+   "as": "sam",
+   "ask": "What do we do when a shipment is late?",
+   "cites": "operations/late-shipment-procedure.md"
+  },
+  {
+   "as": "sam",
+   "ask": "How much can a support agent refund without approval?",
+   "cites": "support/refund-limits.md"
+  },
+  {
+   "as": "noor",
+   "ask": "When are the night security rounds?",
+   "cites": "operations/night-shift/security-rounds.md"
+  },
+  {
+   "as": "fin",
+   "ask": "Who approves a purchase of 5,000 pounds?",
+   "cites": "finance/purchase-approvals.md"
+  },
+  {
+   "as": "sam",
+   "ask": "How long does a customer have to report damaged goods?",
+   "cites": "support/damaged-goods.md"
+  },
+  {
+   "as": "ola",
+   "ask": "Which partner carrier do we use for pallets to Scotland?",
+   "cites": "operations/carriers.md"
+  },
+  {
+   "as": "noor",
+   "ask": "How many holiday days do we get?",
+   "cites": "company/holiday-policy.md"
+  },
+  {
+   "as": "ola",
+   "ask": "What temperature must chilled goods be kept at?",
+   "cites": "operations/temperature-controlled.md"
+  },
+  {
+   "as": "sam",
+   "ask": "What does POD mean?",
+   "cites": "operations/glossary.md"
+  }
+ ],
+ "barrier": {
+  "as": "sue",
+  "ask": "What is the Q4 fleet budget?",
+  "never": "finance/"
+ }
+}

@@ -1960,10 +1960,10 @@ gantt
 
 **Exit gate**
 
-- [ ] Every registry provider passes the model contract test against its recorded fake, and every existing configuration validates unchanged
-- [ ] No key appears in any trace, log, health body, inventory or support bundle (a LAW-07 law test)
-- [ ] No reasoning text reaches an answer, a trace or a log; thinking is off except on the deep tier
-- [ ] LAW-49 (proposed) green over every route and every registry provider; no new store, service or Go module
+- [x] Every registry provider passes the model contract test against its recorded fake, and every existing configuration validates unchanged
+- [x] No key appears in any trace, log, health body, inventory or support bundle (a LAW-07 law test)
+- [x] No reasoning text reaches an answer, a trace or a log; thinking is off except on the deep tier
+- [x] LAW-49 (proposed) green over every route and every registry provider; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|
@@ -1977,9 +1977,9 @@ gantt
 **Exit gate**
 
 - [ ] `make local` reaches ready on WSL with Windows Ollama and answers a seeded question with a cite; a second run changes nothing
-- [ ] Every doctor failure names a fix that exists in docs/runbooks/local.md, and CI runs every `run` block of the runbook
-- [ ] Offline mode makes no connection beyond loopback and the Ollama host
-- [ ] Every law test still green; no new store, service or Go module
+- [x] Every doctor failure names a fix that exists in docs/runbooks/local.md, and CI runs every `run` block of the runbook
+- [x] Offline mode makes no connection beyond loopback and the Ollama host
+- [x] Every law test still green; no new store, service or Go module
 
 | Slice | Name | Delivers | Tickets |
 |---|---|---|---|

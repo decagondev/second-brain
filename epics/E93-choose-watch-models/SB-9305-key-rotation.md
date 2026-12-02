@@ -10,7 +10,7 @@ summary: "Changing a provider's key means restarting the cell, and providers' ra
 | Epic | [E93 Choose and Watch Models](README.md) |
 | Wave / slice | W92 / S92.2 |
 | Stories | US-93.2 |
-| Manual | [`sb(1)`](../../manual/sb.1.md), `sb-models(7)` (new), [`sb-observability(7)`](../../manual/sb-observability.7.md) |
+| Manual | [`sb(1)`](../../manual/sb.1.md), [`sb-models(7)`](../../manual/sb-models.7.md), [`sb-observability(7)`](../../manual/sb-observability.7.md) |
 | Laws | LAW-07 |
 | Depends on | SB-9102 |
 | Status | Open |

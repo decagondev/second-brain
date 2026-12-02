@@ -25,10 +25,10 @@ Planned 2026-12-02 after W89, with the user. The concept is in [34-any-model-loc
 
 ## Exit gate
 
-- [ ] Every registry provider passes the model contract test against its recorded fake, and every existing configuration validates unchanged
-- [ ] No key appears in any trace, log, health body, inventory or support bundle (a LAW-07 law test)
-- [ ] No reasoning text reaches an answer, a trace or a log; thinking is off except on the deep tier
-- [ ] LAW-49 (proposed) green over every route and every registry provider; no new store, service or Go module
+- [x] Every registry provider passes the model contract test against its recorded fake, and every existing configuration validates unchanged
+- [x] No key appears in any trace, log, health body, inventory or support bundle (a LAW-07 law test)
+- [x] No reasoning text reaches an answer, a trace or a log; thinking is off except on the deep tier
+- [x] LAW-49 (proposed) green over every route and every registry provider; no new store, service or Go module
 
 ## Tickets
 
