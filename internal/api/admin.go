@@ -495,8 +495,8 @@ func (h Admin) kill(set bool) func(http.ResponseWriter, *http.Request, tenancy.S
 			return
 		}
 		scope := req.Scope + ":" + req.Name
-		if req.Scope == "tenant" {
-			scope = "tenant"
+		if req.Scope == "tenant" || req.Scope == kill.ScopeCustomers {
+			scope = req.Scope // SB-8706: customers takes no name either
 		}
 		if set {
 			err = h.Kill.Kill(r.Context(), h.Tenant, scope, req.Reason, s.User())

@@ -25,10 +25,10 @@ Planned 2026-12-02 after W85, with the user. The concept is in [33-customers-mon
 
 ## Exit gate
 
-- [ ] The help page answers only from cleared knowledge, offers a person on every answer, and is off unless `help:` is set
-- [ ] A customer's signed link shows only that account's requests and commitments
-- [ ] A reply the agent sends passes every check under a signed grant, and a slip pauses the grant (LAW-47 green)
-- [ ] Every law test still green; no new store, service or Go module
+- [x] The help page answers only from cleared knowledge, offers a person on every answer, and is off unless `help:` is set
+- [x] A customer's signed link shows only that account's requests and commitments
+- [x] A reply the agent sends passes every check under a signed grant, and a slip pauses the grant (LAW-47 green)
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

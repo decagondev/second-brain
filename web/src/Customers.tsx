@@ -81,6 +81,9 @@ export function CommitmentsCard({ space, fetcher = fetch }: { space: string; fet
                 <button type="button" onClick={() => void decide(c, { confirm: true }, t("Confirmed: it's tracked until it's kept."))}>
                   {t("Confirm")}
                 </button>{" "}
+                <button type="button" onClick={() => void decide(c, { confirm: true, tell: true }, t("Confirmed: the customer sees it behind their link."))}>
+                  {t("Confirm and tell the customer")}
+                </button>{" "}
                 <button type="button" onClick={() => void decide(c, { confirm: false }, t("Declined: it won't be proposed again."))}>
                   {t("Decline")}
                 </button>{" "}
@@ -117,6 +120,16 @@ interface Account {
 export function AccountCard({ space, account, fetcher = fetch }: { space: string; account: string; fetcher?: Fetch }) {
   const [a, setA] = useState<Account>();
   const [failed, setFailed] = useState(false);
+  const [link, setLink] = useState<string>();
+  // SB-8702: a signed link for the customer, to put in a reply a person sends.
+  async function giveLink() {
+    try {
+      const v = await call(fetcher, "POST", `/v1/spaces/${enc(space)}/customer-links`, { account });
+      setLink(t("Link for the customer, until {date}: {path}", { date: String(v.expires).slice(0, 10), path: String(v.path) }));
+    } catch {
+      setLink(t("No link: this cell has no help page, or you can't open the account."));
+    }
+  }
   useEffect(() => {
     let live = true;
     call(fetcher, "GET", `/v1/accounts/${account.replace(/^crm:/, "").split("/").map(enc).join("/")}?space=${enc(space)}`)
@@ -144,6 +157,44 @@ export function AccountCard({ space, account, fetcher = fetch }: { space: string
         ))}
       </ul>
       {a.tickets_hidden > 0 && <p className="refused">{tn(a.tickets_hidden, "{n} ticket you can't open is counted.", "{n} tickets you can't open are counted.")}</p>}
+      <button type="button" onClick={() => void giveLink()}>
+        {t("Give the customer a link")}
+      </button>
+      {link && <p role="status">{link}</p>}
     </div>
+  );
+}
+
+interface Served {
+  answered: number;
+  nothing_cleared: number;
+  handed_over: Record<string, number>;
+  sent: number;
+  held: number;
+}
+
+// ServedCard is how customers are served this month (SB-8707): counts only.
+export function ServedCard({ space, fetcher = fetch }: { space: string; fetcher?: Fetch }) {
+  const [v, setV] = useState<Served>();
+  useEffect(() => {
+    let live = true;
+    call(fetcher, "GET", `/v1/spaces/${enc(space)}/customers/served`)
+      .then((x) => live && setV(x as unknown as Served))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [space, fetcher]);
+  if (!v) return null;
+  const handed = Object.values(v.handed_over ?? {}).reduce((a, b) => a + b, 0);
+  if (v.answered + v.nothing_cleared + handed + v.sent + v.held === 0) return null;
+  return (
+    <section aria-label={t("How customers are served")} className="start">
+      <h2>{t("How customers are served")}</h2>
+      <p className="meta">
+        {t("{n} answered on the help page", { n: v.answered })} · {t("{n} with nothing cleared", { n: v.nothing_cleared })} · {t("{n} handed to a person", { n: handed })} ·{" "}
+        {t("{n} replies sent by the agent, {held} held for a tap", { n: v.sent, held: v.held })}
+      </p>
+    </section>
   );
 }

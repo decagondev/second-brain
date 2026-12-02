@@ -226,6 +226,23 @@ barriers:
 		t.Fatalf("a tool whose listing changed ran: %d %s", code, out)
 	}
 
+	// SB-8705: a customer grant for support-reply is signed; a reply citing what isn't cleared
+	// for customers never goes, tapped or not (LAW-45, LAW-47).
+	as("kim")
+	code, out = r.do(t, "POST", "/v1/me/agents/sup/support-lead/grants",
+		`{"action":"support-reply","limits":{"per_day":20,"audience":"customers","customer":{"probation_days":14}},"days":30,"reason":"Export answers"}`)
+	var cg ask.Grant
+	if err := json.Unmarshal([]byte(out), &cg); err != nil || code != 200 || cg.Limits.Customer == nil || !cg.Active(time.Now()) {
+		t.Fatalf("customer grant: %d %s", code, out)
+	}
+	if code, out := r.do(t, "POST", "/v1/me/agents/sup/support-lead/grants",
+		`{"action":"support-reply","limits":{"per_day":20,"audience":"customers","customer":{"probation_days":3}},"days":30,"reason":"Too short"}`); code != http.StatusBadRequest {
+		t.Fatalf("a probation under 14 days: %d %s", code, out)
+	}
+	if code, _, out := act(`{"tool":"support-reply","target":"#42","payload":{"text":"The payments queue was fixed on Friday."}}`); code != http.StatusBadRequest {
+		t.Fatalf("a customer reply from internal knowledge: %d %s", code, out)
+	}
+
 	// SB-7602: the head's record carries its grants and acts.
 	as("op")
 	code, out = r.do(t, "GET", "/v1/admin/agents/head-support/record", "")

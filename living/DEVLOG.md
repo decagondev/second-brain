@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W86: Serve Customers Directly
+
+**Wave/slice:** W86 / S86.1 and S86.2 (SB-8701 to SB-8707) · **Status:** Done
+
+**What:** With sb-cell(5) `help`, the cell serves a help page and a widget anyone can ask, with no sign-in: it answers only from knowledge cleared for customers in the named spaces, offers a person on every answer (first when nothing cleared covers the question, the customer asks again, asks for a person, or writes something angry or legal), and keeps no question, only counts. A member gives a customer a signed link to their account's open tickets, the commitments a holder said to tell them and their handovers. A handover lands in the space's queue on the fitting role's promise and tells the customer the time. Questions in any of the cell's languages find cleared knowledge in every language, with approved translations first. A customer grant lets the support head send a reply itself, only within its topics and hours after 14 days of probation, every cite cleared, no trigger fired and no person replying that day; one reply in ten is sampled, and two rejected samples or a reported complaint pause it. `sb kill customers` stops every answer and reply a customer reads, and the served view counts it all.
+
+**Why this way:** The help page gathers cleared documents itself rather than asking as some user, so what a customer can be shown is decided by the document, the same pure split as LAW-45, and LAW-47's law test runs the real decision and the real split. Customer grants reuse SB-7401's grants, SB-7402's levels and SB-7404's checker; a slip is a dropped level, so resuming is the holder's deliberate act.
+
+**Learned:** An audit row needs a reason, or the write fails as unavailable. A promise for a handover needs a responsibility whose triggers take a request; a role with none gets 8 working hours.
+
+**Laws:** LAW-47 stated and tested; LAW-09, LAW-10, LAW-14, LAW-15, LAW-28, LAW-34, LAW-35, LAW-39, LAW-44, LAW-45. Every law test is green except LAW-23, as before.
+
 ## 2026-12-02 W86 to W89 plan accepted: serve customers directly, run the money, one workforce, make it solid
 
 **Wave/slice:** W86 to W89 (planning) · **Status:** Accepted by the user, with every recommended decision.

@@ -685,3 +685,7 @@ func TestLAW45_CustomerWordsComeOnlyFromClearedKnowledge(t *testing.T) {
 func TestLAW46_ADrillNeverLeavesItsSandbox(t *testing.T) {
 	Check(t, "LAW-46", runs, func(r *rand.Rand) error { return law46(r, RealDriller) })
 }
+
+func TestLAW47_AnAgentSpeaksToACustomerOnlyUnderAGrantFromClearedKnowledge(t *testing.T) {
+	Check(t, "LAW-47", runs, func(r *rand.Rand) error { return law47(r, RealCustomerReplies) })
+}

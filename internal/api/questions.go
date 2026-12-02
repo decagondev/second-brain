@@ -86,15 +86,16 @@ func (h Questions) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/spaces/{name}/evals", h.addEval)
 	mux.HandleFunc("GET /v1/spaces/{name}/evals", h.evals)
 	mux.HandleFunc("DELETE /v1/spaces/{name}/evals/{id}", h.deleteEval)
-	h.registerRecall(mux)   // SB-6306
-	h.registerBusiness(mux) // SB-6603, SB-6605
-	h.registerRoles(mux)    // SB-6701 to SB-6705
-	h.registerDates(mux)    // SB-6801 to SB-6806
-	h.registerDecide(mux)   // SB-7001 to SB-7007
-	h.registerProve(mux)    // SB-7101 to SB-7106
-	h.registerBook(mux)     // SB-7201 to SB-7207
-	h.registerStaff(mux)    // SB-7502, SB-7504, SB-7505
-	h.registerActs(mux)     // SB-7401 to SB-7406
+	h.registerRecall(mux)    // SB-6306
+	h.registerBusiness(mux)  // SB-6603, SB-6605
+	h.registerRoles(mux)     // SB-6701 to SB-6705
+	h.registerDates(mux)     // SB-6801 to SB-6806
+	h.registerDecide(mux)    // SB-7001 to SB-7007
+	h.registerProve(mux)     // SB-7101 to SB-7106
+	h.registerBook(mux)      // SB-7201 to SB-7207
+	h.registerStaff(mux)     // SB-7502, SB-7504, SB-7505
+	h.registerCustomers(mux) // SB-8702, SB-8705 to SB-8707
+	h.registerActs(mux)      // SB-7401 to SB-7406
 }
 
 func (h Questions) k() Knowledge { return Knowledge{Release: h.Release, NewID: h.NewID} }

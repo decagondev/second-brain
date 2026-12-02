@@ -43,6 +43,7 @@ LAW-43 every act shows what it relied on
 LAW-44 the staff's numbers count roles, never a person
 LAW-45 customer words come only from knowledge cleared for customers
 LAW-46 a drill never leaves its sandbox
+LAW-47 an agent speaks to a customer only under a signed grant, from cleared knowledge, with a person one click away
 ```
 
 ## DESCRIPTION
@@ -328,7 +329,7 @@ What the AI staff had nothing to go on, how ready a role is, where an agent woul
 
 ### LAW-45: Customer words come only from knowledge cleared for customers {#law-45}
 
-A draft meant for a customer (a support reply, a mail reply, a renewal note to send) cites only documents cleared for customers (a published note with `audience: customers` and a `public` label, or a Help Center article with no segment) and that customer's own ticket or mail. Every claim with any other cite, or none, is kept back for the person under Internal: don't send, never lost and never in the customer's text. A person sends; no grant covers a customer reply.
+A draft meant for a customer (a support reply, a mail reply, a renewal note to send) cites only documents cleared for customers (a published note with `audience: customers` and a `public` label, or a Help Center article with no segment) and that customer's own ticket or mail. Every claim with any other cite, or none, is kept back for the person under Internal: don't send, never lost and never in the customer's text. A person sends, unless a customer grant covers the reply (LAW-47).
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW45_CustomerWordsComeOnlyFromClearedKnowledge`: random claims citing a mix of cleared and uncleared documents through the real split; SB-8505) · Selftest (`TestSelfCustomerWordsFromUnclearedAreCaught`: a split that sends every cited claim goes red) · Cell (`TestKeepPromisesToCustomersThroughARunningCell`).
 
@@ -337,6 +338,12 @@ A draft meant for a customer (a support reply, a mail reply, a renewal note to s
 A drill and a replay work copies of a space's work and roles, call no model and no tool, and write nothing but the drill's one record: no item, question, act, message or note changes. The same drill gives the same report, every piece of work is accounted for as done, stuck or held, and a drill without events is the same as its "without".
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW46_ADrillNeverLeavesItsSandbox`: random copies and events through the real drill and replay; SB-8601, SB-8604) · Selftest (`TestSelfADrillThatWritesIsCaught`: a drill that changes what it was given, or loses work, goes red) · Cell (`TestDrillTheCompanyThroughARunningCell`: the cell's items and questions are unchanged by a run).
+
+### LAW-47: An agent speaks to a customer only under a signed grant, from cleared knowledge, with a person one click away {#law-47}
+
+What a customer reads from the cell comes from knowledge cleared for customers (LAW-45) and, behind their own signed link, their own tickets. The help page shows only claims whose every cite is cleared; anything else is dropped, never shown, and every answer offers a person. A reply the support agent sends by itself needs a customer grant signed by the role's holder (and cosigned by its decider where a decision right covers it), covering its topic and hours, past its probation; it cites only cleared knowledge or the customer's own ticket, no handover trigger fired, no person replied on the ticket that day, the head's level wasn't dropped by a slip, the checker passed, and customer-facing replies aren't stopped. Otherwise it waits for a person's tap, or never goes at all when a cite isn't cleared.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW47_AnAgentSpeaksToACustomerOnlyUnderAGrantFromClearedKnowledge`: random facts about a reply through the real decision, and random help-page claims through the real shown split; SB-8701, SB-8705) · Selftest (`TestSelfCustomerRepliesOutsideAGrantAreCaught`: a decision that forgets probation, or a help page that shows every cited claim, goes red) · Cell (`TestServeCustomersDirectlyThroughARunningCell`).
 
 ### External review (SB-612)
 

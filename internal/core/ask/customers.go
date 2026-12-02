@@ -89,6 +89,8 @@ type Commitment struct {
 	Evidence    string     `json:"evidence,omitempty"`
 	Nudged      bool       `json:"nudged,omitempty"`
 	Climbed     bool       `json:"climbed,omitempty"`
+	// Tell is a holder saying the customer may see it behind their link (SB-8702).
+	Tell bool `json:"tell,omitempty"`
 }
 
 // ClearedForCustomers says whether a document may be cited to a customer: a published note
@@ -141,6 +143,11 @@ func (a Agent) clearedFor(ctx context.Context, claims []answer.Claim, own []stri
 			keys = append(keys, docKey(ct.Cite))
 		}
 	}
+	return a.clearedForKeys(ctx, keys, own)
+}
+
+// clearedForKeys is clearedFor over documents by key (KIND:ID).
+func (a Agent) clearedForKeys(ctx context.Context, keys, own []string) (func(string) bool, error) {
 	cleared := map[string]bool{}
 	for _, k := range own {
 		cleared[k] = true
@@ -489,6 +496,8 @@ type CommitmentDecision struct {
 	Due      string `json:"due,omitempty"` // YYYY-MM-DD, to correct the date when confirming
 	Kept     bool   `json:"kept,omitempty"`
 	Evidence string `json:"evidence,omitempty"`
+	// Tell shows a confirmed commitment to the customer behind their link (SB-8702).
+	Tell bool `json:"tell,omitempty"`
 }
 
 // DecideCommitment is a holder of the commitment's role (or a steward) confirming,
@@ -534,6 +543,9 @@ func (x Stewards) DecideCommitment(ctx context.Context, s tenancy.Scope, name, i
 		c.State, c.By, c.Decided = state, s.User(), &now
 		if !due.IsZero() && state == CommitConfirmed {
 			c.Due = due
+		}
+		if state == CommitConfirmed {
+			c.Tell = d.Tell
 		}
 		if state == CommitKept {
 			c.Evidence = firstLine("marked kept: " + d.Evidence)

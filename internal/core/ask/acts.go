@@ -104,6 +104,9 @@ type GrantLimits struct {
 	AmountAtMost float64  `json:"amount_at_most,omitempty"`
 	Audience     string   `json:"audience"` // internal or named-domains
 	Domains      []string `json:"domains,omitempty"`
+	// Customer makes it a customer grant for support-reply (SB-8705, LAW-47); its audience
+	// is customers.
+	Customer *CustomerLimits `json:"customer,omitempty"`
 }
 
 // Grant is a signed grant: one head, one action, its limits, at most 90 days.
@@ -197,7 +200,19 @@ var (
 // a grant (LAW-39): never money, a legal commitment, a decision about a named person, a
 // one-tap-only tool, or a confidential post to a channel.
 func Grantable(action string, p ActPayload, label string) (bool, string) {
+	return grantableFor(action, p, label, false)
+}
+
+// grantableFor is Grantable; customer is a customer grant, the only way a customer-facing
+// tool is granted at all (SB-8705, LAW-47).
+func grantableFor(action string, p ActPayload, label string, customer bool) (bool, string) {
 	t, ok := ToolOf(action)
+	if ok && t.Customer && customer && !neverActions[action] {
+		if peopleDecision.MatchString(p.Text) && emailInRe.MatchString(p.Text) {
+			return false, "a decision about a named person is never granted"
+		}
+		return true, ""
+	}
 	switch {
 	case neverActions[action]:
 		return false, "moving money and legal commitments are never granted"
@@ -216,8 +231,12 @@ func Grantable(action string, p ActPayload, label string) (bool, string) {
 // Covers says whether g covers an act of action in space with payload, done today usedToday
 // times already, at now (LAW-39).
 func (g Grant) Covers(action, space string, p ActPayload, label string, usedToday int, now time.Time) (bool, string) {
-	if ok, why := Grantable(action, p, label); !ok {
+	customer := g.Limits.Customer != nil
+	if ok, why := grantableFor(action, p, label, customer); !ok {
 		return false, why
+	}
+	if t, _ := ToolOf(action); t.Customer != customer {
+		return false, "only a customer grant covers a reply to a customer"
 	}
 	switch {
 	case g.Decider != "" && g.CosignedBy == "":
@@ -232,6 +251,15 @@ func (g Grant) Covers(action, space string, p ActPayload, label string, usedToda
 		return false, fmt.Sprintf("the grant's %d a day are used", g.Limits.PerDay)
 	case g.Limits.AmountAtMost > 0 && p.Amount > g.Limits.AmountAtMost, g.Limits.AmountAtMost == 0 && p.Amount > 0:
 		return false, "the amount is over the grant's"
+	}
+	if customer { // SB-8705: the ticket's own customer, its topic and the grant's hours
+		switch {
+		case !customerTopic(g, p):
+			return false, "the grant doesn't cover that topic"
+		case !g.Limits.Customer.inHours(now.Hour()):
+			return false, "outside the grant's hours"
+		}
+		return true, ""
 	}
 	for _, r := range p.Recipients {
 		at := strings.LastIndex(r, "@")
@@ -273,15 +301,28 @@ func (x Stewards) SignGrant(ctx context.Context, s tenancy.Scope, req GrantReque
 	if h.Covering { // SB-7505: a covered seat acts one tap at a time
 		return Grant{}, fmt.Errorf("%w: a covered seat's agent acts only after its manager's tap", ErrNeverGranted)
 	}
-	if ok, why := Grantable(req.Action, ActPayload{}, ""); !ok {
+	if ok, why := grantableFor(req.Action, ActPayload{}, "", req.Limits.Customer != nil); !ok {
 		return Grant{}, fmt.Errorf("%w: %s", ErrNeverGranted, why)
+	}
+	if c := req.Limits.Customer; c != nil { // SB-8705
+		switch {
+		case req.Action != ToolCustomerReply:
+			return Grant{}, fmt.Errorf("%w: a customer grant is for %s only", ErrInvalid, ToolCustomerReply)
+		case req.Limits.Audience != "customers":
+			return Grant{}, fmt.Errorf("%w: a customer grant's audience is customers", ErrInvalid)
+		case c.FromHour < 0 || c.FromHour > 23 || c.ToHour < 0 || c.ToHour > 23 || c.ProbationDays < 0 || c.ProbationDays > 90 || c.SampleEvery < 0 || c.SampleEvery > 100:
+			return Grant{}, fmt.Errorf("%w: hours are 0 to 23, probation_days 0 to 90, sample_every 0 to 100", ErrInvalid)
+		case c.ProbationDays > 0 && c.ProbationDays < DefaultProbationDays:
+			return Grant{}, fmt.Errorf("%w: probation is at least %d days", ErrInvalid, DefaultProbationDays)
+		}
+		req.Limits.Domains = nil
 	}
 	switch {
 	case req.Days < 1 || req.Days > MaxGrantDays:
 		return Grant{}, fmt.Errorf("%w: a grant lasts 1 to %d days", ErrInvalid, MaxGrantDays)
 	case req.Limits.PerDay < 1 || req.Limits.PerDay > MaxPerDay:
 		return Grant{}, fmt.Errorf("%w: per_day is 1 to %d", ErrInvalid, MaxPerDay)
-	case req.Limits.Audience != "internal" && req.Limits.Audience != "named-domains":
+	case req.Limits.Audience != "internal" && req.Limits.Audience != "named-domains" && (req.Limits.Customer == nil || req.Limits.Audience != "customers"):
 		return Grant{}, fmt.Errorf("%w: audience is internal or named-domains", ErrInvalid)
 	case strings.TrimSpace(req.Reason) == "":
 		return Grant{}, fmt.Errorf("%w: a grant says why", ErrInvalid)
@@ -382,6 +423,9 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 	if x.Agent.AgentKilled != nil && x.Agent.AgentKilled(h.Agent) {
 		return AgentAct{}, ErrKilled
 	}
+	if t.Customer && x.customersKilled() { // SB-8706
+		return AgentAct{}, ErrKilled
+	}
 	var p ActPayload
 	if err := json.Unmarshal(payload, &p); err != nil {
 		return AgentAct{}, fmt.Errorf("%w: the payload is JSON", ErrInvalid)
@@ -441,21 +485,8 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 		}
 	}
 	a.Level = level
-	if g, why, err := x.grantFor(ctx, a, p, label); err != nil {
+	if err := x.underGrant(ctx, &a, t, p, label, awayAlone, now); err != nil {
 		return AgentAct{}, err
-	} else if UnderGrant(level, g != nil, a.Checker.Pass, a.ReliedOn) { // LAW-39, LAW-43
-		a.Grant, a.State, a.HoldUntil = g.ID, ActHeld, now.Add(time.Duration(g.HoldMinutes)*time.Minute)
-	} else {
-		a.Why = why
-		if !a.Checker.Pass {
-			a.Why = "the checker said: " + a.Checker.Reason
-		}
-		if ok, rwhy := ReliedOK(a.ReliedOn); !ok && g != nil && a.Checker.Pass {
-			a.Why = rwhy
-		}
-		if awayAlone && g != nil {
-			a.Why = "its person is away and named no delegate"
-		}
 	}
 	if len(a.Bound) > 0 { // SB-8006: a decision covers what it touches, so a person taps it
 		a.Grant, a.State, a.HoldUntil, a.Why = "", ActProposed, time.Time{}, boundWhy
@@ -467,6 +498,49 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 		return x.runAct(ctx, a, byGrant(a), nil, now)
 	}
 	return a, nil
+}
+
+// underGrant holds act a within the grant that covers it, or says why it waits for one tap
+// (LAW-39, LAW-43); a reply a customer reads goes only as CustomerReplyGoes says (SB-8705,
+// LAW-47), and never at all when a cite isn't cleared for customers.
+func (x Stewards) underGrant(ctx context.Context, a *AgentAct, t AgentTool, p ActPayload, label string, awayAlone bool, now time.Time) error {
+	g, why, err := x.grantFor(ctx, *a, p, label)
+	if err != nil {
+		return err
+	}
+	switch {
+	case t.Customer:
+		f, err := x.customerFacts(ctx, *a, p, g)
+		if err != nil {
+			return err
+		}
+		if !f.Cited || !f.AllCleared {
+			return fmt.Errorf("%w: a reply to a customer cites only knowledge cleared for customers (LAW-45)", ErrInvalid)
+		}
+		goes, cwhy := CustomerReplyGoes(f)
+		switch {
+		case goes:
+			a.Grant, a.State, a.HoldUntil = g.ID, ActHeld, now.Add(time.Duration(g.HoldMinutes)*time.Minute)
+		case g == nil:
+			a.Why = why
+		default:
+			a.Why = cwhy
+		}
+	case UnderGrant(a.Level, g != nil, a.Checker.Pass, a.ReliedOn):
+		a.Grant, a.State, a.HoldUntil = g.ID, ActHeld, now.Add(time.Duration(g.HoldMinutes)*time.Minute)
+	default:
+		a.Why = why
+		if !a.Checker.Pass {
+			a.Why = "the checker said: " + a.Checker.Reason
+		}
+		if ok, rwhy := ReliedOK(a.ReliedOn); !ok && g != nil && a.Checker.Pass {
+			a.Why = rwhy
+		}
+		if awayAlone && g != nil {
+			a.Why = "its person is away and named no delegate"
+		}
+	}
+	return nil
 }
 
 // codeChecks are SB-7404's code checks: the rules, every claim cited, the label and the
@@ -693,7 +767,10 @@ func (x Stewards) runAct(ctx context.Context, a AgentAct, ap toolbus.OwnApproval
 	if t, _ := ToolOf(a.Tool); t.Undo {
 		a.UndoUntil = now.AddDate(0, 0, UndoDays)
 	}
-	return a, x.Work.PutAct(ctx, a)
+	if err := x.Work.PutAct(ctx, a); err != nil {
+		return a, err
+	}
+	return a, x.sampleReply(ctx, a) // SB-8705
 }
 
 // GrantHolds is the tool bus's grant check (toolbus.Grants; LAW-39), as act o is about to run:

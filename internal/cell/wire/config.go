@@ -17,6 +17,7 @@ import (
 	"example.com/second-brain/internal/adapters/backup/s3"
 	"example.com/second-brain/internal/adapters/smtpmail"
 	"example.com/second-brain/internal/api"
+	"example.com/second-brain/internal/core/ask"
 	"example.com/second-brain/internal/core/manifest"
 	"example.com/second-brain/internal/core/offsite"
 	"example.com/second-brain/internal/core/session"
@@ -196,6 +197,9 @@ type Config struct {
 	Labels struct {
 		Microsoft map[string]string `json:"microsoft,omitempty"`
 	} `json:"labels"`
+	// Help is the help page (sb-cell(5), help; SB-8701): the spaces whose knowledge cleared
+	// for customers it answers from, its title and its limits a minute. Nil is no help page.
+	Help *ask.HelpConfig `json:"help,omitempty"`
 	// Teams is the Teams bot (SB-5904): its Microsoft app id, its password at
 	// vault://tenants/TENANT/teams, and the Bot Framework's addresses ("" for Microsoft's).
 	Teams struct {

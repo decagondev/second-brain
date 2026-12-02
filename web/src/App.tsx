@@ -23,7 +23,7 @@ import { AskRecords, ControlsCard, OperatingCard, SetupCard } from "./Prove";
 import { MyAgents, WorkCard } from "./Work";
 import { ChiefReply, MorningBrief, PlanView, type TalkReply } from "./Chief";
 import { FrontDoor, HiresCard, PromisesCard } from "./Team";
-import { CommitmentsCard } from "./Customers";
+import { CommitmentsCard, ServedCard } from "./Customers";
 import { CoverCard, DemandCard, DrillsCard } from "./Drills";
 import { CalendarCard, RisksCard, UpdateForEveryone, VendorsCard } from "./DatesRisks";
 import { CatchUp, ServiceCard, Trail, WaitsCard, markVisit } from "./Across";
@@ -427,6 +427,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <HiresCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <PromisesCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <CommitmentsCard space={space} fetcher={fetcher} />}
+        {space && !space.endsWith(BRANCH) && turns.length === 0 && <ServedCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <CoverCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <DemandCard space={space} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <DrillsCard space={space} fetcher={fetcher} />}

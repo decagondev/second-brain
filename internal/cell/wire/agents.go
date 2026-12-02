@@ -331,7 +331,11 @@ func (c *Cell) runDraft(ctx context.Context, key, kind, title string, req ask.Re
 	}
 	sq, err := c.Parts().Stewards.AgentDraftFor(ctx, s, kind, title, req, doc)
 	if err == nil && head != nil {
-		_, err = c.Parts().Stewards.TakeDraft(ctx, *head, triggerFrom(kind), sq)
+		var w ask.WorkItem
+		w, err = c.Parts().Stewards.TakeDraft(ctx, *head, triggerFrom(kind), sq)
+		if err == nil && kind == ask.DraftServiceRequest { // SB-8705: under a customer grant, the reply too
+			err = c.replyToCustomer(ctx, w, sq, ticketKey(title))
+		}
 	}
 	switch {
 	case errors.Is(err, ask.ErrInvalid), errors.Is(err, ask.ErrRuleBlocked): // a rule's block went to its owner (SB-7201)

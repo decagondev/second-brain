@@ -169,3 +169,21 @@ func TestSelfADrillThatWritesIsCaught(t *testing.T) {
 		return law46(r, d)
 	})
 }
+
+func TestSelfCustomerRepliesOutsideAGrantAreCaught(t *testing.T) {
+	failsSomewhere(t, "a decision that forgets probation", func(r *rand.Rand) error {
+		d := RealCustomerReplies
+		d.Goes = func(f ask.CustomerReplyFacts) (bool, string) {
+			f.Probation = false
+			return ask.CustomerReplyGoes(f)
+		}
+		return law47(r, d)
+	})
+	failsSomewhere(t, "a help page that shows every cited claim", func(r *rand.Rand) error {
+		d := RealCustomerReplies
+		d.Shown = func(claims []answer.Claim, _, tr func(string) bool) []ask.HelpClaim {
+			return ask.HelpShown(claims, func(string) bool { return true }, tr)
+		}
+		return law47(r, d)
+	})
+}

@@ -90,7 +90,7 @@ summary: Epics, waves, slices and tickets.
 | W83 The Team on One Page | 7 | 0 | 0 | Planned 2026-12-02 with the user (E84), built: The team's day on screen, Growing the staff on screen, The team on the operator's morning, A promise on every request, Staff a department from its template, Where work waits, step by step, Cover and handover, finished ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W84 Keep Promises to Customers | 7 | 0 | 0 | Planned 2026-12-02 with the user (E85), built: Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W85 Drill the Company | 6 | 0 | 0 | Planned 2026-12-02 with the user (E86), built: A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
-| W86 Serve Customers Directly | 0 | 0 | 7 | Planned 2026-12-02 with the user (E87): A help page that answers, A customer's own requests, A person one click away, Every customer language, Replies sent under a grant, Lose it on a slip, How customers are served ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W86 Serve Customers Directly | 7 | 0 | 0 | Planned 2026-12-02 with the user (E87), built: A help page that answers, A customer's own requests, A person one click away, Every customer language, Replies sent under a grant, Lose it on a slip, How customers are served ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W87 Run the Money | 0 | 0 | 7 | Planned 2026-12-02 with the user (E88): The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W88 One Workforce | 0 | 0 | 6 | Planned 2026-12-02 with the user (E89): Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W89 Make It Solid | 0 | 0 | 7 | Planned 2026-12-02 with the user (E90): No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
@@ -1475,13 +1475,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8701](E87-serve-customers-directly/SB-8701-help-page.md) | S86.1 | E87 | A help page that answers | Open |
-| [SB-8702](E87-serve-customers-directly/SB-8702-customer-link.md) | S86.1 | E87 | A customer's own requests | Open |
-| [SB-8703](E87-serve-customers-directly/SB-8703-person-one-click.md) | S86.1 | E87 | A person one click away | Open |
-| [SB-8704](E87-serve-customers-directly/SB-8704-customer-languages.md) | S86.1 | E87 | Every customer language | Open |
-| [SB-8705](E87-serve-customers-directly/SB-8705-replies-under-grant.md) | S86.2 | E87 | Replies sent under a grant | Open |
-| [SB-8706](E87-serve-customers-directly/SB-8706-lose-on-slip.md) | S86.2 | E87 | Lose it on a slip | Open |
-| [SB-8707](E87-serve-customers-directly/SB-8707-customers-served.md) | S86.2 | E87 | How customers are served | Open |
+| [SB-8701](E87-serve-customers-directly/SB-8701-help-page.md) | S86.1 | E87 | A help page that answers | Done |
+| [SB-8702](E87-serve-customers-directly/SB-8702-customer-link.md) | S86.1 | E87 | A customer's own requests | Done |
+| [SB-8703](E87-serve-customers-directly/SB-8703-person-one-click.md) | S86.1 | E87 | A person one click away | Done |
+| [SB-8704](E87-serve-customers-directly/SB-8704-customer-languages.md) | S86.1 | E87 | Every customer language | Done |
+| [SB-8705](E87-serve-customers-directly/SB-8705-replies-under-grant.md) | S86.2 | E87 | Replies sent under a grant | Done |
+| [SB-8706](E87-serve-customers-directly/SB-8706-lose-on-slip.md) | S86.2 | E87 | Lose it on a slip | Done |
+| [SB-8707](E87-serve-customers-directly/SB-8707-customers-served.md) | S86.2 | E87 | How customers are served | Done |
 
 ### W87 Run the Money
 

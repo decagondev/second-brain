@@ -154,6 +154,7 @@ type Cell struct {
 	deep      func(m manifest.Tenant) (ports.Model, error) // SB-5704
 	vision    func(m manifest.Tenant) (ports.Model, error) // SB-6101
 	eventKey  func(ctx context.Context) (string, error)
+	helpMu    sync.Mutex // the help page's key and counts (SB-8701, SB-8707)
 	inbox     slack.Inbox
 	closeDB   func()
 	receipts  toolbus.Receipts
@@ -783,6 +784,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			}
 			return id, id != "", nil
 		}}
+	c.wireHelp(&stewards) // SB-8701 to SB-8707
 	if m.Notes {
 		stewards.Bus, stewards.Readers = bus, c.noteReaders(m)
 	}
@@ -809,6 +811,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	api.Rhythms{Service: rhythms, Release: c.Release, NewID: newID}.Register(mux)
 	api.Collections{Service: ask.CollectionService{Agent: agent, Store: c.Traces, Saved: c.Traces, Audit: c.Audit, Known: legwork.Known,
 		NewID: newID, Now: time.Now}, Release: c.Release, NewID: newID}.Register(mux) // SB-4304
+	api.Help{Service: stewards, Release: c.Release, NewID: newID}.Register(public) // SB-8701 to SB-8704
 	api.Questions{Service: stewards, Release: c.Release, NewID: newID, Reviews: c.Traces, TryTrigger: c.tryTrigger, LendAs: c.ScopeAs, LastSensitive: c.lastSensitive, Poster: c.chatPoster(), Channels: c.spaceChannels,
 		ReviewAfter: func(name string) int { return m.Effective(name).ReviewAfterDays }}.Register(mux)
 	api.Knowledge{Search: agent, Suggest: agent.Suggest, Release: c.Release, NewID: newID, // SB-6403

@@ -24,7 +24,7 @@ const (
 
 // Switch is one set kill switch.
 type Switch struct {
-	Scope  string    `json:"scope"` // "agent:NAME", "agent:NAME@SPACE", "connector:KIND", "space:NAME" or "tenant"
+	Scope  string    `json:"scope"` // "agent:NAME", "agent:NAME@SPACE", "connector:KIND", "space:NAME", "customers" or "tenant"
 	Reason string    `json:"reason"`
 	Actor  string    `json:"actor"`
 	At     time.Time `json:"at"`
@@ -44,7 +44,7 @@ var (
 	ErrNoAudit = errors.New("kill: no audit log; refusing to change a switch untraced")
 )
 
-var scopeRe = regexp.MustCompile(`^(agent:[a-z][a-z0-9-]{0,40}(@[a-z][a-z0-9-]{1,30})?|connector:(docs|chat|tickets|crm|code|hris|accounting)|space:[a-z][a-z0-9-]{1,30}|tenant)$`)
+var scopeRe = regexp.MustCompile(`^(agent:[a-z][a-z0-9-]{0,40}(@[a-z][a-z0-9-]{1,30})?|connector:(docs|chat|tickets|crm|code|hris|accounting)|space:[a-z][a-z0-9-]{1,30}|customers|tenant)$`)
 
 // ValidScope reports whether s is a scope sb-kill(1) accepts.
 func ValidScope(s string) bool { return scopeRe.MatchString(s) }
@@ -175,6 +175,17 @@ func (c *Checker) SpaceKilled(name string) bool {
 	defer c.mu.Unlock()
 	return !c.loaded || c.scopes["space:"+name] || c.scopes["tenant"]
 }
+
+// CustomersKilled reports whether customer-facing answers and replies are stopped (scope
+// customers or tenant), or the list isn't loaded yet (SB-8706).
+func (c *Checker) CustomersKilled() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return !c.loaded || c.scopes[ScopeCustomers] || c.scopes["tenant"]
+}
+
+// ScopeCustomers stops every answer and reply a customer reads (SB-8706).
+const ScopeCustomers = "customers"
 
 // Killed lists the scopes the checker believes are set, sorted (sb kill list).
 func (c *Checker) Killed() []string {

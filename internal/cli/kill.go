@@ -57,13 +57,15 @@ func (e *env) kill(verb string, args []string) int {
 			return e.fail(name, errs.New(errs.EUSAGE, "sb %s %s needs a name", verb, what))
 		}
 		scope, rest = what+":"+rest[0], rest[1:]
+	case "customers": // SB-8706: every answer and reply a customer reads
+		scope = kill.ScopeCustomers
 	case "tenant":
 		scope = "tenant"
 		if len(rest) > 0 && !strings.HasPrefix(rest[0], "--") {
 			rest = rest[1:] // sb unkill tenant [NAME]
 		}
 	default:
-		return e.fail(name, errs.New(errs.EUSAGE, "unknown scope %q: agent, connector, space or tenant", what))
+		return e.fail(name, errs.New(errs.EUSAGE, "unknown scope %q: agent, connector, space, customers or tenant", what))
 	}
 	var reason string
 	for i := 0; i < len(rest); i++ {

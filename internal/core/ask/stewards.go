@@ -120,6 +120,12 @@ type StewardQuestion struct {
 	StandIn *StandInAsk `json:"stand_in,omitempty"`
 	// Correction marks a change a person's correction proposed (SB-7406).
 	Correction *CorrectionMeta `json:"correction,omitempty"`
+	// CustomerLink is a signed link given to a customer (SB-8702), Help a customer's
+	// conversation handed to a person (SB-8703), and Sample a sent customer reply checked
+	// after it went (SB-8705).
+	CustomerLink *CustomerLink `json:"customer_link,omitempty"`
+	Help         *HelpHandoff  `json:"help,omitempty"`
+	Sample       *ReplySample  `json:"sample,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -195,6 +201,16 @@ type Stewards struct {
 	Caretakers CaretakerStore
 	// Zone is the working week's time zone (SB-3404); nil is UTC.
 	Zone *time.Location
+	// Help is sb-cell(5) help (SB-8701), HelpKey the key customer links are signed with
+	// (SB-8702), HelpRate the help page's limits, HelpCount counts its outcomes (SB-8707)
+	// and CustomersKilled says customer-facing answers and replies are stopped (SB-8706).
+	// A nil Help is a cell with no help page.
+	Help            func() HelpConfig
+	HelpKey         func() ([]byte, error)
+	HelpRate        *Rate
+	HelpCount       func(space, topic, outcome string, usd float64, at time.Time)
+	HelpCounts      func(month string) ([]HelpTally, error)
+	CustomersKilled func() bool
 	// PauseAgent pauses an agent in the named spaces, as s, with a reason (SB-7704); nil can't.
 	PauseAgent func(ctx context.Context, s tenancy.Scope, agent string, spaces []string, reason string) error
 	// CRMFields are the CRM fields a space's agents may update, and DraftsFolder where they
