@@ -171,7 +171,7 @@ agents: [ask]
 <td>map kind→vendor</td>
 <td>yes</td>
 <td></td>
-<td>Kinds: <code>docs</code>, <code>chat</code>, <code>tickets</code>, <code>crm</code>, <code>code</code> (SB-1103), <code>hris</code> (SB-1104), <code>accounting</code> (SB-1105) and <code>web</code> (SB-6506). Vendors include <code>box</code> and <code>dropbox</code> for <code>docs</code>, <code>gitlab</code> for <code>code</code>, <code>zendesk</code> for <code>tickets</code> and <code>sites</code> for <code>web</code> (ADR-0025). At least one. Vendor is <code>[a-z0-9-]</code>, e.g. <code>sharepoint</code>; <code>docs: folder</code> reads a directory, such as a mounted file share (sb-connector(3), SB-1606); <code>docs: confluence</code> and <code>tickets: jira</code> read Confluence and Jira Cloud (SB-6201, SB-6204). Read-only unless named in <code>workflows</code></td>
+<td>Kinds: <code>docs</code>, <code>chat</code>, <code>tickets</code>, <code>crm</code>, <code>code</code> (SB-1103), <code>hris</code> (SB-1104), <code>accounting</code> (SB-1105) and <code>web</code> (SB-6506). Vendors include <code>quickbooks</code> or <code>xero</code> (SB-8801, ADR-0027) for <code>accounting</code>, <code>box</code> and <code>dropbox</code> for <code>docs</code>, <code>gitlab</code> for <code>code</code>, <code>zendesk</code> for <code>tickets</code> and <code>sites</code> for <code>web</code> (ADR-0025). At least one. Vendor is <code>[a-z0-9-]</code>, e.g. <code>sharepoint</code>; <code>docs: folder</code> reads a directory, such as a mounted file share (sb-connector(3), SB-1606); <code>docs: confluence</code> and <code>tickets: jira</code> read Confluence and Jira Cloud (SB-6201, SB-6204). Read-only unless named in <code>workflows</code></td>
 </tr>
 <tr>
 <td><code>agents</code></td>

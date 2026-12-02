@@ -227,6 +227,27 @@
 <td>(SB-8301) <code>false</code> stops the daily stand-up drafted for the holder of the space's head's role (sb-agents(7), The staff works as a team)</td>
 </tr>
 <tr>
+<td><code>ledger_class</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+<td>(SB-8807) The ledger's class (QuickBooks) or tracking option (Xero) whose bills are this space's spend on its home (sb-agents(7), Run the money); without it, every bill</td>
+</tr>
+<tr>
+<td><code>variance_percent</code>, <code>variance_amount</code></td>
+<td>int</td>
+<td>no</td>
+<td><code>10</code>, <code>1000</code></td>
+<td>(SB-8803) A month's profit and loss line is explained when it differs from its budget by at least this percent (1 to 100) and this amount</td>
+</tr>
+<tr>
+<td><code>cash_floor</code></td>
+<td>int</td>
+<td>no</td>
+<td></td>
+<td>(SB-8804) Cash ahead under this raises an early warning to the stewards on Mondays and shows on the operator's morning; without it, none</td>
+</tr>
+<tr>
 <td><code>renewal_days</code></td>
 <td>int</td>
 <td>no</td>

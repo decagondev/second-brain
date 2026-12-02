@@ -24,9 +24,10 @@
 <pre><code class="language-text">sb kill   agent NAME     --tenant T --reason TEXT
 sb kill   connector KIND --tenant T --reason TEXT
 sb kill   space NAME     --tenant T --reason TEXT
+sb kill   customers      --tenant T --reason TEXT
 sb kill   tenant         --tenant T --reason TEXT
 sb kill   agent NAME     --all-tenants --reason TEXT      (maintainers)
-sb unkill agent|connector|space|tenant [NAME] --tenant T --reason TEXT
+sb unkill agent|connector|space|customers|tenant [NAME] --tenant T --reason TEXT
 sb kill   list [--tenant T]
 </code></pre>
 <h2 id="description">DESCRIPTION</h2>
@@ -50,6 +51,10 @@ sb kill   list [--tenant T]
 <tr>
 <td><code>space NAME</code></td>
 <td>Asks, drafts and tool calls in that space, and its chunks in every answer, company-wide ones too (sb-kill-switches(7)). The rest of the company keeps working</td>
+</tr>
+<tr>
+<td><code>customers</code></td>
+<td>(SB-8706) Every answer and reply a customer reads: the help page says a person will reply, and the support agent proposes no reply to a customer. Drafts a person sends go on</td>
 </tr>
 <tr>
 <td><code>tenant</code></td>

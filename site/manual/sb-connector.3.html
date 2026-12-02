@@ -388,7 +388,7 @@ type Connector interface {
 </tr>
 <tr>
 <td>Documents</td>
-<td>The chart of accounts, one structured document per account (<code>accounts/ID</code>); one text document per budget (<code>budgets/ID</code>), its name, period and one line per account and month; and the profit and loss and the balance sheet for each of the last 12 calendar months (<code>reports/ProfitAndLoss/YYYY-MM</code>, <code>reports/BalanceSheet/YYYY-MM</code>), one line per row. An account's or budget's version is its <code>LastUpdatedTime</code>; a report's is the newest <code>LastUpdatedTime</code> of any account, all in microseconds</td>
+<td>The chart of accounts, one structured document per account (<code>accounts/ID</code>); one text document per budget (<code>budgets/ID</code>), its name, period and one line per account and month; the profit and loss and the balance sheet for each of the last 13 calendar months (<code>reports/ProfitAndLoss/YYYY-MM</code>, <code>reports/BalanceSheet/YYYY-MM</code>), one line per row; each bill and invoice dated in those months (<code>bills/ID</code>, <code>invoices/ID</code>, SB-8801), as ledger text (below); and <code>books</code>, the date the books are closed through (the preferences' book close date). An account's or budget's version is its <code>LastUpdatedTime</code>; a report's is the newest <code>LastUpdatedTime</code> of any account, all in microseconds</td>
 </tr>
 <tr>
 <td>Fields</td>
@@ -404,7 +404,7 @@ type Connector interface {
 </tr>
 <tr>
 <td>Changes</td>
-<td>The cursor holds the newest <code>LastUpdatedTime</code> seen and a hash of <code>readers</code>. Change data capture (<code>cdc?entities=Account,Budget&amp;changedSince=</code>) gives changed and deleted accounts and budgets; any account change also changes every report document. A change to <code>readers</code> is a permission-only change for every document. An empty cursor lists every account, budget and report</td>
+<td>The cursor holds the newest <code>LastUpdatedTime</code> seen and a hash of <code>readers</code>. Change data capture (<code>cdc?entities=Account,Budget,Bill,Invoice&amp;changedSince=</code>) gives changed and deleted accounts, budgets, bills and invoices; any account change also changes every report document. A change to <code>readers</code> is a permission-only change for every document. An empty cursor lists every account, budget and report</td>
 </tr>
 <tr>
 <td>Act</td>
@@ -413,6 +413,45 @@ type Connector interface {
 </tbody>
 </table>
 <p>Tested against <code>qbotest</code>, a recorded fake of the API it uses. A run against a real QuickBooks Online sandbox company stays In review.</p>
+<h3 id="accounting-xero-sb-8801-adr-0027"><code>accounting: xero</code> (SB-8801, ADR-0027)</h3>
+<p>Read-only and structured, like QuickBooks. Name it as <code>connectors: { accounting: xero }</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credentials</td>
+<td>A Xero OAuth 2 access token with the accounting read scopes, the organisation's tenant id and its <strong>readers</strong>, at <code>vault://tenants/TENANT/connectors/accounting</code> as JSON <code>{"access_token": "…", "tenant_id": "…", "readers": ["…"]}</code>. Refreshing it is the runtime's job, as for QuickBooks</td>
+</tr>
+<tr>
+<td>Documents</td>
+<td><code>accounts/ID</code> (fields <code>Name</code>, <code>AccountType</code>, <code>Code</code>, <code>Classification</code>, <code>Description</code>), <code>budgets/ID</code> (one line per period and account code, <code>YYYY-MM CODE: amount</code>), <code>bills/ID</code> (<code>ACCPAY</code>) and <code>invoices/ID</code> (<code>ACCREC</code>) dated in the last 13 months as ledger text, <code>reports/ProfitAndLoss/YYYY-MM</code> for each of them, and <code>books</code>, the organisation's period lock date</td>
+</tr>
+<tr>
+<td>Never read</td>
+<td>Bank account numbers, tax numbers, contacts' addresses, emails and phones, and payroll: not declared, and dropped if Xero sends them</td>
+</tr>
+<tr>
+<td>ACL</td>
+<td>As QuickBooks: the tenant's <code>readers</code> → <code>Allow</code>; anyone else → <code>Deny</code>; credentials that can't be read → <code>Unknown</code></td>
+</tr>
+<tr>
+<td>Changes</td>
+<td><code>If-Modified-Since</code> on accounts and invoices from the newest <code>UpdatedDateUTC</code> seen; the open month's report and <code>books</code> once an hour; a change to <code>readers</code> is a permission-only change for every document</td>
+</tr>
+<tr>
+<td>Act</td>
+<td><code>ENOTSUP</code> (read-only)</td>
+</tr>
+</tbody>
+</table>
+<p>Tested against <code>xerotest</code>, a recorded fake. A run against a real Xero demo company stays In review.</p>
+<h3 id="ledgers-sb-8801">Ledgers (SB-8801)</h3>
+<p>Both ledger adapters write a bill as <code>Vendor:</code>, <code>Amount:</code>, <code>Open:</code> (what is still owed), <code>Dated:</code>, <code>Due:</code>, then <code>Account:</code> and <code>Class:</code> when the ledger has them, one line each; an invoice as <code>Customer:</code>, <code>Amount:</code>, <code>Open:</code>, <code>Dated:</code>, <code>Due:</code>; and <code>books</code> as <code>Books closed through: YYYY-MM-DD</code>. The finance views (sb-agents(7), Run the money) read only these lines. No ledger adapter writes anything (LAW-48).</p>
 <h3 id="tickets-linear-sb-211"><code>tickets: linear</code> (SB-211)</h3>
 <p>Read-only in W2. Name it as <code>connectors: { tickets: linear }</code>. Writes for the <code>ticket-update</code> workflow arrive with SB-410, through the tool bus.</p>
 <table>
@@ -622,7 +661,7 @@ type Connector interface {
 <p>A minimal connector skeleton is in <a href="../examples/connector/README.html">examples/connector/</a>.</p>
 <h2 id="see-also">SEE ALSO</h2>
 <p><a href="sb-permissions.7.html">sb-permissions(7)</a>, <a href="sb-ingest.7.html">sb-ingest(7)</a>, <a href="sb-approvals.7.html">sb-approvals(7)</a></p><p class="srcline">Source: <code>manual/sb-connector.3.md</code></p></main>
-  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l3"><a href="#version-negotiation">Version negotiation</a></li><li class="l3"><a href="#fetch">Fetch</a></li><li class="l3"><a href="#scans-images-and-recordings-sb-6101-sb-6102">Scans, images and recordings (SB-6101, SB-6102)</a></li><li class="l3"><a href="#location-and-label-sb-1005">Location and label (SB-1005)</a></li><li class="l3"><a href="#fields-sb-1106">Fields (SB-1106)</a></li><li class="l3"><a href="#acl">ACL</a></li><li class="l3"><a href="#changes">Changes</a></li><li class="l3"><a href="#act">Act</a></li><li class="l3"><a href="#agents-write-tools-sb-7405">Agents' write tools (SB-7405)</a></li><li class="l3"><a href="#credentials">Credentials</a></li><li class="l3"><a href="#box-dropbox-gitlab-zendesk-and-public-sites-sb-6501-to-sb-6506-adr-0025">Box, Dropbox, GitLab, Zendesk and public sites (SB-6501 to SB-6506; ADR-0025)</a></li><li class="l3"><a href="#promises-in-what-connectors-bring-sb-8501">Promises in what connectors bring (SB-8501)</a></li><li class="l2"><a href="#errors">ERRORS</a></li><li class="l2"><a href="#contract-kit">CONTRACT KIT</a></li><li class="l2"><a href="#connectors">CONNECTORS</a></li><li class="l3"><a href="#docs-google-drive-sb-203">docs: google-drive (SB-203)</a></li><li class="l3"><a href="#docs-folder-sb-1606">docs: folder (SB-1606)</a></li><li class="l3"><a href="#chat-slack-sb-204">chat: slack (SB-204)</a></li><li class="l3"><a href="#code-github-sb-1103">code: github (SB-1103)</a></li><li class="l3"><a href="#hris-bamboohr-sb-1104">hris: bamboohr (SB-1104)</a></li><li class="l3"><a href="#accounting-quickbooks-online-sb-1105">accounting: quickbooks-online (SB-1105)</a></li><li class="l3"><a href="#tickets-linear-sb-211">tickets: linear (SB-211)</a></li><li class="l3"><a href="#crm-hubspot-sb-610">crm: hubspot (SB-610)</a></li><li class="l3"><a href="#docs-sharepoint-sb-5901-sb-5902-sb-5906">docs: sharepoint (SB-5901, SB-5902, SB-5906)</a></li><li class="l3"><a href="#docs-confluence-sb-6201">docs: confluence (SB-6201)</a></li><li class="l3"><a href="#tickets-jira-sb-6204">tickets: jira (SB-6204)</a></li><li class="l3"><a href="#calendars-sb-4202">Calendars (SB-4202)</a></li><li class="l2"><a href="#mock-connector">MOCK CONNECTOR</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l3"><a href="#version-negotiation">Version negotiation</a></li><li class="l3"><a href="#fetch">Fetch</a></li><li class="l3"><a href="#scans-images-and-recordings-sb-6101-sb-6102">Scans, images and recordings (SB-6101, SB-6102)</a></li><li class="l3"><a href="#location-and-label-sb-1005">Location and label (SB-1005)</a></li><li class="l3"><a href="#fields-sb-1106">Fields (SB-1106)</a></li><li class="l3"><a href="#acl">ACL</a></li><li class="l3"><a href="#changes">Changes</a></li><li class="l3"><a href="#act">Act</a></li><li class="l3"><a href="#agents-write-tools-sb-7405">Agents' write tools (SB-7405)</a></li><li class="l3"><a href="#credentials">Credentials</a></li><li class="l3"><a href="#box-dropbox-gitlab-zendesk-and-public-sites-sb-6501-to-sb-6506-adr-0025">Box, Dropbox, GitLab, Zendesk and public sites (SB-6501 to SB-6506; ADR-0025)</a></li><li class="l3"><a href="#promises-in-what-connectors-bring-sb-8501">Promises in what connectors bring (SB-8501)</a></li><li class="l2"><a href="#errors">ERRORS</a></li><li class="l2"><a href="#contract-kit">CONTRACT KIT</a></li><li class="l2"><a href="#connectors">CONNECTORS</a></li><li class="l3"><a href="#docs-google-drive-sb-203">docs: google-drive (SB-203)</a></li><li class="l3"><a href="#docs-folder-sb-1606">docs: folder (SB-1606)</a></li><li class="l3"><a href="#chat-slack-sb-204">chat: slack (SB-204)</a></li><li class="l3"><a href="#code-github-sb-1103">code: github (SB-1103)</a></li><li class="l3"><a href="#hris-bamboohr-sb-1104">hris: bamboohr (SB-1104)</a></li><li class="l3"><a href="#accounting-quickbooks-online-sb-1105">accounting: quickbooks-online (SB-1105)</a></li><li class="l3"><a href="#accounting-xero-sb-8801-adr-0027">accounting: xero (SB-8801, ADR-0027)</a></li><li class="l3"><a href="#ledgers-sb-8801">Ledgers (SB-8801)</a></li><li class="l3"><a href="#tickets-linear-sb-211">tickets: linear (SB-211)</a></li><li class="l3"><a href="#crm-hubspot-sb-610">crm: hubspot (SB-610)</a></li><li class="l3"><a href="#docs-sharepoint-sb-5901-sb-5902-sb-5906">docs: sharepoint (SB-5901, SB-5902, SB-5906)</a></li><li class="l3"><a href="#docs-confluence-sb-6201">docs: confluence (SB-6201)</a></li><li class="l3"><a href="#tickets-jira-sb-6204">tickets: jira (SB-6204)</a></li><li class="l3"><a href="#calendars-sb-4202">Calendars (SB-4202)</a></li><li class="l2"><a href="#mock-connector">MOCK CONNECTOR</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
 </div>
 <footer>Second Brain · generated from the repository's markdown by <code>tools/site/build.py</code> · if the platform says it, it holds</footer>
 <script>window.SB_PREFIX="../";</script>
