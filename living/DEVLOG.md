@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W86 to W89 plan accepted: serve customers directly, run the money, one workforce, make it solid
+
+**Wave/slice:** W86 to W89 (planning) · **Status:** Accepted by the user, with every recommended decision.
+
+**What:** The user said yes to all twelve decisions in `docs/33-customers-money-workforce.md`: build W86, W87, W88 and then W89; the help page off by default and anonymous from cleared knowledge; a 7-day signed customer link; agent-sent replies under a signed grant with 14 days of taps then 1 in 10 sampled (LAW-47 proposed); QuickBooks read further and Xero added (ADR-0027 proposed); no agent tool moves money (LAW-48 proposed); variances at 10% and $1,000; payroll as department totals only; BambooHR changes confirmed by a steward; private learning progress; a hiring kit with no candidate data; flakes fixed, never quarantined.
+
+**Why this way:** The plan, the PRD waves and the epics now say Planned, so the next build starts at S86.1.
+
+**Learned:** Nothing new; the approval followed the proposal by about an hour.
+
+**Laws:** none changed yet; LAW-47 and LAW-48 stay proposed until their tickets are built.
+
 ## 2026-12-02 W86 to W89 plan proposed: serve customers directly, run the money, one workforce, make it solid
 
 **Wave/slice:** W86 to W89 (planning) · **Status:** Proposed, waiting on the user's decisions.

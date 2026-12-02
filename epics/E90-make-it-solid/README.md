@@ -9,7 +9,7 @@ summary: "Before more features, the platform is solid again: no flaky test, the 
 
 **Waves:** W89 · **Tickets:** 7 · **Stories:** 1
 
-Proposed 2026-12-02 after W85, waiting on the user's decisions. The concept is in [33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md). Every ticket keeps to the rules there and in earlier waves: no behaviour change beyond the fixes and the narrowings named on each ticket, no new store, service or Go module, and flakes fixed rather than retried or quarantined.
+Planned 2026-12-02 after W85, with the user. The concept is in [33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md). Every ticket keeps to the rules there and in earlier waves: no behaviour change beyond the fixes and the narrowings named on each ticket, no new store, service or Go module, and flakes fixed rather than retried or quarantined.
 
 ## User stories
 
@@ -44,4 +44,4 @@ Proposed 2026-12-02 after W85, waiting on the user's decisions. The concept is i
 
 ## Decisions for the user
 
-Waiting on the user ([33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md#decisions-for-the-user)).
+Approved by the user on 2026-12-02 ([33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md#decisions-for-the-user)), every recommended decision.

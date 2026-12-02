@@ -9,7 +9,7 @@ summary: "Finance work runs on the AI staff: the books closed on a checklist cod
 
 **Waves:** W87 · **Tickets:** 7 · **Stories:** 2
 
-Proposed 2026-12-02 after W85, waiting on the user's decisions. The concept is in [33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module (Xero on the standard library, ADR-0027 proposed), the ledger read-only, forecasts by code with their inputs, payroll as department totals only, and no agent moves money.
+Planned 2026-12-02 after W85, with the user. The concept is in [33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module (Xero on the standard library, ADR-0027 proposed), the ledger read-only, forecasts by code with their inputs, payroll as department totals only, and no agent moves money.
 
 ## User stories
 
@@ -44,4 +44,4 @@ Proposed 2026-12-02 after W85, waiting on the user's decisions. The concept is i
 
 ## Decisions for the user
 
-Waiting on the user ([33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md#decisions-for-the-user)).
+Approved by the user on 2026-12-02 ([33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md#decisions-for-the-user)), every recommended decision.

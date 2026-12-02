@@ -1,13 +1,13 @@
 ---
 title: Serve Customers Directly; Run the Money; One Workforce; Make It Solid
-summary: Concept for W86 to W89 (proposed 2026-12-02, waiting on the user's decisions). Twenty features, then a hardening wave. First customers served straight from the company's cleared knowledge (a help page that answers at any hour, a customer's own requests behind a signed link, a person one click away, every customer language, and replies the support agent sends itself only under a signed grant it loses on a slip). Then the money (the ledger read from QuickBooks and Xero, the month closed on a checklist code checks, every variance explained with its evidence, cash ahead by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money). Then one workforce of people and agents (joiners, movers and leavers from the HR system moving roles and handovers, time off moving cover, knowledge that rests on one person found, one plan for every seat, a path for a new holder to learn the role and a hiring kit drawn from the role). Then W89 makes it solid (no flaky test, fresh eyes on the new surfaces, crash safety, the narrowings of W83 to W85 finished, write tools ready for real vendors, speed budgets, and the manual and coverage kept honest). No new service, store or Go module; one new read-only adapter on the standard library.
+summary: Concept for W86 to W89 (accepted 2026-12-02). Twenty features, then a hardening wave. First customers served straight from the company's cleared knowledge (a help page that answers at any hour, a customer's own requests behind a signed link, a person one click away, every customer language, and replies the support agent sends itself only under a signed grant it loses on a slip). Then the money (the ledger read from QuickBooks and Xero, the month closed on a checklist code checks, every variance explained with its evidence, cash ahead by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money). Then one workforce of people and agents (joiners, movers and leavers from the HR system moving roles and handovers, time off moving cover, knowledge that rests on one person found, one plan for every seat, a path for a new holder to learn the role and a hiring kit drawn from the role). Then W89 makes it solid (no flaky test, fresh eyes on the new surfaces, crash safety, the narrowings of W83 to W85 finished, write tools ready for real vendors, speed budgets, and the manual and coverage kept honest). No new service, store or Go module; one new read-only adapter on the standard library.
 ---
 
 # Serve customers directly; run the money; one workforce; make it solid
 
 | Version | Date | Owner | Status | Related |
 |---|---|---|---|---|
-| 0.1 | 2026-12-02 | Platform lead | Proposed 2026-12-02, waiting on the user's decisions | [Principles](01-principles.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [31-close-prove-team.md](31-close-prove-team.md) · [32-team-customers-drills.md](32-team-customers-drills.md) · [PRD waves](03-prd.md#waves) |
+| 0.2 | 2026-12-02 | Platform lead | Accepted by the user 2026-12-02, with every recommended decision | [Principles](01-principles.md) · [29-jobs-reach-run.md](29-jobs-reach-run.md) · [31-close-prove-team.md](31-close-prove-team.md) · [32-team-customers-drills.md](32-team-customers-drills.md) · [PRD waves](03-prd.md#waves) |
 
 ## Summary
 
@@ -208,6 +208,8 @@ The goal is that before more features, the platform is solid again: no flaky tes
 - **Writing to the HR system or the ledger.** Both stay read-only.
 
 ## Decisions for the user
+
+Decided by the user 2026-12-02: every recommended option.
 
 1. **Scope and order.** *Recommended:* all twenty features in the order W86 (customers), W87 (money), W88 (workforce), then W89 Make It Solid (seven tickets). *Other:* W89 first; or leave W88 out.
 2. **The help page (SB-8701).** *Recommended:* off by default; when on, anonymous answers from cleared knowledge only, rate-limited, nothing kept by the cell. *Other:* only behind a customer's signed link.

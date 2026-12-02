@@ -9,7 +9,7 @@ summary: "People and the AI staff are one workforce: changes in the HR system mo
 
 **Waves:** W88 · **Tickets:** 6 · **Stories:** 2
 
-Proposed 2026-12-02 after W85, waiting on the user's decisions. The concept is in [33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module, the HR system read-only with pay, reasons and personal fields never read, every change a proposal a steward confirms, and the staff's numbers count roles and agents, never a person.
+Planned 2026-12-02 after W85, with the user. The concept is in [33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md). Every ticket keeps to the rules there and in earlier waves: no new service the cell must run, no new store, no new third-party Go module, the HR system read-only with pay, reasons and personal fields never read, every change a proposal a steward confirms, and the staff's numbers count roles and agents, never a person.
 
 ## User stories
 
@@ -43,4 +43,4 @@ Proposed 2026-12-02 after W85, waiting on the user's decisions. The concept is i
 
 ## Decisions for the user
 
-Waiting on the user ([33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md#decisions-for-the-user)).
+Approved by the user on 2026-12-02 ([33-customers-money-workforce.md](../../docs/33-customers-money-workforce.md#decisions-for-the-user)), every recommended decision.

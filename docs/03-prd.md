@@ -1888,7 +1888,7 @@ gantt
 
 #### W86 Serve Customers Directly
 
-*Customers get answers straight from the company's cleared knowledge at any hour and in their language, see their own requests, reach a person in one click, and the support agent replies itself only under a signed grant it loses on a slip. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+*Customers get answers straight from the company's cleared knowledge at any hour and in their language, see their own requests, reach a person in one click, and the support agent replies itself only under a signed grant it loses on a slip. Planned 2026-12-02 with the user, every recommended decision ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
 
 **Exit gate**
 
@@ -1904,7 +1904,7 @@ gantt
 
 #### W87 Run the Money
 
-*Finance work runs on the AI staff: the books closed on a checklist code checks, every variance explained with its evidence, cash forecast by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+*Finance work runs on the AI staff: the books closed on a checklist code checks, every variance explained with its evidence, cash forecast by arithmetic, spending asked for and decided in one place, bills checked before a person approves them, and no agent ever moving money. Planned 2026-12-02 with the user, every recommended decision ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
 
 **Exit gate**
 
@@ -1920,7 +1920,7 @@ gantt
 
 #### W88 One Workforce
 
-*People and the AI staff are one workforce: changes in the HR system move roles, cover and handovers without retyping, one plan shows every seat, no role's knowledge rests on one person unseen, and a new holder learns the role from the brain. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+*People and the AI staff are one workforce: changes in the HR system move roles, cover and handovers without retyping, one plan shows every seat, no role's knowledge rests on one person unseen, and a new holder learns the role from the brain. Planned 2026-12-02 with the user, every recommended decision ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
 
 **Exit gate**
 
@@ -1936,7 +1936,7 @@ gantt
 
 #### W89 Make It Solid
 
-*Before more features, the platform is solid again: no flaky test, the new surfaces reviewed and threat-modelled, every job safe to crash, the narrowings of recent waves finished, the write tools one command from real vendors, fast at a company's size, and the manual and coverage honest. Proposed 2026-12-02, waiting on the user's decisions ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
+*Before more features, the platform is solid again: no flaky test, the new surfaces reviewed and threat-modelled, every job safe to crash, the narrowings of recent waves finished, the write tools one command from real vendors, fast at a company's size, and the manual and coverage honest. Planned 2026-12-02 with the user, every recommended decision ([33-customers-money-workforce.md](33-customers-money-workforce.md)).*
 
 **Exit gate**
 
