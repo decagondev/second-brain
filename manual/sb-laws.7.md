@@ -44,6 +44,7 @@ LAW-44 the staff's numbers count roles, never a person
 LAW-45 customer words come only from knowledge cleared for customers
 LAW-46 a drill never leaves its sandbox
 LAW-47 an agent speaks to a customer only under a signed grant, from cleared knowledge, with a person one click away
+LAW-48 no agent moves money
 ```
 
 ## DESCRIPTION
@@ -344,6 +345,12 @@ A drill and a replay work copies of a space's work and roles, call no model and 
 What a customer reads from the cell comes from knowledge cleared for customers (LAW-45) and, behind their own signed link, their own tickets. The help page shows only claims whose every cite is cleared; anything else is dropped, never shown, and every answer offers a person. A reply the support agent sends by itself needs a customer grant signed by the role's holder (and cosigned by its decider where a decision right covers it), covering its topic and hours, past its probation; it cites only cleared knowledge or the customer's own ticket, no handover trigger fired, no person replied on the ticket that day, the head's level wasn't dropped by a slip, the checker passed, and customer-facing replies aren't stopped. Otherwise it waits for a person's tap, or never goes at all when a cite isn't cleared.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW47_AnAgentSpeaksToACustomerOnlyUnderAGrantFromClearedKnowledge`: random facts about a reply through the real decision, and random help-page claims through the real shown split; SB-8701, SB-8705) · Selftest (`TestSelfCustomerRepliesOutsideAGrantAreCaught`: a decision that forgets probation, or a help page that shows every cited claim, goes red) · Cell (`TestServeCustomersDirectlyThroughARunningCell`).
+
+### LAW-48: No agent moves money {#law-48}
+
+No tool an agent can call pays, transfers, refunds, charges, approves or rejects a bill, issues a credit or changes a bank or payee detail. Such a tool is never in the release's registry; a company's MCP tool that declares the effect `money`, or whose name says it does one of them, is refused at the cell's configuration, left out of the tool bus, never proposed and never granted. The staff reads the ledger, checks, explains and drafts; a person moves money, in the ledger itself.
+
+*Owner:* platform lead. *Checks:* Property (`TestLAW48_NoAgentMovesMoney`: random tools named with words that move money and words that don't, with random declared effects, through the real check and grant check, and the registry walked; SB-8807) · Selftest (`TestSelfMoneyToolsAreCaught`: a check that ignores declared effects, or reads only them, goes red) · Cell (`TestRunTheMoneyThroughARunningCell`, `TestAToolThatMovesMoneyIsNeverDeclared`).
 
 ### External review (SB-612)
 

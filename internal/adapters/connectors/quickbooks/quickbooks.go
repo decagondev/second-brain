@@ -1,7 +1,9 @@
 // Package quickbooks is the read-only accounting connector (sb-connector(3), accounting:
-// quickbooks-online; SB-1105): the chart of accounts as declared fields, budgets, and the
-// profit and loss and balance sheet for the last 12 months. Account and routing numbers,
-// card details, tax ids and payroll are never read.
+// quickbooks-online; SB-1105, SB-8801): the chart of accounts as declared fields, budgets,
+// the profit and loss and balance sheet for the last 13 months, bills and invoices dated
+// in them (vendor or customer, amounts, dates, account and class), and the date the books
+// are closed through. Account and routing numbers, card details, tax ids and payroll are
+// never read.
 package quickbooks
 
 import (
@@ -15,9 +17,11 @@ import (
 	"net/http"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
+	"example.com/second-brain/internal/core/ledger"
 	"example.com/second-brain/internal/core/ports"
 )
 
@@ -31,8 +35,9 @@ var Declared = []ports.Field{{Name: "Name"}, {Name: "AccountType"}, {Name: "Acco
 // Reports are the reports indexed, for each of the last Months calendar months.
 var Reports = []string{"ProfitAndLoss", "BalanceSheet"}
 
-// Months is how many calendar months of reports are indexed.
-const Months = 12
+// Months is how many calendar months of reports are indexed: 13, so a month can be set
+// beside the same month last year (SB-8803).
+const Months = 13
 
 // Connector reads one QuickBooks Online company.
 type Connector struct {
@@ -133,6 +138,53 @@ type account struct {
 	MetaData       struct{ LastUpdatedTime string }
 }
 
+// txnLine, bill and invoice hold only what may be read (SB-8801): no payment details.
+type txnLine struct {
+	Amount json.Number `json:"Amount"`
+	Detail struct {
+		AccountRef struct {
+			Name string `json:"name"`
+		} `json:"AccountRef"`
+		ClassRef struct {
+			Name string `json:"name"`
+		} `json:"ClassRef"`
+	} `json:"AccountBasedExpenseLineDetail"`
+}
+
+type bill struct {
+	ID        string `json:"Id"`
+	VendorRef struct {
+		Name string `json:"name"`
+	} `json:"VendorRef"`
+	TotalAmt json.Number `json:"TotalAmt"`
+	Balance  json.Number `json:"Balance"`
+	TxnDate  string      `json:"TxnDate"`
+	DueDate  string      `json:"DueDate"`
+	Line     []txnLine   `json:"Line"`
+	Status   string      `json:"status"`
+	MetaData struct{ LastUpdatedTime string }
+}
+
+type invoice struct {
+	ID          string `json:"Id"`
+	CustomerRef struct {
+		Name string `json:"name"`
+	} `json:"CustomerRef"`
+	TotalAmt json.Number `json:"TotalAmt"`
+	Balance  json.Number `json:"Balance"`
+	TxnDate  string      `json:"TxnDate"`
+	DueDate  string      `json:"DueDate"`
+	Status   string      `json:"status"`
+	MetaData struct{ LastUpdatedTime string }
+}
+
+// BillText, InvoiceText and BooksText are the shared ledger text (SB-8801).
+var (
+	BillText    = ledger.BillText
+	InvoiceText = ledger.InvoiceText
+	BooksText   = ledger.BooksText
+)
+
 type budget struct {
 	ID           string `json:"Id"`
 	Name         string `json:"Name"`
@@ -195,6 +247,58 @@ func (c *Connector) accounts(ctx context.Context, k creds) ([]account, error) {
 			return all, nil
 		}
 	}
+}
+
+func (c *Connector) bills(ctx context.Context, k creds) ([]bill, error) {
+	var all []bill
+	for start := 1; ; start += queryPage {
+		var v struct {
+			QueryResponse struct {
+				Bill []bill `json:"Bill"`
+			} `json:"QueryResponse"`
+		}
+		q := fmt.Sprintf("select * from Bill where TxnDate >= '%s' startposition %d maxresults %d", c.since(), start, queryPage)
+		if err := c.get(ctx, k, "/query", url.Values{"query": {q}}, &v); err != nil {
+			return nil, err
+		}
+		all = append(all, v.QueryResponse.Bill...)
+		if len(v.QueryResponse.Bill) < queryPage {
+			return all, nil
+		}
+	}
+}
+
+func (c *Connector) invoices(ctx context.Context, k creds) ([]invoice, error) {
+	var all []invoice
+	for start := 1; ; start += queryPage {
+		var v struct {
+			QueryResponse struct {
+				Invoice []invoice `json:"Invoice"`
+			} `json:"QueryResponse"`
+		}
+		q := fmt.Sprintf("select * from Invoice where TxnDate >= '%s' startposition %d maxresults %d", c.since(), start, queryPage)
+		if err := c.get(ctx, k, "/query", url.Values{"query": {q}}, &v); err != nil {
+			return nil, err
+		}
+		all = append(all, v.QueryResponse.Invoice...)
+		if len(v.QueryResponse.Invoice) < queryPage {
+			return all, nil
+		}
+	}
+}
+
+// since is the first day of the oldest month indexed: bills and invoices dated from it.
+func (c *Connector) since() string {
+	m := c.months()
+	return m[len(m)-1] + "-01"
+}
+
+func money(n json.Number) string {
+	f, err := n.Float64()
+	if err != nil {
+		return "0.00"
+	}
+	return strconv.FormatFloat(f, 'f', 2, 64)
 }
 
 func (c *Connector) budgets(ctx context.Context, k creds) ([]budget, error) {
@@ -265,6 +369,58 @@ func (c *Connector) Fetch(ctx context.Context, ref ports.SourceRef) (ports.Docum
 			Location: "budgets/" + b.Name}, nil
 	case len(parts) == 3 && parts[0] == "reports" && contains(Reports, parts[1]) && contains(c.months(), parts[2]):
 		return c.report(ctx, k, ref, parts[1], parts[2])
+	case len(parts) == 2 && parts[0] == "bills": // SB-8801
+		var v struct {
+			Bill bill `json:"Bill"`
+		}
+		if err := c.get(ctx, k, "/bill/"+url.PathEscape(parts[1]), nil, &v); err != nil {
+			return ports.Document{}, err
+		}
+		b := v.Bill
+		ver, err := micros(b.MetaData.LastUpdatedTime)
+		if err != nil {
+			return ports.Document{}, fmt.Errorf("quickbooks: bad LastUpdatedTime on bill %s", b.ID)
+		}
+		acct, class := "", ""
+		if len(b.Line) > 0 {
+			acct, class = b.Line[0].Detail.AccountRef.Name, b.Line[0].Detail.ClassRef.Name
+		}
+		return ports.Document{Ref: ref, Version: ver, Title: "Bill from " + b.VendorRef.Name + ", " + b.TxnDate,
+			Text:         BillText(b.VendorRef.Name, money(b.TotalAmt), money(b.Balance), b.TxnDate, b.DueDate, acct, class),
+			ACLPrefilter: []string{Readers}, Location: "bills/" + b.VendorRef.Name}, nil
+	case len(parts) == 2 && parts[0] == "invoices":
+		var v struct {
+			Invoice invoice `json:"Invoice"`
+		}
+		if err := c.get(ctx, k, "/invoice/"+url.PathEscape(parts[1]), nil, &v); err != nil {
+			return ports.Document{}, err
+		}
+		in := v.Invoice
+		ver, err := micros(in.MetaData.LastUpdatedTime)
+		if err != nil {
+			return ports.Document{}, fmt.Errorf("quickbooks: bad LastUpdatedTime on invoice %s", in.ID)
+		}
+		return ports.Document{Ref: ref, Version: ver, Title: "Invoice to " + in.CustomerRef.Name + ", " + in.TxnDate,
+			Text:         InvoiceText(in.CustomerRef.Name, money(in.TotalAmt), money(in.Balance), in.TxnDate, in.DueDate),
+			ACLPrefilter: []string{Readers}, Location: "invoices/" + in.CustomerRef.Name}, nil
+	case ref.ID == "books":
+		var v struct {
+			Preferences struct {
+				AccountingInfoPrefs struct {
+					BookCloseDate string `json:"BookCloseDate"`
+				} `json:"AccountingInfoPrefs"`
+				MetaData struct{ LastUpdatedTime string }
+			} `json:"Preferences"`
+		}
+		if err := c.get(ctx, k, "/preferences", nil, &v); err != nil {
+			return ports.Document{}, err
+		}
+		ver, err := micros(v.Preferences.MetaData.LastUpdatedTime)
+		if err != nil {
+			return ports.Document{}, errors.New("quickbooks: bad LastUpdatedTime on preferences")
+		}
+		return ports.Document{Ref: ref, Version: ver, Title: "Books", Text: BooksText(v.Preferences.AccountingInfoPrefs.BookCloseDate),
+			ACLPrefilter: []string{Readers}, Location: "books"}, nil
 	}
 	return ports.Document{}, fmt.Errorf("quickbooks: bad document id %q", ref.ID)
 }
@@ -335,7 +491,7 @@ func (c *Connector) ACL(ctx context.Context, u ports.UserRef, refs []ports.Sourc
 		return out, nil
 	}
 	exists := map[string]bool{}
-	var loadedA, loadedB bool
+	var loadedA, loadedB, loadedT bool
 	for i, ref := range refs {
 		parts := strings.Split(ref.ID, "/")
 		switch {
@@ -361,8 +517,19 @@ func (c *Connector) ACL(ctx context.Context, u ports.UserRef, refs []ports.Sourc
 				}
 				loadedB = true
 			}
-		case len(parts) == 3 && parts[0] == "reports" && contains(Reports, parts[1]) && contains(c.months(), parts[2]):
+		case len(parts) == 3 && parts[0] == "reports" && contains(Reports, parts[1]) && contains(c.months(), parts[2]), ref.ID == "books":
 			exists[ref.ID] = true
+		case len(parts) == 2 && (parts[0] == "bills" || parts[0] == "invoices"):
+			if !loadedT {
+				ids, err := c.txnIDs(ctx, k)
+				if err != nil {
+					return out, nil //nolint:nilerr // an ACL that can't ask answers Unknown, never an error (LAW-03)
+				}
+				for _, id := range ids {
+					exists[id] = true
+				}
+				loadedT = true
+			}
 		default:
 			continue // an id QuickBooks can't place stays Unknown
 		}
@@ -417,10 +584,12 @@ func (c *Connector) Changes(ctx context.Context, cur ports.Cursor) (ports.Change
 			QueryResponse []struct {
 				Account []account `json:"Account"`
 				Budget  []budget  `json:"Budget"`
+				Bill    []bill    `json:"Bill"`
+				Invoice []invoice `json:"Invoice"`
 			} `json:"QueryResponse"`
 		} `json:"CDCResponse"`
 	}
-	if err := c.get(ctx, k, "/cdc", url.Values{"entities": {"Account,Budget"}, "changedSince": {since.Format(time.RFC3339)}}, &v); err != nil {
+	if err := c.get(ctx, k, "/cdc", url.Values{"entities": {"Account,Budget,Bill,Invoice"}, "changedSince": {since.Format(time.RFC3339)}}, &v); err != nil {
 		return nil, cur, err
 	}
 	latest := since
@@ -461,6 +630,7 @@ func (c *Connector) Changes(ctx context.Context, cur ports.Cursor) (ports.Change
 				}
 				set = append(set, ports.Change{Ref: ports.SourceRef{Kind: "accounting", ID: "budgets/" + b.ID}, Deleted: b.Status == "Deleted"})
 			}
+			set = append(set, c.txnChanges(q.Bill, q.Invoice, cur == "", after)...) // SB-8801
 		}
 	}
 	hour := c.now().UTC().Truncate(time.Hour).Format(time.RFC3339)
@@ -474,6 +644,9 @@ func (c *Connector) Changes(ctx context.Context, cur ports.Cursor) (ports.Change
 		for _, name := range Reports { // the open month, once an hour
 			set = append(set, ports.Change{Ref: ports.SourceRef{Kind: "accounting", ID: "reports/" + name + "/" + c.months()[0]}})
 		}
+	}
+	if cur == "" || hour != prev.Hour { // SB-8801: the books' close date, once an hour
+		set = append(set, ports.Change{Ref: ports.SourceRef{Kind: "accounting", ID: "books"}})
 	}
 	h := readersHash(k)
 	if cur != "" && h != prev.Readers {
@@ -516,6 +689,49 @@ func (c *Connector) allIDs(ctx context.Context, k creds) ([]string, error) {
 		for _, m := range c.months() {
 			out = append(out, "reports/"+name+"/"+m)
 		}
+	}
+	ts, err := c.txnIDs(ctx, k)
+	if err != nil {
+		return nil, err
+	}
+	return append(append(out, ts...), "books"), nil
+}
+
+// txnChanges are the bills and invoices of one change set dated in the months indexed;
+// first is a first sync, which lists no deleted one.
+func (c *Connector) txnChanges(bills []bill, invoices []invoice, first bool, after func(ts, key string) bool) ports.ChangeSet {
+	var set ports.ChangeSet
+	for _, b := range bills {
+		if !after(b.MetaData.LastUpdatedTime, "bill:"+b.ID) || (first && b.Status == "Deleted") || b.TxnDate < c.since() {
+			continue
+		}
+		set = append(set, ports.Change{Ref: ports.SourceRef{Kind: "accounting", ID: "bills/" + b.ID}, Deleted: b.Status == "Deleted"})
+	}
+	for _, in := range invoices {
+		if !after(in.MetaData.LastUpdatedTime, "invoice:"+in.ID) || (first && in.Status == "Deleted") || in.TxnDate < c.since() {
+			continue
+		}
+		set = append(set, ports.Change{Ref: ports.SourceRef{Kind: "accounting", ID: "invoices/" + in.ID}, Deleted: in.Status == "Deleted"})
+	}
+	return set
+}
+
+// txnIDs are the bills and invoices indexed, by document id (SB-8801).
+func (c *Connector) txnIDs(ctx context.Context, k creds) ([]string, error) {
+	bs, err := c.bills(ctx, k)
+	if err != nil {
+		return nil, err
+	}
+	is, err := c.invoices(ctx, k)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, b := range bs {
+		out = append(out, "bills/"+b.ID)
+	}
+	for _, in := range is {
+		out = append(out, "invoices/"+in.ID)
 	}
 	return out, nil
 }

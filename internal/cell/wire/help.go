@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/manifest"
 )
 
 // The help page's state (SB-8701, SB-8702, SB-8707): the key customer links are signed with,
@@ -124,6 +125,55 @@ func (c *Cell) replyToCustomer(ctx context.Context, w ask.WorkItem, sq ask.Stewa
 		return nil // nothing cleared to send, or stopped: the draft waits for a person as before
 	}
 	return err
+}
+
+// customersDrillsMoney is the business tick's part for customers (SB-8501 to SB-8507), the
+// quarterly drill (SB-8606) and the ledger (SB-8802 to SB-8806).
+func (c *Cell) customersDrillsMoney(ctx context.Context, now time.Time) ([]ask.WorkNotice, error) {
+	x := c.Parts().Stewards
+	var out []ask.WorkNotice
+	for _, part := range []func(context.Context, time.Time) ([]ask.WorkNotice, error){
+		x.FindCommitments, // SB-8501
+		x.Commitments,     // SB-8502
+		x.Renewals,        // SB-8504
+		x.CustomerGaps,    // SB-8507: the month's first day
+		x.DrillRhythm,     // SB-8606: a quarter's first working days
+		c.money,           // SB-8802, SB-8804, SB-8806
+	} {
+		ns, err := part(ctx, now)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, ns...)
+	}
+	return out, nil
+}
+
+// money is the business tick's part for the ledger (SB-8802, SB-8804, SB-8806): last month's
+// close checked, Monday's cash warnings and bills flagged before they're approved.
+func (c *Cell) money(ctx context.Context, now time.Time) ([]ask.WorkNotice, error) {
+	x := c.Parts().Stewards
+	closes, err := x.Closes(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	cash, err := x.CashWarnings(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	bills, err := x.Bills(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	return append(append(closes, cash...), bills...), nil
+}
+
+// finance is a space's sb-space(5) finance fields (SB-8803, SB-8804, SB-8807).
+func financeOf(m manifest.Tenant) func(name string) ask.FinanceSettings {
+	return func(name string) ask.FinanceSettings {
+		sp := m.Spaces[name]
+		return ask.FinanceSettings{VariancePercent: sp.VariancePercent, VarianceAmount: sp.VarianceAmount, CashFloor: float64(sp.CashFloor), LedgerClass: sp.LedgerClass}
+	}
 }
 
 // ticketKey is the ticket of a service-request draft's title, "Ticket: #123 subject".

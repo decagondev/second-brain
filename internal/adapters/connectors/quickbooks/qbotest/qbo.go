@@ -1,6 +1,7 @@
 // Package qbotest is a recorded fake of the parts of the QuickBooks Online accounting API
-// the accounting connector uses (SB-1105): accounts and budgets by query and by id, change
-// data capture, and the profit and loss and balance sheet reports. Accounts carry account
+// the accounting connector uses (SB-1105, SB-8801): accounts, budgets, bills and invoices by
+// query and by id, change data capture, the preferences' book close date, and the profit
+// and loss and balance sheet reports. Accounts carry account
 // numbers, so a test can check they are never stored.
 package qbotest
 
@@ -31,6 +32,22 @@ type Budget struct {
 	Deleted              bool
 }
 
+// Bill is a fake bill; Invoice a fake invoice. Open is what is still owed.
+type Bill struct {
+	ID, Vendor, Dated, Due, Account, Class string
+	Amount, Open                           float64
+	Updated                                time.Time
+	Deleted                                bool
+}
+
+// Invoice is a fake invoice.
+type Invoice struct {
+	ID, Customer, Dated, Due string
+	Amount, Open             float64
+	Updated                  time.Time
+	Deleted                  bool
+}
+
 // Fake is one company.
 type Fake struct {
 	// Frozen stops the clock, so changes land in the same second as the last sync (SB-1401).
@@ -43,13 +60,17 @@ type Fake struct {
 	clock    time.Time
 	accounts map[string]*Account
 	budgets  map[string]*Budget
+	bills    map[string]*Bill
+	invoices map[string]*Invoice
+	closed   string
+	prefs    time.Time
 	faults   []string
 }
 
 // New starts a fake over TLS.
 func New() *Fake {
 	f := &Fake{Realm: "9130", Token: "qbo_fake_access_0123", clock: time.Date(2026, 11, 20, 9, 0, 0, 0, time.UTC),
-		accounts: map[string]*Account{}, budgets: map[string]*Budget{}}
+		accounts: map[string]*Account{}, budgets: map[string]*Budget{}, bills: map[string]*Bill{}, invoices: map[string]*Invoice{}}
 	mux := http.NewServeMux()
 	p := "/v3/company/{realm}"
 	mux.HandleFunc("GET "+p+"/query", f.auth(f.query))
@@ -57,6 +78,9 @@ func New() *Fake {
 	mux.HandleFunc("GET "+p+"/budget/{id}", f.auth(f.budget))
 	mux.HandleFunc("GET "+p+"/cdc", f.auth(f.cdc))
 	mux.HandleFunc("GET "+p+"/reports/{name}", f.auth(f.report))
+	mux.HandleFunc("GET "+p+"/bill/{id}", f.auth(f.bill))
+	mux.HandleFunc("GET "+p+"/invoice/{id}", f.auth(f.invoice))
+	mux.HandleFunc("GET "+p+"/preferences", f.auth(f.preferences))
 	f.Server = httptest.NewTLSServer(mux)
 	return f
 }
@@ -100,6 +124,80 @@ func (f *Fake) PutBudget(b Budget) {
 	defer f.mu.Unlock()
 	b.Updated = f.tick()
 	f.budgets[b.ID] = &b
+}
+
+// PutBill creates or edits a bill.
+func (f *Fake) PutBill(b Bill) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	b.Updated = f.tick()
+	f.bills[b.ID] = &b
+}
+
+// PutInvoice creates or edits an invoice.
+func (f *Fake) PutInvoice(in Invoice) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	in.Updated = f.tick()
+	f.invoices[in.ID] = &in
+}
+
+// CloseBooks sets the date the books are closed through (YYYY-MM-DD).
+func (f *Fake) CloseBooks(day string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.closed, f.prefs = day, f.tick()
+}
+
+func billJSON(b *Bill) map[string]any {
+	m := map[string]any{"Id": b.ID, "VendorRef": map[string]string{"name": b.Vendor}, "TotalAmt": b.Amount, "Balance": b.Open,
+		"TxnDate": b.Dated, "DueDate": b.Due, "Line": []any{map[string]any{"Amount": b.Amount, "AccountBasedExpenseLineDetail": map[string]any{
+			"AccountRef": map[string]string{"name": b.Account}, "ClassRef": map[string]string{"name": b.Class}}}}, "MetaData": meta(b.Updated)}
+	if b.Deleted {
+		m["status"] = "Deleted"
+	}
+	return m
+}
+
+func invoiceJSON(in *Invoice) map[string]any {
+	m := map[string]any{"Id": in.ID, "CustomerRef": map[string]string{"name": in.Customer}, "TotalAmt": in.Amount, "Balance": in.Open,
+		"TxnDate": in.Dated, "DueDate": in.Due, "MetaData": meta(in.Updated)}
+	if in.Deleted {
+		m["status"] = "Deleted"
+	}
+	return m
+}
+
+func (f *Fake) bill(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	b, ok := f.bills[r.PathValue("id")]
+	if !ok || b.Deleted {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	write(w, map[string]any{"Bill": billJSON(b)})
+}
+
+func (f *Fake) invoice(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	in, ok := f.invoices[r.PathValue("id")]
+	if !ok || in.Deleted {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	write(w, map[string]any{"Invoice": invoiceJSON(in)})
+}
+
+func (f *Fake) preferences(w http.ResponseWriter, _ *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	t := f.prefs
+	if t.IsZero() {
+		t = f.clock
+	}
+	write(w, map[string]any{"Preferences": map[string]any{"AccountingInfoPrefs": map[string]string{"BookCloseDate": f.closed}, "MetaData": meta(t)}})
 }
 
 // FailNext makes the next call of any kind fail: "500", "timeout" or "404".
@@ -186,6 +284,22 @@ func (f *Fake) query(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		write(w, map[string]any{"QueryResponse": map[string]any{"Account": out}})
+	case strings.Contains(q, "from bill"):
+		var out []map[string]any
+		for _, id := range sortedKeys(f.bills) {
+			if !f.bills[id].Deleted {
+				out = append(out, billJSON(f.bills[id]))
+			}
+		}
+		write(w, map[string]any{"QueryResponse": map[string]any{"Bill": out}})
+	case strings.Contains(q, "from invoice"):
+		var out []map[string]any
+		for _, id := range sortedKeys(f.invoices) {
+			if !f.invoices[id].Deleted {
+				out = append(out, invoiceJSON(f.invoices[id]))
+			}
+		}
+		write(w, map[string]any{"QueryResponse": map[string]any{"Invoice": out}})
 	case strings.Contains(q, "from budget"):
 		var out []map[string]any
 		for _, id := range sortedKeys(f.budgets) {
@@ -225,7 +339,7 @@ func (f *Fake) cdc(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	since, _ := time.Parse(time.RFC3339, r.URL.Query().Get("changedSince"))
-	var accts, buds []map[string]any
+	var accts, buds, bills, invs []map[string]any
 	for _, id := range sortedKeys(f.accounts) {
 		if a := f.accounts[id]; !a.Updated.Before(since) {
 			accts = append(accts, accountJSON(a))
@@ -236,8 +350,18 @@ func (f *Fake) cdc(w http.ResponseWriter, r *http.Request) {
 			buds = append(buds, budgetJSON(b))
 		}
 	}
+	for _, id := range sortedKeys(f.bills) {
+		if b := f.bills[id]; !b.Updated.Before(since) {
+			bills = append(bills, billJSON(b))
+		}
+	}
+	for _, id := range sortedKeys(f.invoices) {
+		if in := f.invoices[id]; !in.Updated.Before(since) {
+			invs = append(invs, invoiceJSON(in))
+		}
+	}
 	write(w, map[string]any{"CDCResponse": []any{map[string]any{"QueryResponse": []any{
-		map[string]any{"Account": accts}, map[string]any{"Budget": buds}}}}})
+		map[string]any{"Account": accts}, map[string]any{"Budget": buds}, map[string]any{"Bill": bills}, map[string]any{"Invoice": invs}}}}})
 }
 
 // report answers ProfitAndLoss and BalanceSheet with one row per active account of the

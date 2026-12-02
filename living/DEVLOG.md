@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-02 W87: Run the Money
+
+**Wave/slice:** W87 / S87.1 and S87.2 (SB-8801 to SB-8807) · **Status:** Done, except SB-8801 In review (real ledger accounts)
+
+**What:** The ledger is read from QuickBooks Online or, new, Xero: accounts, budgets, the monthly profit and loss for 13 months, bills, invoices and the books' close date, written alike by both. A finance space's month-end close is five steps checked by code (no uncategorised amount, every recurring vendor billed, accruals drafted, the books locked) and one a person marks (the bank reconciliation); the first day all pass is recorded and told with its working days. Each budgeted line over the space's threshold is set beside last year and explained by its cited bills and hires, or says nothing was found. Thirteen weeks of cash are forecast by arithmetic with every input listed, the lowest week goes on the operator's morning, and a space under its floor warns its stewards on Mondays. Anyone can ask to spend, with the budget left, the vendor, what is already paid for and the decider the chart names; bills that look duplicated, cost more than the vendor's year or come from no known vendor are flagged once to the bills role. LAW-48: no tool that moves money is ever declared, run, proposed or granted. Each department sees its quarter's spend and its AI staff's cost.
+
+**Why this way:** Everything reads the ledger through one text shape, so a second ledger is one adapter, and every number is code's with its cites, shown only to someone who can open the whole ledger (LAW-01, LAW-35). Money moving stays a person's act in the ledger itself, so LAW-48 is a check on tool names and declared effects at every door: configuration, the bus, the proposal and the grant.
+
+**Learned:** A ledger scope needs `**`, not `*`: its locations have slashes. A role's name is its file's name, so a fixture's role file must be named for the role a chart names.
+
+**Laws:** LAW-48 stated and tested; LAW-01, LAW-03, LAW-07, LAW-14, LAW-35, LAW-39, LAW-42, LAW-43, LAW-44. Every law test is green except LAW-23, as before.
+
 ## 2026-12-02 W86: Serve Customers Directly
 
 **Wave/slice:** W86 / S86.1 and S86.2 (SB-8701 to SB-8707) · **Status:** Done

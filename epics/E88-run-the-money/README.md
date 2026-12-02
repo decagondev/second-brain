@@ -25,10 +25,10 @@ Planned 2026-12-02 after W85, with the user. The concept is in [33-customers-mon
 
 ## Exit gate
 
-- [ ] The ledger is read from QuickBooks and Xero with no account number in any chunk
-- [ ] The close's steps are checked by code; each variance over its threshold is explained with cites or says none was found
-- [ ] No tool declaring `money` can run, be linted in or be granted (LAW-48 green)
-- [ ] Every law test still green; no new store, service or Go module
+- [x] The ledger is read from QuickBooks and Xero with no account number in any chunk
+- [x] The close's steps are checked by code; each variance over its threshold is explained with cites or says none was found
+- [x] No tool declaring `money` can run, be linted in or be granted (LAW-48 green)
+- [x] Every law test still green; no new store, service or Go module
 
 ## Tickets
 

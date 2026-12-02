@@ -63,7 +63,8 @@ func TestKit(t *testing.T) {
 	connectorkit.Run(t, sandbox{f, c, readers})
 }
 
-// SB-1105: account numbers never leave the connector; reports cover the last 12 months.
+// SB-1105, SB-8801: account numbers never leave the connector; reports cover the last 13
+// months, so a month sits beside the same month last year.
 func TestNumbersNeverRead(t *testing.T) {
 	f, c, _ := setup(t)
 	ctx := context.Background()
@@ -82,7 +83,7 @@ func TestNumbersNeverRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := fmt.Sprint(set)
-	if !strings.Contains(got, "reports/ProfitAndLoss/2026-11") || !strings.Contains(got, "reports/BalanceSheet/2025-12") || strings.Contains(got, "2025-11") {
+	if !strings.Contains(got, "reports/ProfitAndLoss/2026-11") || !strings.Contains(got, "reports/BalanceSheet/2025-11") || strings.Contains(got, "2025-10") {
 		t.Fatalf("report months: %s", got)
 	}
 	r, err := c.Fetch(ctx, ports.SourceRef{Kind: "accounting", ID: "reports/ProfitAndLoss/2026-11"})
@@ -90,10 +91,41 @@ func TestNumbersNeverRead(t *testing.T) {
 		t.Fatalf("P&L: %q %v", r.Text, err)
 	}
 	if _, err := c.Fetch(ctx, ports.SourceRef{Kind: "accounting", ID: "reports/ProfitAndLoss/2024-01"}); err == nil {
-		t.Fatal("a report outside the 12 months was fetched")
+		t.Fatal("a report outside the 13 months was fetched")
 	}
 	if _, err := c.Fetch(ctx, ports.SourceRef{Kind: "accounting", ID: "payroll/x"}); err == nil {
 		t.Fatal("payroll was fetched")
+	}
+}
+
+// SB-8801: bills and invoices dated in the months indexed, and the books' close date, in the
+// shape every ledger adapter writes; nothing older is listed.
+func TestBillsInvoicesAndTheBooks(t *testing.T) {
+	f, c, _ := setup(t)
+	ctx := context.Background()
+	f.PutBill(qbotest.Bill{ID: "7", Vendor: "Observa", Amount: 1200, Open: 1200, Dated: "2026-11-03", Due: "2026-12-03", Account: "Software", Class: "Engineering"})
+	f.PutBill(qbotest.Bill{ID: "8", Vendor: "Old Co", Amount: 10, Dated: "2024-01-03", Due: "2024-02-03", Account: "Software"})
+	f.PutInvoice(qbotest.Invoice{ID: "9", Customer: "Gamma Parts", Amount: 5000, Open: 5000, Dated: "2026-11-10", Due: "2026-12-10"})
+	f.CloseBooks("2026-10-31")
+	set, _, err := c.Changes(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := fmt.Sprint(set)
+	if !strings.Contains(got, "bills/7") || strings.Contains(got, "bills/8") || !strings.Contains(got, "invoices/9") || !strings.Contains(got, "books") {
+		t.Fatalf("changes: %s", got)
+	}
+	b, err := c.Fetch(ctx, ports.SourceRef{Kind: "accounting", ID: "bills/7"})
+	if err != nil || b.Text != BillText("Observa", "1200.00", "1200.00", "2026-11-03", "2026-12-03", "Software", "Engineering") {
+		t.Fatalf("bill: %q %v", b.Text, err)
+	}
+	in, err := c.Fetch(ctx, ports.SourceRef{Kind: "accounting", ID: "invoices/9"})
+	if err != nil || !strings.Contains(in.Text, "Customer: Gamma Parts") || !strings.Contains(in.Text, "Due: 2026-12-10") {
+		t.Fatalf("invoice: %q %v", in.Text, err)
+	}
+	bk, err := c.Fetch(ctx, ports.SourceRef{Kind: "accounting", ID: "books"})
+	if err != nil || bk.Text != "Books closed through: 2026-10-31" {
+		t.Fatalf("books: %q %v", bk.Text, err)
 	}
 }
 

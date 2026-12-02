@@ -40,6 +40,9 @@ type MCPToolDecl struct {
 	Undo       string          `json:"undo,omitempty"`
 	NeverGrant bool            `json:"never_grant,omitempty"`
 	Schema     json.RawMessage `json:"schema"`
+	// Effects say what the tool does; money (or a name that pays, refunds or transfers) is
+	// refused (LAW-48, SB-8807).
+	Effects []string `json:"effects,omitempty"`
 }
 
 var (
@@ -76,6 +79,8 @@ func (c Config) checkMCPTools() error {
 				return fmt.Errorf("%w: mcp_tools.%s: %q isn't a tool's name", ErrConfig, s.Name, t.Name)
 			case t.Class != ask.ClassRead && t.Class != ask.ClassInternal && t.Class != ask.ClassExternal:
 				return fmt.Errorf("%w: mcp_tools.%s.%s: class is read, internal-write or external-write", ErrConfig, s.Name, t.Name)
+			case ask.MovesMoney("mcp:"+s.Name+"/"+t.Name, t.Effects):
+				return fmt.Errorf("%w: mcp_tools.%s.%s moves money: an agent never moves money (LAW-48)", ErrConfig, s.Name, t.Name)
 			}
 			if err := argcheck.Parse(t.Schema); err != nil {
 				return fmt.Errorf("%w: mcp_tools.%s.%s: %v", ErrConfig, s.Name, t.Name, err)
@@ -156,7 +161,7 @@ func (c *Cell) declareMCPTools() (map[string]ports.ActTool, error) {
 		cl := c.mcpClient(s)
 		for _, t := range s.Tools {
 			name := "mcp:" + s.Name + "/" + t.Name
-			ds = append(ds, ask.DeclaredTool{Name: name, Class: t.Class, Undo: t.Undo, NeverGrant: t.NeverGrant, Schema: t.Schema})
+			ds = append(ds, ask.DeclaredTool{Name: name, Class: t.Class, Undo: t.Undo, NeverGrant: t.NeverGrant, Schema: t.Schema, Effects: t.Effects})
 			out[name] = &mcpclient.Tool{Client: cl, Name: t.Name, UndoBy: t.Undo, Schema: t.Schema}
 		}
 	}

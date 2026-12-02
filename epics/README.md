@@ -91,7 +91,7 @@ summary: Epics, waves, slices and tickets.
 | W84 Keep Promises to Customers | 7 | 0 | 0 | Planned 2026-12-02 with the user (E85), built: Commitments found, Commitments kept, The account at a glance, Before a renewal, Cleared for customers, Replies only from what's cleared, What customers keep asking ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W85 Drill the Company | 6 | 0 | 0 | Planned 2026-12-02 with the user (E86), built: A drill, Drills from what went wrong, Who covers whom, Replay a change, Demand ahead, A drill rhythm and its scorecard ([32-team-customers-drills.md](../docs/32-team-customers-drills.md)) |
 | W86 Serve Customers Directly | 7 | 0 | 0 | Planned 2026-12-02 with the user (E87), built: A help page that answers, A customer's own requests, A person one click away, Every customer language, Replies sent under a grant, Lose it on a slip, How customers are served ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
-| W87 Run the Money | 0 | 0 | 7 | Planned 2026-12-02 with the user (E88): The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
+| W87 Run the Money | 6 | 1 | 0 | Planned 2026-12-02 with the user (E88), built: The ledger, read, Close the month, Every variance explained, Cash ahead, Ask to spend, Bills checked before they're approved, No agent moves money, and what each department costs ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W88 One Workforce | 0 | 0 | 6 | Planned 2026-12-02 with the user (E89): Joiners, movers and leavers, Time off moves cover, Knowledge that rests on one person, One workforce plan, Learn the role, Hire a person well ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | W89 Make It Solid | 0 | 0 | 7 | Planned 2026-12-02 with the user (E90): No flaky tests, Fresh eyes on W71 to W88, Safe to crash, What W83 to W85 narrowed, finished, Write tools ready for real vendors, Fast at a company's size, The manual and the code agree again ([33-customers-money-workforce.md](../docs/33-customers-money-workforce.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1487,13 +1487,13 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-8801](E88-run-the-money/SB-8801-ledger-read.md) | S87.1 | E88 | The ledger, read | Open |
-| [SB-8802](E88-run-the-money/SB-8802-close-month.md) | S87.1 | E88 | Close the month | Open |
-| [SB-8803](E88-run-the-money/SB-8803-variance-explained.md) | S87.1 | E88 | Every variance explained | Open |
-| [SB-8804](E88-run-the-money/SB-8804-cash-ahead.md) | S87.1 | E88 | Cash ahead | Open |
-| [SB-8805](E88-run-the-money/SB-8805-ask-to-spend.md) | S87.2 | E88 | Ask to spend | Open |
-| [SB-8806](E88-run-the-money/SB-8806-bills-checked.md) | S87.2 | E88 | Bills checked before they're approved | Open |
-| [SB-8807](E88-run-the-money/SB-8807-no-agent-moves-money.md) | S87.2 | E88 | No agent moves money, and what each department costs | Open |
+| [SB-8801](E88-run-the-money/SB-8801-ledger-read.md) | S87.1 | E88 | The ledger, read | In review |
+| [SB-8802](E88-run-the-money/SB-8802-close-month.md) | S87.1 | E88 | Close the month | Done |
+| [SB-8803](E88-run-the-money/SB-8803-variance-explained.md) | S87.1 | E88 | Every variance explained | Done |
+| [SB-8804](E88-run-the-money/SB-8804-cash-ahead.md) | S87.1 | E88 | Cash ahead | Done |
+| [SB-8805](E88-run-the-money/SB-8805-ask-to-spend.md) | S87.2 | E88 | Ask to spend | Done |
+| [SB-8806](E88-run-the-money/SB-8806-bills-checked.md) | S87.2 | E88 | Bills checked before they're approved | Done |
+| [SB-8807](E88-run-the-money/SB-8807-no-agent-moves-money.md) | S87.2 | E88 | No agent moves money, and what each department costs | Done |
 
 ### W88 One Workforce
 

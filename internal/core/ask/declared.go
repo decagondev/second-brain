@@ -31,12 +31,13 @@ type DeclaredTool struct {
 	Undo       string          // the server's tool that undoes it, "" for none
 	NeverGrant bool            // never acts within a grant
 	Schema     json.RawMessage // its arguments' JSON schema, as declared
+	Effects    []string        // what it does, as declared; money is never declared (LAW-48)
 }
 
 // AgentTool is the declared tool as the act path sees it (LAW-42): level 2 only when it writes
 // inside the company, can be undone and isn't marked never to be granted.
 func (d DeclaredTool) AgentTool() AgentTool {
-	t := AgentTool{Name: d.Name, Connector: "mcp", Undo: d.Undo != "", MaxLevel: 1, Declared: true, Schema: d.Schema}
+	t := AgentTool{Name: d.Name, Connector: "mcp", Undo: d.Undo != "", MaxLevel: 1, Declared: true, Schema: d.Schema, Effects: d.Effects}
 	if d.Class == ClassInternal && d.Undo != "" && !d.NeverGrant {
 		t.MaxLevel = 2
 	}
@@ -53,7 +54,7 @@ var declared = struct {
 func DeclareTools(ds []DeclaredTool) {
 	m := map[string]AgentTool{}
 	for _, d := range ds {
-		if DeclaredToolRe.MatchString(d.Name) {
+		if DeclaredToolRe.MatchString(d.Name) && !MovesMoney(d.Name, d.Effects) { // LAW-48
 			m[d.Name] = d.AgentTool()
 		}
 	}

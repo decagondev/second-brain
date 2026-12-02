@@ -167,27 +167,11 @@ func (c *Cell) book(ctx context.Context, now time.Time) ([]notify.AgentAlert, er
 	if err != nil {
 		return nil, err
 	}
-	found, err := x.FindCommitments(ctx, now) // SB-8501
+	customers, err := c.customersDrillsMoney(ctx, now) // SB-8501 to SB-8507, SB-8606, SB-8802 to SB-8806
 	if err != nil {
 		return nil, err
 	}
-	kept, err := x.Commitments(ctx, now) // SB-8502
-	if err != nil {
-		return nil, err
-	}
-	renewals, err := x.Renewals(ctx, now) // SB-8504
-	if err != nil {
-		return nil, err
-	}
-	gaps, err := x.CustomerGaps(ctx, now) // SB-8507: the month's first day
-	if err != nil {
-		return nil, err
-	}
-	drills, err := x.DrillRhythm(ctx, now) // SB-8606: a quarter's first working days
-	if err != nil {
-		return nil, err
-	}
-	promises = append(append(append(append(append(promises, found...), kept...), renewals...), gaps...), drills...)
+	promises = append(promises, customers...)
 	reviews = append(append(append(append(append(append(append(reviews, duties...), probations...), stale...), changes...), missing...), standups...), promises...)
 	ns = append(append(append(ns, standing...), drafted...), reviews...)
 	var out []notify.AgentAlert
@@ -347,13 +331,13 @@ func (c *Cell) agentTools(x ask.Stewards) map[string]ports.ActTool {
 func ownTools(adapters map[string]ports.ActTool) map[string]toolbus.OwnTool {
 	out := map[string]toolbus.OwnTool{}
 	for name, t := range ask.AgentTools {
-		if a, ok := adapters[name]; ok {
+		if a, ok := adapters[name]; ok && !ask.MovesMoney(name, t.Effects) { // LAW-48: the bus never has one
 			out[name] = toolbus.OwnTool{Name: name, Connector: t.Connector, Undo: t.Undo, Adapter: a}
 		}
 	}
 	for _, name := range ask.DeclaredNames() { // SB-7607: declared and proved, else not there
 		t, _ := ask.ToolOf(name)
-		if a, ok := adapters[name]; ok {
+		if a, ok := adapters[name]; ok && !ask.MovesMoney(name, t.Effects) {
 			out[name] = toolbus.OwnTool{Name: name, Connector: t.Connector, Undo: t.Undo, Adapter: a}
 		}
 	}

@@ -204,6 +204,22 @@ func (c *checker) rhythmField(key string, v *node, f string, s *Space) {
 	case "drills": // SB-8606
 		s.Drills = c.boolOf(v, f)
 		return
+	case "ledger_class": // SB-8807
+		s.LedgerClass = c.match(v, f, ledgerClassRE, "must be a ledger class or tracking option, such as Marketing")
+		return
+	case "variance_percent": // SB-8803
+		if s.VariancePercent = c.intIn(v, f, 1, 100); s.VariancePercent == DefaultVariancePercent {
+			s.VariancePercent = 0 // one form for the default, so Format reads back the same
+		}
+		return
+	case "variance_amount": // SB-8803
+		if s.VarianceAmount = c.intIn(v, f, 0, MaxMoney); s.VarianceAmount == DefaultVarianceAmount {
+			s.VarianceAmount = 0
+		}
+		return
+	case "cash_floor": // SB-8804
+		s.CashFloor = c.intIn(v, f, 0, MaxMoney)
+		return
 	case "renewal_days": // SB-8504
 		if s.RenewalDays = c.intIn(v, f, 7, MaxRenewalDays); s.RenewalDays == DefaultRenewalDays {
 			s.RenewalDays = 0 // one form for the default, so Format reads back the same
@@ -277,6 +293,18 @@ func formatWays(sp Space, nl string) string {
 	}
 	if sp.Drills != nil { // SB-8606
 		out += fmt.Sprintf("    drills: %t%s", *sp.Drills, nl)
+	}
+	if sp.LedgerClass != "" { // SB-8807
+		out += fmt.Sprintf("    ledger_class: \"%s\"%s", sp.LedgerClass, nl)
+	}
+	if sp.VariancePercent != 0 { // SB-8803
+		out += fmt.Sprintf("    variance_percent: %d%s", sp.VariancePercent, nl)
+	}
+	if sp.VarianceAmount != 0 {
+		out += fmt.Sprintf("    variance_amount: %d%s", sp.VarianceAmount, nl)
+	}
+	if sp.CashFloor != 0 { // SB-8804
+		out += fmt.Sprintf("    cash_floor: %d%s", sp.CashFloor, nl)
 	}
 	if sp.RenewalDays != 0 { // SB-8504
 		out += fmt.Sprintf("    renewal_days: %d%s", sp.RenewalDays, nl)
@@ -437,6 +465,15 @@ func (c *checker) contractFolders(v *node, f string) []string {
 	}
 	return out
 }
+
+// The finance fields' bounds (SB-8803, SB-8804, SB-8807).
+const (
+	DefaultVariancePercent = 10
+	DefaultVarianceAmount  = 1000
+	MaxMoney               = 1000000000
+)
+
+var ledgerClassRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 &/._-]{0,59}$`)
 
 // DefaultRenewalDays and MaxRenewalDays bound a space's renewal_days (SB-8504): how many
 // days before an account's renewal its owning role gets the renewal brief.

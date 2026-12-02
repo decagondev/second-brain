@@ -64,10 +64,10 @@ func (c *Cell) obligationsDone() doneFiles {
 	return doneFiles{filepath.Join(c.Config.State, "business")}
 }
 
-// accountingKind is the manifest's QuickBooks connector's kind, "" for none.
+// accountingKind is the manifest's ledger connector's kind (QuickBooks or Xero), "" for none.
 func accountingKind(m manifest.Tenant) string {
 	for kind, vendor := range m.Connectors {
-		if strings.HasPrefix(vendor, "quickbooks") {
+		if strings.HasPrefix(vendor, "quickbooks") || vendor == "xero" {
 			return kind
 		}
 	}

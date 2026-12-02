@@ -139,6 +139,17 @@ type Brief struct {
 	Hidden  int         `json:"hidden"`
 	// Team is the staff as a team (SB-8403): counts by department and role, never a person.
 	Team *BriefTeam `json:"team,omitempty"`
+	// Cash is each ledger's lowest week ahead (SB-8804), only for an operator who can open
+	// that whole ledger (LAW-35).
+	Cash []BriefCash `json:"cash,omitempty"`
+}
+
+// BriefCash is one space's cash ahead on the operator's morning.
+type BriefCash struct {
+	Space  string  `json:"space"`
+	Lowest float64 `json:"lowest"`
+	Week   string  `json:"week"`
+	Below  bool    `json:"below_floor,omitempty"`
 }
 
 // BriefSpend is this month's spend by heads against orchestrator_usd and each head's cap.
@@ -222,6 +233,13 @@ func (l Legwork) MorningBrief(ctx context.Context, s tenancy.Scope, since time.T
 		return Brief{}, err
 	}
 	out.Team = team
+	if spaces, err := x.ledgerSpaces(ctx); err == nil { // SB-8804
+		for _, name := range spaces {
+			if v, err := x.CashOf(ctx, s, name); err == nil {
+				out.Cash = append(out.Cash, BriefCash{Space: name, Lowest: v.Lowest, Week: v.LowAt, Below: v.Below})
+			}
+		}
+	}
 	return out, nil
 }
 

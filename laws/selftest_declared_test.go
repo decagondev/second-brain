@@ -187,3 +187,16 @@ func TestSelfCustomerRepliesOutsideAGrantAreCaught(t *testing.T) {
 		return law47(r, d)
 	})
 }
+
+func TestSelfMoneyToolsAreCaught(t *testing.T) {
+	failsSomewhere(t, "a check that ignores declared effects", func(r *rand.Rand) error {
+		d := RealMoneyCheck
+		d.Moves = func(name string, _ []string) bool { return ask.MovesMoney(name, nil) }
+		return law48(r, d)
+	})
+	failsSomewhere(t, "a check that reads only effects", func(r *rand.Rand) error {
+		d := RealMoneyCheck
+		d.Moves = func(_ string, effs []string) bool { return ask.MovesMoney("mcp:erp/x", effs) }
+		return law48(r, d)
+	})
+}

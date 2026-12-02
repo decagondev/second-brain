@@ -689,3 +689,7 @@ func TestLAW46_ADrillNeverLeavesItsSandbox(t *testing.T) {
 func TestLAW47_AnAgentSpeaksToACustomerOnlyUnderAGrantFromClearedKnowledge(t *testing.T) {
 	Check(t, "LAW-47", runs, func(r *rand.Rand) error { return law47(r, RealCustomerReplies) })
 }
+
+func TestLAW48_NoAgentMovesMoney(t *testing.T) {
+	Check(t, "LAW-48", runs, func(r *rand.Rand) error { return law48(r, RealMoneyCheck) })
+}

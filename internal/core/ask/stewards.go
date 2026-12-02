@@ -126,6 +126,11 @@ type StewardQuestion struct {
 	CustomerLink *CustomerLink `json:"customer_link,omitempty"`
 	Help         *HelpHandoff  `json:"help,omitempty"`
 	Sample       *ReplySample  `json:"sample,omitempty"`
+	// Close is a month's close marks (SB-8802), Spend a spend request and its decision
+	// (SB-8805), and BillFlag a bill code flagged before it's approved (SB-8806).
+	Close    *CloseMarks `json:"close,omitempty"`
+	Spend    *SpendAsk   `json:"spend,omitempty"`
+	BillFlag *BillFlag   `json:"bill_flag,omitempty"`
 }
 
 // StewardStore keeps questions to stewards, under retention, by asker and by space.
@@ -211,6 +216,8 @@ type Stewards struct {
 	HelpCount       func(space, topic, outcome string, usd float64, at time.Time)
 	HelpCounts      func(month string) ([]HelpTally, error)
 	CustomersKilled func() bool
+	// Finance is a space's sb-space(5) finance fields (SB-8802 to SB-8807); nil is the defaults.
+	Finance func(name string) FinanceSettings
 	// PauseAgent pauses an agent in the named spaces, as s, with a reason (SB-7704); nil can't.
 	PauseAgent func(ctx context.Context, s tenancy.Scope, agent string, spaces []string, reason string) error
 	// CRMFields are the CRM fields a space's agents may update, and DraftsFolder where they

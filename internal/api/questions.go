@@ -95,6 +95,7 @@ func (h Questions) Register(mux *http.ServeMux) {
 	h.registerBook(mux)      // SB-7201 to SB-7207
 	h.registerStaff(mux)     // SB-7502, SB-7504, SB-7505
 	h.registerCustomers(mux) // SB-8702, SB-8705 to SB-8707
+	h.registerMoney(mux)     // SB-8802 to SB-8807
 	h.registerActs(mux)      // SB-7401 to SB-7406
 }
 

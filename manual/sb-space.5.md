@@ -59,6 +59,9 @@ A map from a space name to its definition. A space name is `[a-z][a-z0-9-]{1,30}
 | `health_check` | `quarterly` | no | | (SB-7007) A team health check each quarter: eight statements rated by the members, only the team's totals kept and shown from 5 answers (sb-departments(7), Decide and change; LAW-36) |
 | `consult` | bool | no | `true` | (SB-7906) `false` stops the space's job agents asking other departments' heads (sb-agents(7), Agents that know the company) |
 | `standup` | bool | no | `true` | (SB-8301) `false` stops the daily stand-up drafted for the holder of the space's head's role (sb-agents(7), The staff works as a team) |
+| `ledger_class` | string | no | | (SB-8807) The ledger's class (QuickBooks) or tracking option (Xero) whose bills are this space's spend on its home (sb-agents(7), Run the money); without it, every bill |
+| `variance_percent`, `variance_amount` | int | no | `10`, `1000` | (SB-8803) A month's profit and loss line is explained when it differs from its budget by at least this percent (1 to 100) and this amount |
+| `cash_floor` | int | no | | (SB-8804) Cash ahead under this raises an early warning to the stewards on Mondays and shows on the operator's morning; without it, none |
 | `renewal_days` | int | no | `90` | (SB-8504) How many days, 7 to 365, before a CRM account's renewal date its owning role's holders get the renewal brief (sb-agents(7), Keep promises to customers) |
 | `drills` | bool | no | `true` | (SB-8606) `false` stops the space's quarterly drill (sb-agents(7), Drill the company); its drills still run on request |
 | `max_working` | int | no | `5` | (SB-7507) 1 to 50. How many items each head and job agent of the space works at once; the rest queue, and an overdue queue tells the agent's person and owner once (sb-agents(7), Job agents) |

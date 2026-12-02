@@ -105,6 +105,14 @@ type Space struct {
 	// RenewalDays is how many days before an account's renewal its brief is drafted, 0 for
 	// DefaultRenewalDays (SB-8504).
 	RenewalDays int `json:"renewal_days,omitempty"`
+	// LedgerClass is the ledger's class (or tracking option) for the space's spend;
+	// VariancePercent and VarianceAmount are when a month's line is explained, 0 for the
+	// defaults; CashFloor is the cash ahead that raises an early warning, 0 for none
+	// (SB-8803, SB-8804, SB-8807).
+	LedgerClass     string `json:"ledger_class,omitempty"`
+	VariancePercent int    `json:"variance_percent,omitempty"`
+	VarianceAmount  int    `json:"variance_amount,omitempty"`
+	CashFloor       int    `json:"cash_floor,omitempty"`
 	// Drills false stops the quarterly drill (SB-8606).
 	Drills *bool `json:"drills,omitempty"`
 	// MaxWorking is how many items each head or job agent of the space works at once, 0 for
@@ -391,7 +399,7 @@ const (
 
 var spaceName = regexp.MustCompile(spaceNameRe)
 
-var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working", "crm_fields", "drafts_folder", "consult", "standup", "renewal_days", "drills"}
+var spaceFields = []string{"template", "members", "stewards", "label", "scope", "agents", "retention_days", "channels", "fields", "start_here", "review_after_days", "glossary", "glossary_in", "parent", "brief", "updates", "leader_week", "requests", "budget_usd_month", "incident_labels", "model", "skills", "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working", "crm_fields", "drafts_folder", "consult", "standup", "renewal_days", "drills", "ledger_class", "variance_percent", "variance_amount", "cash_floor"}
 
 var fieldName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -511,7 +519,7 @@ func (c *checker) space(name string, n *node, p string) {
 			s.IncidentLabels = c.incidentLabels(v, f)
 		case "skills": // SB-4601
 			s.Skills, sn.skills = c.skills(v, f), v
-		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working", "crm_fields", "drafts_folder", "consult", "standup", "renewal_days", "drills": // SB-8606, SB-8504, SB-8301, SB-7906, SB-7603, SB-7605, SB-7507, SB-6907, SB-7007, SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506, SB-6606, SB-6801, SB-6805
+		case "rhythms", "onboarding", "on", "routing", "suspect", "wide_sensitive", "mailbox", "service_queue", "retrieval", "sites", "support_view", "meeting", "contracts", "business_review", "yearly_plan", "health_check", "max_working", "crm_fields", "drafts_folder", "consult", "standup", "renewal_days", "drills", "ledger_class", "variance_percent", "variance_amount", "cash_floor": // SB-8803, SB-8804, SB-8807, SB-8606, SB-8504, SB-8301, SB-7906, SB-7603, SB-7605, SB-7507, SB-6907, SB-7007, SB-4801, SB-4802, SB-4905, SB-5002, SB-5101, SB-5402, SB-5907, SB-6206, SB-6302, SB-6505, SB-6506, SB-6606, SB-6801, SB-6805
 			c.rhythmField(k.value, v, f, &s)
 		case "review_after_days":
 			if s.ReviewAfterDays = c.intIn(v, f, MinRetentionDays, MaxRetentionDays); s.ReviewAfterDays == DefaultReviewAfterDays {

@@ -33,6 +33,7 @@ import (
 	"example.com/second-brain/internal/adapters/connectors/linear"
 	"example.com/second-brain/internal/adapters/connectors/quickbooks"
 	"example.com/second-brain/internal/adapters/connectors/slack"
+	"example.com/second-brain/internal/adapters/connectors/xero"
 	cursorfs "example.com/second-brain/internal/adapters/cursor/filestore"
 	killfs "example.com/second-brain/internal/adapters/kill/localfs"
 	logfs "example.com/second-brain/internal/adapters/logs/localfs"
@@ -87,7 +88,7 @@ var MemoryStores = []string{"directory and sessions", "traces and conversations"
 
 // Vendors are the connector adapters a cell can run, by the manifest's vendor name.
 var Vendors = map[string]string{"gdrive": "docs", "folder": "docs", "sharepoint": "docs", "slack": "chat", "linear": "tickets", "confluence": "docs", "jira": "tickets", "hubspot": "crm", "github": "code",
-	"bamboohr": "hris", "quickbooks": "accounting",
+	"bamboohr": "hris", "quickbooks": "accounting", "xero": "accounting", // SB-8801
 	"box": "docs", "dropbox": "docs", "gitlab": "code", "zendesk": "tickets", "sites": "web"} // SB-6501 to SB-6506
 
 // Cell is a built cell: every part, and the API handler that serves them.
@@ -784,7 +785,8 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 			}
 			return id, id != "", nil
 		}}
-	c.wireHelp(&stewards) // SB-8701 to SB-8707
+	c.wireHelp(&stewards)           // SB-8701 to SB-8707
+	stewards.Finance = financeOf(m) // SB-8803, SB-8804, SB-8807
 	if m.Notes {
 		stewards.Bus, stewards.Readers = bus, c.noteReaders(m)
 	}
@@ -1049,6 +1051,8 @@ func connectors(cfg Config, m manifest.Tenant, secret func(string) func(context.
 			out[kind] = &bamboohr.Connector{Base: base, HTTP: hc, Redact: redact, Creds: creds}
 		case "quickbooks":
 			out[kind] = &quickbooks.Connector{Base: base, HTTP: hc, Redact: redact, Creds: creds, Now: time.Now}
+		case "xero": // SB-8801 (ADR-0027)
+			out[kind] = &xero.Connector{Base: base, HTTP: hc, Redact: redact, Creds: creds, Now: time.Now}
 		case "box", "dropbox", "gitlab", "zendesk", "sites": // SB-6501 to SB-6506 (ADR-0025)
 			c, _, err := FilesConnector(cfg, m, kind, vendor, secret, redact, hc)
 			if err != nil {

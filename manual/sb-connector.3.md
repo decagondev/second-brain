@@ -205,14 +205,33 @@ Read-only and structured. Name it as `connectors: { accounting: quickbooks-onlin
 | Concern | Behaviour |
 |---|---|
 | Credentials | A QuickBooks Online OAuth access token with the `com.intuit.quickbooks.accounting` scope, the company's realm id, and the company's **readers**, at `vault://tenants/TENANT/connectors/accounting` as JSON `{"access_token": "…", "realm_id": "…", "readers": ["…"]}`. The token is registered with the log redactor. Access tokens last an hour; refreshing them from the refresh token is the cell runtime's job, not the connector's (SB-903), and a token that has expired makes every call fail, so every verdict is `Unknown` |
-| Documents | The chart of accounts, one structured document per account (`accounts/ID`); one text document per budget (`budgets/ID`), its name, period and one line per account and month; and the profit and loss and the balance sheet for each of the last 12 calendar months (`reports/ProfitAndLoss/YYYY-MM`, `reports/BalanceSheet/YYYY-MM`), one line per row. An account's or budget's version is its `LastUpdatedTime`; a report's is the newest `LastUpdatedTime` of any account, all in microseconds |
+| Documents | The chart of accounts, one structured document per account (`accounts/ID`); one text document per budget (`budgets/ID`), its name, period and one line per account and month; the profit and loss and the balance sheet for each of the last 13 calendar months (`reports/ProfitAndLoss/YYYY-MM`, `reports/BalanceSheet/YYYY-MM`), one line per row; each bill and invoice dated in those months (`bills/ID`, `invoices/ID`, SB-8801), as ledger text (below); and `books`, the date the books are closed through (the preferences' book close date). An account's or budget's version is its `LastUpdatedTime`; a report's is the newest `LastUpdatedTime` of any account, all in microseconds |
 | Fields | An account declares `Name`, `AccountType`, `AccountSubType`, `Classification`, `CurrentBalance` and `Description`, none of them sensitive. **Never read:** account and routing numbers (`AcctNum`, `BankNum`), card details, the company's tax ids, and anything from payroll. The connector doesn't ask for them, doesn't declare them, and drops them if QuickBooks sends them, so no allow-list can let them in |
 | Location and label | Location is `accounts/CLASSIFICATION/NAME`, `budgets/NAME` or `reports/REPORT/YYYY-MM`. No source label; the finance space's `restricted` default applies |
 | ACL | QuickBooks Online doesn't expose who may see its reports, so the tenant lists them: `readers` are the work emails of the company's QuickBooks users with report access, kept in step with QuickBooks by the finance stewards and reviewed with the space (W12). A reader → `Allow`; anyone else → `Deny`; credentials that can't be read, or no `readers` key → `Unknown` |
-| Changes | The cursor holds the newest `LastUpdatedTime` seen and a hash of `readers`. Change data capture (`cdc?entities=Account,Budget&changedSince=`) gives changed and deleted accounts and budgets; any account change also changes every report document. A change to `readers` is a permission-only change for every document. An empty cursor lists every account, budget and report |
+| Changes | The cursor holds the newest `LastUpdatedTime` seen and a hash of `readers`. Change data capture (`cdc?entities=Account,Budget,Bill,Invoice&changedSince=`) gives changed and deleted accounts, budgets, bills and invoices; any account change also changes every report document. A change to `readers` is a permission-only change for every document. An empty cursor lists every account, budget and report |
 | Act | `ENOTSUP` (read-only) |
 
 Tested against `qbotest`, a recorded fake of the API it uses. A run against a real QuickBooks Online sandbox company stays In review.
+
+### `accounting: xero` (SB-8801, ADR-0027)
+
+Read-only and structured, like QuickBooks. Name it as `connectors: { accounting: xero }`.
+
+| Concern | Behaviour |
+|---|---|
+| Credentials | A Xero OAuth 2 access token with the accounting read scopes, the organisation's tenant id and its **readers**, at `vault://tenants/TENANT/connectors/accounting` as JSON `{"access_token": "…", "tenant_id": "…", "readers": ["…"]}`. Refreshing it is the runtime's job, as for QuickBooks |
+| Documents | `accounts/ID` (fields `Name`, `AccountType`, `Code`, `Classification`, `Description`), `budgets/ID` (one line per period and account code, `YYYY-MM CODE: amount`), `bills/ID` (`ACCPAY`) and `invoices/ID` (`ACCREC`) dated in the last 13 months as ledger text, `reports/ProfitAndLoss/YYYY-MM` for each of them, and `books`, the organisation's period lock date |
+| Never read | Bank account numbers, tax numbers, contacts' addresses, emails and phones, and payroll: not declared, and dropped if Xero sends them |
+| ACL | As QuickBooks: the tenant's `readers` → `Allow`; anyone else → `Deny`; credentials that can't be read → `Unknown` |
+| Changes | `If-Modified-Since` on accounts and invoices from the newest `UpdatedDateUTC` seen; the open month's report and `books` once an hour; a change to `readers` is a permission-only change for every document |
+| Act | `ENOTSUP` (read-only) |
+
+Tested against `xerotest`, a recorded fake. A run against a real Xero demo company stays In review.
+
+### Ledgers (SB-8801)
+
+Both ledger adapters write a bill as `Vendor:`, `Amount:`, `Open:` (what is still owed), `Dated:`, `Due:`, then `Account:` and `Class:` when the ledger has them, one line each; an invoice as `Customer:`, `Amount:`, `Open:`, `Dated:`, `Due:`; and `books` as `Books closed through: YYYY-MM-DD`. The finance views (sb-agents(7), Run the money) read only these lines. No ledger adapter writes anything (LAW-48).
 
 ### `tickets: linear` (SB-211)
 

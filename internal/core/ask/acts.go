@@ -41,6 +41,8 @@ type AgentTool struct {
 	// JSON schema (SB-7607, LAW-42).
 	Declared bool            `json:"declared,omitempty"`
 	Schema   json.RawMessage `json:"schema,omitempty"`
+	// Effects are what a declared tool says it does (SB-8807): money is never there (LAW-48).
+	Effects []string `json:"effects,omitempty"`
 }
 
 // AgentTools are the write tools the release declares (SB-7405).
@@ -207,6 +209,9 @@ func Grantable(action string, p ActPayload, label string) (bool, string) {
 // tool is granted at all (SB-8705, LAW-47).
 func grantableFor(action string, p ActPayload, label string, customer bool) (bool, string) {
 	t, ok := ToolOf(action)
+	if MovesMoney(action, t.Effects) { // LAW-48
+		return false, "an agent never moves money"
+	}
 	if ok && t.Customer && customer && !neverActions[action] {
 		if peopleDecision.MatchString(p.Text) && emailInRe.MatchString(p.Text) {
 			return false, "a decision about a named person is never granted"
@@ -412,6 +417,9 @@ func (x Stewards) ProposeAct(ctx context.Context, w WorkItem, tool, target strin
 	t, ok := ToolOf(tool)
 	if !ok {
 		return AgentAct{}, ErrNotInRegistry
+	}
+	if MovesMoney(tool, t.Effects) { // LAW-48: never proposed, whatever the registry says
+		return AgentAct{}, ErrMoney
 	}
 	h, why, err := x.HeadOf(ctx, w.Space, w.Role)
 	if err != nil {
