@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,20 +60,21 @@
 <p>Staffing a department takes the roles a steward names, not a department template.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>A batch hire starts from a department template, its roles and jobs prefilled</li>
-<li class="task"><span class="box"></span>The steward takes out what they don't want; one decision decides the rest, each agent checked on its own</li>
+<li class="task done"><span class="box">✓</span>A batch hire starts from a department template, its roles and jobs prefilled</li>
+<li class="task done"><span class="box">✓</span>The steward takes out what they don't want; one decision decides the rest, each agent checked on its own</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Template to batch</li>
-<li class="task"><span class="box"></span>Web prefill</li>
-<li class="task"><span class="box"></span>Tests</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Template to batch</li>
+<li class="task done"><span class="box">✓</span>Web prefill</li>
+<li class="task done"><span class="box">✓</span>Tests</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/32-team-customers-drills.html#the-twenty-features">32-team-customers-drills.md</a>.</p>
+<p>2026-12-02: built. <code>TemplateBatchOf</code> at <code>GET /v1/spaces/NAME/hires/template</code> (each role naming no agent matched by <code>wordShare</code> to one of the template's jobs, a job to one role); web Start from the department template in <code>HiresCard</code>, with checkboxes, then <code>POST …/hires/batch</code>. Tested in TestTheTeamOnOnePageThroughARunningCell and web <code>onepage.test.tsx</code>.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E84-team-on-one-page/SB-8405-staff-from-template.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>

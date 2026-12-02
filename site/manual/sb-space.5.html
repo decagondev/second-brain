@@ -147,7 +147,7 @@
 <td><code>{ categories, due_days }</code></td>
 <td>no</td>
 <td>none</td>
-<td>(SB-4104) What members may ask this space for: <code>categories</code>, 1 to 10 names of 1 to 40 letters, digits, spaces or <code>&amp; / : ' -</code>, none twice (ignoring case), and <code>due_days</code>, 1 to 30 working days (default 5). A request goes to the space's steward queue with its category and due date, and climbs the tree once it is past due (sb-ask(3), Requests to a department). A space with requests needs <code>stewards</code> to answer them, or they go nowhere: <code>POST …/requests</code> is <code>EINVAL</code></td>
+<td>(SB-4104) What members may ask this space for: <code>categories</code>, 1 to 10 names of 1 to 40 letters, digits, spaces or <code>&amp; / : ' -</code>, none twice (ignoring case), and <code>due_days</code>, 1 to 30 working days (default 5). A request goes to the space's steward queue with its category and due date, and climbs the tree once it is past due (sb-ask(3), Requests to a department). A space with requests needs <code>stewards</code> to answer them, or they go nowhere: <code>POST …/requests</code> is <code>EINVAL</code> A request sent to a role whose responsibility promises <code>[within: Nh]</code> is due no later than that promise, with or without an agent (SB-8404, sb-agents(7), The team on one page)</td>
 </tr>
 <tr>
 <td><code>budget_usd_month</code></td>
@@ -225,6 +225,13 @@
 <td>no</td>
 <td><code>true</code></td>
 <td>(SB-8301) <code>false</code> stops the daily stand-up drafted for the holder of the space's head's role (sb-agents(7), The staff works as a team)</td>
+</tr>
+<tr>
+<td><code>renewal_days</code></td>
+<td>int</td>
+<td>no</td>
+<td><code>90</code></td>
+<td>(SB-8504) How many days, 7 to 365, before a CRM account's renewal date its owning role's holders get the renewal brief (sb-agents(7), Keep promises to customers)</td>
 </tr>
 <tr>
 <td><code>max_working</code></td>

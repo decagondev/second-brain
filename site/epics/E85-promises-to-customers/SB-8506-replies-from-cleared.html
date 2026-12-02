@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,21 +60,22 @@
 <p>Customer replies are drafted from everything the agent can read.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span>Support and mailbox agents draft replies from cleared knowledge and the customer's own history</li>
-<li class="task"><span class="box"></span>Internal context is shown beside the draft, marked Internal: don't send</li>
-<li class="task"><span class="box"></span>With nothing cleared, the draft says so and asks the role's holder; a person sends and no grant covers a customer reply</li>
+<li class="task done"><span class="box">✓</span>Support and mailbox agents draft replies from cleared knowledge and the customer's own history</li>
+<li class="task done"><span class="box">✓</span>Internal context is shown beside the draft, marked Internal: don't send</li>
+<li class="task done"><span class="box">✓</span>With nothing cleared, the draft says so and asks the role's holder; a person sends and no grant covers a customer reply</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Cleared drafting</li>
-<li class="task"><span class="box"></span>Internal beside</li>
-<li class="task"><span class="box"></span>Gap to the holder</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Cleared drafting</li>
+<li class="task done"><span class="box">✓</span>Internal beside</li>
+<li class="task done"><span class="box">✓</span>Gap to the holder</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/32-team-customers-drills.html#the-twenty-features">32-team-customers-drills.md</a>.</p>
+<p>2026-12-02: built. <code>AgentDraftFor</code> splits a customer draft (<code>customerText</code>, <code>## Internal: don't send</code>, <code>SavedThread.Customer/NothingCleared</code>); the support view's and the mailbox's drafts run <code>WithCustomer</code>; the web shows the warning on a customer draft. Asking the holder for a cleared answer is the draft's own text and the monthly draft (SB-8507). Tested in TestKeepPromisesToCustomersThroughARunningCell.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E85-promises-to-customers/SB-8506-replies-from-cleared.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>

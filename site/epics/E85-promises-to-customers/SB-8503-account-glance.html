@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Status</td>
-<td>Open</td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -60,20 +60,21 @@
 <p>Nobody sees a customer account whole.</p>
 <h2 id="acceptance-criteria">Acceptance criteria</h2>
 <ul>
-<li class="task"><span class="box"></span><code>GET /v1/accounts/ID</code> shows open commitments, open tickets and their age, key dates, last contact and what had nothing to go on</li>
-<li class="task"><span class="box"></span>Each line is cited and shown as its reader can open it; there is no score</li>
+<li class="task done"><span class="box">✓</span><code>GET /v1/accounts/ID</code> shows open commitments, open tickets and their age, key dates, last contact and what had nothing to go on</li>
+<li class="task done"><span class="box">✓</span>Each line is cited and shown as its reader can open it; there is no score</li>
 </ul>
 <h2 id="subtasks">Subtasks</h2>
 <ul>
-<li class="task"><span class="box"></span>Update the man pages listed above first (manual first, P2)</li>
-<li class="task"><span class="box"></span>Account view</li>
-<li class="task"><span class="box"></span>Web page</li>
-<li class="task"><span class="box"></span>Tests</li>
-<li class="task"><span class="box"></span>Write or extend the law tests</li>
-<li class="task"><span class="box"></span>Devlog entry, ledger and changelog updated</li>
+<li class="task done"><span class="box">✓</span>Update the man pages listed above first (manual first, P2)</li>
+<li class="task done"><span class="box">✓</span>Account view</li>
+<li class="task done"><span class="box">✓</span>Web page</li>
+<li class="task done"><span class="box">✓</span>Tests</li>
+<li class="task done"><span class="box">✓</span>Write or extend the law tests</li>
+<li class="task done"><span class="box">✓</span>Devlog entry, ledger and changelog updated</li>
 </ul>
 <h2 id="progress">Progress</h2>
 <p>2026-12-02: proposed. The full description is in <a href="../../docs/32-team-customers-drills.html#the-twenty-features">32-team-customers-drills.md</a>.</p>
+<p>2026-12-02: built. <code>AccountOf</code> at <code>GET /v1/accounts/ID?space=NAME</code> (<code>AccountView</code>: record, renewal, open tickets as the reader can open them, last contact, commitments, questions nothing cleared answered); web <code>AccountCard</code>. Tested in TestKeepPromisesToCustomersThroughARunningCell and web <code>customers.test.tsx</code>.</p>
 <h2 id="definition-of-done">Definition of done</h2>
 <p>See <a href="../../docs/05-living-documents.html#definition-of-done">docs/05-living-documents.md</a>.</p><p class="srcline">Source: <code>epics/E85-promises-to-customers/SB-8503-account-glance.md</code></p></main>
   <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#why">Why</a></li><li class="l2"><a href="#acceptance-criteria">Acceptance criteria</a></li><li class="l2"><a href="#subtasks">Subtasks</a></li><li class="l2"><a href="#progress">Progress</a></li><li class="l2"><a href="#definition-of-done">Definition of done</a></li></ul></aside>
