@@ -381,3 +381,5 @@ One row per law. Status only moves up: **Stated → Modelled → Tested → Enfo
 | 2026-12-02 | LAW-01 | Tested | SB-9203: the seeded company's support lead never gets a finance document (TestSeededCompanyThroughARunningCell) |
 | 2026-12-02 | LAW-49 | Tested | SB-9303: the models view, the inventory and the How show an Ollama cloud model as on Ollama's servers, never this machine (TestChooseAndWatchModelsThroughARunningCell) |
 | 2026-12-02 | LAW-07 | Tested | SB-9305, SB-9306: the models view and rotate show a key's source and age, never the key; a proposal never takes one (TestChooseAndWatchModelsThroughARunningCell, TestModelCompareAndRotate) |
+| 2026-12-03 | LAW-50 | Stated, Tested | SB-9406: the help and sample spaces never count toward usage, adoption, reports or agent value, the help index holds only public manual chunks, and a member's help never cites an operator page (TestLAW50_SamplesAndHelpStayApart, TestSelfApartSpacesAreCaught, TestHelpSpaceThroughARunningCell) |
+| 2026-12-03 | LAW-01 | Tested | SB-9403: a starter is offered only when retrieval as the asker finds a passage in the space now (TestStartersThroughARunningCell) |

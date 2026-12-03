@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-03 W93: Learn It in Minutes, server side
+
+**Wave/slice:** W93 (S93.1, S93.2) · **Status:** Server, manual and LAW-50 built; SB-9406 Done; the other six wait for their web views, which follow the restyle (the user's decision).
+
+**What:** `internal/core/onboard` holds a person's guide state (ask, check, keep; skip and restart) in `notify.Prefs`, the getting-started checklist by role, and what's new by role and rollout (`whatsnew.md`, shown once). Templates carry starter questions, offered only when retrieval as the asker finds a passage in the space now; stewards hide one (audited). The release embeds its own manual (`manual.Pages`), and `internal/core/helpdocs` indexes it as the `help` space, asked only through `POST /v1/manual/ask`, members seeing member pages only. `ask.Apart` keeps `help` and `sample` out of every count.
+
+**Why this way:** Done-by-doing marks are derived from traces and saved answers on each read, so nothing is ticked by hand. A starter checked live as the asker avoids caching one person's answer for another. The help agent is its own agent over its own index, so no company passage can reach it and no help passage a company answer.
+
+**Learned:** `make check` failed on a Thursday: promise nudges used wall time across a weekend (BUG-0042, fixed with `nudgeAt`).
+
+**Laws:** LAW-50 proposed and green (TestLAW50_SamplesAndHelpStayApart, TestSelfApartSpacesAreCaught); LAW-01 tested for starters.
+
 ## 2026-12-03 W93 to W95 accepted: every recommended decision
 
 **Wave/slice:** W93 to W95 (planning) · **Status:** Accepted; building W93.

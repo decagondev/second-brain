@@ -22,21 +22,23 @@ A new member or steward doesn't know which of the many features to try first.
 ## Acceptance criteria
 
 - [ ] A member's and a steward's checklist of three to six items, ordered by value
-- [ ] Each item ticked from what the person did (traces, saved answers, preferences, review marks), never by hand
-- [ ] `GET /v1/me/getting-started` says nothing about anyone else
+- [x] Each item ticked from what the person did (traces, saved answers, preferences, review marks), never by hand
+- [x] `GET /v1/me/getting-started` says nothing about anyone else
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The checklist service
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The checklist service
 - [ ] The checklist on the Answer tab
 - [ ] Web and API tests
 - [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: server built. `onboard.ChecklistOf` gives a member four items (plus chat and an AI tool when the cell has them) and a steward four more, each ticked from traces, saved answers, preferences, start-here, suggested questions and queue replies; `GET /v1/me/getting-started` reads only the caller's own records. The checklist on the Answer tab waits for the restyle.
 
 ## Definition of done
 

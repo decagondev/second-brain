@@ -697,3 +697,7 @@ func TestLAW48_NoAgentMovesMoney(t *testing.T) {
 func TestLAW49_AModelServesOnlyWhatItPassed(t *testing.T) {
 	Check(t, "LAW-49", runs, func(r *rand.Rand) error { return law49(r, RealGateCheck) })
 }
+
+func TestLAW50_SamplesAndHelpStayApart(t *testing.T) {
+	Check(t, "LAW-50", runs, func(r *rand.Rand) error { return law50(r, RealApartness) })
+}

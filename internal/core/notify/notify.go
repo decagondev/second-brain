@@ -8,6 +8,7 @@ package notify
 import (
 	"context"
 	"errors"
+	"example.com/second-brain/internal/core/onboard"
 	"fmt"
 	"net/url"
 	"sort"
@@ -93,6 +94,9 @@ type Prefs struct {
 	// offered Catch me up since it ended (SB-4506).
 	PausedAt       *time.Time `json:"paused_at,omitempty"`
 	CatchUpOffered bool       `json:"catch_up_offered,omitempty"`
+	// Onboard is the person's guide, checklist and what's-new state (SB-9401, SB-9402,
+	// SB-9407): kept with their settings, never shown to anyone else.
+	Onboard onboard.State `json:"onboard,omitempty"`
 }
 
 // MaxPauseDays is the longest pause.
@@ -144,7 +148,7 @@ var ErrKind = errors.New("notify: EINVAL not a notification kind")
 // Check validates settings and returns them sorted, each kind once.
 func (p Prefs) Check() (Prefs, error) {
 	seen := map[string]bool{}
-	out := Prefs{Off: []string{}, PausedUntil: p.PausedUntil, Prep: p.Prep, PausedAt: p.PausedAt, CatchUpOffered: p.CatchUpOffered}
+	out := Prefs{Off: []string{}, PausedUntil: p.PausedUntil, Prep: p.Prep, PausedAt: p.PausedAt, CatchUpOffered: p.CatchUpOffered, Onboard: p.Onboard}
 	switch p.Digest {
 	case "", DigestWeekly:
 	case DigestDaily:

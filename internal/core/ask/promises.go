@@ -54,6 +54,19 @@ func AddWorkingHours(from time.Time, n int, zone *time.Location) time.Time {
 	return t.UTC()
 }
 
+// nudgeAt is when a promise from at to by is three quarters through, counted in working
+// hours, so a promise over a weekend nudges in working time, not wall time (BUG-0042).
+func nudgeAt(at, by time.Time, zone *time.Location) time.Time {
+	n := 0
+	for n < MaxPromiseHours && AddWorkingHours(at, n+1, zone).Before(by.Add(time.Second)) {
+		n++
+	}
+	if n == 0 {
+		return at.Add(by.Sub(at) * 3 / 4)
+	}
+	return AddWorkingHours(at, (n*3+3)/4, zone)
+}
+
 // promiseHours is the hours role of space name promises for a request of category; 0 when
 // none of its responsibilities that take it promises any.
 func (x Stewards) promiseHours(ctx context.Context, name, role, category string) int {
@@ -104,7 +117,6 @@ func (x Stewards) Promises(ctx context.Context, now time.Time) ([]WorkNotice, er
 				by := AddWorkingHours(w.At, h, x.Zone)
 				w.PromisedBy, changed = &by, true
 			}
-			full := w.PromisedBy.Sub(w.At)
 			switch {
 			case !now.Before(*w.PromisedBy) && !w.Climbed:
 				w.Climbed, changed = true, true
@@ -112,7 +124,7 @@ func (x Stewards) Promises(ctx context.Context, now time.Time) ([]WorkNotice, er
 					out = append(out, WorkNotice{To: to, Key: "promise-missed/" + w.ID,
 						Text: fmt.Sprintf("A request to %s in %s, \"%s\", was promised by %s and is still open. It stays with the role: nothing moves it by itself.", w.Role, name, firstLine(w.Title), w.PromisedBy.Format(time.RFC3339))})
 				}
-			case now.Sub(w.At) >= full*3/4 && !w.Nudged:
+			case !now.Before(nudgeAt(w.At, *w.PromisedBy, x.Zone)) && !w.Nudged:
 				w.Nudged, changed = true, true
 				if to := x.usersOf(ctx, x.withDelegates(ctx, name, w.Role, w.WaitsOn)); len(to) > 0 {
 					out = append(out, WorkNotice{To: to, Key: "promise-near/" + w.ID,
@@ -174,7 +186,7 @@ func (x Stewards) questionPromises(ctx context.Context, name string, now time.Ti
 				out = append(out, WorkNotice{To: to, Key: "promise-missed/" + q.ID,
 					Text: fmt.Sprintf("A request to %s in %s, \"%s\", was promised by %s and is still open. It stays with the role: nothing moves it by itself.", q.Role.Name, name, firstLine(q.Question), by.Format(time.RFC3339))})
 			}
-		case now.Sub(q.At) >= by.Sub(q.At)*3/4 && !r.Nudged:
+		case !now.Before(nudgeAt(q.At, by, x.Zone)) && !r.Nudged:
 			r.Nudged, changed = true, true
 			holders := []string{}
 			if m, _, found, err := x.roleMeta(ctx, name, q.Role.Name); err == nil && found {

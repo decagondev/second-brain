@@ -32,6 +32,8 @@ type Suggested struct {
 	Questions []string  `json:"questions"`
 	By        string    `json:"by"`
 	At        time.Time `json:"at"`
+	// Hidden are template starters the stewards hid (SB-9403).
+	Hidden []string `json:"hidden,omitempty"`
 }
 
 // SuggestedStore keeps one list per space.
@@ -79,7 +81,11 @@ func (x Stewards) SetSuggested(ctx context.Context, s tenancy.Scope, name string
 		PayloadSHA256: hex.EncodeToString(sum[:]), Reason: fmt.Sprintf("%d suggested questions", len(clean))}); err != nil {
 		return nil, fmt.Errorf("%w: audit: %v", ErrUnavailable, err)
 	}
-	if err := x.Suggested.PutSuggested(ctx, Suggested{Tenant: x.Agent.Tenant, Space: SpaceKey(name), Questions: clean, By: s.User(), At: x.Now().UTC()}); err != nil {
+	var hidden []string // SB-9403: hidden starters stay hidden
+	if cur, ok, err := x.Suggested.Suggested(ctx, x.Agent.Tenant, SpaceKey(name)); err == nil && ok {
+		hidden = cur.Hidden
+	}
+	if err := x.Suggested.PutSuggested(ctx, Suggested{Tenant: x.Agent.Tenant, Space: SpaceKey(name), Questions: clean, By: s.User(), At: x.Now().UTC(), Hidden: hidden}); err != nil {
 		return nil, fmt.Errorf("%w: suggested: %v", ErrUnavailable, err)
 	}
 	return clean, nil

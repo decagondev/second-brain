@@ -27,16 +27,18 @@ The manual lives on the docs site, away from the screen where the question comes
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
+- [x] Update the man pages listed above first (manual first, P2)
 - [ ] The manual bundled at build (`tools/site/build.py`)
 - [ ] The help panel
 - [ ] Web tests
 - [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: the manual is embedded in the release (`manual.Pages`) and the panel's ask is served (`POST /v1/manual/ask`); the panel itself waits for the restyle.
 
 ## Definition of done
 

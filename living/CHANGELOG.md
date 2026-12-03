@@ -11,6 +11,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Added
 
+- Learn it in minutes: `GET|PUT /v1/me/onboarding` and `notify.Prefs.onboard` (SB-9401); `GET /v1/me/getting-started` (SB-9402); template `starters`, `GET /v1/me/starters`, `PUT /v1/spaces/NAME/starters/hidden` (SB-9403); the manual built into the release and `POST /v1/manual/ask`, the `help` space and LAW-50 (SB-9405, SB-9406); `GET /v1/whats-new` (SB-9407). The web views follow the restyle.
 - Choose and watch models: `model.routes` (SB-9301); `sb model compare` and `state/models/compare/` (SB-9302); `model.data`, each model's `where` and `data` on the inventory and the How's `places` (SB-9303); `gateway.Stats`, health `model.providers`, `model.providers.NAME.cap_usd`, `GET /v1/admin/costs/providers` (SB-9304); a refused key read again, `Retry-After` waited for, `sb model rotate` (SB-9305); `GET /v1/admin/models`, `POST /v1/admin/models/check`, `POST /v1/admin/models/proposals` and the console's Models section (SB-9306).
 - Run it on your machine: `make local`, `local-stop`, `local-reset`, `local-seed` and `tools/local/local.sh` (SB-9201); `sb local doctor` (SB-9202); `examples/local` and `sb local seed` (SB-9203); `docs/runbooks/local.md`, `tools/check/runbook_run.py`, `tools/local/fakeollama` and CI's `local` job (SB-9204); `make local OFFLINE=1`, `model.region: this-machine` and the web's offline banner (SB-9205); `make local-web` and the development IdP's `/dev/pick` (SB-9206); `SB_MODEL_PROVIDER=ollama make selfhost` (SB-9207).
 - Any model, one gateway: the provider registry and sb-models(7), `model.api_version`, OpenAI-format providers by name (SB-9101); `model.key` with `env:`, `file:` and vault keys (SB-9102); `provider: ollama`, `embed.provider: ollama`, `price.stated` (SB-9103); thinking off and reasoning dropped (SB-9104); `provider`, `base`, `key`, `region` on `model.small`, `model.deep`, `model.vision` and the How's `models` (SB-9105); `model.fallback` as a list, `failed_over` and health `model.failovers` (SB-9106); `sb model check`, `sb model gate`, `state/evals/gates/`, health `model.ungated`, LAW-49 (SB-9107).
@@ -156,6 +157,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Fixed
 
+- BUG-0042: a promise over a weekend is now nudged after three quarters of its working hours, not of its wall time (W93).
 - BUG-0041: the eval gate scored correct answers in another language 0, so no real model could pass it (W91).
 - BUG-0035: a procedure run's result now includes the steps done in the same pass, not only earlier ones (SB-7806).
 - BUG-0034: a space whose first steward isn't one of its members no longer stops the business tick for every space (SB-7006).

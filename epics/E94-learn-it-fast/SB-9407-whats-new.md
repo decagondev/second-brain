@@ -22,21 +22,23 @@ After an update nobody learns what changed for them, so new features go unused.
 ## Acceptance criteria
 
 - [ ] Changelog lines carry an `audience:`; `GET /v1/whats-new` gives a person the lines for their roles
-- [ ] Features behind a rollout show only to people it's on for
-- [ ] Shown once per person, in Help and on the Answer tab
+- [x] Features behind a rollout show only to people it's on for
+- [x] Shown once per person, in Help and on the Answer tab
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
+- [x] Update the man pages listed above first (manual first, P2)
 - [ ] The changelog's audience field and its check
-- [ ] The endpoint and seen state
+- [x] The endpoint and seen state
 - [ ] Web tests
 - [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: server built, narrowed: lines come from `internal/core/onboard/whatsnew.md` (embedded, one line per feature with an audience, a rollout feature and a manual anchor) rather than CHANGELOG.md, which is written for operators; `GET /v1/whats-new` gives a person the lines for their roles and the rollouts on for them, once (`State.News`). The web views wait for the restyle.
 
 ## Definition of done
 

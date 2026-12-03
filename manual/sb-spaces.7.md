@@ -181,6 +181,10 @@ Each space can hold its **goals** (documents with `type: goal`, sb-ingest(7)), w
 
 A space's stewards shape what its agents write without building agents. **Skills** are named ways of writing ("weekly-update"), kept in the space's manifest with their eval cases and proposed like any change (Delegated changes, above), loaded by `/NAME` and inherited by its teams (sb-space(5), `skills`; sb-agents(7), Skills). **Ask for changes** sends an agent's draft back with a note, up to 3 rounds, from the same sources (sb-agents(7)). A **shared routine** is a steward's own routine shared with the space: each member who opts in gets their own copy, run as them; the stewards see only how many opted in, and a member who leaves the space has theirs stopped (sb-ask(3), Shared routines). None of them widens what anyone sees (LAW-19).
 
+### Spaces kept apart (SB-9406, SB-9503; LAW-50 proposed)
+
+Two spaces are not the company's: **help**, the release's own manual, which every cell has and nobody configures (sb-ask(3), Ask Second Brain about itself), and **sample**, a synthetic company's documents a cell may load to try asking before its own sources have synced (sb-tenant(5), `sample`). Neither name can be used for a company space. Their documents are cited only in answers asked in them, every cite says which, and every ask in them is left out of reports, adoption and usage counts and agents' value (LAW-50 proposed).
+
 ### Starter questions (SB-4906)
 
 New askers don't know what a space can answer, so each space has up to **12 starter questions**, shown on the Answer tab when the ask box is empty and listed by the MCP server (sb-ask(3), Questions to the stewards). The cell suggests candidates to the space's stewards from its verified answers and from questions its members found helpful, at least 2 people and 3 in 4 ratings, and **never keeps or shows who asked** (LAW-07). Only a steward publishes one, by saving the list. A starter question is just a question: each time someone asks it, the answer is composed fresh as them, with every check a search makes, so two people with different access get different answers (LAW-01).

@@ -97,7 +97,7 @@ summary: Epics, waves, slices and tickets.
 | W90 Any Model, One Gateway | 7 | 0 | 0 | Planned 2026-12-02 with the user (E91), built: One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled, Each tier its own provider, Fail over across providers, Check a model before you use it ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W91 Run It on Your Machine | 6 | 1 | 0 | Planned 2026-12-02 with the user (E92), built: One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W92 Choose and Watch Models | 6 | 0 | 0 | Planned 2026-12-02 with the user (E93), built: A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
-| W93 Learn It in Minutes | 0 | 0 | 7 | Planned 2026-12-03 with the user (E94): A first-run guide, Getting started, by role, What can I ask?, Empty states that teach, Help beside every screen, Ask Second Brain about itself, What's new ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W93 Learn It in Minutes | 1 | 0 | 6 | Planned 2026-12-03 with the user (E94), server side built (web views after the restyle): A first-run guide, Getting started, by role, What can I ask?, Empty states that teach, Help beside every screen, Ask Second Brain about itself, What's new ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | W94 Set Up in an Afternoon | 0 | 0 | 7 | Planned 2026-12-03 with the user (E95): The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided, Invite people and announce it, See who got going, Ready to go live ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | W95 Hard to Break | 0 | 0 | 6 | Planned 2026-12-03 with the user (E96): Check before you upgrade, Configuration that explains itself, Errors people can act on, A question asked every hour, A status page for members, Backups proven every week ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
@@ -1586,7 +1586,7 @@ flowchart LR
 | [SB-9403](E94-learn-it-fast/SB-9403-what-can-i-ask.md) | S93.1 | E94 | What can I ask? | Open |
 | [SB-9404](E94-learn-it-fast/SB-9404-empty-states.md) | S93.1 | E94 | Empty states that teach | Open |
 | [SB-9405](E94-learn-it-fast/SB-9405-help-panel.md) | S93.2 | E94 | Help beside every screen | Open |
-| [SB-9406](E94-learn-it-fast/SB-9406-help-space.md) | S93.2 | E94 | Ask Second Brain about itself | Open |
+| [SB-9406](E94-learn-it-fast/SB-9406-help-space.md) | S93.2 | E94 | Ask Second Brain about itself | Done |
 | [SB-9407](E94-learn-it-fast/SB-9407-whats-new.md) | S93.2 | E94 | What's new | Open |
 
 ### W94 Set Up in an Afternoon

@@ -64,6 +64,9 @@ func draftAgent(q StewardQuestion) string {
 // traceAgent is the agent a trace counts for: "" is ask; searches, evals, refused rate
 // limits and welcomes are no agent's.
 func traceAgent(t Trace) string {
+	if Apart(t.Space) { // LAW-50: the help and sample spaces count for no agent
+		return ""
+	}
 	switch a := t.Response.Agent; a {
 	case "":
 		return "ask"

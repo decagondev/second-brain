@@ -329,7 +329,16 @@ type Template struct {
 	Agents        []string `json:"agents"`
 	RetentionDays int      `json:"retention_days"`
 	Suite         string   `json:"suite"`
+	// Starters are questions a space from this template can offer its members once they
+	// could get a cited answer to them (SB-9403): at most MaxStarters, each a question.
+	Starters []string `json:"starters,omitempty"`
 }
+
+// MaxStarters is the most starters a template has, and MaxStarter the longest.
+const (
+	MaxStarters = 5
+	MaxStarter  = 120
+)
 
 // Catalogue is the department template catalogue as shipped: data, never code (SB-1101).
 // Its hash is pinned in every release bundle (sb-release(7)).
@@ -370,6 +379,13 @@ func ParseCatalogue(b []byte) (map[string]Template, error) {
 			return nil, fmt.Errorf("catalogue: %s has no ask agent", t.Name)
 		case t.RetentionDays != 0 && t.RetentionDays < MinSpaceRetention:
 			return nil, fmt.Errorf("catalogue: %s keeps less than %d days", t.Name, MinSpaceRetention)
+		case len(t.Starters) > MaxStarters:
+			return nil, fmt.Errorf("catalogue: %s has more than %d starters", t.Name, MaxStarters)
+		}
+		for _, q := range t.Starters {
+			if q == "" || len(q) > MaxStarter || !strings.HasSuffix(q, "?") || strings.ContainsAny(q, "\n\r") {
+				return nil, fmt.Errorf("catalogue: %s has a starter that isn't one question of 1 to %d characters", t.Name, MaxStarter)
+			}
 		}
 		out[t.Name] = t
 	}
@@ -428,6 +444,9 @@ func (c *checker) spaces(n *node) {
 		switch {
 		case k.value == "company":
 			c.add(k, p, `"company" is reserved for company-wide asks`)
+			continue
+		case k.value == "help" || k.value == "sample": // LAW-50 proposed: spaces kept apart
+			c.add(k, p, `"help" and "sample" are reserved for the built-in help space and the sample space (sb-spaces(7))`)
 			continue
 		case !spaceName.MatchString(k.value):
 			c.add(k, p, "a space name is [a-z][a-z0-9-]{1,30}")

@@ -46,6 +46,7 @@ LAW-46 a drill never leaves its sandbox
 LAW-47 an agent speaks to a customer only under a signed grant, from cleared knowledge, with a person one click away
 LAW-48 no agent moves money
 LAW-49 a model serves only what it passed, and off the machine is never local
+LAW-50 samples and help stay labelled and apart (proposed)
 ```
 
 ## DESCRIPTION
@@ -358,6 +359,12 @@ No tool an agent can call pays, transfers, refunds, charges, approves or rejects
 A model answers on a route only while the cell holds a record that it passed the eval gate's core suites (permission, citation, injection, refusal, regression, space leaks and red-team) on this cell, for the release the cell runs (`state/evals/gates/`, written by `sb model gate`; sb-models(7), The gate). A model without one is unavailable: the call falls back to a gated model or the ask shows passages, and health names the fix. The extractive model is gated by every release's own evals; a fallback still waits for its own gate. A model that runs anywhere but the cell's own machine, a hosted API or an Ollama cloud model reached through the local Ollama, is never counted as on it: it is priced or stated, checked against `model.region`, and shown as off the machine, however the configuration marks it.
 
 *Owner:* platform lead. *Checks:* Property (`TestLAW49_AModelServesOnlyWhatItPassed`: random providers, models and gate records through the real gate check and gated model, and every registry provider through the real place check; SB-9103, SB-9107) · Selftest (`TestSelfUngatedModelsAreCaught`: a gate that ignores the release, or a place check that believes the local mark, goes red) · Cell (`TestTiersAndFailoverThroughARunningCell`, `TestOllamaModelNotPulled`).
+
+### LAW-50: Samples and help stay labelled and apart (proposed) {#law-50}
+
+Two spaces are kept apart from the company's knowledge: the built-in **help** space, made from the release's own manual (sb-ask(3), Ask Second Brain about itself), and the **sample** space of a synthetic company (sb-tenant(5), sample). Their documents are cited only in answers asked in them, never in an answer about the company, and the help space can never cite a company document: it has its own index and its own source, which allows a manual page and nothing else. Every ask in either space is left out of every report, adoption and usage count and agent's value about the company. The help space's pages for members never include an operator's page.
+
+*Owner:* product lead. *Checks:* Property (`TestLAW50_SamplesAndHelpStayApart`: random traces in company, help and sample spaces through the real counts, random sources through the help space's connector, and random manual pages through the members' help space; SB-9406) · Selftest (`TestSelfApartSpacesAreCaught`: counts that keep help asks, a help connector that allows everything, or a members' help space with every page, goes red) · Cell (`TestHelpSpaceThroughARunningCell`).
 
 ### External review (SB-612)
 

@@ -620,3 +620,18 @@ Every defect gets an entry, including design defects found in review. Each entry
 **Fix:** A case asked in another language marks its claims translated (`evals/runner.py`, `translated`), and a translated claim's support checks only its numbers against the source: a number the source doesn't say is still 0. The citation checks (`cites_any`, `cites_none`) are unchanged.
 
 **Caught by now:** `test_translated_claims_are_checked_by_their_numbers`; and every gate run on a real model.
+
+
+## BUG-0042 A promise over a weekend nudged at the wrong time
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-12-03, `make check` on a Thursday (W93) | Low | SB-8302 | Fixed |
+
+**Symptom:** `TestTheTeamOnOnePageThroughARunningCell` failed on a Thursday: a promise whose working hours ran over the weekend was nudged at three quarters of its wall time, which is not three quarters of its working hours.
+
+**Root cause:** Promises are due after working hours (`AddWorkingHours`), but the nudge took three quarters of the wall time between the promise and its due time, so a weekend inside the promise moved the nudge.
+
+**Fix:** `nudgeAt` counts the promise's working hours and nudges after three quarters of them, rounded up; a promise under an hour still nudges at three quarters of its wall time.
+
+**Caught by now:** `TestNudgeCountsWorkingHoursOverAWeekend`, which starts on a fixed Thursday.

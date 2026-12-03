@@ -417,11 +417,12 @@ func usageBySpace(src Source, traces []ask.Trace, fbs []ask.Feedback) []ask.Spac
 	return rows
 }
 
-// withoutWelcomes leaves out welcome briefs' traces: no model ran, so they are no ask (SB-4006).
+// withoutWelcomes leaves out welcome briefs' traces: no model ran, so they are no ask
+// (SB-4006); and asks in a space kept apart, the help and sample spaces (LAW-50).
 func withoutWelcomes(ts []ask.Trace) []ask.Trace {
 	out := make([]ask.Trace, 0, len(ts))
 	for _, t := range ts {
-		if t.Response.Agent != ask.AgentWelcome {
+		if t.Response.Agent != ask.AgentWelcome && !ask.Apart(t.Space) {
 			out = append(out, t)
 		}
 	}

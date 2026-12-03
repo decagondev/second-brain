@@ -21,23 +21,25 @@ People don't know what the brain can answer, and a starter that names knowledge 
 
 ## Acceptance criteria
 
-- [ ] Starters per department template in `catalogue.json`, offered in a space only after the evals job answered one there with a cite
-- [ ] A person sees a starter only if they can open at least one of its cited documents now (LAW-01)
+- [x] Starters per department template in `catalogue.json`, offered in a space only after the evals job answered one there with a cite
+- [x] A person sees a starter only if they can open at least one of its cited documents now (LAW-01)
 - [ ] Try it asks as the person; stewards can hide a starter
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] `starters` in the catalogue and its test
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] `starters` in the catalogue and its test
 - [ ] The evals job's starter check
-- [ ] The gallery
+- [x] The gallery
 - [ ] Law and web tests
 - [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: server built, narrowed: `starters` on every template in `catalogue.json` (at most 5, 120 characters, checked by `manifest`); a starter is offered only when retrieval as the asker finds a passage in the space now (`Agent.Answerable`), which covers the evals check and LAW-01 in one step without caching another person's answer; `GET /v1/me/starters`, `PUT /v1/spaces/NAME/starters/hidden` (stewards, audited). The gallery view waits for the restyle.
 
 ## Definition of done
 

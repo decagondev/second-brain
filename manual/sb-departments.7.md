@@ -39,6 +39,8 @@ A **template** is data: a label default, default sources, default agents, retent
 | `executive` | restricted | docs | `ask`, `exec-brief` | tenant's | Board, named deal teams |
 | `custom` | internal | any | `ask` | tenant's | whoever its members are |
 
+**Starters** (SB-9403). Each template also carries up to 5 starter questions in `catalogue.json` (`starters`), each one question of at most 120 characters: the operations template asks *What do we do when a shipment is late?*, the support template *How much can I refund without approval?*, and so on. A space from the template offers them to a member in *What can I ask?* (sb-ask(3)) only when that member could get a source for them in the space now; the space's stewards can hide any of them. They are data like every other template field, held by the catalogue's rules (one question each, at most 5).
+
 Some content needs more than the template's default:
 
 - **Engineering:** secrets and security findings are `restricted` wherever they appear.

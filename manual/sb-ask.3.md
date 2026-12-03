@@ -689,6 +689,36 @@ An ask whose normalised question (lower case, words only), space, source kinds, 
 | `GET /v1/conversation-shares/{id}` | The shared conversation as the reader may see it: `{ "turns", "left"?, "label"? }`. Each answer is checked again as the reader; one they can't open every cite of is left out and counted in `left` ("2 answers not shared with you"), and `label` is the highest label of what they see (LAW-32), shown above it. The link is the web's `/c/sh_…`; it never posts to a channel. A conversation share never opens as a question share (`GET /v1/shares/{id}` is `EPERM`) |
 | `DELETE /v1/conversation-shares/{id}` | Revokes it, the sharer only: the link ends at once, audited (`revoked`) |
 
+### Getting started (SB-9401, SB-9402) {#getting-started}
+
+**The guide.** On a person's first sign-in to the web, a guide of three steps points at the real element: **Ask** (the ask box, with a starter to try), **Check** (a cite chip on the answer, opening its passage) and **Keep** (Save). A step is done when the person does it, never when they press Next: asking ticks Ask, opening a passage ticks Check, saving an answer ticks Keep. **Skip** ends it for good, on every device; **Restart the guide** in Help shows it again. It never covers the page, takes focus to each step, ends on Esc and honours reduced motion. Chat apps, the MCP endpoint and the customer help page never show it.
+
+**Getting started** is a checklist on the empty Answer tab until it is done or hidden. A member's items: *Ask a question*, *Open a source from an answer*, *Save an answer*, *Choose your notifications*, *Ask from your chat app* (only when the cell has one) and *Connect an AI tool* (only when MCP is on). A steward of any space also has *Open your review queue*, *Set your start-here list*, *Add three suggested questions* and *Answer a question waiting for you*. Each item is ticked from the cell's own records as the person now (their asks in the last 90 days, their saved answers, their settings, their spaces' start-here lists and suggested questions, their replies) or from the place it happened, never by hand. It says nothing about anyone else.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /v1/me/onboarding` | The caller's `{ "guide": { "show", "next", "done" }, "checklist": { "role", "items": [{ "id", "title", "done", "manual" }], "done", "hidden" }, "news": { "latest", "lines" } }` |
+| `PUT /v1/me/onboarding` | `{ "done": "check" }` records a step or mark done where it happened (`ask`, `check`, `keep`, `notifications`, `review`, `source` or `ai-tool`; anything else is `EINVAL`); `{ "skip": true }` ends the guide; `{ "restart": true }` shows it again; `{ "hide_checklist": true }` hides the checklist; `{ "news_seen": "W93" }` marks what's new seen. Answers as `GET` |
+| `GET /v1/me/getting-started` | The checklist alone |
+
+The state is kept with the person's notification settings (`onboard`), is part of their own export, and goes when they are erased.
+
+### What can I ask? (SB-9403) {#what-can-i-ask}
+
+`GET /v1/me/starters` is `{ "spaces": [{ "space", "starters": [{ "question", "from" }] }] }` for each space the caller is a member of: the stewards' suggested questions first (`from: stewards`), then up to 5 of the space's department template's starters (`from: template`; sb-departments(7), The catalogue). A template starter is offered only when retrieval and every live check, run as the caller now, find at least one source for it in that space, so the gallery never offers a question whose sources the caller can't open (LAW-01). That check writes no trace and shows nothing but whether the starter is offered. **Try it** asks it as the caller. A steward hides one of their space's template starters, or shows it again, with `PUT /v1/spaces/NAME/starters/hidden` `{ "question": "…", "hide": true }`, audited (`config`, subject `starter:NAME`, with the question's SHA-256); anyone else gets `EPERM`.
+
+### Help beside every screen (SB-9405) {#help-beside-every-screen}
+
+`?`, or the Help button in the header, opens a side panel with the manual's section for the screen the person is on, a search over the whole manual, the keyboard shortcuts, *What can I ask?*, *Ask about Second Brain* and *Restart the guide*. The manual is the release's own, built into the web bundle, so help works offline and matches the version that runs. Operators' pages are shown to operators only.
+
+### Ask Second Brain about itself (SB-9406) {#ask-second-brain-about-itself}
+
+`POST /v1/manual/ask` `{ "question": "…" }` answers from the **help space**: the release's own manual, cut into sections and indexed when the cell starts, holding no company data. The answer is made by the normal path (retrieval, the live check, the composer, the citation check and the gate) and cites manual pages as `help:PAGE@1`, with each page's section. A member's answers come from the pages written for people who ask and steward (sb-ask(3), sb-citations(7), sb-spaces(7), sb-space(1), sb-space(5), sb-departments(7), sb-agents(7), sb-actions(3), sb-approvals(7), sb-permissions(7), sb-errors(7), sb-tour(7)); an operator's from every page. The help space has its own index and its own source, so a help answer can never cite a company document, and a company answer can never cite the manual (LAW-50 proposed). Its traces are kept under the space `help`, so no report, usage count or agent's value counts them as asks about the company; its spend counts against the person's limits like any ask. With no model gated, it answers with passages, as any ask does.
+
+### What's new (SB-9407)
+
+`GET /v1/whats-new` is `{ "latest": "W93", "lines": [{ "entry", "audience", "text", "manual" }] }`: the lines of every entry newer than the one the caller last marked seen, for their roles (member lines for everyone, steward lines for stewards, admin lines for operators), leaving out a line whose feature is in a rollout that isn't on for them (sb-admin(3), Rollouts). Someone who has seen none sees the newest entry only. The notes are the release's own (`internal/core/onboard/whatsnew.md`), so they always match what runs. The web shows them once in the help panel's header and as a line on the Answer tab, until **Got it** (`PUT /v1/me/onboarding` `{ "news_seen": … }`).
+
 ### Where you left off (SB-5805)
 
 `GET /v1/me/left-off` is up to 3 of the caller's own open things from the last 14 days, overdue first, then newest: `{ "items": [INBOX ITEM] }` with `kind` `question` (a question they asked that waits on a steward, SB-1704), `research` (a research plan waiting for their approval or a checkpoint, SB-4903), `action` (an action they confirmed and haven't done, whose transcript they can open now, SB-4203) or `wait` (an overdue wait they set in a space they are a member of now, SB-4504), each with its `link`. Everything is read from the stores those live in, as the caller now, so an item they can no longer open isn't shown, and nothing new is kept. A new conversation on the web starts with them, and **Not now** hides them for the day in that browser; the person's first direct message to the Slack bot each day starts with them too.

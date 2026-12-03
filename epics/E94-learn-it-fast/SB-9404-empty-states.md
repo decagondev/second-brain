@@ -38,6 +38,8 @@ Most panels render nothing when empty, so a new person can't tell a feature from
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
 
+2026-12-03: web only; waits for the restyle to merge (the user's decision). The manual anchors it will link to are written (sb-ask(3) Getting started, What can I ask?, Help beside every screen).
+
 ## Definition of done
 
 See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

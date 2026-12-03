@@ -22,21 +22,23 @@ The first time someone signs in, the Answer tab is an empty box, and nobody show
 ## Acceptance criteria
 
 - [ ] Three steps on first sign-in (Ask, Check, Keep), each on the real element and done by doing it
-- [ ] Skip ends it for good across devices; Restart the guide is in Help; state via `GET|PUT /v1/me/onboarding`
+- [x] Skip ends it for good across devices; Restart the guide is in Help; state via `GET|PUT /v1/me/onboarding`
 - [ ] Keyboard and screen-reader accessible; the axe check passes with the guide open
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The guide state in `notify.Prefs`
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The guide state in `notify.Prefs`
 - [ ] The guide component
 - [ ] Web tests, including axe
 - [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: server built. `internal/core/onboard` (`State`, steps ask, check, keep, `GuideOf`), `notify.Prefs.Onboard`, `GET|PUT /v1/me/onboarding` (skip, restart, marks; ask and keep are derived from the person's traces and saved answers). Tested by `TestGuideAndChecklistThroughARunningCell`. The guide component and its axe test wait for the restyle to merge (the user's decision).
 
 ## Definition of done
 

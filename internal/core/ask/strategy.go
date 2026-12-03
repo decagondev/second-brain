@@ -396,3 +396,8 @@ func PlanDay(mmdd string, year int, zone *time.Location) (time.Time, bool) {
 	t, err := time.ParseInLocation("2006-01-02", fmt.Sprintf("%04d-%s", year, strings.TrimSpace(mmdd)), zoneOr(zone))
 	return t, err == nil
 }
+
+// IsSteward says whether s is a steward of space name now (SB-9402).
+func (x Stewards) IsSteward(ctx context.Context, s tenancy.Scope, name string) bool {
+	return x.isSteward(ctx, s, name)
+}

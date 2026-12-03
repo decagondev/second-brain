@@ -10,7 +10,9 @@ import (
 
 	"example.com/second-brain/internal/adapters/agenttools/mcpclient/mcptest"
 	"example.com/second-brain/internal/core/ask"
+	"example.com/second-brain/internal/core/helpdocs"
 	"example.com/second-brain/internal/core/modelgate"
+	"example.com/second-brain/internal/core/ports"
 	"example.com/second-brain/internal/core/providers"
 )
 
@@ -215,5 +217,31 @@ func TestSelfUngatedModelsAreCaught(t *testing.T) {
 		d := RealGateCheck
 		d.OnMachine = func(p, id string, marked bool) bool { return marked || providers.OnMachine(p, id, false) }
 		return law49(r, d)
+	})
+}
+
+func TestSelfApartSpacesAreCaught(t *testing.T) {
+	failsSomewhere(t, "counts that keep help asks", func(r *rand.Rand) error {
+		d := RealApartness
+		d.Counted = func(t ask.Trace) bool { return t.Response.Agent != ask.AgentSearch }
+		return law50(r, d)
+	})
+	failsSomewhere(t, "a help connector that allows everything", func(r *rand.Rand) error {
+		d := RealApartness
+		d.HelpACL = func(refs []ports.SourceRef) []ports.Verdict {
+			out := make([]ports.Verdict, len(refs))
+			for i := range out {
+				out[i] = ports.VerdictAllow
+			}
+			return out
+		}
+		return law50(r, d)
+	})
+	failsSomewhere(t, "a members' help space with every page", func(r *rand.Rand) error {
+		d := RealApartness
+		d.MemberChunks = func(pages []helpdocs.Page) []ports.Chunk {
+			return helpdocs.Chunks(pages, helpdocs.Admin, "t1", "rel_1")
+		}
+		return law50(r, d)
 	})
 }
