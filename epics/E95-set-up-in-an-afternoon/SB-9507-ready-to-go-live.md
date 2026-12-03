@@ -22,21 +22,23 @@ Going live is a judgement call, when sb-onboarding(7) already defines the eviden
 ## Acceptance criteria
 
 - [ ] `sb tenant ready` and a console card: go or no-go from verify, the eval gate, Gate 1's numbers, freshness, a drill, a gated model, findings and the sample space
-- [ ] Each blocker with its fix; non-zero on no-go
-- [ ] `sb tenant live` needs a go, ends the setup checklist and is audited
+- [x] Each blocker with its fix; non-zero on no-go
+- [x] `sb tenant live` needs a go, ends the setup checklist and is audited
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The readiness check
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The readiness check
 - [ ] The ready and live commands and the card
-- [ ] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Tests
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: server and CLI built. `golive.Ready` (verify, model, gate1, fresh, drill on a box, sample), `GET /v1/admin/ready`, `GET /v1/cell/ready`, `sb tenant ready [--findings FILE]` (the findings register is read by the command, since the cell doesn't hold it), `sb tenant live --reason` (`POST /v1/cell/go-live`, `ENOTREADY` on no-go, one audit row, ends the checklist). The console card waits for the restyle.
 
 ## Definition of done
 

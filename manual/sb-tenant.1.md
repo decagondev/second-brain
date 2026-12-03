@@ -17,6 +17,11 @@ sb tenant check  FILE
 sb tenant apply  FILE [--plan] [--cell URL]
 sb tenant verify FILE [--law LAW-nn]... [--sample N] [--cell URL] [--foreign FILE]
 sb tenant retention --plan [--days N] (--cell URL | --tenant T)
+sb tenant init FILE --template small|services|regulated
+sb tenant templates
+sb tenant setup (--cell URL | --tenant T)
+sb tenant ready (--cell URL | --tenant T) [--findings FILE]
+sb tenant live  (--cell URL | --tenant T) --reason TEXT [--findings FILE]
 ```
 
 ## DESCRIPTION
@@ -99,6 +104,12 @@ Kept by a legal hold: 7
 | `--foreign FILE` | (verify) A JSON list of other tenants' document ids for LAW-02, until the control-plane client reads them from the registry (SB-105); without it LAW-02 is `unknown` |
 | `--cell URL` | (apply, verify) The running cell's base URL, e.g. `https://api-gamma-prod-7731.a.run.app`; its verifier endpoint answers |
 | `--json` | Machine output |
+
+### Starting and going live (SB-9501, SB-9502, SB-9507)
+
+`init` writes a company template's commented manifest to FILE (sb-onboarding(7), Company templates), and never over a file that exists; `templates` lists the templates. Each passes `check` as written.
+
+`setup` prints the setup checklist of a running cell, one step a line with its evidence and fix, and exits 1 while any step is left. `ready` prints the go or no-go and exits 1 on no-go; `--findings FILE` (by default `security/findings.yaml` when it is there) adds a check that no critical or high finding is open. `live` runs the same check, refuses with `ENOTREADY` on a no-go, and otherwise marks the cell live with `--reason` in one audit row. All three talk to the cell as the control plane (`SB_TOKEN`), like `retention`.
 
 ## EXIT STATUS
 

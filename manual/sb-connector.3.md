@@ -94,6 +94,10 @@ Each is an adapter over the vendor's REST API with the standard library, read-on
 A page with no sitemap `lastmod` is read once, and again with `sb index refresh`. A wiki page, which GitLab dates nowhere, gets a new version whenever its text changes.
 
 
+### Connecting a source, guided (SB-9504) {#connecting-a-source-guided}
+
+For each vendor, the console's connector screen shows the vendor's steps, the read-only scopes to grant word for word, the vault path and the names of the credential's fields (`GET /v1/admin/connectors/guide`, sb-admin(3)). It never takes a secret: credentials go into the vault, as under Credentials. **Check** runs the same setup check as `sb selfhost check-connector` where there is one (Box, Dropbox, GitLab, Zendesk and sites) and shows each failure with its runbook section; for every source, the setup checklist (sb-onboarding(7)) follows the first sync and shows a failed sync's class and fix. A test holds every guide to this page and `docs/runbooks/connectors.md`, so it never asks for a scope they don't name.
+
 ### Promises in what connectors bring (SB-8501)
 
 Tickets, CRM records, mail and contracts are read for promises to customers with a date (sb-agents(7), Keep promises to customers); nothing is written back, and a sentence is shown only to someone who can open its document.

@@ -1,0 +1,25 @@
+# A small company: one company space and a support space (sb-onboarding(7), Company
+# templates; SB-9502). Replace every acme-logistics, acme.example and group name with yours,
+# then run sb tenant check on it. Credentials never go here: store them in the vault at
+# vault://tenants/TENANT/connectors/KIND (sb-connector(3), Connecting a source, guided).
+tenant: acme-logistics          # your tenant's name, 3 to 40 of a-z, 0-9 and -; it can't change later
+channel: stable                 # stable releases; testing gets them a week earlier
+idp: oidc://login.acme.example  # your identity provider's issuer
+region: eu                      # eu or us; it can't change later
+connectors: { docs: google-drive, chat: slack }  # one vendor per kind
+agents: [ask, draft-reply]      # ask is required; draft-reply drafts support replies
+pilot_group: group:sb-pilot     # only this group signs in until you remove it (days 1 to 14)
+exclude: { chat: ["#hr-*", "#legal-*"] }  # never indexed
+retention_days: 365             # traces, drafts and conversations are deleted after this
+budget_usd_month: 200           # model spend stops here each month
+spaces:
+  everyone:                     # everyone asks here; its stewards answer what nothing answered
+    template: operations
+    members: [group:everyone]
+    stewards: [group:sb-stewards]
+    scope: { docs: ["/Company/**", "/Operations/**"], chat: ["#general", "#ops-*"] }
+  support:
+    template: support
+    members: [group:support]
+    stewards: [group:support-leads]
+    scope: { docs: ["/Support/**"], chat: ["#support-*"] }

@@ -101,6 +101,54 @@ The report holds ids, counts and comments only. It never shows a question or an 
 - [ ] Kill rehearsal done
 - [ ] First 20 approved actions show `Ran` with receipts
 
+### Set up in an afternoon (SB-9501 to SB-9507)
+
+The days above are the evidence. These tools gather it, so nobody runs five commands to see where a cell stands.
+
+#### The setup checklist {#setup-checklist}
+
+Until the cell is live, the console opens on the **setup checklist**: one line per step above, each with its state (`done`, `todo` or `failing`), the evidence and a fix that names a section of this manual or a runbook. Every line is read from the cell's own records, never ticked by hand:
+
+| Step | Done when |
+|---|---|
+| `model` | the main model and every tier passed this cell's gate (sb-models(7), The gate) |
+| `connector:KIND` | the connector's credentials are stored and its last sync succeeded; a failed sync shows its class and runbook section |
+| `pilot` | the manifest names a `pilot_group` with at least one person in it |
+| `asked` | someone asked a question in the last 14 days (help and sample answers don't count, LAW-50) |
+| `feedback` | Gate 1: at least 70% of the last 14 days' feedback is a thumbs-up |
+| `verify` | the last `sb tenant verify` against this cell passed |
+| `live` | `sb tenant live` ran |
+
+`GET /v1/admin/setup` (sb-admin(3)) and `sb tenant setup --cell URL` (sb-tenant(1)) give the same list; the command exits 1 while any step is left. Going live ends the checklist.
+
+#### Company templates {#company-templates}
+
+`sb tenant init --template small|services|regulated` writes a commented `tenant.yaml` to start from, and `sb tenant templates` lists them (sb-tenant(1)). `small` is one company space and a support space; `services` adds delivery, sales and finance; `regulated` adds restricted Legal and People spaces, a barrier between deals and research, and shorter retention. Each passes `sb tenant check` as written, names only `acme-logistics`, and holds no secret: credentials stay in the vault.
+
+#### The sample space {#the-sample-space}
+
+A real cell has nothing to ask about until its first sync drains. `sample: true` in sb-cell(5), or `sb space add-sample --cell URL` (sb-space(1)), loads the synthetic company that `make local` seeds into a `sample` space. Only operators and the pilot group can ask it, from `POST /v1/sample/ask`; every cite in it says **Sample**. It is apart from the company (LAW-50): no company answer cites it, and no report, usage count, eval, recall, space budget or agent run counts it. Sample answers can't be kept or shared, so `sb space remove-sample` removes it whole, with one audit row. A cell with the sample still loaded isn't ready to go live.
+
+#### Connecting a source, guided {#connecting-a-source}
+
+The console's connector screens come from `GET /v1/admin/connectors/guide`: for each kind, the vendor's steps, the read-only scopes to grant, and the vault path to store credentials at (sb-connector(3), Connecting a source, guided). **Check** runs `POST /v1/admin/connectors/KIND/check`, the same checks as `sb selfhost check-connector`, and shows each failure class with its fix; then the setup checklist follows the first sync.
+
+#### Inviting people and announcing it {#announcing-it}
+
+Three announcements are built in: `pilot-invite`, `launch` and `office-hours`. `GET /v1/admin/announcements/NAME?group=GROUP` previews one with the company's name, the spaces the group can ask in and their starter questions, and says how many people it would go to. `POST /v1/admin/announcements/NAME/send` with `{"group": "…", "confirm": N}` sends it by the cell's chat app or email, only when N is the count the preview showed; each person gets each announcement once, and the send is audited with its count. Nothing is sent on a preview.
+
+**The kickoff kit:** send `pilot-invite` to `sb-pilot` on day 1; hold a 30-minute kickoff where each pilot asks one real question and opens one cite; send `office-hours` in week one; send `launch` to everyone on day 15, when Gate 1 passes.
+
+#### Who got going {#who-got-going}
+
+`GET /v1/admin/activation` (sb-observability(7), Activation) counts, per space of five or more members over the last 30 days: who signed in, asked, opened a cite, saved an answer and came back in their second week, and how many finished the first-run guide. Smaller spaces are grouped as `other`. A steward reads their own space's counts, with the questions that found nothing there, at `GET /v1/spaces/NAME/activation`. No response holds a person's id.
+
+#### Ready to go live {#ready-to-go-live}
+
+`sb tenant ready --cell URL` (sb-tenant(1)) is the go or no-go: the last `verify` passed, every model is gated, Gate 1's thumbs-up share is at least 70%, every source synced in the last day, a box's restore drill passed in the last 8 days, no sample space is loaded, and (when `--findings FILE` or `security/findings.yaml` is there) no critical or high finding is open. Each blocker comes with its fix, and the command exits 1 on no-go. The console shows the same card from `GET /v1/admin/ready`.
+
+`sb tenant live --cell URL --reason TEXT` refuses with `ENOTREADY` on no-go, and otherwise marks the cell live, ends the setup checklist and writes one audit row.
+
 ### A new joiner's first 90 days (SB-4802)
 
 The days above are a tenant's first 90. A **person's** first 90 in a space are the built-in `onboarding` rhythm (sb-departments(7), Rhythms). It starts when SCIM adds someone to one of the space's member groups (the jobs service notices on its next run; the people already there when the space first runs it get none), or when a steward starts it. Its plan goes first to the joiner's manager from SCIM, or with none to the space's stewards, who approve it once; every later step goes to the joiner.

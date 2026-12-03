@@ -29,7 +29,7 @@ func startSeeded(t *testing.T) (running, map[string]string) {
 	}
 	share, _ := filepath.Abs(filepath.Join(root, "share"))
 	r := startWith(t, func(idp *oidctest.IdP, base string) wire.Config {
-		cfg := celltest.FixtureFor(t, idp, base, string(man), nil)
+		cfg := celltest.FixtureFor(t, idp, base, string(man), map[string]string{"control-plane": cpToken})
 		cfg.Connectors = map[string]wire.ConnectorConfig{"docs": {Base: "file://" + share}}
 		return cfg
 	})

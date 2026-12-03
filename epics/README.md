@@ -98,7 +98,7 @@ summary: Epics, waves, slices and tickets.
 | W91 Run It on Your Machine | 6 | 1 | 0 | Planned 2026-12-02 with the user (E92), built: One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W92 Choose and Watch Models | 6 | 0 | 0 | Planned 2026-12-02 with the user (E93), built: A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W93 Learn It in Minutes | 1 | 0 | 6 | Planned 2026-12-03 with the user (E94), server side built (web views after the restyle): A first-run guide, Getting started, by role, What can I ask?, Empty states that teach, Help beside every screen, Ask Second Brain about itself, What's new ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
-| W94 Set Up in an Afternoon | 0 | 0 | 7 | Planned 2026-12-03 with the user (E95): The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided, Invite people and announce it, See who got going, Ready to go live ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W94 Set Up in an Afternoon | 3 | 0 | 4 | Planned 2026-12-03 with the user (E95), server and CLI built (console screens after the restyle): The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided, Invite people and announce it, See who got going, Ready to go live ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | W95 Hard to Break | 0 | 0 | 6 | Planned 2026-12-03 with the user (E96): Check before you upgrade, Configuration that explains itself, Errors people can act on, A question asked every hour, A status page for members, Backups proven every week ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
@@ -1594,10 +1594,10 @@ flowchart LR
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
 | [SB-9501](E95-set-up-in-an-afternoon/SB-9501-setup-checklist.md) | S94.1 | E95 | The setup checklist | Open |
-| [SB-9502](E95-set-up-in-an-afternoon/SB-9502-company-templates.md) | S94.1 | E95 | Start from a company template | Open |
-| [SB-9503](E95-set-up-in-an-afternoon/SB-9503-sample-space.md) | S94.1 | E95 | Try it before your data arrives | Open |
+| [SB-9502](E95-set-up-in-an-afternoon/SB-9502-company-templates.md) | S94.1 | E95 | Start from a company template | Done |
+| [SB-9503](E95-set-up-in-an-afternoon/SB-9503-sample-space.md) | S94.1 | E95 | Try it before your data arrives | Done |
 | [SB-9504](E95-set-up-in-an-afternoon/SB-9504-guided-connectors.md) | S94.1 | E95 | Connect a source, guided | Open |
-| [SB-9505](E95-set-up-in-an-afternoon/SB-9505-invite-announce.md) | S94.2 | E95 | Invite people and announce it | Open |
+| [SB-9505](E95-set-up-in-an-afternoon/SB-9505-invite-announce.md) | S94.2 | E95 | Invite people and announce it | Done |
 | [SB-9506](E95-set-up-in-an-afternoon/SB-9506-who-got-going.md) | S94.2 | E95 | See who got going | Open |
 | [SB-9507](E95-set-up-in-an-afternoon/SB-9507-ready-to-go-live.md) | S94.2 | E95 | Ready to go live | Open |
 

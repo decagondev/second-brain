@@ -23,6 +23,8 @@ type Verifier struct {
 	// TargetFor, when set, is the target for one request, with the control plane's
 	// other-tenant document ids it carried (SB-1508); it takes the place of Target.
 	TargetFor func(foreign []string) verify.Target
+	// Verified, when set, records each run's result for the setup checklist (SB-9501).
+	Verified func(verify.Report)
 }
 
 // Laws verify may be asked for.
@@ -96,6 +98,9 @@ func (v Verifier) verify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rep := verify.Run(r.Context(), target, verify.Options{Laws: req.Laws, Sample: req.Sample, Seed: req.Seed})
+	if v.Verified != nil {
+		v.Verified(rep)
+	}
 	v.ok(w, rep)
 }
 

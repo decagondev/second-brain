@@ -210,6 +210,10 @@ The same numbers answer `GET /v1/admin/usage?week=2027-W10` (sb-admin(3)), which
 Ids only: no content, prompts, answers or secrets in metrics, logs or traces. A CI redaction test and the production secret scanner enforce this (LAW-07). The log redactor scrubs each resolved secret as written and in its URL-escaped, base64 (both alphabets, padded or not) and hex forms. An attribute named like a credential (`secret`, `password`, `token`, `key`, `authorization`, `cookie`, `credential`) is redacted whatever its value. A secret mixed with other bytes before it is encoded (HTTP Basic auth) can't be recognised in logs, so callers never log credential headers, and the attribute-name rule is the backstop.
 
 
+### Activation (SB-9506)
+
+Who got going in a rollout, per space of five or more members over the last 30 days: how many members signed in, asked, opened a cite, saved an answer, came back in their second week and finished the first-run guide, and how many asks by people new to asking found nothing (`GET /v1/admin/activation`, sb-admin(3)). Smaller spaces are one `other` row, counted once a person, when it reaches five people; under five it is left out. A space's stewards read their own row. Help and sample answers don't count (LAW-50), and no row holds a person's id.
+
 ### Where the time goes (SB-6406)
 
 Health's `answer_parts` and `GET /v1/admin/answer-time` break the 95th percentile of answer time into its parts (sb-admin(3), Where the time goes), and name the part that grew most when `answer_time` warns.

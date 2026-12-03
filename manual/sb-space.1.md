@@ -17,6 +17,8 @@ sb space init FILE --template NAME --members GROUP[,GROUP…] [--name NAME] [--s
 sb space templates
 sb space diff FILE --idp-snapshot SNAPSHOT [--json]
 sb space scope-report (--cell URL | --tenant T) [--json]
+sb space add-sample (--cell URL | --tenant T)
+sb space remove-sample (--cell URL | --tenant T)
 sb tree move FILE SPACE --to PARENT --plan [--write OUT] [--json]
 sb tree merge FILE FROM INTO --plan [--write OUT] [--json]
 ```
@@ -106,6 +108,10 @@ nothing applied; propose the manifest diff for review
 $ sb tree merge acme.yaml support customer --plan
 sb tree merge: reorg: the change would widen access: support's documents would reach group:sales [EPERM]
 ```
+
+### The sample space (SB-9503)
+
+`add-sample` loads the synthetic company into the `sample` space for operators and the pilot group, and `remove-sample` removes it whole; each is one audit row (sb-onboarding(7), The sample space). Sample answers are never kept, so nothing is left behind.
 
 ## SEE ALSO
 

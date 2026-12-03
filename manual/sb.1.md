@@ -17,8 +17,11 @@ sb [--json] [--tenant NAME] [--endpoint URL] COMMAND [ARGS]
 
 sb tenant  check|apply|verify FILE
 sb tenant  retention --plan [--days N] (--cell URL | --tenant T)
+sb tenant  init|templates ...          (sb-tenant(1), company templates)
+sb tenant  setup|ready|live (--cell URL | --tenant T) ...   (sb-tenant(1), going live)
 sb space   init FILE --template NAME --members GROUP…   (sb-space(1))
 sb space   templates
+sb space   add-sample|remove-sample (--cell URL | --tenant T)   (sb-space(1), the sample space)
 sb space   diff FILE --idp-snapshot SNAPSHOT [--json]
 sb space   scope-report (--cell URL | --tenant T) [--json]
 sb tree    move FILE SPACE --to PARENT --plan [--write OUT]   (sb-space(1), tree)

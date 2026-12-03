@@ -44,6 +44,9 @@ type Config struct {
 	Web string `json:"web"`
 	// MCP serves POST /v1/mcp, the read-only MCP endpoint (sb-api(3), MCP; SB-3801).
 	MCP bool `json:"mcp"`
+	// Sample loads the sample space at first start (sb-cell(5), sample; SB-9503), until sb
+	// space remove-sample.
+	Sample bool `json:"sample,omitempty"`
 	// MCPGroups are the IdP groups that may use MCP and the tool families each gets
 	// (sb-cell(5), mcp_groups; SB-5305); nil is everyone, every family.
 	MCPGroups map[string][]string `json:"mcp_groups,omitempty"`

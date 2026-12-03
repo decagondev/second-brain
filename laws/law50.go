@@ -4,19 +4,22 @@ import (
 	"context"
 	"fmt"
 	"math/rand"
+	"strings"
 
+	"example.com/second-brain/examples/local"
 	"example.com/second-brain/internal/core/ask"
 	"example.com/second-brain/internal/core/helpdocs"
 	"example.com/second-brain/internal/core/ports"
 	"example.com/second-brain/internal/core/report"
+	"example.com/second-brain/internal/core/sampledocs"
 	"example.com/second-brain/manual"
 )
 
 // LAW-50 Samples and help stay labelled and apart (SB-9406, SB-9503; sb-laws(7)). Random
 // traces asked in company spaces, the help space and the sample space through the real
 // counts: no ask in a space kept apart is counted in adoption, usage by space or an agent's
-// value. Random sources through the help space's connector: it allows a help page and
-// nothing else, so a company document can never enter a help answer, and the help space's
+// value. Random sources through the help and sample spaces' connectors: each allows its own
+// documents and nothing else, so a company document can never enter a help answer, and the help space's
 // pages for members never include an operator's page.
 
 // Apartness is the system under test.
@@ -25,6 +28,9 @@ type Apartness struct {
 	Askers  func(ts []ask.Trace) int
 	BySpace func(ts []ask.Trace) map[string]int
 	HelpACL func(refs []ports.SourceRef) []ports.Verdict
+	// SampleACL is the sample space's connector (SB-9503), and SampleChunks its chunks.
+	SampleACL    func(refs []ports.SourceRef) []ports.Verdict
+	SampleChunks func() []ports.Chunk
 	// MemberChunks are the help space's chunks for people without the operator role.
 	MemberChunks func(pages []helpdocs.Page) []ports.Chunk
 }
@@ -48,6 +54,17 @@ var RealApartness = Apartness{
 	},
 	MemberChunks: func(pages []helpdocs.Page) []ports.Chunk {
 		return helpdocs.Chunks(pages, helpdocs.Member, "t1", "rel_1")
+	},
+	SampleACL: func(refs []ports.SourceRef) []ports.Verdict {
+		vs, _ := sampledocs.Connector{}.ACL(context.Background(), ports.UserRef{ID: "u"}, refs)
+		return vs
+	},
+	SampleChunks: func() []ports.Chunk {
+		docs, err := sampledocs.Docs(local.Share, "share")
+		if err != nil {
+			return nil
+		}
+		return sampledocs.Chunks(docs, "t1", "rel_1")
 	},
 }
 
@@ -82,8 +99,8 @@ func law50(r *rand.Rand, d Apartness) error {
 		}
 	}
 
-	kinds := []string{"help", "docs", "chat", "tickets", "folder"}
-	ids := []string{"sb-ask.3", "sb-cell.5", "handbook.md", "C123", "sb", "x/sb-ask.3"}
+	kinds := []string{"help", "sample", "docs", "chat", "tickets", "folder"}
+	ids := []string{"sb-ask.3", "sb-cell.5", "handbook.md", "C123", "sb", "x/sb-ask.3", "operations/depot-hours.md"}
 	var refs []ports.SourceRef
 	for i := 0; i < 1+r.Intn(8); i++ {
 		refs = append(refs, ports.SourceRef{Kind: kinds[r.Intn(len(kinds))], ID: ids[r.Intn(len(ids))]})
@@ -95,6 +112,24 @@ func law50(r *rand.Rand, d Apartness) error {
 	for i, ref := range refs {
 		if vs[i] == ports.VerdictAllow && ref.Kind != helpdocs.Kind {
 			return fmt.Errorf("the help space allowed %s:%s, which isn't a help page", ref.Kind, ref.ID)
+		}
+	}
+	vs = d.SampleACL(refs)
+	if len(vs) != len(refs) {
+		return fmt.Errorf("the sample connector answered %d verdicts for %d sources", len(vs), len(refs))
+	}
+	for i, ref := range refs {
+		if vs[i] == ports.VerdictAllow && ref.Kind != sampledocs.Kind {
+			return fmt.Errorf("the sample space allowed %s:%s, which isn't a sample document", ref.Kind, ref.ID)
+		}
+	}
+	sample := d.SampleChunks()
+	if len(sample) == 0 {
+		return fmt.Errorf("the sample space has no chunks")
+	}
+	for _, c := range []ports.Chunk{sample[r.Intn(len(sample))], sample[r.Intn(len(sample))]} {
+		if c.Kind != sampledocs.Kind || !strings.HasPrefix(c.Title, sampledocs.Prefix) {
+			return fmt.Errorf("a sample chunk %s:%s isn't labelled Sample", c.Kind, c.SourceID)
 		}
 	}
 

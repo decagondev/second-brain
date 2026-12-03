@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-03 W94: Set Up in an Afternoon, server and CLI
+
+**Wave/slice:** W94 (S94.1, S94.2) · **Status:** Server, CLI and manual built; SB-9502, SB-9503 and SB-9505 Done; SB-9501, SB-9504, SB-9506 and SB-9507 wait for their console screens, which follow the restyle.
+
+**What:** `internal/core/golive` reads the setup checklist and the go or no-go from the cell's own records (health, the gate, the pilot group, traces, feedback, the last verify, a box's drill, the sample), with `sb tenant setup|ready|live` and `ENOTREADY`. Three commented company templates for `sb tenant init`. The sample space (`internal/core/sampledocs`, `examples/local` embedded) is its own index and connector, asked only by operators and the pilot. `internal/core/connguide` guides each vendor's setup; `internal/core/announce` sends three announcements on a confirmed count, once a person; `internal/core/activation` counts who got going per space of five or more.
+
+**Why this way:** Every step and check is derived, never ticked, so the checklist can't drift from the cell. The sample's answers leave no trace, so removing it is removing one index. The findings register lives in the repository, not the cell, so `sb tenant ready` adds that check itself.
+
+**Learned:** The cell never enforced `pilot_group` at sign-in; the plan carries it, and the sample space reads it from the directory. Worth a look in W95.
+
+**Laws:** LAW-50 extended to the sample space (TestLAW50_SamplesAndHelpStayApart, two new selftests); LAW-07 and LAW-09 tested for templates, the guide, announcements and activation.
+
 ## 2026-12-03 W93: Learn It in Minutes, server side
 
 **Wave/slice:** W93 (S93.1, S93.2) · **Status:** Server, manual and LAW-50 built; SB-9406 Done; the other six wait for their web views, which follow the restyle (the user's decision).

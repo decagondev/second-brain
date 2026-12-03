@@ -50,6 +50,10 @@ type Expiring struct {
 // KindTest is a test a person or an operator asks for (SB-2602): always sent, never off.
 const KindTest = "test"
 
+// KindAnnounce is a rollout announcement an operator sent (SB-9505): once per person, never
+// off, and never an answer or a document.
+const KindAnnounce = "announce"
+
 // TestText is the test's whole text, fixed, so a test says nothing else.
 const TestText = "This is a test from Second Brain. Its notifications reach you here."
 

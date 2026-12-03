@@ -23,20 +23,22 @@ Connecting a source means reading a runbook, typing commands and guessing at fai
 
 - [ ] A console screen per connector kind: vendor steps, read-only scopes and the vault path
 - [ ] Check runs `wire.CheckConnector` and shows each failure class with its fix, then first-sync progress
-- [ ] No secret input anywhere; the steps are held to `docs/runbooks/connectors.md` by a test
+- [x] No secret input anywhere; the steps are held to `docs/runbooks/connectors.md` by a test
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
+- [x] Update the man pages listed above first (manual first, P2)
 - [ ] The connector guide screens
-- [ ] Check and progress
+- [x] Check and progress
 - [ ] Web tests and the runbook test
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: server built. `internal/core/connguide` (steps, read-only scopes word for word, vault path, field names, manual and runbook sections), held to sb-connector(3) and the runbook by `TestEveryGuideIsHeldToItsDocumentation`; `GET /v1/admin/connectors/guide`, `POST /v1/admin/connectors/KIND/check` (`wire.CheckConnector`; `ENOTSUP` for a source with no check, whose progress shows in the setup checklist). The screens wait for the restyle.
 
 ## Definition of done
 

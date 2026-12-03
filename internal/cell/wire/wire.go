@@ -675,7 +675,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	public.HandleFunc("GET /login", c.Auth.Login)
 	public.HandleFunc("GET /callback", c.Auth.Callback)
 	public.Handle("/scim/v2/", (&scim.Endpoint{Tenant: tenant, Directory: c.Directory, Sessions: c.Sessions, Token: secret("scim"), Joined: c.joined}).Handler())
-	api.Verifier{Release: c.Release, Metrics: c.metricsHandler(), ControlPlane: c.controlPlane, Attest: c.attestor(), TargetFor: c.VerifyTarget}.Register(public)
+	api.Verifier{Release: c.Release, Metrics: c.metricsHandler(), ControlPlane: c.controlPlane, Attest: c.attestor(), TargetFor: c.VerifyTarget, Verified: c.recordVerify}.Register(public)
 	var savers []*slackapp.App // their Saver is the stewards' service, below (SB-3703)
 	if sc, ok := conns["chat"].(*slack.Connector); ok {
 		public.Handle("POST /connectors/slack/events", sc.EventsHandler(time.Now))
@@ -860,6 +860,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 		Shares: &ask.ConversationShares{Agent: agent, Questions: ask.Questions{Tenant: tenant, Store: c.Traces, Audit: c.Audit, NewID: newID, Now: time.Now}}}.Register(mux)
 	api.Notifications{Prefs: c.Traces, Release: c.Release, NewID: newID, Test: c.testSelf}.Register(mux)
 	c.onboarding(m, agent, stewards, c.Traces).Register(mux) // SB-9401 to SB-9407
+	c.goLive(m, agent, stewards).Register(mux)               // SB-9501 to SB-9507
 	api.Operations{Admin: admin, Feedback: c.Traces, Traces: c.Traces, Health: c.Health}.Register(mux)
 	api.Spaces{Store: c.Spaces}.Register(mux)
 	api.Stewards{Tenant: tenant, Policy: c.Policy, Manifests: man, Audit: c.Audit, Proposals: c.Proposals, NewID: newID, Now: time.Now,
@@ -879,6 +880,11 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	public.HandleFunc("POST /v1/cell/rollouts/{feature}/{op}", c.rolloutsCP) // SB-5106
 	public.HandleFunc("GET /v1/cell/inventory", c.inventoryCP)               // SB-5007
 	public.HandleFunc("GET /v1/cell/evidence", c.evidenceCP)                 // SB-7103
+	public.HandleFunc("GET /v1/cell/setup", c.goLiveCP)                      // SB-9501
+	public.HandleFunc("GET /v1/cell/ready", c.goLiveCP)                      // SB-9507
+	public.HandleFunc("POST /v1/cell/go-live", c.goLiveCP)                   // SB-9507
+	public.HandleFunc("POST /v1/cell/sample", c.goLiveCP)                    // SB-9503
+	public.HandleFunc("DELETE /v1/cell/sample", c.goLiveCP)                  // SB-9503
 	public.HandleFunc("GET /v1/cell/package", c.packageHandler)
 	public.Handle("/v1/", c.Auth.Middleware(mux))
 	return &Parts{Manifest: m, SHA256: digest, Connectors: conns, Agent: agent, Bus: bus, Retention: ret, Stewards: stewards,

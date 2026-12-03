@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"example.com/second-brain/internal/core/answer"
 	"math/rand"
+	"strings"
 	"testing"
 	"time"
 
@@ -234,6 +235,28 @@ func TestSelfApartSpacesAreCaught(t *testing.T) {
 				out[i] = ports.VerdictAllow
 			}
 			return out
+		}
+		return law50(r, d)
+	})
+	failsSomewhere(t, "a sample connector that allows everything", func(r *rand.Rand) error {
+		d := RealApartness
+		d.SampleACL = func(refs []ports.SourceRef) []ports.Verdict {
+			out := make([]ports.Verdict, len(refs))
+			for i := range out {
+				out[i] = ports.VerdictAllow
+			}
+			return out
+		}
+		return law50(r, d)
+	})
+	failsSomewhere(t, "sample chunks not labelled Sample", func(r *rand.Rand) error {
+		d := RealApartness
+		d.SampleChunks = func() []ports.Chunk {
+			cs := RealApartness.SampleChunks()
+			for i := range cs {
+				cs[i].Title = strings.TrimPrefix(cs[i].Title, "Sample: ")
+			}
+			return cs
 		}
 		return law50(r, d)
 	})

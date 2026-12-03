@@ -55,7 +55,10 @@ const usage = `usage: sb [--json] [--tenant NAME] [--endpoint URL] [-q] COMMAND 
 commands:
   tenant  check|apply|verify FILE      validate, apply and verify a tenant manifest
   tenant  retention --plan [--days N]  what the retention job would delete
+  tenant  init FILE --template NAME | templates   start a manifest from a company template
+  tenant  setup|ready|live (--cell URL | --tenant T)   the setup checklist, the go or no-go, going live
   space   init|templates|diff|scope-report ...   department spaces: start one, preview a reorg, check scopes
+  space   add-sample|remove-sample (--cell URL | --tenant T)   the sample space for the pilot
   index   prune [--dry-run] [--reason TEXT]   the index's leftovers: list them, or remove what no source lists
   retrieval compare --space NAME --with S    recall on a space's test questions without and with a setting
   kill    agent|connector|space|tenant ...   set a kill switch
@@ -155,10 +158,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	case "space diff":
 		return e.spaceDiff(rest[2:])
 	}
-	if code, ok := e.signedCommand(name, rest[2:]); ok {
-		return code
-	}
-	if code, ok := e.boxCommand(name, rest[2:]); ok {
+	if code, ok := e.named(name, rest[2:]); ok {
 		return code
 	}
 	if t, ok := planned[name]; ok {
@@ -180,6 +180,38 @@ func (e *env) single(cmd string, args []string) (code int, ok bool) {
 		return e.prove(args), true
 	case "record":
 		return e.record(args), true
+	}
+	return 0, false
+}
+
+// named runs a two-word command built outside Run's own switch; ok is false for none.
+func (e *env) named(name string, args []string) (code int, ok bool) {
+	for _, f := range []func(string, []string) (int, bool){e.setupCommand, e.signedCommand, e.boxCommand} {
+		if code, ok := f(name, args); ok {
+			return code, true
+		}
+	}
+	return 0, false
+}
+
+// setupCommand runs the commands that set a company up (sb-onboarding(7), Set up in an
+// afternoon; SB-9501 to SB-9507); ok is false for any other name.
+func (e *env) setupCommand(name string, args []string) (code int, ok bool) {
+	switch name {
+	case "tenant setup":
+		return e.tenantSetup(args), true
+	case "tenant ready":
+		return e.tenantReady(args), true
+	case "tenant live":
+		return e.tenantLive(args), true
+	case "tenant init":
+		return e.tenantInit(args), true
+	case "tenant templates":
+		return e.tenantTemplates(args), true
+	case "space add-sample":
+		return e.spaceSample(true, args), true
+	case "space remove-sample":
+		return e.spaceSample(false, args), true
 	}
 	return 0, false
 }

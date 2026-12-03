@@ -1,0 +1,50 @@
+# A regulated company: restricted Legal and People spaces, a barrier between deals and
+# research, and shorter retention (sb-onboarding(7), Company templates; SB-9502). Replace
+# every acme-logistics, acme.example and group name with yours, then run sb tenant check on
+# it. Credentials never go here: store them in the vault at
+# vault://tenants/TENANT/connectors/KIND (sb-connector(3), Connecting a source, guided).
+tenant: acme-logistics          # your tenant's name; it can't change later
+channel: stable                 # regulated cells stay on stable
+idp: oidc://login.acme.example  # your identity provider's issuer
+region: eu                      # eu or us; it can't change later
+connectors: { docs: sharepoint, chat: slack, tickets: jira, hris: bamboohr }
+agents: [ask, policy-answer, clause-finder, runbook-answer]
+pilot_group: group:sb-pilot     # only this group signs in until you remove it
+exclude: { chat: ["#hr-*", "#legal-*", "#board-*"], docs: ["/Board/**"] }
+retention_days: 180             # shorter than the default 365
+budget_usd_month: 1000
+spaces:
+  operations:
+    template: operations
+    members: [group:everyone]
+    stewards: [group:ops-leads]
+    scope: { docs: ["/Operations/**", "/Company/**"] }
+  deals:
+    template: operations
+    members: [group:deal-team]
+    stewards: [group:deal-leads]
+    label: confidential
+    scope: { docs: ["/Deals/**"] }
+  research:
+    template: operations
+    members: [group:research]
+    stewards: [group:research-leads]
+    label: confidential
+    scope: { docs: ["/Research/**"] }
+  it-security:
+    template: it-security
+    members: [group:it]
+    stewards: [group:it-leads]
+    scope: { docs: ["/IT/**"], tickets: [SEC] }
+  legal:
+    template: legal             # restricted: only its members ever see its documents
+    members: [group:legal]
+    stewards: [group:legal-leads]
+    scope: { docs: ["/Legal/**"] }
+  people:
+    template: people            # restricted, and deletes after 365 days
+    members: [group:people-team]
+    stewards: [group:people-leads]
+    scope: { docs: ["/People/**"], hris: ["*"] }
+barriers:
+  - [group:deal-team, group:research]  # neither side's answers ever use the other's documents

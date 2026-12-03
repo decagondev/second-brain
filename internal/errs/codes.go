@@ -27,6 +27,7 @@ const (
 	EBUDGET     Code = "EBUDGET"
 	ERATE       Code = "ERATE"
 	EUNSIGNED   Code = "EUNSIGNED"
+	ENOTREADY   Code = "ENOTREADY"
 )
 
 var registry = map[Code]entry{
@@ -53,4 +54,5 @@ var registry = map[Code]entry{
 	EBUDGET:     {http: 429, exit: 8, meaning: "Budget or rate limit reached", remedy: "Wait for reset, or raise budget_usd_month"},
 	ERATE:       {http: 429, exit: 8, meaning: "One person asked more than asks_per_minute in a minute", remedy: "Wait retry_after seconds, then ask again"},
 	EUNSIGNED:   {http: 0, exit: 1, meaning: "Image or bundle signature didn't verify", remedy: "Sev-1: the release is blocked from starting"},
+	ENOTREADY:   {http: 409, exit: 1, meaning: "The cell isn't ready for this step: going live on a no-go", remedy: "Fix each blocker sb tenant ready shows, then try again"},
 }

@@ -1,0 +1,36 @@
+# A services company: delivery, sales, support and finance (sb-onboarding(7), Company
+# templates; SB-9502). Replace every acme-logistics, acme.example and group name with yours,
+# then run sb tenant check on it. Credentials never go here: store them in the vault at
+# vault://tenants/TENANT/connectors/KIND (sb-connector(3), Connecting a source, guided).
+tenant: acme-logistics          # your tenant's name; it can't change later
+channel: stable
+idp: oidc://login.acme.example  # your identity provider's issuer
+region: eu                      # eu or us; it can't change later
+connectors: { docs: sharepoint, chat: slack, tickets: jira, crm: hubspot }
+agents: [ask, draft-reply, account-brief, case-brief, close-checklist, sop-steps]
+pilot_group: group:sb-pilot     # only this group signs in until you remove it
+questions_to: group:sb-stewards # who answers company-wide questions nothing answered
+exclude: { chat: ["#hr-*", "#legal-*", "#board-*"] }
+retention_days: 365
+budget_usd_month: 800
+spaces:
+  delivery:
+    template: operations
+    members: [group:delivery]
+    stewards: [group:delivery-leads]
+    scope: { docs: ["/Delivery/**", "/Company/**"], tickets: [DEL] }
+  sales:
+    template: sales             # confidential by default
+    members: [group:sales]
+    stewards: [group:sales-leads]
+    scope: { docs: ["/Sales/**"], crm: ["*"] }
+  support:
+    template: support
+    members: [group:support]
+    stewards: [group:support-leads]
+    scope: { docs: ["/Support/**", "/Company/**"], tickets: [SUP] }
+  finance:
+    template: finance           # restricted: only its members ever see its documents
+    members: [group:finance]
+    stewards: [group:finance-leads]
+    scope: { docs: ["/Finance/**"] }
