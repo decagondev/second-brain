@@ -7,6 +7,30 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-03 W93 to W95 accepted: every recommended decision
+
+**Wave/slice:** W93 to W95 (planning) · **Status:** Accepted; building W93.
+
+**What:** The user accepted `docs/35-learn-setup-sturdy.md` with every recommended decision: all twenty in order W93, W94, W95; a three-step guide done by doing; a built-in `help` space asked only from the help panel or by choosing it (LAW-50 proposed); sample data opt-in on real cells; announcements sent only on an admin's confirmed count; activation counts per space of five or more; a no-go blocks `sb tenant live`; the updater refuses on a failed preflight with `--force` audited; the hourly probe reads the help space only; what's new once per person by role and rollout; new web views after the restyle merges; no separate hardening wave.
+
+**Why this way:** As proposed.
+
+**Learned:** Nothing new yet.
+
+**Laws:** LAW-50 proposed with SB-9406.
+
+## 2026-12-03 W93 to W95 plan proposed: learn it in minutes; set up in an afternoon; hard to break
+
+**Wave/slice:** W93 to W95 (planning) · **Status:** Proposed, waiting on the user's decisions.
+
+**What:** `docs/35-learn-setup-sturdy.md` and epics E94 to E96: twenty productization features (SB-9401 to SB-9407, SB-9501 to SB-9507, SB-9601 to SB-9606). W93 teaches the product inside the product: a first-run guide done by doing, getting started by role, starter questions checked as the asker, empty states that teach, a help panel from the release's own manual, a built-in `help` space that answers about Second Brain with cites into its manual, and what's new by role. W94 sets a company up in an afternoon: the setup checklist read from evidence, company templates for `sb tenant init`, a labelled sample space before the first sync, guided connectors, invitations and a kickoff kit sent only on an admin's confirmed count, an activation funnel in counts, and `sb tenant ready`. W95 makes it hard to break: an upgrade preflight the updater runs, configuration errors with did-you-mean and manual anchors, errors with remedies in every language, an hourly probe of the help space, a status page for members, and a weekly restore drill that verifies the copy's audit chain. LAW-50 proposed: samples and help are never cited as company knowledge.
+
+**Why this way:** The user asked for productization: getting people ramped up and a more robust system. The depth is already built and documented (44 man pages, sb-onboarding(7), sb-tour(7)) but almost none of it is taught inside the product, and most empty panels render nothing. Glean, Copilot, Metabase, Linear and onboarding practice agree on short checklists, contextual help, samples before real data, rollout templates and checks before upgrades; each feature builds on parts that exist (suggested questions, the welcome notification, Adoption, the doctor, the error registry, the drill, the updater).
+
+**Learned:** The error registry already carries a remedy on every code, so actionable errors are mostly a web and translation job. The `welcome` notification (SB-4006) and Adoption (SB-3804) give the guide and the funnel their data without a new store.
+
+**Laws:** none changed yet; LAW-50 is proposed, with a law test on SB-9406 and SB-9503.
+
 ## 2026-12-02 W92: Choose and Watch Models
 
 **Wave/slice:** W92 (S92.1, S92.2) · **Status:** Built; every ticket Done, SB-9305 and SB-9306 narrowed as their Progress says.

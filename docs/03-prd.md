@@ -389,6 +389,9 @@ A **wave** is a release-sized group of work with an exit gate. A **slice** is a 
 | W90 | Any Model, One Gateway | — | Any model provider works behind the one gateway the cell already has by naming it, with keys from the environment or the vault, Ollama and thinking models handled, each tier from its own provider, failover across providers, and no model serving until it has passed this cell's gate. |
 | W91 | Run It on Your Machine | — | The whole system runs on one machine in one command, with a real model by default (Ollama with glm-5.2:cloud and nomic-embed-text), a company's worth of documents to ask about, a doctor for what goes wrong, a runbook that CI keeps true, and a fully offline mode. |
 | W92 | Choose and Watch Models | — | An operator picks the right model for each job on the company's own evidence, sees where each model's data goes, watches every provider's health and spend, rotates keys without a restart, and changes models from one screen without typing a key into it. |
+| W93 | Learn It in Minutes | — | A person who has never seen Second Brain asks a good question, checks a cite and saves an answer in their first five minutes, alone, and finds help for any screen without leaving it. |
+| W94 | Set Up in an Afternoon | — | A company's IT team goes from an empty manifest to a pilot asking real questions in one afternoon without the platform team, knows at every step what's done and what's next, has something to try before its data arrives, and knows with evidence when it's ready to go live. |
+| W95 | Hard to Break | — | An upgrade is checked before it starts, a configuration mistake explains itself, every error tells a person what to do, and the cell notices a broken answer path and an unrestorable backup before anyone else does. |
 
 The portfolio department grants (E13) first planned as W13 are parked while Q-01 stays no; their section is at the end of this list.
 
@@ -2001,6 +2004,54 @@ gantt
 |---|---|---|---|
 | S92.1 | Choose | A model for each job, Compare models on your own questions, Where each model's data goes | [SB-9301](../epics/E93-choose-watch-models/SB-9301-model-routes.md), [SB-9302](../epics/E93-choose-watch-models/SB-9302-model-compare.md), [SB-9303](../epics/E93-choose-watch-models/SB-9303-model-data-place.md) |
 | S92.2 | Watch | Providers' health and spend, Rotate a key without a restart, The model settings screen | [SB-9304](../epics/E93-choose-watch-models/SB-9304-provider-health-spend.md), [SB-9305](../epics/E93-choose-watch-models/SB-9305-key-rotation.md), [SB-9306](../epics/E93-choose-watch-models/SB-9306-models-screen.md) |
+
+#### W93 Learn It in Minutes
+
+*A person who has never seen Second Brain asks a good question, checks a cite and saves an answer in their first five minutes, alone, and finds help for any screen without leaving it. Planned 2026-12-03 with the user, every recommended decision ([35-learn-setup-sturdy.md](35-learn-setup-sturdy.md)).*
+
+**Exit gate**
+
+- [ ] A new person's guide, checklist and starters are each done by doing, and survive a reload and a second device
+- [ ] Every view has an empty state with a manual anchor that exists (a test)
+- [ ] No company answer cites the help space, and no help answer cites a company space (LAW-50 proposed)
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S93.1 | First five minutes | A first-run guide, Getting started, by role, What can I ask?, Empty states that teach | [SB-9401](../epics/E94-learn-it-fast/SB-9401-first-run-guide.md), [SB-9402](../epics/E94-learn-it-fast/SB-9402-getting-started.md), [SB-9403](../epics/E94-learn-it-fast/SB-9403-what-can-i-ask.md), [SB-9404](../epics/E94-learn-it-fast/SB-9404-empty-states.md) |
+| S93.2 | Help where you are | Help beside every screen, Ask Second Brain about itself, What's new | [SB-9405](../epics/E94-learn-it-fast/SB-9405-help-panel.md), [SB-9406](../epics/E94-learn-it-fast/SB-9406-help-space.md), [SB-9407](../epics/E94-learn-it-fast/SB-9407-whats-new.md) |
+
+#### W94 Set Up in an Afternoon
+
+*A company's IT team goes from an empty manifest to a pilot asking real questions in one afternoon without the platform team, knows at every step what's done and what's next, has something to try before its data arrives, and knows with evidence when it's ready to go live. Planned 2026-12-03 with the user, every recommended decision ([35-learn-setup-sturdy.md](35-learn-setup-sturdy.md)).*
+
+**Exit gate**
+
+- [ ] Every setup step is read from evidence, never ticked by hand, and each fix names a manual anchor that exists
+- [ ] Every company template passes `sb tenant check` as written
+- [ ] Removing the sample space leaves no chunk, saved answer or share that refers to it
+- [ ] Nothing is sent to people without an admin confirming the count; activation numbers hold no names
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S94.1 | Set up | The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided | [SB-9501](../epics/E95-set-up-in-an-afternoon/SB-9501-setup-checklist.md), [SB-9502](../epics/E95-set-up-in-an-afternoon/SB-9502-company-templates.md), [SB-9503](../epics/E95-set-up-in-an-afternoon/SB-9503-sample-space.md), [SB-9504](../epics/E95-set-up-in-an-afternoon/SB-9504-guided-connectors.md) |
+| S94.2 | Roll out | Invite people and announce it, See who got going, Ready to go live | [SB-9505](../epics/E95-set-up-in-an-afternoon/SB-9505-invite-announce.md), [SB-9506](../epics/E95-set-up-in-an-afternoon/SB-9506-who-got-going.md), [SB-9507](../epics/E95-set-up-in-an-afternoon/SB-9507-ready-to-go-live.md) |
+
+#### W95 Hard to Break
+
+*An upgrade is checked before it starts, a configuration mistake explains itself, every error tells a person what to do, and the cell notices a broken answer path and an unrestorable backup before anyone else does. Planned 2026-12-03 with the user, every recommended decision ([35-learn-setup-sturdy.md](35-learn-setup-sturdy.md)).*
+
+**Exit gate**
+
+- [ ] The updater refuses a release whose preflight fails, and `--force` is audited
+- [ ] Every configuration key and every error code has a manual anchor and a remedy in every catalogue language (tests)
+- [ ] A broken answer path alerts within two hours, and a drill that can't verify the copy's audit chain fails
+- [ ] Every law test still green; no new store, service or Go module
+
+| Slice | Name | Delivers | Tickets |
+|---|---|---|---|
+| S95.1 | Before it breaks | Check before you upgrade, Configuration that explains itself, Errors people can act on | [SB-9601](../epics/E96-hard-to-break/SB-9601-upgrade-preflight.md), [SB-9602](../epics/E96-hard-to-break/SB-9602-config-explains.md), [SB-9603](../epics/E96-hard-to-break/SB-9603-actionable-errors.md) |
+| S95.2 | Notice first | A question asked every hour, A status page for members, Backups proven every week | [SB-9604](../epics/E96-hard-to-break/SB-9604-hourly-probe.md), [SB-9605](../epics/E96-hard-to-break/SB-9605-status-page.md), [SB-9606](../epics/E96-hard-to-break/SB-9606-weekly-drill.md) |
 
 #### Parked: Portfolio Department Grants
 

@@ -1,0 +1,43 @@
+---
+title: "SB-9501: The setup checklist"
+summary: "An admin can't see which of sb-onboarding(7)'s gates pass without running five commands."
+---
+
+# SB-9501: The setup checklist
+
+| Field | Value |
+|---|---|
+| Epic | [E95 Set Up in an Afternoon](README.md) |
+| Wave / slice | W94 / S94.1 |
+| Stories | US-95.1 |
+| Manual | [`sb-onboarding(7)`](../../manual/sb-onboarding.7.md), [`sb-admin(3)`](../../manual/sb-admin.3.md), [`sb-tenant(1)`](../../manual/sb-tenant.1.md) |
+| Laws | LAW-09 |
+| Depends on | SB-6004, SB-3102, SB-9107, SB-1803 |
+| Status | Open |
+
+## Why
+
+An admin can't see which of sb-onboarding(7)'s gates pass without running five commands.
+
+## Acceptance criteria
+
+- [ ] The console opens on sb-onboarding(7)'s steps as live checks until the cell is live
+- [ ] Each step's state, evidence and fix with a manual anchor, read from health, checks and audit, never ticked by hand
+- [ ] `GET /v1/admin/setup` and `sb tenant setup` (non-zero while anything fails)
+
+## Subtasks
+
+- [ ] Update the man pages listed above first (manual first, P2)
+- [ ] The setup service
+- [ ] The console screen and the CLI
+- [ ] The anchor test
+- [ ] Write or extend the law tests
+- [ ] Devlog entry, ledger and changelog updated
+
+## Progress
+
+2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+## Definition of done
+
+See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

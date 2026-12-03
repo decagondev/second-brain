@@ -1,0 +1,43 @@
+---
+title: "SB-9401: A first-run guide"
+summary: "The first time someone signs in, the Answer tab is an empty box, and nobody shows them what a cite is or that answers can be kept."
+---
+
+# SB-9401: A first-run guide
+
+| Field | Value |
+|---|---|
+| Epic | [E94 Learn It in Minutes](README.md) |
+| Wave / slice | W93 / S93.1 |
+| Stories | US-94.1 |
+| Manual | [`sb-ask(3)`](../../manual/sb-ask.3.md) |
+| Laws | LAW-01, LAW-09 |
+| Depends on | SB-1703, SB-3001, SB-6107 |
+| Status | Open |
+
+## Why
+
+The first time someone signs in, the Answer tab is an empty box, and nobody shows them what a cite is or that answers can be kept.
+
+## Acceptance criteria
+
+- [ ] Three steps on first sign-in (Ask, Check, Keep), each on the real element and done by doing it
+- [ ] Skip ends it for good across devices; Restart the guide is in Help; state via `GET|PUT /v1/me/onboarding`
+- [ ] Keyboard and screen-reader accessible; the axe check passes with the guide open
+
+## Subtasks
+
+- [ ] Update the man pages listed above first (manual first, P2)
+- [ ] The guide state in `notify.Prefs`
+- [ ] The guide component
+- [ ] Web tests, including axe
+- [ ] Write or extend the law tests
+- [ ] Devlog entry, ledger and changelog updated
+
+## Progress
+
+2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+## Definition of done
+
+See [docs/05-living-documents.md](../../docs/05-living-documents.md#definition-of-done).

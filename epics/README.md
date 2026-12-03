@@ -5,7 +5,7 @@ summary: Epics, waves, slices and tickets.
 
 # Plan: epics and tickets
 
-94 epics, 235 user stories and 678 tickets across 93 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
+97 epics, 241 user stories and 698 tickets across 96 waves. W8 to W12 add department brains, and W13 hardens everything ([08-department-brains.md](../docs/08-department-brains.md)). The narrative, wave exit gates and slices are in the [PRD](../docs/03-prd.md#waves).
 
 **How to pick up work:** take the lowest open wave and slice, check its dependencies are done, then follow the ticket's subtasks top to bottom. The first subtask is always the manual.
 
@@ -97,6 +97,9 @@ summary: Epics, waves, slices and tickets.
 | W90 Any Model, One Gateway | 7 | 0 | 0 | Planned 2026-12-02 with the user (E91), built: One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled, Each tier its own provider, Fail over across providers, Check a model before you use it ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W91 Run It on Your Machine | 6 | 1 | 0 | Planned 2026-12-02 with the user (E92), built: One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W92 Choose and Watch Models | 6 | 0 | 0 | Planned 2026-12-02 with the user (E93), built: A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
+| W93 Learn It in Minutes | 0 | 0 | 7 | Planned 2026-12-03 with the user (E94): A first-run guide, Getting started, by role, What can I ask?, Empty states that teach, Help beside every screen, Ask Second Brain about itself, What's new ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W94 Set Up in an Afternoon | 0 | 0 | 7 | Planned 2026-12-03 with the user (E95): The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided, Invite people and announce it, See who got going, Ready to go live ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W95 Hard to Break | 0 | 0 | 6 | Planned 2026-12-03 with the user (E96): Check before you upgrade, Configuration that explains itself, Errors people can act on, A question asked every hour, A status page for members, Backups proven every week ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -316,6 +319,12 @@ flowchart LR
   E90 --> E91
   E91 --> E92
   E92 --> E93
+  E94["E94 Learn It in Minutes"]
+  E95["E95 Set Up in an Afternoon"]
+  E96["E96 Hard to Break"]
+  E93 --> E94
+  E94 --> E95
+  E95 --> E96
 ```
 
 ## Epics
@@ -416,6 +425,9 @@ flowchart LR
 | [E91 Any Model, One Gateway](E91-any-model/README.md) | Any model provider works behind the one gateway the cell already has by naming it, with keys from the environment or the vault, Ollama and thinking models handled, each tier from its own provider, failover across providers, and no model serving until it has passed this cell's gate. | W90 | 7 |
 | [E92 Run It on Your Machine](E92-run-it-locally/README.md) | The whole system runs on one machine in one command, with a real model by default (Ollama with glm-5.2:cloud and nomic-embed-text), a company's worth of documents to ask about, a doctor for what goes wrong, a runbook that CI keeps true, and a fully offline mode. | W91 | 7 |
 | [E93 Choose and Watch Models](E93-choose-watch-models/README.md) | An operator picks the right model for each job on the company's own evidence, sees where each model's data goes, watches every provider's health and spend, rotates keys without a restart, and changes models from one screen without typing a key into it. | W92 | 6 |
+| [E94 Learn It in Minutes](E94-learn-it-fast/README.md) | A person who has never seen Second Brain asks a good question, checks a cite and saves an answer in their first five minutes, alone, and finds help for any screen without leaving it. | W93 | 7 |
+| [E95 Set Up in an Afternoon](E95-set-up-in-an-afternoon/README.md) | A company's IT team goes from an empty manifest to a pilot asking real questions in one afternoon without the platform team, knows at every step what's done and what's next, has something to try before its data arrives, and knows with evidence when it's ready to go live. | W94 | 7 |
+| [E96 Hard to Break](E96-hard-to-break/README.md) | An upgrade is checked before it starts, a configuration mistake explains itself, every error tells a person what to do, and the cell notices a broken answer path and an unrestorable backup before anyone else does. | W95 | 6 |
 
 ## All tickets by wave
 
@@ -1564,3 +1576,38 @@ flowchart LR
 | [SB-9304](E93-choose-watch-models/SB-9304-provider-health-spend.md) | S92.2 | E93 | Providers' health and spend | Done |
 | [SB-9305](E93-choose-watch-models/SB-9305-key-rotation.md) | S92.2 | E93 | Rotate a key without a restart | Done |
 | [SB-9306](E93-choose-watch-models/SB-9306-models-screen.md) | S92.2 | E93 | The model settings screen | Done |
+
+### W93 Learn It in Minutes
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-9401](E94-learn-it-fast/SB-9401-first-run-guide.md) | S93.1 | E94 | A first-run guide | Open |
+| [SB-9402](E94-learn-it-fast/SB-9402-getting-started.md) | S93.1 | E94 | Getting started, by role | Open |
+| [SB-9403](E94-learn-it-fast/SB-9403-what-can-i-ask.md) | S93.1 | E94 | What can I ask? | Open |
+| [SB-9404](E94-learn-it-fast/SB-9404-empty-states.md) | S93.1 | E94 | Empty states that teach | Open |
+| [SB-9405](E94-learn-it-fast/SB-9405-help-panel.md) | S93.2 | E94 | Help beside every screen | Open |
+| [SB-9406](E94-learn-it-fast/SB-9406-help-space.md) | S93.2 | E94 | Ask Second Brain about itself | Open |
+| [SB-9407](E94-learn-it-fast/SB-9407-whats-new.md) | S93.2 | E94 | What's new | Open |
+
+### W94 Set Up in an Afternoon
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-9501](E95-set-up-in-an-afternoon/SB-9501-setup-checklist.md) | S94.1 | E95 | The setup checklist | Open |
+| [SB-9502](E95-set-up-in-an-afternoon/SB-9502-company-templates.md) | S94.1 | E95 | Start from a company template | Open |
+| [SB-9503](E95-set-up-in-an-afternoon/SB-9503-sample-space.md) | S94.1 | E95 | Try it before your data arrives | Open |
+| [SB-9504](E95-set-up-in-an-afternoon/SB-9504-guided-connectors.md) | S94.1 | E95 | Connect a source, guided | Open |
+| [SB-9505](E95-set-up-in-an-afternoon/SB-9505-invite-announce.md) | S94.2 | E95 | Invite people and announce it | Open |
+| [SB-9506](E95-set-up-in-an-afternoon/SB-9506-who-got-going.md) | S94.2 | E95 | See who got going | Open |
+| [SB-9507](E95-set-up-in-an-afternoon/SB-9507-ready-to-go-live.md) | S94.2 | E95 | Ready to go live | Open |
+
+### W95 Hard to Break
+
+| Ticket | Slice | Epic | Title | Status |
+|---|---|---|---|---|
+| [SB-9601](E96-hard-to-break/SB-9601-upgrade-preflight.md) | S95.1 | E96 | Check before you upgrade | Open |
+| [SB-9602](E96-hard-to-break/SB-9602-config-explains.md) | S95.1 | E96 | Configuration that explains itself | Open |
+| [SB-9603](E96-hard-to-break/SB-9603-actionable-errors.md) | S95.1 | E96 | Errors people can act on | Open |
+| [SB-9604](E96-hard-to-break/SB-9604-hourly-probe.md) | S95.2 | E96 | A question asked every hour | Open |
+| [SB-9605](E96-hard-to-break/SB-9605-status-page.md) | S95.2 | E96 | A status page for members | Open |
+| [SB-9606](E96-hard-to-break/SB-9606-weekly-drill.md) | S95.2 | E96 | Backups proven every week | Open |
