@@ -7,8 +7,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"example.com/second-brain/internal/adapters/oidc/oidctest"
 	relfs "example.com/second-brain/internal/adapters/release/localfs"
@@ -138,5 +141,53 @@ func TestUpdaterNeedsAReleaseBlock(t *testing.T) {
 	cfg.Release = wire.ReleaseConfig{}
 	if _, err := wire.NewUpdater(cfg, &alerts{}, obs.NewMetrics()); !errors.Is(err, wire.ErrNoRelease) {
 		t.Fatalf("%v", err)
+	}
+}
+
+// TestUpdaterRefusesACellNotReadyForTheRelease (SB-9601): on a box whose newest dump is two
+// days old and whose drill failed, the updater refuses the release with each reason and
+// fix and changes nothing; --force moves it and keeps the reason, which the cell audits.
+func TestUpdaterRefusesACellNotReadyForTheRelease(t *testing.T) {
+	cfg, store := updaterFixture(t)
+	ctx := context.Background()
+	old := time.Now().Add(-48 * time.Hour).UTC().Format(time.RFC3339)
+	facts := `{"at":"` + time.Now().UTC().Format(time.RFC3339) + `","last_dump":"` + old + `","last_drill":"` + old + `","drill_ok":false}`
+	if err := os.MkdirAll(filepath.Join(cfg.State, "host"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cfg.State, "host", "facts.json"), []byte(facts), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	job, err := wire.NewUpdater(cfg, &alerts{}, obs.NewMetrics())
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel := publish(t, store, 1, true, true)
+	if err := store.SetChannel("stable", rel); err != nil {
+		t.Fatal(err)
+	}
+	res, err := job.Run(ctx)
+	if !errors.Is(err, runtime.ErrPreflight) || len(res.Deployed) != 0 {
+		t.Fatalf("%+v %v, want EPREFLIGHT and nothing deployed", res, err)
+	}
+	for _, want := range []string{"backup:", "drill:", "fix: systemctl start sb-selfhost-dbdump.service", "fix: tools/selfhost/restore.sh --drill"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the refusal doesn't say %q: %v", want, err)
+		}
+	}
+	if img, _, _ := job.Updater.Deploy.Running(ctx, runtime.SelfHosted[0]); img != "" {
+		t.Fatal("a refused release started something")
+	}
+	last, ok, err := wire.ReadPreflight(cfg.State)
+	if err != nil || !ok || last.OK || last.To != rel || last.Forced != "" {
+		t.Fatalf("the refusal wasn't recorded: %+v %v %v", last, ok, err)
+	}
+	job.Updater.Force = "the drill box is being rebuilt; CHG-12"
+	res, err = job.Run(ctx)
+	if err != nil || len(res.Deployed) != len(runtime.SelfHosted) || res.Preflight == nil || res.Preflight.Forced == "" {
+		t.Fatalf("forced: %+v %v", res, err)
+	}
+	if last, _, _ := wire.ReadPreflight(cfg.State); last.Forced != job.Updater.Force || last.Audited {
+		t.Fatalf("the forced update wasn't recorded for the cell to audit: %+v", last)
 	}
 }

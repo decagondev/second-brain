@@ -27,7 +27,7 @@ The web shows some errors as bare messages, with no remedy, link or trace to quo
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
+- [x] Update the man pages listed above first (manual first, P2)
 - [ ] Remedies in every catalogue
 - [ ] The error component everywhere
 - [ ] The test over the registry
@@ -37,6 +37,8 @@ The web shows some errors as bare messages, with no remedy, link or trace to quo
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: waits for the restyle, as decided: the error component and the catalogue's remedies are web work. The registry is ready for it: `EPREFLIGHT` and `ENOTREADY` are in sb-errors(7) with remedies.
 
 ## Definition of done
 

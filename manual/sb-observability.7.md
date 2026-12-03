@@ -36,6 +36,7 @@ Latency (p50, p95), error rates by code, ingest freshness, ACL unknown ratio per
 | Budget pace | > 120% | Sev-3 |
 | Budget warning | this month's spend passes 80% of `budget_usd_month`, or the month-end forecast passes the budget (SB-3505), once a month (`budget_warning`, SB-1608) | Sev-3, to the tenant operator |
 | Box check | a self-hosted machine's check fails: a disk over 90%, a certificate within 7 days, no dump for 50 hours, a service down (`box_check`, `where` the check, `ref` the day; SB-1802) | Sev-2, to the tenant operator, once a day per check |
+| Probe failed | the hourly probe of the help space failed twice in a row: the ask failed, no model answered, or the answer cited nothing (`probe_failed`, `where` probe, `ref` the reason; SB-9604) | Sev-2, to the tenant operator, once until the probe passes again |
 | An access review is overdue | `sb_access_review_overdue{space}` is 1: a review open 14 days (sb-spaces(7), Access reviews) | Sev-2, to the tenant operator |
 | Guardrail flags doubled | a source's injection flags in the last full week are at least 5 and at least twice the week before's (`guardrail_flags_doubled`, `where` the source, `ref` the week; SB-4406) | Sev-3, to the tenant operator, once a week per source |
 | A scheduled job missed its run | `sb_job_overdue{job}` is 1 | Sev-1 for `anchor`, `backup`, `access`, `review`; Sev-2 otherwise (sb-runtime(7), Schedules) |

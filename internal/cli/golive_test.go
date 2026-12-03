@@ -151,3 +151,23 @@ func TestSetupReadyAndLive(t *testing.T) {
 		t.Fatal("no cell")
 	}
 }
+
+func TestConfigExplain(t *testing.T) {
+	for key, want := range map[string]string{"model.region": "sb-cell(5)", "retention_days": "sb-tenant(5)", "mcp": "MCP"} {
+		if code, out, _ := run("config", "explain", key); code != 0 || !strings.Contains(out, want) {
+			t.Fatalf("%s: %d %s", key, code, out)
+		}
+	}
+	if code, out, _ := run("--json", "config", "explain", "pilot_group"); code != 0 || !strings.Contains(out, `"rows"`) {
+		t.Fatalf("%d %s", code, out)
+	}
+	if code, _, errOut := run("config", "explain", "retension_days"); code != 2 || !strings.Contains(errOut, "did you mean retention_days") {
+		t.Fatalf("%d %s", code, errOut)
+	}
+	if code, _, _ := run("config", "explain", "zzqqxxyy"); code != 2 {
+		t.Fatal("an unknown key")
+	}
+	if code, _, _ := run("config", "explain"); code != 2 {
+		t.Fatal("no key")
+	}
+}

@@ -29,6 +29,7 @@ var Jobs = []Job{
 	{Name: "drift", Cron: "35 * * * *", Interval: time.Hour, Law: "LAW-16"},
 	{Name: "notify", Cron: "*/5 * * * *", Interval: 5 * time.Minute},
 	{Name: "evals", Cron: "50 * * * *", Interval: time.Hour, Law: "LAW-06"},
+	{Name: "probe", Cron: "20 * * * *", Interval: time.Hour}, // SB-9604
 }
 
 // Grace is how late a job may be before it is overdue: twice its interval, but at most a

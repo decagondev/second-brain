@@ -6,6 +6,7 @@
 package manifest
 
 import (
+	"example.com/second-brain/internal/core/explain"
 	"fmt"
 	"regexp"
 	"sort"
@@ -313,6 +314,14 @@ func Check(src []byte) (Tenant, []Diag) {
 		if !ok {
 			if t, later := Planned[k.value]; later {
 				c.add(k, k.value, "not built yet (%s); a manifest that declares it is refused, never run without it (sb-space(5))", t)
+				continue
+			}
+			names := make([]string, 0, len(fields))
+			for _, f := range fields {
+				names = append(names, f.name)
+			}
+			if s := explain.DidYouMean(k.value, names); s != "" { // SB-9602
+				c.add(k, k.value, "unknown field; did you mean %s? See sb-tenant(5) FIELDS or sb config explain %s", s, s)
 				continue
 			}
 			c.add(k, k.value, "unknown field; see sb-tenant(5) FIELDS")

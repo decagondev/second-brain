@@ -80,6 +80,7 @@ func (s *Service) Jobs() map[string]func(ctx context.Context) error {
 		"drift":     s.drift,
 		"notify":    s.notify,
 		"evals":     s.evals,
+		"probe":     s.probe,
 	}
 }
 
@@ -418,6 +419,14 @@ func (s *Service) notify(ctx context.Context) error {
 // holds that release if it regresses one (sb-evals(7); SB-2204).
 func (s *Service) evals(ctx context.Context) error {
 	_, err := s.Cell.RunEvals(ctx)
+	return err
+}
+
+// probe asks the help space its fixed question as the cell's service identity (SB-9604).
+// A failed answer is a result, kept and shown on health, not a failed job: the job fails
+// only when the result can't be kept.
+func (s *Service) probe(ctx context.Context) error {
+	_, err := s.Cell.RunProbe(ctx, s.now())
 	return err
 }
 

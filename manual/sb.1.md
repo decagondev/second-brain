@@ -45,6 +45,7 @@ sb selfhost doctor [--facts FILE]        (a self-hosted box, sb-selfhost(7))
 sb selfhost verify-bundle DIR --trusted ed25519:KEY|--cosign-identity ID [--channel stable]
 sb selfhost check-proxy URL | --file FILE
 sb selfhost check-dsn FILE [--service OUT]
+sb selfhost preflight --config FILE [--to RELEASE]   (sb-selfhost(7), Before an upgrade)
 sb selfhost check-email HOST:PORT [--ca FILE]
 sb selfhost check-notify --to EMAIL (--cell URL | --tenant T)
 sb selfhost check-chat --slack TOKENFILE [--api URL] | --mattermost URL --token-file FILE [--team ID]
@@ -52,6 +53,7 @@ sb selfhost check-microsoft --config FILE [--vault DIR] [--mailbox ADDR]... [--p
 sb selfhost check-atlassian --config FILE [--vault DIR]   (docs/runbooks/atlassian.md)
 sb selfhost check-connector box|dropbox|gitlab|zendesk|sites --config FILE [--vault DIR]   (docs/runbooks/connectors.md)
 sb cell check-config FILE [--vault DIR]...
+sb config explain KEY   (a key's row from sb-cell(5), sb-tenant(5) or sb-space(5))
 sb model check --config FILE [--route NAME]   (sb-models(7))
 sb model gate --config FILE [--route NAME] [--all]   (sb-models(7), The gate)
 sb model compare --config FILE A B [--all]   (sb-models(7), Comparing models)
@@ -105,6 +107,8 @@ Every command:
 `sb selfhost check-atlassian --config FILE` checks a cell's Confluence and Jira setup (SB-6203): the API token signs in; its account holds no Jira write permission (creating, editing, deleting, commenting, transitioning, assigning or administering), site-wide or in a named project, since an API token carries its account's permissions (any is named and fails); each Confluence space in `atlassian.spaces` and Jira project in `atlassian.projects` answers; and the account's groups resolve. Each failure names its section of `docs/runbooks/atlassian.md`. It reads only and prints no secret.
 
 `sb selfhost check-connector VENDOR --config FILE` checks a cell's Box, Dropbox, GitLab, Zendesk or public sites setup (SB-6507): the credentials answer; a GitLab token or Zendesk OAuth token with any scope that can write (GitLab's `api`, `write_repository` and the like; anything but `read` on Zendesk) fails and is named; Box and Dropbox, which don't report an app's scopes, get a warning naming the scopes to confirm in the vendor's console; and each Box folder, Dropbox folder, GitLab project, Zendesk view a space names (sb-space(5) `support_view`) and public site a space names (`sites`) answers. Each failure names its section of `docs/runbooks/connectors.md`. It reads only and prints no secret.
+
+`sb config explain KEY` prints a configuration key's row from the manual: the page it is on (sb-cell(5), sb-tenant(5) or sb-space(5)), its type and default where the row gives them, and what it does (SB-9602). A dotted key such as `model.region` is looked up as written; a key no page has gets the nearest keys that do. It reads only the manual built into `sb`. The same rows explain a configuration error: a key the cell or a manifest doesn't know is named with its line and column and, when one is near, `did you mean KEY?`, and a value of the wrong type says what the key is and what it must be, each pointing at `sb config explain`.
 
 `sb model check --config FILE` checks every model the cell's configuration names, by route (`main`, `small`, `deep`, `vision`, `fallback`, `fallback-2` and on; `--route` for one), against its provider (SB-9107): where it runs, its region, whether its key can be read (`none needed`, `set`, or `missing:` and the variable or file), whether the model is there (Ollama says before a call: `no: ollama pull NAME`), a short answer, a JSON answer where the provider takes JSON, its context and whether it thinks (Ollama), its speed in tokens a second, its price, and whether it passed the gate for this release. It prints no key and no answer. It exits 1 when any model has a problem, each named.
 

@@ -12,7 +12,7 @@
 #   restore.sh --drill         restore the newest dump into a scratch database (a container
 #                              with no network, removed after), check every table of the
 #                              live database is there, and record the result in
-#                              build/selfhost/drill.json (sb-selfhost-drill.timer, monthly).
+#                              build/selfhost/drill.json (sb-selfhost-drill.timer, weekly).
 #                              The cell keeps running, and the live database is only read.
 #   restore.sh --from-kit KIT.sealed SHARE SHARE SHARE
 #                              a new machine: rebuild the box's keys from three shares of
@@ -102,10 +102,10 @@ t=$(sed -nE 's/.*"tenant": *"([^"]+)".*/\1/p' "$rec"); k=$(sed -nE 's/.*"keys": 
 [ -n "$(keys)" ] && [ "$k" = "$(keys)" ] || die "$DUMP was made under other keys (put the old build/selfhost back first; sb-selfhost(7), Restore)"
 
 if [ "$MODE" = drill ]; then
-  at=$(date -u +%Y-%m-%dT%H:%M:%SZ); ok=false; tables=0; missing=
+  at=$(date -u +%Y-%m-%dT%H:%M:%SZ); ok=false; tables=0; missing= rows=unchecked off=
   record() {
-    printf '{"at":"%s","dump":"%s","ok":%s,"tables":%s%s}\n' "$at" "$(basename "$DUMP")" "$ok" "$tables" \
-      "${missing:+,\"missing\":\"$missing\"}" >"$DIR/drill.json.tmp" && mv "$DIR/drill.json.tmp" "$DIR/drill.json"
+    printf '{"at":"%s","dump":"%s","ok":%s,"tables":%s,"rows":"%s"%s%s}\n' "$at" "$(basename "$DUMP")" "$ok" "$tables" "$rows" \
+      "${missing:+,\"missing\":\"$missing\"}" "${off:+,\"rows_off\":\"$off\"}" >"$DIR/drill.json.tmp" && mv "$DIR/drill.json.tmp" "$DIR/drill.json"
   }
   trap 'pg_scratch_stop; record' EXIT
   q="select table_schema||'.'||table_name from information_schema.tables where table_type='BASE TABLE' and table_schema not in ('pg_catalog','information_schema') order by 1"
@@ -117,8 +117,20 @@ if [ "$MODE" = drill ]; then
   tables=$(printf '%s\n' "$got" | grep -c . || true)
   [ -z "$missing" ] || die "the restored dump lacks tables the live database has: $missing"
   [ "$tables" -gt 0 ] || die "the restored dump has no tables"
+  # Each table's rows in the copy within 1% of what dbdump.sh counted at dump time (SB-9606);
+  # a dump from before the counts were kept is checked for its tables only.
+  if [ -f "$DUMP.rows" ]; then
+    ROWS_Q="select table_schema||'.'||table_name||'='||(xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_type='BASE TABLE' and table_schema not in ('pg_catalog','information_schema') order by 1"
+    pg_scratch psql -v ON_ERROR_STOP=1 -Atq -c "$ROWS_Q" >"$DIR/drill.rows.tmp" || die "the copy's rows couldn't be counted"
+    off=$(awk -F= 'NR==FNR { want[$1]=$2; next } { got[$1]=$2 }
+      END { for (t in want) { g = (t in got) ? got[t] : 0; d = want[t] - g; if (d < 0) d = -d
+        if (d > 1 && d * 100 > want[t]) { printf "%s%s(%s, copy %s)", sep, t, want[t], g; sep=" " } } }' "$DUMP.rows" "$DIR/drill.rows.tmp")
+    rm -f "$DIR/drill.rows.tmp"
+    rows=checked
+    [ -z "$off" ] || { rows=off; die "the copy's rows differ by more than 1% from the dump's count: $off"; }
+  fi
   ok=true
-  echo "restore: drill passed: $(basename "$DUMP") restores, $tables tables"
+  echo "restore: drill passed: $(basename "$DUMP") restores, $tables tables, rows $rows"
   exit 0
 fi
 

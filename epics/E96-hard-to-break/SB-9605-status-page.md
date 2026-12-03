@@ -21,22 +21,24 @@ When something's wrong, members have no way to see whether it's them or the syst
 
 ## Acceptance criteria
 
-- [ ] `/status` says whether asking, search and each chat app work, and each of the person's sources' freshness in plain words
-- [ ] Only sources in the person's spaces; no host, version or error text
+- [x] `/status` says whether asking, search and each chat app work, and each of the person's sources' freshness in plain words
+- [x] Only sources in the person's spaces; no host, version or error text
 - [ ] Linked from the error component and Help, with the current notice
 
 ## Subtasks
 
-- [ ] Update the man pages listed above first (manual first, P2)
-- [ ] The status endpoint
+- [x] Update the man pages listed above first (manual first, P2)
+- [x] The status endpoint
 - [ ] The page
-- [ ] Tests
+- [x] Tests
 - [ ] Write or extend the law tests
 - [ ] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
+
+2026-12-03: the server side built. `internal/core/status` turns the probe, the model's state, a tenant kill switch, the chat apps the cell has and the person's own sources' sync records into plain words; `GET /v1/status` for anyone signed in (TestTheStatusPage). The `/status` page, and its links from the error component and Help, wait for the restyle.
 
 ## Definition of done
 

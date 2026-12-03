@@ -23,6 +23,7 @@ import (
 	"example.com/second-brain/internal/adapters/secrets/localvault"
 	"example.com/second-brain/internal/core/attest"
 	"example.com/second-brain/internal/core/canary"
+	"example.com/second-brain/internal/core/preflight"
 	"example.com/second-brain/internal/core/release"
 	"example.com/second-brain/internal/core/runtime"
 	"example.com/second-brain/internal/obs"
@@ -106,7 +107,12 @@ func NewUpdater(cfg Config, alerter canary.Alerter, metrics *obs.Metrics) (*Upda
 			Hold: func(_ context.Context, target string) (string, error) {
 				h, _, err := ReadHold(cfg.State)
 				return h.Instead(target), err
-			}}}, nil
+			},
+			// SB-9601: the configuration was read above, so it reads under this updater's schema.
+			Preflight: func(_ context.Context, target string) (preflight.Result, error) {
+				return preflight.Run(PreflightFacts(cfg, nil, target, time.Now())), nil
+			},
+			Record: func(r preflight.Result) error { return WritePreflight(cfg.State, r) }}}, nil
 }
 
 // Run pulls, admits and deploys. A release that isn't admitted changes nothing and raises
@@ -118,7 +124,10 @@ func (j *UpdaterJob) Run(ctx context.Context) (runtime.Result, error) {
 	}
 	if j.Metrics != nil {
 		result := "ok"
-		if err != nil {
+		switch {
+		case errors.Is(err, runtime.ErrPreflight): // SB-9601
+			result = "preflight"
+		case err != nil:
 			result = "failed"
 		}
 		j.Metrics.Add("sb_updater_runs_total", "Updater runs by result (SB-1505).", map[string]string{"result": result}, float64(1))

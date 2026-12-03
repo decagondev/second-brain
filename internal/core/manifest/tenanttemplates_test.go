@@ -41,3 +41,12 @@ func TestCompanyTemplatesPassCheckAsWritten(t *testing.T) {
 		t.Fatal("huge")
 	}
 }
+
+// SB-9602: a mistyped field says what was meant.
+func TestUnknownFieldSaysWhatWasMeant(t *testing.T) {
+	src, _ := TenantTemplateFor("small")
+	_, ds := Check([]byte(strings.Replace(string(src.Body), "retention_days:", "retension_days:", 1)))
+	if len(ds) != 1 || !strings.Contains(ds[0].Msg, "did you mean retention_days?") || ds[0].Line == 0 {
+		t.Fatalf("%+v", ds)
+	}
+}

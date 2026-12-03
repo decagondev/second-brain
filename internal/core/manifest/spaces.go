@@ -4,7 +4,6 @@ import (
 	"bytes"
 	_ "embed"
 	"encoding/json"
-	"example.com/second-brain/internal/core/route"
 	"fmt"
 	"regexp"
 	"sort"
@@ -13,7 +12,19 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"example.com/second-brain/internal/core/explain"
+	"example.com/second-brain/internal/core/route"
 )
+
+// unknownSpaceField names the field a misspelt one meant (SB-9602), or lists them all.
+func (c *checker) unknownSpaceField(k *node, f string) {
+	if m := explain.DidYouMean(k.value, spaceFields); m != "" {
+		c.add(k, f, "unknown field in a space; did you mean %s? See sb-space(5) FIELDS or sb config explain %s", m, m)
+		return
+	}
+	c.add(k, f, "unknown field in a space; use %s", orList(spaceFields))
+}
 
 // Space is one department space after its template's defaults are filled in
 // (sb-space(5); SB-1001). Every field is set: nothing is left for the cell to guess.
@@ -545,7 +556,7 @@ func (c *checker) space(name string, n *node, p string) {
 				s.ReviewAfterDays = 0 // one form for the default, so Format reads back the same
 			}
 		default:
-			c.add(k, f, "unknown field in a space; use %s", orList(spaceFields))
+			c.unknownSpaceField(k, f)
 		}
 	}
 	c.startKinds(s, sn, p)

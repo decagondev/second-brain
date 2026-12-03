@@ -28,6 +28,7 @@ const (
 	ERATE       Code = "ERATE"
 	EUNSIGNED   Code = "EUNSIGNED"
 	ENOTREADY   Code = "ENOTREADY"
+	EPREFLIGHT  Code = "EPREFLIGHT"
 )
 
 var registry = map[Code]entry{
@@ -55,4 +56,5 @@ var registry = map[Code]entry{
 	ERATE:       {http: 429, exit: 8, meaning: "One person asked more than asks_per_minute in a minute", remedy: "Wait retry_after seconds, then ask again"},
 	EUNSIGNED:   {http: 0, exit: 1, meaning: "Image or bundle signature didn't verify", remedy: "Sev-1: the release is blocked from starting"},
 	ENOTREADY:   {http: 409, exit: 1, meaning: "The cell isn't ready for this step: going live on a no-go", remedy: "Fix each blocker sb tenant ready shows, then try again"},
+	EPREFLIGHT:  {http: 0, exit: 1, meaning: "The cell isn't fit for a release yet: a backup, the drill, disk, work in flight or a gate; nothing changed", remedy: "Fix each check sb selfhost preflight names; sb-updater --force REASON updates anyway and is audited"},
 }

@@ -13,6 +13,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 
 	"example.com/second-brain/internal/cell/wire"
@@ -35,6 +36,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("sb-updater", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	path := fs.String("config", "", "the cell's configuration file (sb-cell(5))")
+	force := fs.String("force", "", "update although the preflight failed, for this reason (audited; SB-9601)")
 	if err := fs.Parse(args); err != nil {
 		return 1
 	}
@@ -48,6 +50,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintln(stderr, "sb-updater:", err)
 		return 1
 	}
+	job.Updater.Force = strings.TrimSpace(*force)
 	res, err := job.Run(ctx)
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, "sb-updater:", err)

@@ -75,6 +75,7 @@ Every line should say `pass`. Run it after the install, after each upgrade you w
 
 The `sb-selfhost-update.timer` runs `tools/selfhost/update.sh` hourly. The updater admits the channel's release (signature, gate, the four checks of [sb-release(7)](../../manual/sb-release.7.md)) and records the digests; the host step starts exactly those and records what runs. A release the cell doesn't admit changes nothing, fails the unit and raises a Sev-1 `release_unsigned` ([LAW-06](LAW-06.md)).
 
+- Before an upgrade the updater runs the preflight (SB-9601): a dump under 24 hours, a drill within 16 days, 14 days of disk, no batches waiting, every model gated for the release. A refusal names each check and its fix; `sb selfhost preflight --config build/selfhost/cell.json` shows them. `update.sh --force REASON` goes ahead and is audited; use it only with a reason you would write in a change record.
 - Check after an upgrade: `systemctl status sb-selfhost-update.service` succeeded; `/v1/verifier/attestation` names the new release.
 - To hold upgrades, `systemctl stop sb-selfhost-update.timer`; `start` resumes them ([pausing release pulls](pause-pulls.md)).
 - Air-gapped: bring the factory's bundle (made with `SB_BUNDLE_RELEASES`) on removable media and run `sudo /opt/second-brain/tools/selfhost/update.sh --bundle FILE`. The installed `sb` checks the release's signature and every image against it **before** anything is loaded; a bundle that fails changes nothing. Never `docker load` a bundle's images by hand.
@@ -101,7 +102,7 @@ Check weekly: `install.sh --doctor` passes (the console's Box section shows the 
 
 ## Restore
 
-On the same machine (a bad change, a broken database): `sudo /opt/second-brain/tools/selfhost/restore.sh` restores the newest dump, or `--dump FILE`, and checks the audit chain afterwards. The monthly drill (`restore.sh --drill`, run by `sb-selfhost-drill.timer`) proves the newest dump restores; the doctor shows when it last passed.
+On the same machine (a bad change, a broken database): `sudo /opt/second-brain/tools/selfhost/restore.sh` restores the newest dump, or `--dump FILE`, and checks the audit chain afterwards. The weekly drill (`restore.sh --drill`, run by `sb-selfhost-drill.timer` on Sundays) proves the newest dump restores with every table and each table's rows within 1% of the count taken at dump time; the doctor shows when it last passed, warns after 9 days and fails after 16. A drill whose rows are off names the tables: take a fresh dump (`systemctl start sb-selfhost-dbdump.service`) and run the drill again; if it is off again, keep the last good dump and report it.
 
 To a new machine, after losing the old one:
 

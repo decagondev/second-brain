@@ -247,6 +247,9 @@ func (c *Cell) adminLines(ctx context.Context, m manifest.Tenant, from, to, now 
 		return nil, err
 	}
 	out = append(out, c.rolloutLines(from, to)...)           // SB-5106
+	out = append(out, c.preflightLine(from, to)...)          // SB-9601
+	out = append(out, c.probeLine()...)                      // SB-9604
+	out = append(out, c.drillLine(now)...)                   // SB-9606
 	if ls, err := c.operatingLine(ctx, m, now); err != nil { // SB-7104
 		return nil, err
 	} else {
@@ -378,6 +381,9 @@ func (c *Cell) learnAlerts(ctx context.Context, now time.Time) ([]notify.AgentAl
 	}
 	if err := writeAtomic(ran, []byte(now.UTC().Format(time.RFC3339)+"\n")); err != nil {
 		return nil, err
+	}
+	if err := c.auditPreflight(ctx); err != nil { // SB-9601
+		return nil, fmt.Errorf("preflight: %w", err)
 	}
 	out, err := c.runChecks(ctx, now)
 	if err != nil {

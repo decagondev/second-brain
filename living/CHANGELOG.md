@@ -11,6 +11,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Added
 
+- Hard to break: `sb selfhost preflight`, the updater's preflight with `EPREFLIGHT`, `sb-updater --force REASON` and `update.sh --force REASON`, health `preflight` (SB-9601); configuration errors with did-you-mean and `sb config explain KEY` (SB-9602); the `probe` job, health `probe`, the `probe_failed` alert (SB-9604); `GET /v1/status` (SB-9605); the restore drill weekly with each table's rows checked within 1% of the dump's count, warning at 9 days and failing at 16 (SB-9606). The error component and the `/status` page follow the restyle.
 - Set up in an afternoon: `GET /v1/admin/setup`, `sb tenant setup` (SB-9501); `sb tenant init --template small|services|regulated`, `sb tenant templates` (SB-9502); sb-cell(5) `sample`, `sb space add-sample|remove-sample`, `POST /v1/sample/ask` (SB-9503); `GET /v1/admin/connectors/guide`, `POST /v1/admin/connectors/KIND/check` (SB-9504); `/v1/admin/announcements` and notify kind `announce` (SB-9505); `GET /v1/admin/activation`, `GET /v1/spaces/NAME/activation` (SB-9506); `GET /v1/admin/ready`, `sb tenant ready|live`, `ENOTREADY` (SB-9507). The console screens follow the restyle.
 - Learn it in minutes: `GET|PUT /v1/me/onboarding` and `notify.Prefs.onboard` (SB-9401); `GET /v1/me/getting-started` (SB-9402); template `starters`, `GET /v1/me/starters`, `PUT /v1/spaces/NAME/starters/hidden` (SB-9403); the manual built into the release and `POST /v1/manual/ask`, the `help` space and LAW-50 (SB-9405, SB-9406); `GET /v1/whats-new` (SB-9407). The web views follow the restyle.
 - Choose and watch models: `model.routes` (SB-9301); `sb model compare` and `state/models/compare/` (SB-9302); `model.data`, each model's `where` and `data` on the inventory and the How's `places` (SB-9303); `gateway.Stats`, health `model.providers`, `model.providers.NAME.cap_usd`, `GET /v1/admin/costs/providers` (SB-9304); a refused key read again, `Retry-After` waited for, `sb model rotate` (SB-9305); `GET /v1/admin/models`, `POST /v1/admin/models/check`, `POST /v1/admin/models/proposals` and the console's Models section (SB-9306).
@@ -158,6 +159,7 @@ All notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ### Fixed
 
+- BUG-0043: the manifest's `pilot_group` is now enforced: while the pilot runs, only its members can sign in and use the cell (W95).
 - BUG-0042: a promise over a weekend is now nudged after three quarters of its working hours, not of its wall time (W93).
 - BUG-0041: the eval gate scored correct answers in another language 0, so no real model could pass it (W91).
 - BUG-0035: a procedure run's result now includes the steps done in the same pass, not only earlier ones (SB-7806).

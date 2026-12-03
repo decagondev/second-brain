@@ -58,6 +58,7 @@ commands:
   tenant  init FILE --template NAME | templates   start a manifest from a company template
   tenant  setup|ready|live (--cell URL | --tenant T)   the setup checklist, the go or no-go, going live
   space   init|templates|diff|scope-report ...   department spaces: start one, preview a reorg, check scopes
+  config  explain KEY                  a configuration or manifest key's manual text, type and default
   space   add-sample|remove-sample (--cell URL | --tenant T)   the sample space for the pilot
   index   prune [--dry-run] [--reason TEXT]   the index's leftovers: list them, or remove what no source lists
   retrieval compare --space NAME --with S    recall on a space's test questions without and with a setting
@@ -208,6 +209,8 @@ func (e *env) setupCommand(name string, args []string) (code int, ok bool) {
 		return e.tenantInit(args), true
 	case "tenant templates":
 		return e.tenantTemplates(args), true
+	case "config explain": // SB-9602
+		return e.configExplain(args), true
 	case "space add-sample":
 		return e.spaceSample(true, args), true
 	case "space remove-sample":
@@ -254,6 +257,8 @@ func (e *env) boxCommand(name string, args []string) (code int, ok bool) {
 		return e.selfhostCheckMicrosoft(args), true
 	case "selfhost check-connector": // SB-6507
 		return e.selfhostCheckConnector(args), true
+	case "selfhost preflight": // SB-9601
+		return e.selfhostPreflight(args), true
 	case "selfhost check-atlassian":
 		return e.selfhostCheckAtlassian(args), true
 	case "cell check-config":
@@ -299,7 +304,7 @@ func (e *env) boxCommand(name string, args []string) (code int, ok bool) {
 }
 
 func hasSub(cmd string) bool {
-	if cmd == "tenant" || cmd == "agents" || cmd == "space" || cmd == "index" || cmd == "selfhost" || cmd == "cell" || cmd == "secrets" || cmd == "backup" || cmd == "recovery" || cmd == "tree" || cmd == "inventory" || cmd == "evidence" || cmd == "rollout" || cmd == "retrieval" {
+	if cmd == "tenant" || cmd == "agents" || cmd == "space" || cmd == "index" || cmd == "selfhost" || cmd == "cell" || cmd == "secrets" || cmd == "backup" || cmd == "recovery" || cmd == "tree" || cmd == "inventory" || cmd == "evidence" || cmd == "rollout" || cmd == "retrieval" || cmd == "config" {
 		return true
 	}
 	for k := range planned {

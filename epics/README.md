@@ -99,7 +99,7 @@ summary: Epics, waves, slices and tickets.
 | W92 Choose and Watch Models | 6 | 0 | 0 | Planned 2026-12-02 with the user (E93), built: A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W93 Learn It in Minutes | 1 | 0 | 6 | Planned 2026-12-03 with the user (E94), server side built (web views after the restyle): A first-run guide, Getting started, by role, What can I ask?, Empty states that teach, Help beside every screen, Ask Second Brain about itself, What's new ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | W94 Set Up in an Afternoon | 3 | 0 | 4 | Planned 2026-12-03 with the user (E95), server and CLI built (console screens after the restyle): The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided, Invite people and announce it, See who got going, Ready to go live ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
-| W95 Hard to Break | 0 | 0 | 6 | Planned 2026-12-03 with the user (E96): Check before you upgrade, Configuration that explains itself, Errors people can act on, A question asked every hour, A status page for members, Backups proven every week ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W95 Hard to Break | 3 | 0 | 3 | Planned 2026-12-03 with the user (E96), server, CLI and the box built (the web parts after the restyle; the drill's audit chain and a managed cell's drill left): Check before you upgrade, Configuration that explains itself, Errors people can act on, A question asked every hour, A status page for members, Backups proven every week ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1605,9 +1605,9 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-9601](E96-hard-to-break/SB-9601-upgrade-preflight.md) | S95.1 | E96 | Check before you upgrade | Open |
-| [SB-9602](E96-hard-to-break/SB-9602-config-explains.md) | S95.1 | E96 | Configuration that explains itself | Open |
+| [SB-9601](E96-hard-to-break/SB-9601-upgrade-preflight.md) | S95.1 | E96 | Check before you upgrade | Done |
+| [SB-9602](E96-hard-to-break/SB-9602-config-explains.md) | S95.1 | E96 | Configuration that explains itself | Done |
 | [SB-9603](E96-hard-to-break/SB-9603-actionable-errors.md) | S95.1 | E96 | Errors people can act on | Open |
-| [SB-9604](E96-hard-to-break/SB-9604-hourly-probe.md) | S95.2 | E96 | A question asked every hour | Open |
+| [SB-9604](E96-hard-to-break/SB-9604-hourly-probe.md) | S95.2 | E96 | A question asked every hour | Done |
 | [SB-9605](E96-hard-to-break/SB-9605-status-page.md) | S95.2 | E96 | A status page for members | Open |
 | [SB-9606](E96-hard-to-break/SB-9606-weekly-drill.md) | S95.2 | E96 | Backups proven every week | Open |

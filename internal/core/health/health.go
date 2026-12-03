@@ -130,6 +130,44 @@ type Report struct {
 	// Recall is each space's recall on its kept test questions, this week and the week
 	// before (SB-6306): counts and shares only, never a question.
 	Recall []Recall `json:"recall,omitempty"`
+	// Preflight is the last check before an upgrade (SB-9601): the release, the checks that
+	// failed by name, and the reason when an operator forced it.
+	Preflight *Preflight `json:"preflight,omitempty"`
+	// Probe is the hourly question to the help space (SB-9604): when it last ran, whether
+	// it answered with a cite, and how many runs in a row failed.
+	Probe *Probe `json:"probe,omitempty"`
+}
+
+// Preflight is the last preflight. Warning when it failed, forced or not.
+type Preflight struct {
+	To      string    `json:"to"`
+	At      time.Time `json:"at"`
+	OK      bool      `json:"ok"`
+	Failed  []string  `json:"failed,omitempty"`
+	Forced  string    `json:"forced,omitempty"`
+	Warning bool      `json:"warning"`
+}
+
+// ProbeFailAfter is how many failed runs in a row warn and alert (SB-9604): one can be a
+// model's bad minute; two in a row is something to look at.
+const ProbeFailAfter = 2
+
+// ProbeMaxAge is how old the last run may be before it is unknown: the probe runs hourly.
+const ProbeMaxAge = 3 * time.Hour
+
+// Probe is the hourly probe's last run.
+type Probe struct {
+	At       time.Time `json:"at"`
+	OK       bool      `json:"ok"`
+	Failures int       `json:"failures"`
+	// Why is the last failure's reason: a fixed phrase, never an answer's text.
+	Why string `json:"why,omitempty"`
+	// Cites and Millis are the last run's parts: how many cites its answer had, and how
+	// long the whole ask took.
+	Cites   int   `json:"cites"`
+	Millis  int64 `json:"ms"`
+	Warning bool  `json:"warning"`
+	Unknown bool  `json:"unknown,omitempty"`
 }
 
 // Recall is one space's recall: the share of its kept test questions whose document ranked

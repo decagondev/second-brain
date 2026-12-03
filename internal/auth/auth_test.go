@@ -145,3 +145,42 @@ func status(c *http.Client, url string) int {
 	defer func() { _ = resp.Body.Close() }()
 	return resp.StatusCode
 }
+
+// BUG-0043: while the manifest names a pilot_group, only its members sign in, and a session
+// from before the pilot group was set stops working for anyone outside it.
+func TestOnlyThePilotGroupSignsIn(t *testing.T) {
+	clock := time.Now()
+	acme := newCell(t, "acme-logistics", &clock)
+	groups := map[string][]string{"usr_1": {"everyone"}}
+	acme.cell.GroupsOf = func(_ context.Context, _, user string) ([]string, error) { return groups[user], nil }
+	pilot := "sb-pilot"
+	acme.cell.PilotGroup = func() string { return pilot }
+	br := browser(t, acme.server, acme.idp.Server)
+	if code := status(br, acme.server.URL+"/login"); code != 401 {
+		t.Fatalf("someone outside the pilot group signed in: %d", code)
+	}
+	groups["usr_1"] = []string{"everyone", "sb-pilot"}
+	if code := status(br, acme.server.URL+"/login"); code != 200 {
+		t.Fatalf("a pilot member: %d", code)
+	}
+	groups["usr_1"] = []string{"everyone"}
+	h := acme.cell.Middleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("in")) }))
+	req := httptest.NewRequest("GET", "/", nil)
+	for _, ck := range br.Jar.Cookies(mustURL(acme.server.URL)) {
+		req.AddCookie(ck)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != 403 || !strings.Contains(rec.Body.String(), "EPERM") {
+		t.Fatalf("a session outside the pilot group: %d %s", rec.Code, rec.Body.String())
+	}
+	pilot = ""
+	if !acme.cell.inPilot(context.Background(), "usr_1", nil) {
+		t.Fatal("with no pilot group everyone signs in")
+	}
+	acme.cell.PilotGroup = func() string { return "sb-pilot" }
+	acme.cell.GroupsOf = func(context.Context, string, string) ([]string, error) { return nil, context.Canceled }
+	if acme.cell.inPilot(context.Background(), "usr_1", nil) {
+		t.Fatal("a directory error let someone in")
+	}
+}

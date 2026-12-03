@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -49,6 +50,9 @@ type Cell struct {
 	// Audit records each use of a read-only API token (SB-2306); nil refuses every token,
 	// so no use goes unaudited.
 	Audit session.Auditor
+	// PilotGroup is the manifest's pilot_group now, without "group:" (sb-tenant(5)); while
+	// it names one, only its members sign in or use a session (BUG-0043). Nil or "" is none.
+	PilotGroup func() string
 
 	mu      sync.Mutex
 	pending map[string]started
@@ -120,6 +124,9 @@ func (c *Cell) callback(r *http.Request) (ports.Session, error) {
 	if active, known, err := c.Directory.Active(ctx, c.Tenant, id.Subject); err != nil || !known || !active {
 		return ports.Session{}, ErrAuth
 	}
+	if !c.inPilot(ctx, id.Subject, nil) {
+		return ports.Session{}, ErrAuth
+	}
 	sid, err := oidc.Random(32)
 	if err != nil {
 		return ports.Session{}, ErrAuth
@@ -161,6 +168,25 @@ func (c *Cell) Authenticate(r *http.Request) (ports.Session, error) {
 	return s, nil
 }
 
+// inPilot says user may sign in under the pilot group: there is none, or they're in it.
+// groups, when known, are theirs; otherwise the directory is asked, and an error is no.
+func (c *Cell) inPilot(ctx context.Context, user string, groups []string) bool {
+	if c.PilotGroup == nil {
+		return true
+	}
+	pg := c.PilotGroup()
+	if pg == "" {
+		return true
+	}
+	if groups == nil {
+		var err error
+		if groups, err = c.GroupsOf(ctx, c.Tenant, user); err != nil {
+			return false
+		}
+	}
+	return slices.Contains(groups, pg)
+}
+
 // Middleware authenticates every request and puts its tenancy.Scope in the context.
 // Handlers get data only through that scope (sb-tenancy(7), Scope in code).
 func (c *Cell) Middleware(next http.Handler) http.Handler {
@@ -176,6 +202,10 @@ func (c *Cell) Middleware(next http.Handler) http.Handler {
 		groups, err := c.GroupsOf(r.Context(), s.Tenant, s.User)
 		if err != nil {
 			refuse(w, errs.New(errs.EUNAVAIL, "directory unavailable"))
+			return
+		}
+		if !c.inPilot(r.Context(), s.User, groups) {
+			refuse(w, errs.New(errs.EPERM, "only the pilot group can use Second Brain until the pilot ends"))
 			return
 		}
 		asked := r.URL.Query()["space"]

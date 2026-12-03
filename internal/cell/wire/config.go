@@ -475,7 +475,7 @@ func Parse(b []byte) (Config, error) {
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.DisallowUnknownFields()
 	if err := d.Decode(&c); err != nil {
-		return Config{}, fmt.Errorf("%w: %w", ErrConfig, err)
+		return Config{}, explainDecode(b, d.InputOffset(), err) // SB-9602
 	}
 	if d.More() {
 		return Config{}, fmt.Errorf("%w: more than one JSON value", ErrConfig)

@@ -191,3 +191,16 @@ func TestGlossary(t *testing.T) {
 		}
 	}
 }
+
+// SB-9602: a misspelt space field names the field it meant and where it is explained.
+func TestAMisspeltSpaceFieldSaysWhatWasMeant(t *testing.T) {
+	src, _ := TenantTemplateFor("small")
+	body := strings.Replace(string(src.Body), "    members:", "    membrs:", 1)
+	_, ds := Check([]byte(body))
+	for _, d := range ds {
+		if strings.Contains(d.Msg, "did you mean members? See sb-space(5) FIELDS or sb config explain members") && d.Line > 0 {
+			return
+		}
+	}
+	t.Fatalf("%+v", ds)
+}

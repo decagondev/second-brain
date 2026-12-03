@@ -28,9 +28,9 @@ func TestParseGood(t *testing.T) {
 
 func TestParseRefuses(t *testing.T) {
 	for name, tc := range map[string]struct{ body, want string }{
-		"unknown field":   {strings.Replace(good, `"tenant"`, `"tenantt": "x", "tenant"`, 1), "unknown field"},
+		"unknown field":   {strings.Replace(good, `"tenant"`, `"tenantt": "x", "tenant"`, 1), `unknown key "tenantt"; did you mean "tenant"`},
 		"missing":         {strings.Replace(good, `"vault": "/v",`, "", 1), "missing vault"},
-		"wrong type":      {strings.Replace(good, `"client_id": "sb-acme-logistics"`, `"client_id": 7`, 1), "cannot unmarshal"},
+		"wrong type":      {strings.Replace(good, `"client_id": "sb-acme-logistics"`, `"client_id": 7`, 1), "oidc.client_id is number here, but must be string"},
 		"two values":      {good + ` {}`, "more than one"},
 		"bad listen":      {strings.Replace(good, `127.0.0.1:8080`, `8080`, 1), "host:port"},
 		"bad url":         {strings.Replace(good, `https://acme-logistics.sb.localhost`, `ftp://x`, 1), "http(s) URL"},
@@ -284,7 +284,7 @@ func TestParseTierProviders(t *testing.T) {
 	}
 	for name, tc := range map[string]struct{ model, want string }{
 		"tier unpriced":   {`{"provider": "extractive", "small": {"provider": "xai", "id": "g"}}`, "model.small needs a price"},
-		"fallback field":  {`{"provider": "extractive", "fallback": {"provider": "xai", "idd": "g"}}`, "unknown field"},
+		"fallback field":  {`{"provider": "extractive", "fallback": {"provider": "xai", "idd": "g"}}`, `unknown key "idd"`},
 		"tier off region": {`{"provider": "ollama", "id": "llama3.1:8b", "region": "eu", "deep": {"provider": "xai", "id": "g", "region": "us", "price": {"in_per_m": 1, "out_per_m": 1}}}`, "outside model.region"},
 	} {
 		b := strings.Replace(good, `"model": {"provider": "extractive"}`, `"model": `+tc.model, 1)

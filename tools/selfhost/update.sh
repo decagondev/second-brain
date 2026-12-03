@@ -18,6 +18,8 @@
 #                              any of them is loaded, then the upgrade runs as above
 #   update.sh --rollback       start the previous admitted release's digests and hold (SB-1805)
 #   update.sh --resume         lift the hold; the next run upgrades again
+#   update.sh --force REASON   upgrade although the preflight failed (SB-9601); the reason
+#                              is kept and the cell audits it
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DOCKER=${DOCKER:-docker}
@@ -35,13 +37,14 @@ checkconfig() {
   bash tools/selfhost/sb.sh cell check-config "$DIR/cell.json" --vault "$DIR/vault/api" --vault "$DIR/vault/jobs" >/dev/null ||
     die "the configuration or its secrets are wrong (above)"
 }
-MODE=update BUNDLE=
+MODE=update BUNDLE= FORCE=
 case "${1:-}" in
 "") ;;
+--force) FORCE=${2:-}; [ -n "$FORCE" ] || die "--force needs a reason" ;;
 --bundle) MODE=bundle BUNDLE=${2:-}; [ -f "$BUNDLE" ] || die "--bundle needs the bundle file" ;;
 --rollback) MODE=rollback ;;
 --resume) rm -f "$DIR/held"; echo "selfhost-update: upgrades resume at the next run"; exit 0 ;;
-*) die "usage: update.sh [--bundle FILE|--rollback|--resume]" ;;
+*) die "usage: update.sh [--bundle FILE|--rollback|--resume|--force REASON]" ;;
 esac
 
 [ -f "$DIR/cell.json" ] && [ -f "$ENV" ] || die "no self-hosted cell here (make selfhost first)"
@@ -111,8 +114,13 @@ if [ "$MODE" = rollback ]; then
   echo "selfhost-update: rolled back to ${REL[api]} and held; update.sh --resume lifts the hold"
   exit 0
 fi
-if ! out=$(compose --profile update run --rm updater 2>&1); then
+# The updater checks the cell is fit for the release first (SB-9601): a refusal names each
+# check and its fix, and --force REASON goes ahead, recorded for the audit log.
+args=()
+[ -z "$FORCE" ] || args=(--config /etc/sb/cell.json --force "$FORCE")
+if ! out=$(compose --profile update run --rm updater "${args[@]}" 2>&1); then
   printf '%s\n' "$out" >&2
+  case "$out" in *EPREFLIGHT*) die "the cell isn't ready for the release (above); fix each check, or update.sh --force REASON" ;; esac
   die "the updater didn't admit the release"
 fi
 printf '%s\n' "$out"

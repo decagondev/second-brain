@@ -506,7 +506,8 @@ func Build(ctx context.Context, cfg Config, opt Options) (*Cell, error) {
 	}
 	c.Auth = auth.WithIssuer(&auth.Cell{Tenant: tenant, Provider: provider, Sessions: c.Sessions, Directory: c.Directory, Secret: secret("oidc"),
 		Redirect: strings.TrimRight(cfg.BaseURL, "/") + "/callback", Now: time.Now,
-		GroupsOf: c.Directory.GroupsOf, Spaces: c.Spaces, Attributes: auth.DirectoryAttributes(c.Directory), Audit: c.Audit})
+		GroupsOf: c.Directory.GroupsOf, Spaces: c.Spaces, Attributes: auth.DirectoryAttributes(c.Directory), Audit: c.Audit,
+		PilotGroup: func() string { return groupName(c.Manifest().PilotGroup) }}) // BUG-0043
 
 	if c.mcpTools, err = c.declareMCPTools(); err != nil { // SB-7607: proved by their recordings
 		return nil, err
@@ -861,6 +862,7 @@ func (c *Cell) assemble(m manifest.Tenant, digest string) (*Parts, error) {
 	api.Notifications{Prefs: c.Traces, Release: c.Release, NewID: newID, Test: c.testSelf}.Register(mux)
 	c.onboarding(m, agent, stewards, c.Traces).Register(mux) // SB-9401 to SB-9407
 	c.goLive(m, agent, stewards).Register(mux)               // SB-9501 to SB-9507
+	c.statusRoutes(mux)                                      // SB-9605
 	api.Operations{Admin: admin, Feedback: c.Traces, Traces: c.Traces, Health: c.Health}.Register(mux)
 	api.Spaces{Store: c.Spaces}.Register(mux)
 	api.Stewards{Tenant: tenant, Policy: c.Policy, Manifests: man, Audit: c.Audit, Proposals: c.Proposals, NewID: newID, Now: time.Now,

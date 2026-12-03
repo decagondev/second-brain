@@ -273,7 +273,9 @@ func (c *Cell) Health(ctx context.Context, now time.Time) (health.Report, error)
 		r.AnswerParts = parts
 	}
 	r.Unstewarded = c.Unstewarded(ctx)
-	r.Recall = c.recallHealth() // SB-6306
+	r.Recall = c.recallHealth()       // SB-6306
+	r.Preflight = c.preflightHealth() // SB-9601
+	r.Probe = c.probeHealth(now)      // SB-9604
 	return r, nil
 }
 

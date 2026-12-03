@@ -635,3 +635,18 @@ Every defect gets an entry, including design defects found in review. Each entry
 **Fix:** `nudgeAt` counts the promise's working hours and nudges after three quarters of them, rounded up; a promise under an hour still nudges at three quarters of its wall time.
 
 **Caught by now:** `TestNudgeCountsWorkingHoursOverAWeekend`, which starts on a fixed Thursday.
+
+
+## BUG-0043 The cell let anyone sign in during the pilot
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-12-03, building the setup checklist (SB-9501) | High | SB-105 | Fixed |
+
+**Symptom:** With `pilot_group` in the manifest, sb-tenant(5) says only that group may sign in, and Gate 0 expects anyone else refused, but every active SCIM user could sign in and ask.
+
+**Root cause:** `pilot_group` was checked, planned and applied as a manifest field, but nothing in the cell read it: the sign-in checked only that SCIM knew the user and they were active.
+
+**Fix:** `auth.Cell.PilotGroup` is the running manifest's pilot group; while it names one, the callback refuses anyone outside it and every request from a session outside it is `EPERM`, so removing someone from the group, or setting the group later, ends their use at once.
+
+**Caught by now:** `TestOnlyThePilotGroupSignsIn` (internal/auth).

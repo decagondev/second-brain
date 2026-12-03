@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"example.com/second-brain/internal/core/attest"
+	"example.com/second-brain/internal/core/preflight"
 	"example.com/second-brain/internal/core/release"
 )
 
@@ -57,6 +58,8 @@ type Deployer interface {
 var (
 	ErrUnsigned = errors.New("runtime: EUNSIGNED the release wasn't admitted; nothing changed")
 	ErrImage    = errors.New("runtime: EUNSIGNED the bundle has no image for a service")
+	// ErrPreflight is a release the cell isn't fit for yet; nothing changed (SB-9601).
+	ErrPreflight = errors.New("runtime: EPREFLIGHT the cell isn't ready for this release; nothing changed")
 )
 
 var digestRe = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -75,6 +78,15 @@ type Updater struct {
 	// tenant's eval cases hold it (sb-evals(7); SB-2204), or ""; nil holds nothing. An
 	// error deploys nothing.
 	Hold func(ctx context.Context, target string) (back string, err error)
+	// Preflight checks the cell is fit for target before any service moves to it
+	// (sb-selfhost(7), Before an upgrade; SB-9601); nil checks nothing. It runs only when a
+	// service would change, so a cell already on the release isn't refused every hour.
+	Preflight func(ctx context.Context, target string) (preflight.Result, error)
+	// Force is the operator's reason to update although the preflight failed
+	// (sb-updater --force); it is kept in the record, which the cell audits.
+	Force string
+	// Record keeps each preflight's result, forced or not; nil keeps nothing.
+	Record func(preflight.Result) error
 }
 
 func (u Updater) services() []Service {
@@ -96,6 +108,8 @@ type Result struct {
 	// Held is the release the channel named, when the tenant's eval cases hold it and
 	// Release is the one they last passed on (SB-2204).
 	Held string `json:"held,omitempty"`
+	// Preflight is the check made before moving to Release, when a service would move.
+	Preflight *preflight.Result `json:"preflight,omitempty"`
 }
 
 // Run admits the target release and deploys every service at its digest. It changes
@@ -128,6 +142,21 @@ func (u Updater) Run(ctx context.Context) (Result, error) {
 		images[s.Name] = u.Image(s, d)
 	}
 	res := Result{Release: id, Held: held}
+	if u.Preflight != nil {
+		moving := false
+		for _, s := range u.services() {
+			cur, rel, err := u.Deploy.Running(ctx, s)
+			if err != nil {
+				return res, err
+			}
+			moving = moving || cur != images[s.Name] || rel != id
+		}
+		if moving {
+			if err := u.preflight(ctx, &res); err != nil {
+				return res, err
+			}
+		}
+	}
 	for _, s := range u.services() {
 		cur, rel, err := u.Deploy.Running(ctx, s)
 		if err != nil {
@@ -145,6 +174,32 @@ func (u Updater) Run(ctx context.Context) (Result, error) {
 		res.Deployed = append(res.Deployed, s.Name)
 	}
 	return res, nil
+}
+
+// preflight runs the check for res.Release and keeps it; a failure refuses with each reason
+// and fix unless the operator forced it, and a forced update is recorded with the reason.
+func (u Updater) preflight(ctx context.Context, res *Result) error {
+	pr, err := u.Preflight(ctx, res.Release)
+	if err != nil {
+		return fmt.Errorf("%w: the preflight can't run: %v", ErrPreflight, err)
+	}
+	if !pr.OK && u.Force != "" {
+		pr.Forced = u.Force
+	}
+	res.Preflight = &pr
+	if u.Record != nil {
+		if err := u.Record(pr); err != nil {
+			return fmt.Errorf("%w: the preflight can't be recorded: %v", ErrPreflight, err)
+		}
+	}
+	if pr.OK || pr.Forced != "" {
+		return nil
+	}
+	var why []string
+	for _, c := range pr.Failed() {
+		why = append(why, c.Name+": "+c.Detail+"; fix: "+c.Fix)
+	}
+	return fmt.Errorf("%w: %s", ErrPreflight, strings.Join(why, " | "))
 }
 
 // Attestor reports what the cell's services actually run, read from the runtime at the moment

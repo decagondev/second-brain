@@ -46,8 +46,8 @@ const (
 	BackupWarn  = 26 * time.Hour
 	BackupFail  = 50 * time.Hour
 	FactsMaxAge = 2 * time.Hour
-	DrillWarn   = 35 * 24 * time.Hour
-	DrillFail   = 62 * 24 * time.Hour
+	DrillWarn   = 9 * 24 * time.Hour  // a weekly drill, two days late (SB-9606)
+	DrillFail   = 16 * 24 * time.Hour // two weekly drills missed
 )
 
 // Service is one compose service as `ps` reports it.

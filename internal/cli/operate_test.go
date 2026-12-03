@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -8,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"example.com/second-brain/internal/adapters/smtpmail"
 )
@@ -197,5 +199,43 @@ func TestCellCheckConfig(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(jsec, "oidc"), []byte("SECRETVALUE-oidc"), 0o644)
 	if code, _, errOut := run("cell", "check-config", cfg, "--vault", vault, "--vault", jobs); code == 0 || !strings.Contains(errOut, "the secret oidc is readable by others") {
 		t.Fatalf("an exposed copy in the second vault: %d %q", code, errOut)
+	}
+}
+
+// SB-9601: sb selfhost preflight passes a fit box, and fails an old backup and a missing
+// drill with each fix and EPREFLIGHT; a configuration with a typo fails its config check.
+func TestSelfhostPreflight(t *testing.T) {
+	dir := t.TempDir()
+	state := filepath.Join(dir, "state")
+	cfg := filepath.Join(dir, "cell.json")
+	write := func(s string) {
+		s = strings.Replace(s, `"state": "/var/lib/sb/state"`, `"state": "`+filepath.ToSlash(state)+`"`, 1)
+		if err := os.WriteFile(cfg, []byte(s), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	facts := func(dump, drill time.Time) {
+		_ = os.MkdirAll(filepath.Join(state, "host"), 0o700)
+		f := fmt.Sprintf(`{"at":%q,"last_dump":%q,"last_drill":%q,"drill_ok":true}`, time.Now().UTC().Format(time.RFC3339), dump.UTC().Format(time.RFC3339), drill.UTC().Format(time.RFC3339))
+		if err := os.WriteFile(filepath.Join(state, "host", "facts.json"), []byte(f), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(goodConfig)
+	facts(time.Now().Add(-time.Hour), time.Now().Add(-48*time.Hour))
+	if code, out, errOut := run("selfhost", "preflight", "--config", cfg, "--to", "rel_next"); code != 0 || !strings.Contains(out, "preflight for rel_next") {
+		t.Fatalf("fit: %d %q %q", code, out, errOut)
+	}
+	facts(time.Now().Add(-30*time.Hour), time.Now().Add(-20*24*time.Hour))
+	code, out, errOut := run("selfhost", "preflight", "--config", cfg)
+	if code != 1 || !strings.Contains(errOut, "EPREFLIGHT") || !strings.Contains(out, "fix: systemctl start sb-selfhost-dbdump.service") || !strings.Contains(out, "fix: tools/selfhost/restore.sh --drill") {
+		t.Fatalf("old: %d %q %q", code, out, errOut)
+	}
+	write(strings.Replace(goodConfig, `"base_url"`, `"base_ulr"`, 1))
+	if code, out, _ := run("--json", "selfhost", "preflight", "--config", cfg); code != 1 || !strings.Contains(out, `"name":"config"`) || !strings.Contains(out, "base_ulr") {
+		t.Fatalf("typo: %d %q", code, out)
+	}
+	if code, _, _ := run("selfhost", "preflight"); code != 2 {
+		t.Fatal("no --config isn't a usage error")
 	}
 }

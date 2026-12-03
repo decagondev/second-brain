@@ -48,6 +48,7 @@ There is one list of errors. `internal/errs/codes.go` is generated from the tabl
 | `ERATE` | 429 | 8 | One person asked more than `asks_per_minute` in a minute | Wait `retry_after` seconds, then ask again |
 | `EUNSIGNED` | — | 1 | Image or bundle signature didn't verify | Sev-1: the release is blocked from starting |
 | `ENOTREADY` | 409 | 1 | The cell isn't ready for this step: going live on a no-go | Fix each blocker `sb tenant ready` shows, then try again |
+| `EPREFLIGHT` | — | 1 | The cell isn't fit for a release yet: a backup, the drill, disk, work in flight or a gate; nothing changed | Fix each check `sb selfhost preflight` names; `sb-updater --force REASON` updates anyway and is audited |
 
 ## NOTES
 

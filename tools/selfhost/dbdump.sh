@@ -25,10 +25,15 @@ mkdir -p "$local_dir"
 [ -n "$s3" ] || mkdir -p "$off"
 chmod 700 "$local_dir"
 name=sb-$(date -u +%Y-%m-%dT%H%M%SZ).dump
+# Each table's rows, counted just before the dump (SB-9606), so the drill can check the
+# copy holds what the database held: table names and counts only, never a row.
+ROWS_Q="select table_schema||'.'||table_name||'='||(xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_type='BASE TABLE' and table_schema not in ('pg_catalog','information_schema') order by 1"
+pg psql -v ON_ERROR_STOP=1 -Atq -c "$ROWS_Q" >"$local_dir/$name.rows.tmp" || { echo "dbdump: the tables' rows couldn't be counted" >&2; rm -f "$local_dir/$name.rows.tmp"; exit 1; }
 pg pg_dump -Fc >"$local_dir/$name.tmp"
 [ -s "$local_dir/$name.tmp" ] || { echo "dbdump: pg_dump wrote nothing" >&2; rm -f "$local_dir/$name.tmp"; exit 1; }
 mv "$local_dir/$name.tmp" "$local_dir/$name"
-chmod 600 "$local_dir/$name"
+mv "$local_dir/$name.rows.tmp" "$local_dir/$name.rows"
+chmod 600 "$local_dir/$name" "$local_dir/$name.rows"
 # Whose dump it is (SB-1803): the tenant and a fingerprint of the cell's audit key, so a
 # restore refuses another cell's dump before it stops anything.
 tenant=$(sed -nE 's/^SB_TENANT=//p' "$ENV" | tr -d '\r')
@@ -40,7 +45,7 @@ if [ -n "$s3" ]; then
   sealed=$(mktemp "$local_dir/.$name.sealed.XXXXXX"); trap 'rm -f "$sealed"' EXIT
   bash tools/selfhost/sb.sh -q backup seal --to "$DIR/recovery.pub" --out "$sealed" "$local_dir/$name"
   off_put "$sealed" "db/$name.sealed" && off_put "$local_dir/$name.json" "db/$name.json" || { echo "dbdump: the bucket refused the copy (above)" >&2; exit 1; }
-  ls -1t "$local_dir"/sb-*.dump 2>/dev/null | tail -n +15 | while read -r old; do rm -f "$old" "$old.json"; done
+  ls -1t "$local_dir"/sb-*.dump 2>/dev/null | tail -n +15 | while read -r old; do rm -f "$old" "$old.json" "$old.rows"; done
   echo "dbdump: $name on this machine and sealed in $s3/db"
   exit 0
 fi
@@ -55,6 +60,6 @@ else
   how="off it (not sealed: SB_SEAL=off)"
 fi
 for d in "$local_dir" "$off"; do
-  ls -1t "$d"/sb-*.dump "$d"/sb-*.dump.sealed 2>/dev/null | tail -n +15 | while read -r old; do rm -f "$old" "${old%.sealed}.json"; done
+  ls -1t "$d"/sb-*.dump "$d"/sb-*.dump.sealed 2>/dev/null | tail -n +15 | while read -r old; do rm -f "$old" "${old%.sealed}.json" "${old%.sealed}.rows"; done
 done
 echo "dbdump: $name on this machine and $how"

@@ -164,6 +164,16 @@ These follow sb-onboarding(7), Set up in an afternoon, and are for operators.
 
 **`GET /v1/admin/activation`** is who got going, per space of five or more members over the last 30 days: `{ "days", "min_members", "spaces": [{ "space", "members", "signed_in", "asked", "opened_cite", "saved", "came_back", "finished_guide", "new_found_nothing" }] }`; smaller spaces are one `other` row when it reaches five people, and left out otherwise. A space's stewards read their own row at **`GET /v1/spaces/NAME/activation`** (`{ "too_small": true }` under five members). No response holds a person's id (sb-observability(7), Activation).
 
+### Staying up (SB-9601, SB-9604, SB-9606)
+
+These follow sb-selfhost(7), Before an upgrade, and are for operators.
+
+**Health** (`GET /v1/admin/health`) carries **`preflight`**, the last check before an upgrade (SB-9601): `{ "to", "at", "ok", "failed": ["backup", "drill", "disk", "in flight", "gates", "config"], "forced"?, "warning" }`, the checks that failed by name and, when an operator updated anyway with `--force REASON`, the reason; `warning` is true when it failed, forced or not. It is absent until a preflight has run. A forced update is written to the audit log once, from the jobs service's next hourly pass (kind `release`, state `forced`, actor `sys_updater`), and a failed or forced preflight in the week is a line under **Upgrades** in the admin's week.
+
+It carries **`probe`**, the hourly probe (SB-9604): `{ "at", "ok", "failures", "why"?, "cites", "ms", "warning", "unknown"? }`. The `probe` job asks the help space a fixed question (`How do I ask Second Brain a question?`) end to end, through retrieval, the model and the cite check, as the service identity `sys_probe`, over the release's own manual only (LAW-50 proposed): it never reads a company space. It keeps no trace, no question and no answer, and no report, usage count, budget line, personal limit or agent's value counts it; the model's tokens are spent, so they are in the provider's bill. `why` is a fixed phrase (`the ask failed`, `no model answered`, `the answer cited nothing`), never an error's text. `failures` counts the failed runs in a row; at two, `warning` is true, one Sev-2 `probe_failed` alert goes out (sb-observability(7)) and the admin's week says so under **Health**; the next good run clears it. A last run older than three hours is `unknown`. `/metrics` has a `preflight` and a `probe` check.
+
+The box's restore drill runs weekly (SB-9606) and checks each table's rows against the count taken at dump time; the box section's `restore drill` line warns after 9 days and fails after 16 (sb-selfhost(7), Restore and the drill).
+
 ### Evidence (SB-7103)
 
 **`GET /v1/admin/evidence?framework=NAME&from=YYYY-MM-DD&to=YYYY-MM-DD`**, for operators, is the signed evidence pack of the controls that name a framework (sb-departments(7), Prove it runs): each control's status and evidence for each period of the span, ids, dates, the people the records name and counts only, signed with the audit anchor key. `sb evidence export` (sb(1)) reads it through `GET /v1/cell/evidence`, checks the signature, and the key against `--key` when given, and writes `evidence.json`; `sb evidence verify FILE` checks one with no cell.

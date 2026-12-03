@@ -41,6 +41,12 @@ func (r Report) Checks() []Check {
 	for _, x := range r.Recall { // SB-6306
 		out = append(out, Check{Name: "recall:" + x.Space, Warning: x.Warning, Unknown: x.Unknown})
 	}
+	if r.Preflight != nil { // SB-9601
+		out = append(out, Check{Name: "preflight", Warning: r.Preflight.Warning})
+	}
+	if r.Probe != nil { // SB-9604
+		out = append(out, Check{Name: "probe", Warning: r.Probe.Warning, Unknown: r.Probe.Unknown})
+	}
 	if r.Unstewarded != nil {
 		out = append(out, Check{Name: "stewards", Warning: len(r.Unstewarded.Spaces) > 0, Unknown: len(r.Unstewarded.Unknown) > 0})
 	}

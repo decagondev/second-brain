@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-03 W95: Hard to Break, server, CLI and the box
+
+**Wave/slice:** W95 (S95.1, S95.2) · **Status:** SB-9601, SB-9602 and SB-9604 Done; SB-9605's endpoint and SB-9606's box drill built; SB-9603 and the `/status` page wait for the restyle; BUG-0043 fixed.
+
+**What:** `internal/core/preflight` and the updater's check before a release (`EPREFLIGHT`, `--force REASON`, audited by the cell, health and the admin's week; `sb selfhost preflight`). `internal/core/explain` reads the manual's field tables, so the cell's configuration errors and a manifest's unknown fields say what was meant and where it is explained, and `sb config explain KEY` prints a key's row. The hourly `probe` job asks the help space a fixed question as `sys_probe` and keeps no text. `internal/core/status` and `GET /v1/status` say in plain words whether asking, search, chat and the person's own sources work. The drill is weekly and checks each table's rows against the dump's count.
+
+**Why this way:** The updater runs on its own with no audit log, so it records a forced update and the cell audits it on its next hourly pass. The preflight runs only when a service would move, so a box already on a release isn't refused every hour. The probe uses the help space because it is the one space every cell has and no company document can reach it. The explain rows come from the manual itself, so a key can't be documented in one place and explained in another.
+
+**Learned:** `pilot_group` was carried in the manifest and used by the sample space, but nothing stopped a person outside it from signing in during a pilot (BUG-0043, fixed in `internal/auth`). A gate record is per release, so the preflight's gate check makes an operator gate the new release's models with that release's `sb` before upgrading, which is the order the gate always wanted.
+
+**Laws:** LAW-02 (BUG-0043), LAW-06 (the preflight), LAW-50 (the probe) and LAW-01 (the status page's sources) tested; see the ledger.
+
 ## 2026-12-03 W94: Set Up in an Afternoon, server and CLI
 
 **Wave/slice:** W94 (S94.1, S94.2) · **Status:** Server, CLI and manual built; SB-9502, SB-9503 and SB-9505 Done; SB-9501, SB-9504, SB-9506 and SB-9507 wait for their console screens, which follow the restyle.
