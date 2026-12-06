@@ -150,8 +150,8 @@ func TestUpdaterNeedsAReleaseBlock(t *testing.T) {
 func TestUpdaterRefusesACellNotReadyForTheRelease(t *testing.T) {
 	cfg, store := updaterFixture(t)
 	ctx := context.Background()
-	old := time.Now().Add(-48 * time.Hour).UTC().Format(time.RFC3339)
-	facts := `{"at":"` + time.Now().UTC().Format(time.RFC3339) + `","last_dump":"` + old + `","last_drill":"` + old + `","drill_ok":false}`
+	old := time.Now().Add(-48 * time.Hour).UTC().Format(time.RFC3339)                                                                       // wall clock ok: the cell under test runs on the real clock
+	facts := `{"at":"` + time.Now().UTC().Format(time.RFC3339) + `","last_dump":"` + old + `","last_drill":"` + old + `","drill_ok":false}` // wall clock ok: the cell under test runs on the real clock
 	if err := os.MkdirAll(filepath.Join(cfg.State, "host"), 0o700); err != nil {
 		t.Fatal(err)
 	}

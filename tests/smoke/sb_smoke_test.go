@@ -159,7 +159,7 @@ func TestTenantApply(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(rec), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	stamp := time.Now().UTC().Format(time.RFC3339)
+	stamp := time.Now().UTC().Format(time.RFC3339) // wall clock ok: the cell under test runs on the real clock
 	if err := os.WriteFile(rec, []byte(`{"passed":true,"at":"`+stamp+`","suites":["tenant/acme-logistics"],"model":"extractive"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +233,7 @@ func TestReleaseCommands(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "releases"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	soaked := time.Now().Add(-72 * time.Hour).UTC().Format(time.RFC3339)
+	soaked := time.Now().Add(-72 * time.Hour).UTC().Format(time.RFC3339) // wall clock ok: the cell under test runs on the real clock
 	state := `{"stable":"rel_2027-03-02_aaaaaa","prev_stable":"rel_2027-02-23_cccccc",
  "releases":{"rel_2027-02-23_cccccc":{"id":"rel_2027-02-23_cccccc","order":0,"gated":true},
   "rel_2027-03-02_aaaaaa":{"id":"rel_2027-03-02_aaaaaa","order":1,"gated":true},

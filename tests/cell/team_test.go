@@ -110,7 +110,7 @@ spaces:
 
 	// SB-8306: kim starts a project staffed with the clerk's role.
 	as("kim")
-	code, out := r.do(t, "POST", "/v1/spaces/fin/projects", `{"name":"Supplier onboarding","roles":["fin/controller"],"ends":"`+time.Now().AddDate(0, 2, 0).Format(time.DateOnly)+`"}`)
+	code, out := r.do(t, "POST", "/v1/spaces/fin/projects", `{"name":"Supplier onboarding","roles":["fin/controller"],"ends":"`+time.Now().AddDate(0, 2, 0).Format(time.DateOnly)+`"}`) // wall clock ok: the cell under test runs on the real clock
 	var pv ask.ProjectView
 	if err := json.Unmarshal([]byte(out), &pv); err != nil || code != 200 {
 		t.Fatalf("project: %d %s", code, out)
@@ -158,7 +158,7 @@ spaces:
 	// SB-8306: the role's work since the project started is the project's, for its lead
 	// only: an item from a document kim can open shows; lee's request, which only its asker
 	// and the stewards open, is counted (LAW-35).
-	now := time.Now().UTC()
+	now := time.Now().UTC() // wall clock ok: the cell under test runs on the real clock
 	if err := x.Work.PutWork(ctx, ask.WorkItem{ID: "wk_doc", Tenant: "acme-logistics", Space: "fin", Head: "head-finance", Role: "controller", From: ask.FromTicket,
 		Source: "docs:Fin/invoices.md", Title: "Check the invoices", State: ask.WorkQueued, At: now, Updated: now}); err != nil {
 		t.Fatal(err)
@@ -175,7 +175,7 @@ spaces:
 	}
 
 	// SB-8301: tomorrow's working morning, kim's stand-up for fin; ops turned it off.
-	morning := time.Now().UTC().Add(24 * time.Hour)
+	morning := time.Now().UTC().Add(24 * time.Hour) // wall clock ok: the cell under test runs on the real clock
 	for morning.Weekday() == time.Saturday || morning.Weekday() == time.Sunday {
 		morning = morning.Add(24 * time.Hour)
 	}

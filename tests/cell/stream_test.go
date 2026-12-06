@@ -22,7 +22,7 @@ var seqOf = regexp.MustCompile(` seq="(\d+)" `)
 func TestAuditStreamToASIEM(t *testing.T) {
 	r, svc, c, got := jobsCell(t, false)
 	ctx := context.Background()
-	c.t = time.Now().UTC() // the audit log writes on the real clock
+	c.t = time.Now().UTC() // the audit log writes on the real clock; wall clock ok: the cell under test runs on the real clock
 	siem := syslogtest.New(t)
 	r.cell.Config.Audit.Stream = "syslog+tls://" + siem.Addr
 	send := func() auditstream.Sender { return &syslogtls.Sender{Addr: siem.Addr, Roots: siem.Roots} }
@@ -85,8 +85,8 @@ func TestAuditStreamToASIEM(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	deadline := time.Now().Add(20 * time.Second) // the SIEM reads on its own goroutine; only a hung one takes this long
-	for time.Now().Before(deadline) && len(siem.Got()) < len(rows) {
+	deadline := time.Now().Add(20 * time.Second)                     // the SIEM reads on its own goroutine; only a hung one takes this long; wall clock ok: the cell under test runs on the real clock
+	for time.Now().Before(deadline) && len(siem.Got()) < len(rows) { // wall clock ok: the cell under test runs on the real clock
 		time.Sleep(10 * time.Millisecond)
 	}
 	// Each row once, in order. A row the SIEM's closed connection swallowed before the

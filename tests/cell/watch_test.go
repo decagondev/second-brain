@@ -48,7 +48,7 @@ func TestRunWithoutSurprisesThroughARunningCell(t *testing.T) {
 	if code, _ := r.do(t, "POST", "/v1/admin/index/refresh", `{"cite":"wiki:x","reason":"check"}`); code != http.StatusBadRequest {
 		t.Fatalf("a kind with no connector: %d", code)
 	}
-	later := time.Now().Add(time.Hour)
+	later := time.Now().Add(time.Hour) // wall clock ok: the cell under test runs on the real clock
 	p := filepath.Join(share, "Ops", "right.md")
 	if err := os.WriteFile(p, []byte("The zebra cutoff is 4pm on weekdays."), 0o644); err != nil {
 		t.Fatal(err)
@@ -94,8 +94,8 @@ func TestRunWithoutSurprisesThroughARunningCell(t *testing.T) {
 	if actor == "" {
 		t.Fatalf("no audit row for the refresh: %s", body)
 	}
-	today := time.Now().UTC().Format("2006-01-02")
-	tomorrow := time.Now().UTC().AddDate(0, 0, 1).Format("2006-01-02")
+	today := time.Now().UTC().Format("2006-01-02")                     // wall clock ok: the cell under test runs on the real clock
+	tomorrow := time.Now().UTC().AddDate(0, 0, 1).Format("2006-01-02") // wall clock ok: the cell under test runs on the real clock
 	count := func(q string) int {
 		t.Helper()
 		code, body := r.do(t, "GET", "/v1/admin/audit?"+q, "")
@@ -119,7 +119,7 @@ func TestRunWithoutSurprisesThroughARunningCell(t *testing.T) {
 		}
 	}
 	// Each call writes rows of its own, so today's count is at least the earlier total.
-	yesterday := time.Now().UTC().AddDate(0, 0, -1).Format("2006-01-02")
+	yesterday := time.Now().UTC().AddDate(0, 0, -1).Format("2006-01-02") // wall clock ok: the cell under test runs on the real clock
 	if count("from="+today+"&to="+today) < everyone || count("from="+tomorrow) != 0 || count("to="+yesterday) != 0 {
 		t.Fatal("from and to don't narrow by day")
 	}

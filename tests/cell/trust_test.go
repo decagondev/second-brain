@@ -88,8 +88,8 @@ func TestTrustEachAnswerThroughARunningCell(t *testing.T) {
 	// SB-3601: a cited reply is pinned; one without cites can't be.
 	for id, cites := range map[string][]string{"sq_1": {cutoff}, "sq_2": nil} {
 		if err := r.cell.Traces.PutStewardQuestion(context.Background(), ask.StewardQuestion{ID: id, Tenant: "acme-logistics", Asker: lee,
-			Question: "When is the zebra cutoff?", Space: "spc_ops", Trace: "tr_x", At: time.Now(),
-			Reply: &ask.StewardReply{By: sam, Text: "3pm on weekdays.", Cites: cites, At: time.Now()}}); err != nil {
+			Question: "When is the zebra cutoff?", Space: "spc_ops", Trace: "tr_x", At: time.Now(), // wall clock ok: the cell under test runs on the real clock
+			Reply: &ask.StewardReply{By: sam, Text: "3pm on weekdays.", Cites: cites, At: time.Now()}}); err != nil { // wall clock ok: the cell under test runs on the real clock
 			t.Fatal(err)
 		}
 	}
@@ -104,7 +104,7 @@ func TestTrustEachAnswerThroughARunningCell(t *testing.T) {
 	}
 	signInAs(lee)
 	a := asked(`{"question":"When is the zebra cutoff?"}`)
-	if a.Pinned == nil || a.Pinned.Text != "3pm on weekdays." || a.Pinned.Verified != time.Now().UTC().Format(time.DateOnly) || len(a.Answer.Claims) == 0 {
+	if a.Pinned == nil || a.Pinned.Text != "3pm on weekdays." || a.Pinned.Verified != time.Now().UTC().Format(time.DateOnly) || len(a.Answer.Claims) == 0 { // wall clock ok: the cell under test runs on the real clock
 		t.Fatalf("the pin isn't first: %+v", a)
 	}
 	if a := asked(`{"question":"Who keeps the payroll forms in the archive?"}`); a.Pinned != nil {
@@ -157,7 +157,7 @@ func TestTrustEachAnswerThroughARunningCell(t *testing.T) {
 	}
 
 	// SB-3605: documents that disagreed this month, by pair.
-	if err := r.cell.Traces.PutTrace(context.Background(), ask.Trace{ID: "tr_disagree", Tenant: "acme-logistics", User: lee, Space: "spc_ops", At: time.Now(),
+	if err := r.cell.Traces.PutTrace(context.Background(), ask.Trace{ID: "tr_disagree", Tenant: "acme-logistics", User: lee, Space: "spc_ops", At: time.Now(), // wall clock ok: the cell under test runs on the real clock
 		Response: ask.Response{Answer: ask.Answer{Claims: []answer.Claim{{Text: "The cutoff is 3pm or 4pm.", Disagree: true,
 			Cites: []answer.Cite{{Cite: cutoff}, {Cite: rota}}}}}}}); err != nil {
 		t.Fatal(err)
