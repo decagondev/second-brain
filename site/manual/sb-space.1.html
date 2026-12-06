@@ -25,6 +25,8 @@
 sb space templates
 sb space diff FILE --idp-snapshot SNAPSHOT [--json]
 sb space scope-report (--cell URL | --tenant T) [--json]
+sb space add-sample (--cell URL | --tenant T)
+sb space remove-sample (--cell URL | --tenant T)
 sb tree move FILE SPACE --to PARENT --plan [--write OUT] [--json]
 sb tree merge FILE FROM INTO --plan [--write OUT] [--json]
 </code></pre>
@@ -126,9 +128,11 @@ nothing applied; propose the manifest diff for review
 $ sb tree merge acme.yaml support customer --plan
 sb tree merge: reorg: the change would widen access: support's documents would reach group:sales [EPERM]
 </code></pre>
+<h3 id="the-sample-space-sb-9503">The sample space (SB-9503)</h3>
+<p><code>add-sample</code> loads the synthetic company into the <code>sample</code> space for operators and the pilot group, and <code>remove-sample</code> removes it whole; each is one audit row (sb-onboarding(7), The sample space). Sample answers are never kept, so nothing is left behind.</p>
 <h2 id="see-also">SEE ALSO</h2>
 <p><a href="sb-space.5.html">sb-space(5)</a>, <a href="sb-departments.7.html">sb-departments(7)</a>, <a href="sb-tenant.1.html">sb-tenant(1)</a>, <a href="sb.1.html">sb(1)</a></p><p class="srcline">Source: <code>manual/sb-space.1.md</code></p></main>
-  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l2"><a href="#options">OPTIONS</a></li><li class="l2"><a href="#exit-status">EXIT STATUS</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l2"><a href="#options">OPTIONS</a></li><li class="l2"><a href="#exit-status">EXIT STATUS</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l3"><a href="#the-sample-space-sb-9503">The sample space (SB-9503)</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
 </div>
 <footer>Second Brain · generated from the repository's markdown by <code>tools/site/build.py</code> · if the platform says it, it holds</footer>
 <script>window.SB_PREFIX="../";</script>

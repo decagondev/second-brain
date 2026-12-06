@@ -25,6 +25,11 @@
 sb tenant apply  FILE [--plan] [--cell URL]
 sb tenant verify FILE [--law LAW-nn]... [--sample N] [--cell URL] [--foreign FILE]
 sb tenant retention --plan [--days N] (--cell URL | --tenant T)
+sb tenant init FILE --template small|services|regulated
+sb tenant templates
+sb tenant setup (--cell URL | --tenant T)
+sb tenant ready (--cell URL | --tenant T) [--findings FILE]
+sb tenant live  (--cell URL | --tenant T) --reason TEXT [--findings FILE]
 </code></pre>
 <h2 id="description">DESCRIPTION</h2>
 <p>These three verbs are the whole onboarding story.</p>
@@ -179,6 +184,9 @@ Kept by a legal hold: 7
 </tr>
 </tbody>
 </table>
+<h3 id="starting-and-going-live-sb-9501-sb-9502-sb-9507">Starting and going live (SB-9501, SB-9502, SB-9507)</h3>
+<p><code>init</code> writes a company template's commented manifest to FILE (sb-onboarding(7), Company templates), and never over a file that exists; <code>templates</code> lists the templates. Each passes <code>check</code> as written.</p>
+<p><code>setup</code> prints the setup checklist of a running cell, one step a line with its evidence and fix, and exits 1 while any step is left. <code>ready</code> prints the go or no-go and exits 1 on no-go; <code>--findings FILE</code> (by default <code>security/findings.yaml</code> when it is there) adds a check that no critical or high finding is open. <code>live</code> runs the same check, refuses with <code>ENOTREADY</code> on a no-go, and otherwise marks the cell live with <code>--reason</code> in one audit row. All three talk to the cell as the control plane (<code>SB_TOKEN</code>), like <code>retention</code>.</p>
 <h2 id="exit-status">EXIT STATUS</h2>
 <p>0 success · 1 invalid manifest, apply failed, or any law failed or unknown · 2 usage · 3 not permitted · 7 unavailable. See <a href="sb.1.html">sb(1)</a>.</p>
 <h2 id="laws">LAWS</h2>
@@ -217,7 +225,7 @@ verify: 5 passed, 0 failed
 </code></pre>
 <h2 id="see-also">SEE ALSO</h2>
 <p><a href="sb-tenant.5.html">sb-tenant(5)</a>, <a href="sb-onboarding.7.html">sb-onboarding(7)</a>, <a href="sb-laws.7.html">sb-laws(7)</a></p><p class="srcline">Source: <code>manual/sb-tenant.1.md</code></p></main>
-  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l2"><a href="#options">OPTIONS</a></li><li class="l2"><a href="#exit-status">EXIT STATUS</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#name">NAME</a></li><li class="l2"><a href="#synopsis">SYNOPSIS</a></li><li class="l2"><a href="#description">DESCRIPTION</a></li><li class="l2"><a href="#options">OPTIONS</a></li><li class="l3"><a href="#starting-and-going-live-sb-9501-sb-9502-sb-9507">Starting and going live (SB-9501, SB-9502, SB-9507)</a></li><li class="l2"><a href="#exit-status">EXIT STATUS</a></li><li class="l2"><a href="#laws">LAWS</a></li><li class="l2"><a href="#examples">EXAMPLES</a></li><li class="l2"><a href="#see-also">SEE ALSO</a></li></ul></aside>
 </div>
 <footer>Second Brain · generated from the repository's markdown by <code>tools/site/build.py</code> · if the platform says it, it holds</footer>
 <script>window.SB_PREFIX="../";</script>

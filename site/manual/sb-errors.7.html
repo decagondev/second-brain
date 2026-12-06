@@ -198,13 +198,27 @@
 <td>Image or bundle signature didn't verify</td>
 <td>Sev-1: the release is blocked from starting</td>
 </tr>
+<tr>
+<td><code>ENOTREADY</code></td>
+<td>409</td>
+<td>1</td>
+<td>The cell isn't ready for this step: going live on a no-go</td>
+<td>Fix each blocker <code>sb tenant ready</code> shows, then try again</td>
+</tr>
+<tr>
+<td><code>EPREFLIGHT</code></td>
+<td>—</td>
+<td>1</td>
+<td>The cell isn't fit for a release yet: a backup, the drill, disk, work in flight or a gate; nothing changed</td>
+<td>Fix each check <code>sb selfhost preflight</code> names; <code>sb-updater --force REASON</code> updates anyway and is audited</td>
+</tr>
 </tbody>
 </table>
 <h2 id="notes">NOTES</h2>
 <ul>
 <li><code>EPERM</code> deliberately covers deny <strong>and</strong> unknown. Telling a user "unknown" invites retry games, and telling them "deny" may leak that a document exists. Operators see the breakdown in <code>/v1/admin/refusals</code>.</li>
 <li><code>ELABEL</code> and <code>EBARRIER</code> follow the same rule as <code>EPERM</code>: they are reasons in traces and refusal counts, and a user is never told which chunk a label or barrier refused (sb-permissions(7), Spaces, labels and barriers).</li>
-<li>The web UI shows an error by its code, in the person's language (SB-2301; sb-tenant(5) <code>language</code>): in English the cell's own <code>message</code> and <code>remedy</code>, which say the most, and in German or French the code's message and remedy from the UI's catalog. A code the UI doesn't know is shown as "Something went wrong" with its trace. The code, never the message, is what the UI acts on.</li>
+<li>The web UI shows an error by its code, in the person's language (SB-2301, SB-9603; sb-tenant(5) <code>language</code>): every code in the registry has a message and a remedy in each of the UI's languages. In English the cell's own <code>message</code> and <code>remedy</code> are shown for a code the UI knows, since they say the most; in another language the code's own from the UI's catalog. A code the UI doesn't know, or an answer with no code such as an unexpected 500, is shown as "Something went wrong" with the generic remedy, never its body. Each error also shows its trace with <strong>Copy</strong>, a link to this page in Help and a link to <code>/status</code> (sb-ask(3), Is it me or the system?). The code, never the message, is what the UI acts on.</li>
 <li><code>ERATE</code> carries <code>retry_after</code>, whole seconds, in the error body and as <code>Retry-After</code> (SB-2305); the UI says how long to wait in the person's language.</li>
 <li>A company rule that blocks an agent's output (sb-departments(7), Rules agents can't break; SB-7201) is <code>EPERM</code> with the rule's sentence in <code>message</code>; the output's words are never in it.</li>
 <li>A refused source inside an answer is not an error; it's reported through <code>refused</code> and <code>notice</code> (<a href="sb-ask.3.html">sb-ask(3)</a>).</li>
