@@ -1,3 +1,5 @@
+import { Empty } from "./Empty";
+import { ErrorBox } from "./ErrorBox";
 import { useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import { AskError, markOwnReviewed, search } from "./api";
@@ -9,7 +11,7 @@ import {
   PersonName,
   TermsView,
 } from "./Answer";
-import { errorText, msg, t, tj, tn } from "./i18n";
+import { msg, t, tj, tn } from "./i18n";
 import { setVerifiedOnly, verifiedOnly } from "./recent";
 import { ReviewAgain } from "./Questions";
 import { citeMark } from "./Marked";
@@ -198,16 +200,8 @@ export function DocumentsView({
         </p>
       )}
       <div aria-live="polite" aria-busy={busy}>
-        {error && (
-          <div className="error" role="alert">
-            <p>{errorText(error).message}</p>
-            {error.trace && (
-              <p>
-                {t("Quote trace {trace} to support.", { trace: error.trace })}
-              </p>
-            )}
-          </div>
-        )}
+        {error && <ErrorBox error={error} />}
+        {!res && !error && !busy && <Empty view="documents" />}
         {res && res.results.length === 0 && (
           <>
             <p className="notice">{t("Nothing you can open matches this.")}</p>

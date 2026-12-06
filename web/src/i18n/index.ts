@@ -86,30 +86,43 @@ export function tj(key: string, parts: Record<string, ReactNode>, vars?: Record<
   return out;
 }
 
-// Messages for the cell's error codes (sb-errors(7)): in English the cell's own message,
-// which says the most; in another language the code's.
+// Messages for the cell's error codes (sb-errors(7); SB-9603): every code in the registry, with
+// its remedy, in every language. In English the cell's own message for a code the UI knows,
+// which says the most; in another language the code's. A code the UI doesn't know, or an
+// answer with no code such as an unexpected 500, is the generic message: never its body.
 const codes: Record<string, [string, string]> = {
+  EUSAGE: ["The command wasn't typed the way it expects.", "Check the command's help, then try again."],
   EINVAL: ["The request couldn't be read.", "Check what you entered and try again."],
   EAUTH: ["You're signed out.", "Sign in again."],
   EPERM: ["You can't open this.", "Ask the owner for access."],
   ETENANT: ["This belongs to another company.", "Use your own company's Second Brain."],
   ESPACE: ["You aren't a member of this space.", "Ask its stewards for membership, or ask company-wide."],
+  ELABEL: ["Some of this is kept from you by its label.", "Nothing to do: ask about something else, or ask its owner."],
+  EBARRIER: ["A barrier between teams keeps some of this from you.", "Nothing to do: the barrier is set on purpose."],
   ENOTSUP: ["This isn't supported here.", "Choose something this source supports."],
   ENOTIMPL: ["This isn't available in this release.", "Ask your administrator."],
+  EMANIFEST: ["The configuration has mistakes.", "Fix the lines it names, then try again."],
+  EDRIFT: ["The live configuration differs from the approved one.", "Ask your administrator to apply the approved configuration again."],
   EHOLD: ["A legal hold covers this.", "Ask a Legal steward."],
+  ELAW: ["A safety check failed.", "Don't go live; ask your administrator to read the check's output."],
+  ECHAIN: ["The audit record failed its check.", "Tell your security team now, and change nothing."],
+  EEVAL: ["The answer quality checks didn't pass.", "Ask your administrator: the release waits until they pass."],
   EKILLED: ["This is switched off for now.", "Wait for the operator to switch it back on."],
   ENOAPPROVAL: ["The approval is missing or out of date.", "Ask for a fresh approval."],
   ENORECEIPT: ["The action didn't run.", "Check the target, then propose it again."],
   EUNAVAIL: ["This is unavailable right now.", "Try again in a minute."],
   EBUDGET: ["The budget or a limit has been reached.", "Wait for it to reset, or ask your administrator."],
   ERATE: ["You've asked a lot in the last minute.", "Wait {seconds} seconds, then ask again."],
+  EUNSIGNED: ["The release isn't signed, so it won't start.", "Tell your security team; don't start it by hand."],
+  ENOTREADY: ["Second Brain isn't ready for this step yet.", "Fix each check that fails on the go-live card, then try again."],
+  EPREFLIGHT: ["The update didn't start: a check before it failed.", "Fix each check the preflight names, then update again."],
 };
 
-export function errorText(e: { code: string; message: string; remedy?: string; retry_after?: number }): { message: string; remedy: string } {
-  if (current === "en" && e.message) return { message: e.message, remedy: e.remedy ?? "" };
-  const c = codes[e.code];
-  const vars = { seconds: e.retry_after ?? 60 };
+export function errorText(e: { code?: string; message?: string; remedy?: string; retry_after?: number }): { message: string; remedy: string } {
+  const c = e.code ? codes[e.code] : undefined;
   if (!c) return { message: t("Something went wrong."), remedy: t("Try again.") };
+  const vars = { seconds: e.retry_after ?? 60 };
+  if (current === "en" && e.message) return { message: e.message, remedy: e.remedy || fill(c[1], vars) };
   return { message: t(c[0], vars), remedy: t(c[1], vars) };
 }
 

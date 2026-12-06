@@ -7,6 +7,18 @@ summary: The running story of the project, newest first.
 
 Every PR adds an entry, and so does every significant design step. Newest first. Entries are never rewritten; corrections go in a new entry. Format: [05-living-documents.md](../docs/05-living-documents.md#devlog-entry-format).
 
+## 2026-12-06 W93 to W95: the web views, on the restyle
+
+**Wave/slice:** W93 to W95 · **Status:** SB-9401 to SB-9405, SB-9407, SB-9501, SB-9504, SB-9506, SB-9507, SB-9603 and SB-9605 Done; W93 and W94 built; SB-9606 stays Open (its audit chain and a managed cell's drill).
+
+**What:** `web/src/Learn.tsx` (the first-run guide, Getting started, What can I ask? and What's new on the empty Answer tab; a cite chip opened in the conversation records Check), `web/src/Help.tsx` (the help panel on `?` or Help: the view's manual section, a search over the manual, the shortcuts, the starters, Ask about Second Brain, Restart the guide and `/status`), `web/src/Empty.tsx` (every view's empty state from one registry), `web/src/Setup.tsx` (the console's setup checklist, go-live card, guided connectors, announcements and who got going; a space's own row for its stewards), `web/src/ErrorBox.tsx` (every sb-errors(7) code in six languages, Copy, the manual and `/status`) and `web/src/Status.tsx` (`/status`).
+
+**Why this way:** The manual is bundled by Vite, one lazy chunk per page, so help is the release's own, works offline and costs nothing until opened. The empty states are one registry, so a test can hold every anchor to a section the manual has. An error code the UI doesn't know shows the generic remedy and never the body, so a 500's text can't reach a person. The guide is read again only while something is left to tick, so a person who finished asks nothing more.
+
+**Learned:** Many web tests answer every unknown call with one canned response, so a new call on the app's first render shifts them; they now pass the onboarding and starter calls by name, as they already did for notices and changes.
+
+**Laws:** None new; LAW-07 kept (no error body is shown), LAW-01 kept (the starters, Help's answers and the status page show only what the cell gave the person).
+
 ## 2026-12-03 W95: Hard to Break, server, CLI and the box
 
 **Wave/slice:** W95 (S95.1, S95.2) · **Status:** SB-9601, SB-9602 and SB-9604 Done; SB-9605's endpoint and SB-9606's box drill built; SB-9603 and the `/status` page wait for the restyle; BUG-0043 fixed.

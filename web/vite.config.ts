@@ -9,6 +9,8 @@ export default defineConfig({
   build: { outDir: "dist", sourcemap: false, assetsInlineLimit: 0 },
   // make local-web (SB-9206): sign-in and every API call go to make local's cell.
   server: {
+    // Help bundles the release's manual (SB-9405), which lives beside web/.
+    fs: { allow: [".."] },
     proxy: {
       "/v1": "http://localhost:8080",
       "/login": "http://localhost:8080",

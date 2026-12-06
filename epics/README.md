@@ -97,9 +97,9 @@ summary: Epics, waves, slices and tickets.
 | W90 Any Model, One Gateway | 7 | 0 | 0 | Planned 2026-12-02 with the user (E91), built: One list of providers, Keys from the environment, Ollama as a provider, Thinking models handled, Each tier its own provider, Fail over across providers, Check a model before you use it ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W91 Run It on Your Machine | 6 | 1 | 0 | Planned 2026-12-02 with the user (E92), built: One command on your machine, A doctor for the local stack, A company to try it on, The local runbook, run by CI, Fully offline, Change the web, see it, The same stack in containers ([34-any-model-local.md](../docs/34-any-model-local.md)) |
 | W92 Choose and Watch Models | 6 | 0 | 0 | Planned 2026-12-02 with the user (E93), built: A model for each job, Compare models on your own questions, Where each model's data goes, Providers' health and spend, Rotate a key without a restart, The model settings screen ([34-any-model-local.md](../docs/34-any-model-local.md)) |
-| W93 Learn It in Minutes | 1 | 0 | 6 | Planned 2026-12-03 with the user (E94), server side built (web views after the restyle): A first-run guide, Getting started, by role, What can I ask?, Empty states that teach, Help beside every screen, Ask Second Brain about itself, What's new ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
-| W94 Set Up in an Afternoon | 3 | 0 | 4 | Planned 2026-12-03 with the user (E95), server and CLI built (console screens after the restyle): The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided, Invite people and announce it, See who got going, Ready to go live ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
-| W95 Hard to Break | 3 | 0 | 3 | Planned 2026-12-03 with the user (E96), server, CLI and the box built (the web parts after the restyle; the drill's audit chain and a managed cell's drill left): Check before you upgrade, Configuration that explains itself, Errors people can act on, A question asked every hour, A status page for members, Backups proven every week ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W93 Learn It in Minutes | 7 | 0 | 0 | Planned 2026-12-03 with the user (E94), built (web views 2026-12-06 on the restyle): A first-run guide, Getting started, by role, What can I ask?, Empty states that teach, Help beside every screen, Ask Second Brain about itself, What's new ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W94 Set Up in an Afternoon | 7 | 0 | 0 | Planned 2026-12-03 with the user (E95), built (console screens 2026-12-06 on the restyle): The setup checklist, Start from a company template, Try it before your data arrives, Connect a source, guided, Invite people and announce it, See who got going, Ready to go live ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
+| W95 Hard to Break | 5 | 0 | 1 | Planned 2026-12-03 with the user (E96), built with the web parts on the restyle 2026-12-06 (SB-9606's audit chain and a managed cell's drill left): Check before you upgrade, Configuration that explains itself, Errors people can act on, A question asked every hour, A status page for members, Backups proven every week ([35-learn-setup-sturdy.md](../docs/35-learn-setup-sturdy.md)) |
 | Parked | 0 | 0 | 4 | E13 portfolio grants (SB-1301 to SB-1304): Q-01 stays no (2026-11-20) |
 
 Ticket files are now the source of truth; they're edited by hand, and the plan generator isn't re-run over them.
@@ -1581,25 +1581,25 @@ flowchart LR
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-9401](E94-learn-it-fast/SB-9401-first-run-guide.md) | S93.1 | E94 | A first-run guide | Open |
-| [SB-9402](E94-learn-it-fast/SB-9402-getting-started.md) | S93.1 | E94 | Getting started, by role | Open |
-| [SB-9403](E94-learn-it-fast/SB-9403-what-can-i-ask.md) | S93.1 | E94 | What can I ask? | Open |
-| [SB-9404](E94-learn-it-fast/SB-9404-empty-states.md) | S93.1 | E94 | Empty states that teach | Open |
-| [SB-9405](E94-learn-it-fast/SB-9405-help-panel.md) | S93.2 | E94 | Help beside every screen | Open |
+| [SB-9401](E94-learn-it-fast/SB-9401-first-run-guide.md) | S93.1 | E94 | A first-run guide | Done |
+| [SB-9402](E94-learn-it-fast/SB-9402-getting-started.md) | S93.1 | E94 | Getting started, by role | Done |
+| [SB-9403](E94-learn-it-fast/SB-9403-what-can-i-ask.md) | S93.1 | E94 | What can I ask? | Done |
+| [SB-9404](E94-learn-it-fast/SB-9404-empty-states.md) | S93.1 | E94 | Empty states that teach | Done |
+| [SB-9405](E94-learn-it-fast/SB-9405-help-panel.md) | S93.2 | E94 | Help beside every screen | Done |
 | [SB-9406](E94-learn-it-fast/SB-9406-help-space.md) | S93.2 | E94 | Ask Second Brain about itself | Done |
-| [SB-9407](E94-learn-it-fast/SB-9407-whats-new.md) | S93.2 | E94 | What's new | Open |
+| [SB-9407](E94-learn-it-fast/SB-9407-whats-new.md) | S93.2 | E94 | What's new | Done |
 
 ### W94 Set Up in an Afternoon
 
 | Ticket | Slice | Epic | Title | Status |
 |---|---|---|---|---|
-| [SB-9501](E95-set-up-in-an-afternoon/SB-9501-setup-checklist.md) | S94.1 | E95 | The setup checklist | Open |
+| [SB-9501](E95-set-up-in-an-afternoon/SB-9501-setup-checklist.md) | S94.1 | E95 | The setup checklist | Done |
 | [SB-9502](E95-set-up-in-an-afternoon/SB-9502-company-templates.md) | S94.1 | E95 | Start from a company template | Done |
 | [SB-9503](E95-set-up-in-an-afternoon/SB-9503-sample-space.md) | S94.1 | E95 | Try it before your data arrives | Done |
-| [SB-9504](E95-set-up-in-an-afternoon/SB-9504-guided-connectors.md) | S94.1 | E95 | Connect a source, guided | Open |
+| [SB-9504](E95-set-up-in-an-afternoon/SB-9504-guided-connectors.md) | S94.1 | E95 | Connect a source, guided | Done |
 | [SB-9505](E95-set-up-in-an-afternoon/SB-9505-invite-announce.md) | S94.2 | E95 | Invite people and announce it | Done |
-| [SB-9506](E95-set-up-in-an-afternoon/SB-9506-who-got-going.md) | S94.2 | E95 | See who got going | Open |
-| [SB-9507](E95-set-up-in-an-afternoon/SB-9507-ready-to-go-live.md) | S94.2 | E95 | Ready to go live | Open |
+| [SB-9506](E95-set-up-in-an-afternoon/SB-9506-who-got-going.md) | S94.2 | E95 | See who got going | Done |
+| [SB-9507](E95-set-up-in-an-afternoon/SB-9507-ready-to-go-live.md) | S94.2 | E95 | Ready to go live | Done |
 
 ### W95 Hard to Break
 
@@ -1607,7 +1607,7 @@ flowchart LR
 |---|---|---|---|---|
 | [SB-9601](E96-hard-to-break/SB-9601-upgrade-preflight.md) | S95.1 | E96 | Check before you upgrade | Done |
 | [SB-9602](E96-hard-to-break/SB-9602-config-explains.md) | S95.1 | E96 | Configuration that explains itself | Done |
-| [SB-9603](E96-hard-to-break/SB-9603-actionable-errors.md) | S95.1 | E96 | Errors people can act on | Open |
+| [SB-9603](E96-hard-to-break/SB-9603-actionable-errors.md) | S95.1 | E96 | Errors people can act on | Done |
 | [SB-9604](E96-hard-to-break/SB-9604-hourly-probe.md) | S95.2 | E96 | A question asked every hour | Done |
-| [SB-9605](E96-hard-to-break/SB-9605-status-page.md) | S95.2 | E96 | A status page for members | Open |
+| [SB-9605](E96-hard-to-break/SB-9605-status-page.md) | S95.2 | E96 | A status page for members | Done |
 | [SB-9606](E96-hard-to-break/SB-9606-weekly-drill.md) | S95.2 | E96 | Backups proven every week | Open |

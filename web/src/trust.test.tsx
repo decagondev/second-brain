@@ -42,6 +42,7 @@ describe("trust each answer", () => {
     const bodies: string[] = [];
     const fetcher: Fetch = async (u, init) => {
       if (u === "/v1/notice") return json({});
+      if (u.startsWith("/v1/me/onboarding") || u.startsWith("/v1/me/starters")) return new Response("{}", { status: 200 }); // SB-9401, SB-9403
       if (u === "/v1/spaces") return json({ spaces: [] });
       if (u.startsWith("/v1/changes")) return json({ items: [] });
       if (u.startsWith("/v1/search")) return json({ trace: "tr_s", release: "r", results: [], refused: 0 });

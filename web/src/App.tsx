@@ -35,6 +35,9 @@ import { LegworkView } from "./Legwork";
 import { HandoverView } from "./Handover";
 import { RememberBox } from "./Inbox";
 import { ErrorBox } from "./ErrorBox";
+import { Empty } from "./Empty";
+import { Help } from "./Help";
+import { FirstRunGuide, GettingStarted, WhatCanIAsk, WhatsNew, markDone, useOnboarding } from "./Learn";
 import { SourcesFirst } from "./Sources";
 import { ApiTokens } from "./Tokens";
 import { NoticeBanner } from "./Notice";
@@ -80,6 +83,16 @@ const tabs: { id: Tab; name: string }[] = [
 // Errors after which the same text can still be searched: search needs no model (SB-1701).
 const searchable = new Set(["EUNAVAIL", "EBUDGET"]);
 
+// Each tab's section of the manual, for Help (SB-9405).
+const helpFor: Record<Tab, string> = {
+  answer: "sb-ask.3.md#the-web-ui",
+  documents: "sb-ask.3.md#search-exactly",
+  saved: "sb-ask.3.md#saved-and-shared-questions-exactly",
+  legwork: "sb-ask.3.md#research-meeting-prep-and-action-items",
+  questions: "sb-ask.3.md#work-that-comes-to-you",
+  handover: "sb-ask.3.md#start-here-and-handover",
+};
+
 // tab opens the app on a tab, from a notification's link (?tab=questions; SB-2102).
 // q is a search from the address bar (SB-3806): with tab documents, it runs at once.
 // space opens it in a space, from an inbox item's link (?space=finance; SB-4301).
@@ -121,6 +134,17 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
     setRecent([]);
   }
   const askBox = useRef<HTMLTextAreaElement>(null);
+  // Learning it in minutes (W93): the guide, the checklist and what's new, read again after
+  // each thing the person does that may tick a step.
+  const [learnBump, setLearnBump] = useState(0);
+  const [onboarding, setOnboarding] = useOnboarding(fetcher ?? fetch, learnBump);
+  // Read again only while something is left to tick, so a person who finished asks nothing more.
+  const learning = !!onboarding && (onboarding.guide.show || (!onboarding.checklist.hidden && onboarding.checklist.done < onboarding.checklist.items.length));
+  const relearn = () => learning && setLearnBump((n) => n + 1);
+  function showStep(target: string) {
+    setTab("answer");
+    setTimeout(() => (target === "ask" ? askBox.current?.focus() : document.getElementById(target)?.focus()), 0);
+  }
   const [short, setShort] = useState<boolean>(() => shortAnswers());
   const [verified, setVerified] = useState<boolean>(() => verifiedOnly("ask"));
   const [consult, setConsult] = useState(false); // ask each department (SB-4501)
@@ -241,6 +265,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
       dropFile();
       settle({ id, question: q, answer: a });
       setQuestion("");
+      relearn();
     } catch (err) {
       if (err instanceof AskStopped) {
         settle({ id, question: q, stopped: true });
@@ -350,6 +375,7 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {t("Skip to the conversation")}
       </a>
       <h1>{"Second Brain"}</h1>
+      <Help fetcher={fetcher ?? fetch} section={helpFor[tab]} onTry={(q, sp) => void askAgain(q, sp)} onRestart={() => setLearnBump((n) => n + 1)} />
       <NoticeBanner fetcher={fetcher} />
       {pause && inSpace && (
         <section className="pause-link" aria-label={t("Pause this agent here")}>
@@ -395,6 +421,11 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         ))}
       </div>
       <div role="tabpanel" id={`${base}-panel-answer`} aria-labelledby={`${base}-tab-answer`} hidden={tab !== "answer"}>
+        {turns.length === 0 && <FirstRunGuide fetcher={fetcher ?? fetch} state={onboarding} onState={setOnboarding} onShow={showStep} />}
+        {turns.length === 0 && <WhatsNew fetcher={fetcher ?? fetch} state={onboarding} onState={setOnboarding} />}
+        {turns.length === 0 && <GettingStarted fetcher={fetcher ?? fetch} state={onboarding} onState={setOnboarding} />}
+        {turns.length === 0 && !chief && !plan && <Empty view="answer" onAction={() => showStep("ask")} />}
+        {turns.length === 0 && <WhatCanIAsk fetcher={fetcher ?? fetch} space={space || undefined} onTry={(q, sp) => void askAgain(q, sp)} />}
         {chief && <ChiefReply reply={chief} fetcher={fetcher} />}
         {plan && !chief && <PlanView id={plan} fetcher={fetcher} />}
         {/* A space's home (SB-4106): policies, goals, updates, requests and what changed, in that order; each hidden when empty. */}
@@ -439,7 +470,14 @@ export function App({ fetcher, share, tab: first, q: fromBar, space: inSpace, pa
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <VendorsCard space={space} fetcher={fetcher} />}
         {space && turns.length === 0 && <RisksCard space={space.replace(BRANCH, "")} fetcher={fetcher} />}
         {space && !space.endsWith(BRANCH) && turns.length === 0 && <UpdateForEveryone space={space} fetcher={fetcher} />}
-        <section id="conversation" tabIndex={-1} aria-live="polite" aria-busy={busy} aria-label={t("Conversation")} className="turns">
+        <section
+          onClickCapture={(e) => {
+            if ((e.target as HTMLElement).closest?.("a.chip")) {
+              markDone(fetcher ?? fetch, "check");
+              setTimeout(relearn, 500);
+            }
+          }}
+          id="conversation" tabIndex={-1} aria-live="polite" aria-busy={busy} aria-label={t("Conversation")} className="turns">
           {turns.map((x) => (
             <div className="turn" key={x.id}>
               <h2 className="question">{x.question}</h2>

@@ -13,7 +13,7 @@ summary: "Nobody running a rollout can tell who got going and who stalled."
 | Manual | [`sb-observability(7)`](../../manual/sb-observability.7.md), [`sb-admin(3)`](../../manual/sb-admin.3.md) |
 | Laws | LAW-09 |
 | Depends on | SB-3804, SB-3101, SB-9401 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -22,7 +22,7 @@ Nobody running a rollout can tell who got going and who stalled.
 ## Acceptance criteria
 
 - [x] Per space with at least five members: signed in, asked, opened a cite, saved, came back in week two, over 30 days
-- [ ] The guide's completion rate, and what new members found nothing on, for stewards
+- [x] The guide's completion rate, and what new members found nothing on, for stewards
 - [x] Counts only: no response holds a person's id; smaller spaces grouped as other
 
 ## Subtasks
@@ -39,6 +39,8 @@ Nobody running a rollout can tell who got going and who stalled.
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
 
 2026-12-03: server built, narrowed: `internal/core/activation` and `GET /v1/admin/activation`, `GET /v1/spaces/NAME/activation` (stewards); signed in from sessions, opened a cite and the guide from the person's onboarding state; what new members found nothing on is a count (`new_found_nothing`), since naming their questions would identify them. The console card and the weekly report line wait for the restyle.
+
+2026-12-06: console card and the steward's row built (`Activation`, `SpaceActivation`, with the guide's completion and what new members found nothing on). No report line was added: the counts are on the console card. `setup.test.tsx`. No law changes.
 
 ## Definition of done
 

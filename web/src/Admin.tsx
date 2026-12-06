@@ -7,6 +7,8 @@ import { AdminModels } from "./Models";
 import { AdminAgents } from "./Agents";
 import { ControlRoom } from "./Chief";
 import { WhereWorkWaits } from "./Team";
+import { Help } from "./Help";
+import { Activation, Announcements, ConnectorGuide, GoLive, SetupChecklist } from "./Setup";
 import { AdminAIUsage, AdminGuardrails, AdminSpend } from "./Company";
 
 interface Proposal {
@@ -209,6 +211,7 @@ export function AdminConsole({ fetcher = fetch }: { fetcher?: Fetch }) {
   return (
     <main>
       <h1>{t("Admin console")}</h1>
+      <Help fetcher={fetcher} section="sb-admin.3.md#setting-up" admin />
       <section aria-label={t("Cell health")}>
         <h2>{t("Cell health")}</h2>
         {healthError ? (
@@ -359,6 +362,11 @@ export function AdminConsole({ fetcher = fetch }: { fetcher?: Fetch }) {
           </ul>
         )}
       </section>
+      <SetupChecklist fetcher={fetcher} />
+      <GoLive fetcher={fetcher} />
+      <ConnectorGuide fetcher={fetcher} />
+      <Announcements fetcher={fetcher} />
+      <Activation fetcher={fetcher} />
       <section aria-label={t("Kill switches")}>
         <h2>{t("Kill switches")}</h2>
         {switches.length === 0 ? (

@@ -5,6 +5,9 @@ import { ReviewList, StewardQuestions } from "./Questions";
 import { SpaceAgents } from "./Agents";
 import { StewardPolicies } from "./Company";
 import { t, tj } from "./i18n";
+import { WhatCanIAsk } from "./Learn";
+import { SpaceActivation } from "./Setup";
+import { Help } from "./Help";
 
 export interface ReviewItem {
   user: string;
@@ -186,6 +189,7 @@ export function StewardView({
   return (
     <main>
       <h1>{t("Space {space}", { space })}</h1>
+      <Help fetcher={fetcher} section="sb-ask.3.md#questions-to-the-stewards-exactly" />
       <section aria-label={t("Propose a change")}>
         <h2>{t("Propose a change")}</h2>
         <label htmlFor={ids.def}>
@@ -218,6 +222,8 @@ export function StewardView({
       <SpaceAgents base={base} fetcher={fetcher} />
       <StewardPolicies base={base} fetcher={fetcher} />
       <StewardQuestions space={space} fetcher={fetcher} />
+      <WhatCanIAsk fetcher={fetcher} space={space} steward />
+      <SpaceActivation fetcher={fetcher} space={space} />
       <ReviewList space={space} fetcher={fetcher} onSuggestTerm={setPrefill} />
       <section aria-label={t("Access reviews")}>
         <h2>{t("Access reviews")}</h2>

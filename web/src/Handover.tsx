@@ -1,3 +1,4 @@
+import { Empty } from "./Empty";
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { AskError, briefable, handover } from "./api";
@@ -73,6 +74,7 @@ export function HandoverView({ fetcher }: { fetcher?: Fetch }) {
         </button>
       </form>
       {error && <ErrorBox error={error} />}
+      {!choices && !brief && !error && <Empty view="handover" />}
       {choices && choices.length === 0 && <p className="notice">{t("No one you may brief matches that.")}</p>}
       {choices && choices.length > 0 && (
         <ul className="saved-list" aria-label={t("People you may brief")}>

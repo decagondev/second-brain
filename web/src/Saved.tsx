@@ -1,3 +1,4 @@
+import { Empty } from "./Empty";
 import { useEffect, useState } from "react";
 import { AskError, listSaved, removeSaved, saveQuestion, setRoutine, shareQuestion, watchSaved } from "./api";
 import type { Fetch, SavedQuestion } from "./api";
@@ -115,7 +116,7 @@ export function SavedView({ fetcher, onAsk }: { fetcher?: Fetch; onAsk: (questio
           {error}
         </p>
       )}
-      {items && items.length === 0 && <p className="notice">{t("No saved questions yet. Use Save question under an answer.")}</p>}
+      {items && items.length === 0 && <Empty view="saved" />}
       {items && items.length > 0 && (
         <ul className="saved-list">
           {items.map((q) => (

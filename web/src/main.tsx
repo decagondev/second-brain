@@ -5,6 +5,7 @@ import { SharedConversation } from "./Conversations";
 import { ApproverView } from "./Approver";
 import { AdminConsole } from "./Admin";
 import { StewardView } from "./Steward";
+import { StatusPage } from "./Status";
 import { Localised, applyTheme, initialTheme } from "./Language";
 import { initialLang, setLang } from "./i18n";
 import "./styles.css";
@@ -24,13 +25,15 @@ applyTheme(initialTheme()); // the person's light or dark, before the first pain
 if ("serviceWorker" in navigator && window.location.protocol === "https:") {
   void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
 }
+// Is it me or the system? (SB-9605): /status, for anyone signed in.
+const status = window.location.pathname === "/status";
 const shared = params.get("share_url") ?? params.get("share_text") ?? undefined; // the share target
 if (root) {
   createRoot(root).render(
     <StrictMode>
       <Localised
         render={() =>
-          sharedConversation ? <SharedConversation id={sharedConversation} /> : action ? <ApproverView id={action} /> : admin ? <AdminConsole /> : steward && steward !== "me" ? <StewardView space={steward} /> : <App share={share} tab={steward === "me" ? "questions" : (params.get("tab") ?? undefined)} q={params.get("q") ?? undefined} space={params.get("space") ?? undefined} pause={params.get("pause") ?? undefined} sharedLink={shared} plan={params.get("plan") ?? undefined} />
+          status ? <StatusPage /> : sharedConversation ? <SharedConversation id={sharedConversation} /> : action ? <ApproverView id={action} /> : admin ? <AdminConsole /> : steward && steward !== "me" ? <StewardView space={steward} /> : <App share={share} tab={steward === "me" ? "questions" : (params.get("tab") ?? undefined)} q={params.get("q") ?? undefined} space={params.get("space") ?? undefined} pause={params.get("pause") ?? undefined} sharedLink={shared} plan={params.get("plan") ?? undefined} />
         }
       />
     </StrictMode>,

@@ -13,7 +13,7 @@ summary: "When something's wrong, members have no way to see whether it's them o
 | Manual | [`sb-ask(3)`](../../manual/sb-ask.3.md), [`sb-observability(7)`](../../manual/sb-observability.7.md) |
 | Laws | LAW-01, LAW-09 |
 | Depends on | SB-3207, SB-9603 |
-| Status | Open |
+| Status | Done |
 
 ## Why
 
@@ -23,22 +23,24 @@ When something's wrong, members have no way to see whether it's them or the syst
 
 - [x] `/status` says whether asking, search and each chat app work, and each of the person's sources' freshness in plain words
 - [x] Only sources in the person's spaces; no host, version or error text
-- [ ] Linked from the error component and Help, with the current notice
+- [x] Linked from the error component and Help, with the current notice
 
 ## Subtasks
 
 - [x] Update the man pages listed above first (manual first, P2)
 - [x] The status endpoint
-- [ ] The page
+- [x] The page
 - [x] Tests
-- [ ] Write or extend the law tests
-- [ ] Devlog entry, ledger and changelog updated
+- [x] Write or extend the law tests
+- [x] Devlog entry, ledger and changelog updated
 
 ## Progress
 
 2026-12-03: proposed. The full description is in [35-learn-setup-sturdy.md](../../docs/35-learn-setup-sturdy.md#the-twenty-features).
 
 2026-12-03: the server side built. `internal/core/status` turns the probe, the model's state, a tenant kill switch, the chat apps the cell has and the person's own sources' sync records into plain words; `GET /v1/status` for anyone signed in (TestTheStatusPage). The `/status` page, and its links from the error component and Help, wait for the restyle.
+
+2026-12-06: the page built. `/status` (`web/src/Status.tsx`, routed in `main.tsx`; the cell already serves index.html there) shows asking, search, each chat app and the person's sources with their state and words, and the notice; linked from every error and from Help. `setup.test.tsx`. No law changes.
 
 ## Definition of done
 

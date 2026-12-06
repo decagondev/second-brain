@@ -1,3 +1,4 @@
+import { Empty } from "./Empty";
 import { useCallback, useEffect, useId, useState } from "react";
 import { MyDatesCard } from "./DatesRisks";
 import { MyProposalsCard } from "./Decide";
@@ -195,13 +196,7 @@ export function QuestionsView({ fetcher }: { fetcher?: Fetch }) {
           {error}
         </p>
       )}
-      {items && items.length === 0 && (
-        <p className="notice">
-          {t(
-            "No questions yet. When nothing answers, you can ask the stewards.",
-          )}
-        </p>
-      )}
+      {items && items.length === 0 && <Empty view="questions" />}
       {items && items.length > 0 && (
         <ul className="saved-list">
           {items.map((q) => (
@@ -593,7 +588,7 @@ export function StewardQuestions({
         )}
       </h2>
       {items.length === 0 ? (
-        <p>{t("No questions for this space.")}</p>
+        <Empty view="steward" />
       ) : (
         <ul className="saved-list">
           {items.map((q, i) => (

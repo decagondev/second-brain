@@ -1,3 +1,4 @@
+import { Empty } from "./Empty";
 import { useCallback, useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -126,6 +127,7 @@ export function LegworkView({
           </ul>
         </section>
       )}
+      {list.length === 0 && !shown && <Empty view="legwork" />}
       <MyActions fetcher={fetcher} />
     </section>
   );

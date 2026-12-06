@@ -55,6 +55,7 @@ describe("ask better (SB-3301 to SB-3304)", () => {
     const bodies: string[] = [];
     const fetcher: Fetch = async (u, init) => {
       if (u === "/v1/notice") return new Response("{}", { status: 200 });
+      if (u.startsWith("/v1/me/onboarding") || u.startsWith("/v1/me/starters")) return new Response("{}", { status: 200 }); // SB-9401, SB-9403
       if (u === "/v1/spaces") return new Response(JSON.stringify({ spaces: [] }), { status: 200 });
       if (u.startsWith("/v1/changes")) return new Response(JSON.stringify({ items: [] }), { status: 200 });
       if (u.startsWith("/v1/search")) return new Response(JSON.stringify({ trace: "tr_s", release: "r", results: [], refused: 0 }), { status: 200 });

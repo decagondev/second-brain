@@ -53,6 +53,7 @@ describe("documents", () => {
     const fetcher: Fetch = async (u) => {
       urls.push(u);
       if (u === "/v1/notice") return new Response("{}", { status: 200 }); // SB-3207
+      if (u.startsWith("/v1/me/onboarding") || u.startsWith("/v1/me/starters")) return new Response("{}", { status: 200 }); // SB-9401, SB-9403
       if (u === "/v1/spaces") return json({ spaces: [] });
       return json({
         trace: "tr_s",
@@ -93,6 +94,7 @@ describe("documents", () => {
     const fetcher: Fetch = async (u) => {
       urls.push(u);
       if (u === "/v1/notice") return new Response("{}", { status: 200 }); // SB-3207
+      if (u.startsWith("/v1/me/onboarding") || u.startsWith("/v1/me/starters")) return new Response("{}", { status: 200 }); // SB-9401, SB-9403
       if (u === "/v1/spaces") return json({ spaces: [] });
       if (u.startsWith("/v1/search")) return json({ trace: "tr_s", release: "rel_x", refused: 0, results: [] });
       return json({ error: { code: "EBUDGET", message: "The model budget or rate limit was reached.", trace: "tr_9", remedy: "Wait." } }, 429);
@@ -124,6 +126,7 @@ describe("saved and shared questions", () => {
     const posts: [string, unknown][] = [];
     const fetcher: Fetch = async (u, init) => {
       if (u === "/v1/notice") return new Response("{}", { status: 200 }); // SB-3207
+      if (u.startsWith("/v1/me/onboarding") || u.startsWith("/v1/me/starters")) return new Response("{}", { status: 200 }); // SB-9401, SB-9403
       if (u === "/v1/spaces") return json({ spaces: [] });
       if (init?.method === "POST") posts.push([u, JSON.parse(String(init.body))]);
       if (u === "/v1/saved" && init?.method === "POST") return json({ id: "sq_1" });
@@ -162,6 +165,7 @@ describe("saved and shared questions", () => {
     const asked: string[] = [];
     const fetcher: Fetch = async (u, init) => {
       if (u === "/v1/notice") return new Response("{}", { status: 200 }); // SB-3207
+      if (u.startsWith("/v1/me/onboarding") || u.startsWith("/v1/me/starters")) return new Response("{}", { status: 200 }); // SB-9401, SB-9403
       if (u === "/v1/spaces") return json({ spaces: [] });
       if (u.startsWith("/v1/shares/")) return json({ id: "sh_1", question: "who approves refunds?", space: "spc_support", expires: "2026-12-22T00:00:00Z" });
       if (u.startsWith("/v1/changes")) return json({ items: [] });
@@ -198,6 +202,7 @@ describe("watching a saved question", () => {
     let watch = false;
     const fetcher: Fetch = async (u, init) => {
       if (u === "/v1/notice") return new Response("{}", { status: 200 }); // SB-3207
+      if (u.startsWith("/v1/me/onboarding") || u.startsWith("/v1/me/starters")) return new Response("{}", { status: 200 }); // SB-9401, SB-9403
       if (u === "/v1/spaces") return json({ spaces: [] });
       if (init?.method === "PUT") {
         puts.push([u, JSON.parse(String(init.body))]);
