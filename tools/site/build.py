@@ -190,6 +190,10 @@ def sidebar(page, pages, prefix):
 
 def shell(title, prefix, active, body, side="", toc="", extra_class=""):
     nav = "".join(f'<a class="{"active" if key == active else ""}" href="{prefix}{href}">{label}</a>' for label, href, key in NAV)
+    # On phones the tabs are hidden, so the menu drawer carries them, and pages
+    # without a sidebar (the home page) still get a drawer to open.
+    mnav = '<div class="group mnav"><h4>Sections</h4>' + "".join(f'<a class="{"current" if key == active else ""}" href="{prefix}{href}">{label}</a>' for label, href, key in NAV) + "</div>"
+    drawer = f'<aside class="side" id="drawer" aria-label="Section">{mnav}{side}</aside>' if side else f'<aside class="side mside" id="drawer" aria-label="Sections">{mnav}</aside>'
     return f"""<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -201,14 +205,14 @@ def shell(title, prefix, active, body, side="", toc="", extra_class=""):
 <body class="{extra_class}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <button class="menu" aria-label="Menu" aria-controls="drawer" aria-expanded="false" onclick="this.setAttribute('aria-expanded', document.body.classList.toggle('nav-open'))">☰</button>
   <a class="brand" href="{prefix}index.html"><span class="mark">{MARK}</span> {BRAND}</a>
   <nav class="tabs" aria-label="Main">{nav}</nav>
   <div class="search"><input id="q" type="search" placeholder="Search docs  /" autocomplete="off" aria-label="Search"><div id="results" role="listbox"></div></div>
   <button class="theme" aria-label="Toggle light and dark theme" onclick="sbToggleTheme()">◐</button>
 </header>
 <div class="layout{' wide' if not side else ''}">
-  {f'<aside class="side" aria-label="Section">{side}</aside>' if side else ''}
+  {drawer}
   <main class="content" id="main">{body}</main>
   {f'<aside class="toc" aria-label="On this page"><h4>On this page</h4>{toc}</aside>' if toc else ''}
 </div>
