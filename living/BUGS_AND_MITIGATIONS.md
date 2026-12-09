@@ -650,3 +650,18 @@ Every defect gets an entry, including design defects found in review. Each entry
 **Fix:** `auth.Cell.PilotGroup` is the running manifest's pilot group; while it names one, the callback refuses anyone outside it and every request from a session outside it is `EPERM`, so removing someone from the group, or setting the group later, ends their use at once.
 
 **Caught by now:** `TestOnlyThePilotGroupSignsIn` (internal/auth).
+
+
+## BUG-0044 The nightly database dump reported failure after every good dump
+
+| Found | Severity | Ticket | Status |
+|---|---|---|---|
+| 2026-12-09, the `selfhost` CI job, red on main since SB-9601 | Medium | SB-1605 | Fixed |
+
+**Symptom:** `tools/selfhost/dbdump.sh` wrote the dump, its row counts and its sealed off-box copy, then exited 1 with no message, so `sb-selfhost-dbdump.service` failed every night. CI's `selfhost` job never ran the dump, so nothing caught it until the update preflight (SB-9601) began refusing a box with no dump.
+
+**Root cause:** The pruning loop listed `sb-*.dump` and `sb-*.dump.sealed` in one `ls`. Each place holds one kind only (plain dumps on the box, sealed ones off it), so `ls` always missed a pattern and exited 2, and under `set -o pipefail` that ended the script.
+
+**Fix:** The `ls` in the pruning loop can't fail the pipeline; a missing pattern just lists nothing.
+
+**Caught by now:** the `selfhost` CI job, which runs `dbdump.sh` and `restore.sh --drill` as root, as the box does, before `make selfhost-update`.

@@ -59,7 +59,9 @@ else
   cp "$local_dir/$name" "$off/$name.tmp" && mv "$off/$name.tmp" "$off/$name"
   how="off it (not sealed: SB_SEAL=off)"
 fi
+# Each place holds plain dumps or sealed ones, never both, so ls always misses one pattern
+# and exits 2: under pipefail that ended the script after a good dump (BUG-0044).
 for d in "$local_dir" "$off"; do
-  ls -1t "$d"/sb-*.dump "$d"/sb-*.dump.sealed 2>/dev/null | tail -n +15 | while read -r old; do rm -f "$old" "${old%.sealed}.json" "${old%.sealed}.rows"; done
+  { ls -1t "$d"/sb-*.dump "$d"/sb-*.dump.sealed 2>/dev/null || true; } | tail -n +15 | while read -r old; do rm -f "$old" "${old%.sealed}.json" "${old%.sealed}.rows"; done
 done
 echo "dbdump: $name on this machine and $how"

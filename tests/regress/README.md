@@ -25,3 +25,4 @@ A bug that a law self-test or another permanent test already covers names that t
 | BUG-0009 | `tools/ci/fetch_tools.sh` checksum pin, now on a stable release (`tools/versions.env`) |
 | BUG-0042 | `TestNudgeCountsWorkingHoursOverAWeekend` (internal/core/ask) |
 | BUG-0043 | `TestOnlyThePilotGroupSignsIn` (internal/auth) |
+| BUG-0044 | The `selfhost` CI job (`.github/workflows/ci.yml`) runs `tools/selfhost/dbdump.sh` before `make selfhost-update` |
