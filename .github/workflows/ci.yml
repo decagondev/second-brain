@@ -85,9 +85,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --prefix web --no-audit --no-fund && npm run --prefix web build
-      # A fresh box has no nightly dump or weekly restore drill yet, and the update preflight
-      # (SB-9601) refuses without both; run them once, as the box's timers would.
-      - run: make selfhost && bash tools/selfhost/dbdump.sh && bash tools/selfhost/restore.sh --drill && make selfhost-update && make selfhost-smoke
+      # As root, as install.sh and the box's systemd units run it. A fresh box has no nightly
+      # dump or restore drill yet, and the update preflight (SB-9601) refuses without both, so
+      # run them once first, as the box's timers would.
+      - run: sudo -E env "PATH=$PATH" bash -c 'make selfhost && bash tools/selfhost/dbdump.sh && bash tools/selfhost/restore.sh --drill && make selfhost-update && make selfhost-smoke'
       - if: always()
         run: bash tools/selfhost/compose.sh logs --tail 50 || true
   diagrams:               # SB-009
