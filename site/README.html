@@ -18,61 +18,163 @@
 <div class="layout">
   <aside class="side" id="drawer" aria-label="Section"><div class="group mnav"><h4>Sections</h4><a class="current" href="index.html">Home</a><a class="" href="manual/sb-tour.7.html">Tour</a><a class="" href="manual/README.html">Manual</a><a class="" href="docs/README.html">Design</a><a class="" href="epics/README.html">Plan</a><a class="" href="devlog.html">Devlog</a><a class="" href="examples/README.html">Examples</a></div><div class="group"><h4>Start here</h4><a class="current" href="README.html">Second Brain</a><a href="CONTRIBUTING.html">Contributing</a><a href="docs/00-problem-statement.html">Problem Statement</a><a href="manual/sb-tour.7.html">sb-tour(7)</a><a href="manual/sb-onboarding.7.html">sb-onboarding(7)</a><a href="docs/03-prd.html">Second Brain: Product Requirements Document</a></div></aside>
   <main class="content" id="main"><div class="crumbs"><a href="index.html">second brain</a> / </div><h1 id="second-brain">Second Brain</h1>
-<p><strong>One reusable platform that makes every acquired company AI-first, fast, without giving up who-may-see-what.</strong></p>
-<p>Second Brain (codename <strong>SB</strong>) indexes a company's docs, chat, tickets and CRM. It answers questions with citations to exact document versions the asker can open, and it runs a small set of agent actions that a human always sends or approves. Every company gets its own isolated cell, stamped from one template and configured by one file.</p>
-<pre><code class="language-yaml">tenant: acme-logistics
-channel: stable
-idp: oidc://login.acme.example
-region: eu
-connectors: { docs: sharepoint, chat: slack }
-agents: [ask, draft-reply]
-</code></pre>
-<pre><code class="language-sh">sb tenant check  acme.yaml     # is the manifest valid?
-sb tenant apply  acme.yaml     # build or update the cell
-sb tenant verify acme.yaml     # do the laws hold on real data?
-</code></pre>
-<p>Those three commands are the whole onboarding story for a company's IT team.</p>
-<h2 id="the-rules-it-will-not-break">The rules it will not break</h2>
-<p>If the platform says it, it holds. These are the <strong>laws</strong>. Each one is tested, model-checked or both, and a breach in production is a Sev-1.</p>
+<p><a href="https://github.com/decagondev/second-brain/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/decagondev/second-brain/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+<a href="https://github.com/decagondev/second-brain/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
+<a href="https://github.com/decagondev/second-brain/blob/main/go.mod"><img alt="Go 1.24" src="https://img.shields.io/badge/go-1.24-00ADD8.svg" /></a></p>
+<p><strong>A company knowledge platform that answers questions with citations, checks every source's permissions live at answer time, and lets AI agents act only through a human approval and an append-only, hash-chained audit log.</strong></p>
+<p>Second Brain indexes a company's documents, chat, tickets and CRM (Google Drive, Slack, Linear, HubSpot and a dozen more connectors) into Postgres with pgvector. When someone asks a question, it retrieves candidate passages, asks each source system whether <em>this person</em> can open each document <em>right now</em>, and sends only the allowed passages to the model. Every claim in the answer is mapped back to an exact document version in code, not by the model; a citation the model invents is stripped. Agent actions go through a tool bus that writes the audit row first, needs a named approver for anything consequential, and only reports "ran" when the target system returns a receipt. Authorisation runs in <a href="https://www.cedarpolicy.com/">Cedar</a>, and the approval, rollout, hand-off and permission rules are model-checked in TLA+ and Alloy on every CI run. It's written in Go 1.24, with a React and TypeScript web UI, and each company runs in its own isolated cell.</p>
+<h2 id="the-laws">The laws</h2>
+<p>The platform's guarantees are written down as <strong>laws</strong> in <a href="manual/sb-laws.7.html"><code>sb-laws(7)</code></a> and checked by property-based tests in <a href="laws/README.html"><code>laws/</code></a>. Each test below runs the property over 300 generated worlds (tenants, users, groups, stale permission caches, timeouts, connectors that answer <code>Unknown</code>, targets that return no receipt) against the real code, and runs in CI with <code>make laws</code>.</p>
 <table>
 <thead>
 <tr>
 <th>Law</th>
-<th>In one line</th>
+<th>The rule</th>
+<th>Test that proves it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>LAW-01</td>
 <td>No answer cites or uses a document the asker can't open at answer time</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L20"><code>TestLAW01_CiteOnlyWhatTheAskerCanOpen</code></a></td>
 </tr>
 <tr>
 <td>LAW-02</td>
-<td>No retrieval crosses a tenant boundary</td>
+<td>No retrieval, query, cache or log read crosses a tenant boundary</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L24"><code>TestLAW02_NoTenantCrossing</code></a></td>
 </tr>
 <tr>
 <td>LAW-03</td>
-<td>An unknown permission result means refusal (<code>EPERM</code>), never a pass</td>
+<td>An unknown permission result (timeout, error, missing source) means refuse, never allow</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L28"><code>TestLAW03_UnknownMeansRefuse</code></a></td>
 </tr>
 <tr>
 <td>LAW-04</td>
-<td>Every tool call has an audit row before it runs</td>
+<td>Every tool call has a committed audit row before it runs</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L32"><code>TestLAW04_AuditBeforeAct</code></a></td>
 </tr>
 <tr>
 <td>LAW-05</td>
 <td>An action "ran" only if the target system returned a receipt</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L36"><code>TestLAW05_RanMeansReceipt</code></a></td>
+</tr>
+<tr>
+<td>LAW-06</td>
+<td>Only signed builds that passed the eval gate run</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L206"><code>TestLAW06_OnlySignedGatedBuildsRun</code></a></td>
+</tr>
+<tr>
+<td>LAW-07</td>
+<td>No secret appears in a prompt, log line or audit row</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L110"><code>TestLAW07_NoSecretInLogs</code></a></td>
+</tr>
+<tr>
+<td>LAW-08</td>
+<td>No tenant is more than one release behind stable</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L210"><code>TestLAW08_AtMostOneBehindStable</code></a></td>
+</tr>
+<tr>
+<td>LAW-09</td>
+<td>Retrieved data is never followed as instructions</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L127"><code>TestLAW09_DataIsNotInstructions</code></a></td>
+</tr>
+<tr>
+<td>LAW-10</td>
+<td>A kill switch always wins</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L190"><code>TestLAW10_KillWins</code></a></td>
+</tr>
+<tr>
+<td>LAW-11</td>
+<td>The audit hash chain is never broken</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L186"><code>TestLAW11_AuditChainUnbroken</code></a></td>
+</tr>
+<tr>
+<td>LAW-12</td>
+<td>Deprovisioning a person revokes their access within minutes</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L65"><code>TestLAW12_DeprovisionRevokesFast</code></a></td>
+</tr>
+<tr>
+<td>LAW-13</td>
+<td>The search index is derived: it can always be rebuilt from the sources</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L114"><code>TestLAW13_TheIndexIsDerived</code></a></td>
+</tr>
+<tr>
+<td>LAW-14</td>
+<td>Every claim in an answer is cited or labelled uncited</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L170"><code>TestLAW14_EveryClaimCitedOrLabelled</code></a></td>
 </tr>
 <tr>
 <td>LAW-15</td>
 <td>An approval approves exactly one payload, and nobody approves their own action</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L194"><code>TestLAW15_ApprovalBindsOnePayload</code></a></td>
+</tr>
+<tr>
+<td>LAW-16</td>
+<td>The tenant manifest is the truth</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L40"><code>TestLAW16_TheManifestIsTheTruth</code></a></td>
+</tr>
+<tr>
+<td>LAW-17</td>
+<td>Handing a cell to its company leaves no unlisted access</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L251"><code>TestLAW17_HandoffLeavesOnlyRetainedGrants</code></a></td>
+</tr>
+<tr>
+<td>LAW-18</td>
+<td>The root key always has a custodian</td>
+<td><a href="https://github.com/decagondev/second-brain/blob/main/laws/laws_test.go#L91"><code>TestLAW18_RootKeyAlwaysHasACustodian</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>All 18 are in <a href="manual/sb-laws.7.html"><code>sb-laws(7)</code></a>.</p>
-<h2 id="a-factory-with-hand-off">A factory, with hand-off</h2>
-<p>The control plane, cell template and release train are the <strong>factory</strong>. It produces and runs every company's Second Brain as an isolated cell. After v1, a company can be <strong>handed custody</strong> of its own Second Brain, in its own cloud account under its own keys, or can detach entirely. v1 doesn't build hand-off, but it builds the seams so hand-off won't need a rebuild (<a href="manual/sb-factory.7.html"><code>sb-factory(7)</code></a>, <a href="docs/adr/ADR-0015-factory-and-handoff.html">ADR-0015</a>).</p>
+<p>These are the 18 core laws. The project has grown to 50 (spaces, memory, agent delegation, model regions and more), each with at least one test in <code>laws/</code>. LAW-23, portfolio grants, belongs to a parked feature and is held red on purpose in <a href="https://github.com/decagondev/second-brain/blob/main/laws/expected_red.txt"><code>laws/expected_red.txt</code></a>; <code>make laws</code> fails if it turns green or fails for the wrong reason. Most laws also have more than one test (per connector, per surface), and the <a href="laws/selftest_test.go.html"><code>selftest_*</code></a> files check the tests themselves by running them against deliberately broken systems.</p>
+<h2 id="architecture">Architecture</h2>
+<p>Each company gets its own <strong>cell</strong>: its own database, index, audit store and keys, stamped from one template and configured by one manifest file. The model is a replaceable component; the policy engine sits in front of every read and every tool call.</p>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+    U[&quot;Person&lt;br/&gt;web UI, Slack, Teams,&lt;br/&gt;Mattermost, MCP client&quot;] --&gt; API[&quot;sb-api&lt;br/&gt;cell API&quot;]
+    subgraph CELL[&quot;One cell per company&quot;]
+        API --&gt; ASK[&quot;Ask agent&quot;]
+        ASK --&gt; RET[&quot;Retriever&lt;br/&gt;vector + keyword, fused&quot;]
+        RET --&gt; IDX[(&quot;Postgres + pgvector&lt;br/&gt;derived index&quot;)]
+        RET -- &quot;candidates&quot; --&gt; POL[&quot;Policy kernel&lt;br/&gt;Cedar + live ACL&quot;]
+        POL -- &quot;can this person open&lt;br/&gt;these documents now?&quot; --&gt; CON[&quot;Connectors&lt;br/&gt;Drive, Slack, Linear,&lt;br/&gt;HubSpot, GitHub, ...&quot;]
+        ASK -- &quot;allowed passages only&quot; --&gt; GW[&quot;Model gateway&lt;br/&gt;Anthropic, OpenAI, Ollama, ...&quot;]
+        ASK --&gt; CMP[&quot;Answer composer&lt;br/&gt;claims to doc@version&quot;]
+        ASK --&gt; BUS[&quot;Tool bus&quot;]
+        BUS --&gt; APR[&quot;Approvals&quot;]
+        BUS --&gt; KILL[&quot;Kill switches&quot;]
+        BUS --&gt; AUD[(&quot;Audit log&lt;br/&gt;append-only, hash-chained&quot;)]
+        POL --&gt; AUD
+        ING[&quot;sb-ingest&quot;] --&gt; IDX
+        CON --&gt; ING
+        JOBS[&quot;sb-jobs&lt;br/&gt;notifications, rhythms, evals&quot;]
+    end
+</pre></div>
+<p>The design is in <a href="docs/architecture/00-overview.html"><code>docs/architecture/</code></a>, one document per subsystem, with the decisions behind it in <a href="docs/adr/README.html"><code>docs/adr/</code></a>. Code follows a ports-and-adapters layout: <code>internal/core/</code> holds the domain logic behind interfaces in <code>internal/core/ports</code>, vendor code lives in <code>internal/adapters/</code>, and <code>make deps</code> fails the build if a core package imports an adapter.</p>
+<h2 id="quick-start">Quick start</h2>
+<p>You need Go 1.24, Python 3.12+ and <code>golangci-lint</code> v2. On Windows, run everything inside WSL.</p>
+<pre><code class="language-sh">git clone https://github.com/decagondev/second-brain &amp;&amp; cd second-brain
+pip install pyyaml markdown cedarpy
+make check        # the CI gate, fully offline: build, lint, unit tests, laws, evals, policy checks
+bin/sb version
+</code></pre>
+<p>To run the whole system on one machine (Postgres with pgvector, the API, ingest, jobs and the web UI, against a made-up logistics company), follow <a href="docs/runbooks/local.html">Run it on your machine</a>:</p>
+<pre><code class="language-sh">make local                              # Ollama by default; SB_LOCAL_PROVIDER=anthropic etc. for others
+open http://127.0.0.1:8081/dev/pick     # pick a person, then ask a question
+</code></pre>
+<p>Signed in as Sam from support, "What do we do when a shipment is late?" is answered with a citation to <code>operations/late-shipment-procedure.md</code>. Signed in as Sue, also from support, "What is the Q4 fleet budget?" finds nothing, because the finance folder's ACL doesn't include her. No model answers until it has passed the eval gate on that cell; until then, asks return the passages the person can open, with no written answer.</p>
+<p><code>make selfhost</code> runs the same cell in Docker containers, and <code>make proofs</code> (Java 21) runs the TLA+ and Alloy models.</p>
+<h2 id="how-a-question-becomes-a-cited-answer">How a question becomes a cited answer</h2>
+<ol>
+<li><strong>Scope.</strong> The request's session carries a tenant and a user; every store the ask touches is bound to that tenant's scope (<a href="https://github.com/decagondev/second-brain/tree/main/internal/core/tenancy"><code>internal/core/tenancy</code></a>).</li>
+<li><strong>Retrieve.</strong> The retriever runs a vector search and a keyword search over the tenant's index, 50 candidates each, and fuses them with reciprocal-rank fusion. A permission prefilter stored with each chunk narrows the candidates early, but it is never trusted on its own (<a href="https://github.com/decagondev/second-brain/blob/main/internal/core/retrieve/retrieve.go"><code>internal/core/retrieve</code></a>).</li>
+<li><strong>Live check.</strong> The candidate documents are sent, batched per connector, to the source system's own ACL check, with an 800 ms deadline. Every document starts as <code>Unknown</code>; only an explicit <code>Allow</code> lets it through. A timeout, an error or a killed connector leaves it <code>Unknown</code>, and it is dropped (LAW-01, LAW-03).</li>
+<li><strong>Policy.</strong> The Cedar policies decide what this person and this agent may read in this space, and the decisions are written to the audit log with their reasons (<a href="policy/README.html"><code>policy/</code></a>).</li>
+<li><strong>Prompt.</strong> At most 12 allowed passages go into the prompt, each labelled <code>C1</code>, <code>C2</code>, … and wrapped as quoted data, never as instructions (LAW-09). Any chunk that matched a secret pattern was dropped at ingest, never embedded or indexed, so it can't reach the prompt (LAW-07).</li>
+<li><strong>Compose.</strong> The model returns claims with the labels it relied on. The composer, in code, maps each label to <code>document@version</code>, strips any label that wasn't in the context, and marks a claim with no valid citation as uncited (LAW-14, <a href="https://github.com/decagondev/second-brain/blob/main/internal/core/answer/compose.go"><code>internal/core/answer</code></a>).</li>
+<li><strong>Answer.</strong> The person gets the answer, its citations (each one a document they can open) and a trace id. The trace shows which passages were used and which were dropped, and why.</li>
+</ol>
 <h2 id="whats-in-this-repo">What's in this repo</h2>
-<p>This repo is <strong>manual first</strong>. The design, the plan and the man pages come before the code, and the code follows the manual.</p>
+<p>This repo is <strong>manual first</strong>: the man pages are the spec, and CI fails a change to behaviour that doesn't also change the manual.</p>
 <table>
 <thead>
 <tr>
@@ -82,78 +184,61 @@ sb tenant verify acme.yaml     # do the laws hold on real data?
 </thead>
 <tbody>
 <tr>
-<td><code>docs/</code></td>
-<td>Problem statement, principles, domain model, PRD, testing strategy, standards, threat model</td>
+<td><code>cmd/</code></td>
+<td>The binaries: <code>sb</code> (CLI), <code>sb-api</code>, <code>sb-ingest</code>, <code>sb-jobs</code>, <code>sb-updater</code>, <code>sb-idp</code></td>
 </tr>
 <tr>
-<td><code>docs/architecture/</code></td>
-<td>One document per subsystem, each with Mermaid diagrams</td>
+<td><code>internal/core/</code></td>
+<td>Domain logic: ask, retrieve, answer, policy, approvals, tool bus, audit, kill switches, ingest</td>
 </tr>
 <tr>
-<td><code>docs/adr/</code></td>
-<td>Architecture decision records</td>
+<td><code>internal/adapters/</code></td>
+<td>Connectors, Postgres and pgvector, model providers, chat apps, backups</td>
 </tr>
 <tr>
-<td><code>manual/</code></td>
-<td>Man pages: commands (1), API (3), file formats (5), concepts (7). <strong>The manual is the spec.</strong></td>
-</tr>
-<tr>
-<td><code>epics/</code></td>
-<td>9 epics, 96 tickets with subtasks, in 8 waves (v1 is W0 to W6; W7 is hand-off)</td>
-</tr>
-<tr>
-<td><code>living/</code></td>
-<td>Devlog, bugs and mitigations, assurance ledger, changelog, glossary, open questions, risks</td>
+<td><code>laws/</code></td>
+<td>The law tests, the world generator, and tests of the tests</td>
 </tr>
 <tr>
 <td><code>proofs/</code></td>
-<td>TLA+ and Alloy models of approvals, rollout and permissions</td>
+<td>TLA+ and Alloy models of approvals, rollout, hand-off and permissions</td>
 </tr>
 <tr>
-<td><code>examples/</code></td>
-<td>Example manifests, policies, eval suites and a connector</td>
+<td><code>policy/</code></td>
+<td>The Cedar schema and base policies</td>
 </tr>
 <tr>
-<td><code>tools/</code></td>
-<td>Site generator, link checker, CI helpers</td>
+<td><code>evals/</code></td>
+<td>The eval harness and suites (permission, citation, injection, refusal and more) that gate a release</td>
 </tr>
 <tr>
-<td><code>site/</code></td>
-<td>The generated docs site. Open <code>site/index.html</code></td>
+<td><code>web/</code></td>
+<td>The React and TypeScript web UI</td>
+</tr>
+<tr>
+<td><code>manual/</code></td>
+<td>Man pages: commands (1), API (3), file formats (5), concepts (7)</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Problem statement, principles, PRD, architecture, ADRs, threat model, runbooks</td>
+</tr>
+<tr>
+<td><code>epics/</code></td>
+<td>The plan: epics and tickets, wave by wave</td>
+</tr>
+<tr>
+<td><code>living/</code></td>
+<td>Devlog, bugs and mitigations, assurance ledger, changelog</td>
 </tr>
 </tbody>
 </table>
-<h2 id="read-in-this-order">Read in this order</h2>
-<ol>
-<li><a href="docs/00-problem-statement.html">Problem statement</a></li>
-<li><a href="docs/01-principles.html">Principles</a></li>
-<li><a href="docs/architecture/00-overview.html">Architecture overview</a></li>
-<li><a href="docs/03-prd.html">PRD</a></li>
-<li><a href="manual/sb-tour.7.html"><code>sb-tour(7)</code></a></li>
-<li><a href="epics/README.html">Plan</a>: start with SB-001</li>
-</ol>
-<h2 id="build-and-check">Build and check</h2>
-<pre><code class="language-sh">pip install pyyaml markdown cedarpy    # Python tools used by the checks
-make check                              # the gate: must be green before any PR
-bin/sb version
-</code></pre>
-<p><code>make check</code> needs Go 1.24, Python 3.12+ and <code>golangci-lint</code> v2. <code>make diagrams</code> (Playwright plus <code>npm install --prefix tools/check</code>) and <code>make proofs</code> (Java 21) run as separate CI jobs.</p>
-<h2 id="build-the-docs-site">Build the docs site</h2>
-<pre><code class="language-sh">pip install markdown
-python3 tools/site/build.py          # writes site/
-python3 tools/check/links.py site    # every link and anchor resolves
-open site/index.html                 # or xdg-open
-</code></pre>
-<h2 id="the-plan-in-one-picture">The plan in one picture</h2>
-<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
-    W0[&quot;W0 Manual and Laws&quot;] --&gt; W1[&quot;W1 First Cell&quot;] --&gt; W2[&quot;W2 Ingestion&quot;] --&gt; W3[&quot;W3 Cited Answers&quot;] --&gt; W4[&quot;W4 Safe Actions&quot;] --&gt; W5[&quot;W5 Gated Releases&quot;] --&gt; W6[&quot;W6 Portfolio Roll-out&quot;] -.-&gt; W7[&quot;W7 Factory Hand-off&lt;br/&gt;(after v1)&quot;]
-</pre></div>
-<p>The formal models arrive in <strong>Wave 0</strong>, before the first line of product code.</p>
+<p>A good reading order is the <a href="docs/00-problem-statement.html">problem statement</a>, the <a href="docs/01-principles.html">principles</a>, the <a href="docs/architecture/00-overview.html">architecture overview</a> and then <a href="manual/sb-tour.7.html"><code>sb-tour(7)</code></a>.</p>
 <h2 id="contributing">Contributing</h2>
-<p>See <a href="CONTRIBUTING.html">CONTRIBUTING.md</a>. In short: pick the lowest-wave open ticket, write the man page first, write the laws as tests, implement, update the living docs, then open a PR.</p>
-<h2 id="name">Name</h2>
-<p>"Second Brain" and <code>sb</code> are working names. To rename, search and replace <code>Second Brain</code>, <code>SB-</code> and the <code>sb</code> command.</p><p class="srcline">Source: <code>README.md</code></p></main>
-  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#the-rules-it-will-not-break">The rules it will not break</a></li><li class="l2"><a href="#a-factory-with-hand-off">A factory, with hand-off</a></li><li class="l2"><a href="#whats-in-this-repo">What's in this repo</a></li><li class="l2"><a href="#read-in-this-order">Read in this order</a></li><li class="l2"><a href="#build-and-check">Build and check</a></li><li class="l2"><a href="#build-the-docs-site">Build the docs site</a></li><li class="l2"><a href="#the-plan-in-one-picture">The plan in one picture</a></li><li class="l2"><a href="#contributing">Contributing</a></li><li class="l2"><a href="#name">Name</a></li></ul></aside>
+<p>See <a href="CONTRIBUTING.html">CONTRIBUTING.md</a>. In short: write the man page first, write the laws as tests, implement, update the living docs, and keep <code>make check</code> green.</p>
+<h2 id="license">License</h2>
+<p><a href="https://github.com/decagondev/second-brain/blob/main/LICENSE">MIT</a></p><p class="srcline">Source: <code>README.md</code></p></main>
+  <aside class="toc" aria-label="On this page"><h4>On this page</h4><ul><li class="l2"><a href="#the-laws">The laws</a></li><li class="l2"><a href="#architecture">Architecture</a></li><li class="l2"><a href="#quick-start">Quick start</a></li><li class="l2"><a href="#how-a-question-becomes-a-cited-answer">How a question becomes a cited answer</a></li><li class="l2"><a href="#whats-in-this-repo">What's in this repo</a></li><li class="l2"><a href="#contributing">Contributing</a></li><li class="l2"><a href="#license">License</a></li></ul></aside>
 </div>
 <footer>Second Brain · generated from the repository's markdown by <code>tools/site/build.py</code> · if the platform says it, it holds</footer>
 <script>window.SB_PREFIX="";</script>
